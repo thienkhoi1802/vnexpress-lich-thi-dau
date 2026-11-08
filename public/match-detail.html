@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="/vds-0.5.0/tokens/vds.css">
   <link rel="stylesheet" href="/vds-0.5.0/components/vds-components.css">
   <link rel="stylesheet" href="/css/style.css?v=34">
-  <link rel="stylesheet" href="/css/vds-adaptations.css?v=278">
+  <link rel="stylesheet" href="/css/vds-adaptations.css?v=279">
   <script src="/vds-0.5.0/components/vds-components.js" defer></script>
   <script src="/vds/vds-helper.js?v=3"></script>
   <!-- Lucide icons fallback -->
@@ -127,12 +127,10 @@
           </div>
 
           <!-- 1. Top Dark Header Bar (Image 1) -->
+          <div class="vne-md-topbar-wrap">
           <div class="vne-md-topbar" id="md-header-date-bar">
             Thứ tư 21/10/2026, 02:00 - Lượt 3
           </div>
-
-          <!-- 2. Scoreboard Hero Area with Watermarks & Scorers (Image 1) -->
-          <div class="vne-md-hero">
             <!-- Chia sẻ: desktop hover → danh sách; mobile → share sheet của thiết bị -->
             <div class="vne-md-share" id="md-share">
               <button type="button" class="vne-md-share-btn" id="md-share-btn" aria-haspopup="menu" aria-expanded="false" aria-label="Chia sẻ trận đấu" title="Chia sẻ">
@@ -147,6 +145,10 @@
                 </div>
               </div>
             </div>
+          </div>
+
+          <!-- 2. Scoreboard Hero Area with Watermarks & Scorers (Image 1) -->
+          <div class="vne-md-hero">
             <img id="md-watermark-home" src="https://is.vnecdn.net/objects/teams/85.png?v=1" alt="" class="vne-md-watermark left">
             <img id="md-watermark-away" src="https://is.vnecdn.net/objects/teams/529.png?v=1" alt="" class="vne-md-watermark right">
 
@@ -173,6 +175,7 @@
             </div>
 
             <div class="vne-md-halftime" id="md-halftime-text">Hiệp một: 1 - 0</div>
+            <div class="vne-md-channel-row" id="md-channel-row"></div>
 
             <div class="vne-md-scorers-grid" id="md-scorers-grid">
               <div class="vne-md-scorers-col home" id="md-home-scorers"></div>
@@ -434,14 +437,14 @@
                   <div>
                     <div class="vne-md-recent-team-subhead">
                       <img id="recent-home-subhead-logo" src="https://is.vnecdn.net/objects/teams/85.png?v=1" alt="">
-                      <span><strong id="recent-home-subhead-name">PSG</strong></span><em class="vne-md-subhead-note">5 trận gần nhất</em>
+                      <span><strong id="recent-home-subhead-name">PSG</strong></span><span class="vne-md-subhead-form" id="recent-home-form" role="img" aria-label="Phong độ 5 trận gần nhất"></span>
                     </div>
                     <div class="vne-md-recent-col" id="md-recent-home-col"></div>
                   </div>
                   <div>
                     <div class="vne-md-recent-team-subhead">
                       <img id="recent-away-subhead-logo" src="https://is.vnecdn.net/objects/teams/529.png?v=1" alt="">
-                      <span><strong id="recent-away-subhead-name">Barca</strong></span><em class="vne-md-subhead-note">5 trận gần nhất</em>
+                      <span><strong id="recent-away-subhead-name">Barca</strong></span><span class="vne-md-subhead-form" id="recent-away-form" role="img" aria-label="Phong độ 5 trận gần nhất"></span>
                     </div>
                     <div class="vne-md-recent-col" id="md-recent-away-col"></div>
                   </div>
@@ -487,6 +490,9 @@
     </div>
   </footer>
 
+  <script src="/js/footer.js?v=1"></script>
   <script src="/js/match-detail.js?v=52"></script>
+  <!-- Công cụ nội bộ: chỉ nạp ở localhost (file dev-preview-btn.js không deploy, không lên GitHub) -->
+  <script>if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { var s = document.createElement('script'); s.src = '/dev-preview-btn.js'; document.head.appendChild(s); }</script>
 </body>
 </html>

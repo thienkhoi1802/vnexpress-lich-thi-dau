@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="/vds-0.5.0/tokens/vds.css">
   <link rel="stylesheet" href="/vds-0.5.0/components/vds-components.css">
   <link rel="stylesheet" href="/css/style.css?v=34">
-  <link rel="stylesheet" href="/css/vds-adaptations.css?v=278">
+  <link rel="stylesheet" href="/css/vds-adaptations.css?v=279">
   <script src="/vds-0.5.0/components/vds-components.js" defer></script>
   <script src="/vds/vds-helper.js?v=3"></script>
   <!-- Lucide icons fallback -->
@@ -98,10 +98,10 @@
           </button>
 
           <div class="vne-cal-wrap">
-            <button type="button" class="vne-calendar-btn" id="btn-calendar" onclick="toggleCalendar()" title="Chọn ngày" aria-label="Chọn ngày" aria-haspopup="dialog" aria-expanded="false" aria-controls="cal-popover">
+            <button type="button" class="vne-calendar-btn" id="btn-calendar" onclick="toggleCalendar()" title="Tuỳ chọn xem: ngày, tuần, vòng" aria-label="Tuỳ chọn xem: ngày, tuần, vòng" aria-haspopup="dialog" aria-expanded="false" aria-controls="cal-popover">
               <vds-icon name="Calendar__Regular__16" size="16"></vds-icon>
             </button>
-            <div class="vne-cal" id="cal-popover" role="dialog" aria-label="Chọn ngày" hidden></div>
+            <div class="vne-cal" id="cal-popover" role="dialog" aria-label="Tuỳ chọn xem" hidden></div>
           </div>
         </div>
 
@@ -119,7 +119,7 @@
       </section>
 
               <div class="vne-news-header">
-                <span class="vne-news-title">TIN TỨC BÓNG ĐÁ</span>
+                <span class="vne-news-title">Tin tức bóng đá</span>
                 <span class="vne-news-info" id="news-page-info">Trang 1 / 2 (40 tin bài)</span>
               </div>
 
@@ -253,6 +253,9 @@
     </div>
   </footer>
 
+  <script src="/js/footer.js?v=1"></script>
   <script src="/js/app.js?v=78"></script>
+  <!-- Công cụ nội bộ: chỉ nạp ở localhost (file dev-preview-btn.js không deploy, không lên GitHub) -->
+  <script>if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { var s = document.createElement('script'); s.src = '/dev-preview-btn.js'; document.head.appendChild(s); }</script>
 </body>
 </html>

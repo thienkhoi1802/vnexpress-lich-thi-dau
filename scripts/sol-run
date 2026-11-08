@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# scripts/sol-run — giao một brief cho Codex (GPT-6.1 Sol), chạy trong git worktree riêng.
+# Cách dùng: scripts/sol-run briefs/<tên>.md
+# Mã thoát: 0 = ok | 2 = sai cách dùng | 3 = còn thay đổi chưa commit (commit/stash trước)
+#           | 75 = hết hạn mức (dừng và báo, KHÔNG tự đổi tài khoản)
+#           | 127 = chưa cài codex | khác = mã thoát của codex
+set -u
+
+BRIEF="${1:-}"
+if [ -z "$BRIEF" ] || [ ! -f "$BRIEF" ]; then
+  echo "Cách dùng: scripts/sol-run briefs/<tên>.md (không thấy file brief)" >&2
+  exit 2
+fi
+command -v codex >/dev/null 2>&1 || { echo "Chưa cài codex (npm install -g @openai/codex)." >&2; exit 127; }
+ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || { echo "Cần chạy trong git repo." >&2; exit 2; }
+
+BRIEF_ABS="$(cd "$(dirname "$BRIEF")" && pwd)/$(basename "$BRIEF")"
+NAME=$(basename "$BRIEF" .md)
+WT="$ROOT/.worktrees/sol-$NAME"
+BR="sol/$NAME"
+MODEL="${SOL_MODEL:-gpt-6.1-sol}"
+
+if [ ! -d "$WT" ]; then
+  # Worktree mới xuất phát từ commit HEAD: mọi thay đổi chưa commit (kể cả AGENTS.md) sẽ không có trong đó.
+  if [ -z "${SOL_ALLOW_DIRTY:-}" ] && [ -n "$(git -C "$ROOT" status --porcelain)" ]; then
+    echo "DIRTY_TREE: còn thay đổi chưa commit. Worktree xuất phát từ commit HEAD nên sẽ thiếu chúng. Hãy commit hoặc stash rồi chạy lại (hoặc SOL_ALLOW_DIRTY=1 nếu chắc chắn)." >&2
+    exit 3
+  fi
+  git -C "$ROOT" worktree add -b "$BR" "$WT" >/dev/null \
+    || { echo "Không tạo được worktree $WT (branch $BR đã tồn tại?)." >&2; exit 2; }
+fi
+# node_modules không nằm trong git: liên kết từ thư mục chính để chạy được node --check, npm start.
+if [ -d "$ROOT/node_modules" ] && [ ! -e "$WT/node_modules" ]; then
+  ln -s "$ROOT/node_modules" "$WT/node_modules"
+fi
+
+OUT=$(mktemp)
+START=$(date +%s)
+# codex exec mặc định chỉ đọc; --sandbox workspace-write cho phép sửa file trong worktree.
+codex exec -m "$MODEL" -C "$WT" --sandbox workspace-write "$(cat "$BRIEF_ABS")" 2>&1 | tee "$OUT"
+CODE=${PIPESTATUS[0]}
+echo "$(date '+%F %T') | $NAME | $MODEL | $(( $(date +%s) - START ))s | exit=$CODE" >> "$ROOT/.sol-run.log"
+
+if grep -qi "hit your usage limit" "$OUT"; then
+  echo "LIMIT_REACHED: Plus hết hạn mức. $(grep -io 'try again at.*' "$OUT" | head -1)" >&2
+  rm -f "$OUT"
+  exit 75
+fi
+rm -f "$OUT"
+echo "Xong. Worktree: $WT (branch $BR). Xem thay đổi: git -C \"$WT\" diff" >&2
+exit "$CODE"

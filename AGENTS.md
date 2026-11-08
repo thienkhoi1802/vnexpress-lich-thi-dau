@@ -80,9 +80,38 @@ Tự kiểm từng mục; mục nào chưa đạt thì sửa trước khi báo x
 
 ## VDS trong dự án này
 
+> **Tiếp tục công việc / bàn giao giữa các AI:** đọc `HANDOFF.md` (ngữ cảnh, ràng buộc, việc dở) trước; prompt khởi động ở `PROMPT_TIEP_TUC.md`. Cuối phiên cập nhật nhật ký trong `HANDOFF.md`.
+
 - Bộ file VDS 0.5.0 tự host tại `public/vds-0.5.0/` (fonts, tokens, components, icons, logos). `public/vds/vds-helper.js` là helper định dạng ngày giờ, số theo Content Rules.
 - Trang nạp: `vds-fonts.css` → `vds.css` → `vds-components.css/js` → `css/style.css` → `css/vds-adaptations.css`. Dựng thẻ `<vds-icon>`, `<vds-logo>` phía trình duyệt (prototype); `js/vds-icons.js` đổi `data-lucide` cũ sang `<vds-icon>`.
 - Không còn hex/px cứng trong CSS: màu, spacing, radius, font-size đi qua `var(--vds-*)`. Alias giao diện `--vne-*` nằm trong `:root` của `css/style.css`.
 - Layout: container 1130, cột 798 + divider + 331 (ads 300 căn giữa); header 64px desktop, 48px mobile.
 - Component đang dùng: chưa dùng thẻ `vds-button`, `vds-tabs`, `vds-selection-item-chip` (chip, tab, nút vẫn là class `vne-*` dựng bằng JS).
 - Bản sao lưu CSS trước khi chuẩn hoá: `_backup/*.pre-vds`.
+
+<!-- CLAUDE-CODEX-WORKFLOW:START -->
+## Quy trình Claude Code × Codex (Sol)
+
+Khối này nằm ngoài khối VDS. Mọi việc giao diện vẫn phải theo khối VDS ở trên.
+
+### Kiểm tra trong dự án này
+- Chưa có test tự động: `npm test` chỉ là placeholder và luôn lỗi, không dùng làm bằng chứng.
+- Với mỗi file JS đã sửa: chạy `node --check <file>` và dán output.
+- Việc giao diện: dùng token `--vds-*`, không gán cứng màu, cỡ chữ, spacing (theo khối VDS).
+- Chạy thử trang: `npm start` (`node server.js`) rồi mở trang đã sửa. Bước này do Claude hoặc người dùng làm.
+
+### Quy tắc cho agent thực thi (Codex / Sol)
+- Đọc `HANDOFF.md` trước khi bắt đầu. Không sửa `HANDOFF.md`; Claude cập nhật nhật ký sau khi nhận kết quả.
+- Chỉ làm đúng nội dung trong brief, gồm cả mọi mục "Việc cũng phải làm". Không tự thêm tính năng ngoài brief.
+- Nếu brief thiếu hoặc mâu thuẫn: dừng phần đó, ghi vào "Câu hỏi còn mở" ở cuối báo cáo, không tự đoán.
+- Chỉ sửa các file trong "File được phép sửa / tạo". Cần sửa file khác thì ghi vào "Câu hỏi còn mở".
+- Không commit, không push, không đổi branch. Làm trong worktree được giao.
+- Không tự cài dependency mới. Cần thì ghi vào "Câu hỏi còn mở".
+- Trước khi báo xong: chạy các lệnh kiểm tra ở trên và dán nguyên văn output thật. Không tóm tắt thay output. Nếu không chạy được thì nói rõ lý do, không kết luận là đã pass.
+- Báo cáo cuối gồm: file đã đổi, output kiểm tra, việc chưa làm, câu hỏi còn mở.
+
+### Review (khi được yêu cầu)
+- Chỉ đọc, không sửa file.
+- Mỗi finding gồm: `file:dòng`, mức độ (cao / trung / thấp), độ tin cậy 0–1, bằng chứng, đề xuất sửa.
+- Ưu tiên: sai logic, edge case, bảo mật, lệch so với brief và khối VDS. Bỏ qua chuyện văn phong nếu không ảnh hưởng đến hành vi.
+<!-- CLAUDE-CODEX-WORKFLOW:END -->

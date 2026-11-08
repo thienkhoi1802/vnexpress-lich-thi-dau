@@ -22,3 +22,7 @@ _backup/
 _removed/
 .playwright-mcp/
 .claude/
+public/mobile-preview.html
+public/dev-preview-btn.js
+.worktrees/
+node_modules

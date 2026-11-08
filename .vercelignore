@@ -11,3 +11,6 @@ _removed
 node_modules
 *.bat
 lich-thi-dau-html
+public/mobile-preview.html
+public/dev-preview-btn.js
+.worktrees

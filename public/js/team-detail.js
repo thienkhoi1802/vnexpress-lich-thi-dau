@@ -289,7 +289,7 @@ function renderTopMatchWidget(matches) {
     const isFinished = ['FT', 'AET', 'PEN', 'Match Finished'].includes(m.status_short) || m.status === 'Match Finished';
     const isLive = ['1H', '2H', 'HT', 'LIVE', 'ET', 'P'].includes(m.status_short);
     const isPen = m.status_short === 'PEN' || m.penalty_home !== undefined || (m.score && m.score.penalty);
-    const dateFormatted = formatWidgetMatchDate(m.event_date);
+    const dateFormatted = formatWidgetMatchDate(m.event_date, isFinished);
     const broadcastChannel = m.broadcast || getMatchBroadcast(m, m.league_id);
 
     const penH = m.penalty_home ?? (m.score?.penalty ? m.score.penalty.split('-')[0].trim() : 4);
@@ -2274,16 +2274,20 @@ function closeModalOnBackdrop(evt, modalId) {
 }
 
 // Formatters according to VnExpress Design System (VDS)
-function formatWidgetMatchDate(dateStr) {
+function formatWidgetMatchDate(dateStr, compact) {
+  // Giống box lịch thi đấu của vnexpress.net: "Hôm nay, 18:00" / "Ngày mai, 17:00" / "Chủ nhật, 8/11, 00:30" (GMT+7)
   if (!dateStr) return '';
-  const days = ['CN', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy'];
-  const d = new Date(dateStr);
-  const dayName = days[d.getDay()];
-  const dd = d.getDate();
-  const mm = d.getMonth() + 1;
-  const hh = String(d.getHours()).padStart(2, '0');
-  const min = String(d.getMinutes()).padStart(2, '0');
-  return `${dayName}, ${dd}/${mm}, ${hh}:${min}`;
+  const days = ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy'];
+  const ymd = String(dateStr).slice(0, 10);
+  const hhmm = String(dateStr).slice(11, 16);
+  const [y, m, d] = ymd.split('-').map(Number);
+  const day = (iso, n) => new Date(Date.parse(iso + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10);
+  const today = new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10);
+  if (ymd === today) return `Hôm nay, ${hhmm}`;
+  if (ymd === day(today, 1)) return `Ngày mai, ${hhmm}`;
+  if (ymd === day(today, -1)) return `Hôm qua, ${hhmm}`;
+  const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+  return compact ? `${d}/${m}, ${hhmm}` : `${days[dow]}, ${d}/${m}, ${hhmm}`; // trận đã đá: bỏ thứ để còn chỗ cho nhãn KT
 }
 
 function formatPredictionDate(dateStr) {
@@ -2625,3 +2629,23 @@ function renderSquadKeyLeaders() {
     </div>
   `;
 }
+
+// Nút trượt của box lịch thi đấu đầu trang: ẩn mũi tên ở đầu/cuối dải (như vnexpress.net)
+(function () {
+  function update() {
+    var c = document.getElementById('top-widget-matches-container');
+    var w = c && c.closest('.vne-top-schedule-widget');
+    if (!w) return;
+    var l = w.querySelector('.vne-top-widget-arrow.left'), r = w.querySelector('.vne-top-widget-arrow.right');
+    var max = c.scrollWidth - c.clientWidth;
+    if (l) l.classList.toggle('is-off', c.scrollLeft <= 1);
+    if (r) r.classList.toggle('is-off', c.scrollLeft >= max - 1);
+  }
+  document.addEventListener('scroll', function (e) { if (e.target && e.target.id === 'top-widget-matches-container') update(); }, true);
+  window.addEventListener('resize', update);
+  document.addEventListener('DOMContentLoaded', function () {
+    var c = document.getElementById('top-widget-matches-container');
+    if (c && window.MutationObserver) new MutationObserver(update).observe(c, { childList: true });
+    update();
+  });
+})();
