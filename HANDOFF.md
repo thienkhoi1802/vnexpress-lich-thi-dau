@@ -1,7 +1,7 @@
 # HANDOFF — Bàn giao ngữ cảnh cho AI tiếp theo
 
 > Đọc file này **đầu tiên**, sau đó đọc `AGENTS.md` (quy tắc VDS bắt buộc). Cập nhật mục 9 ("Nhật ký") cuối mỗi phiên làm việc.
-> Cập nhật lần cuối: 06/11/2026.
+> Cập nhật lần cuối: 08/11/2026.
 
 ---
 
@@ -127,6 +127,38 @@ Trên Vercel không chạy `setInterval`/`preload` (`process.env.VERCEL`).
 - Ưu tiên desktop **và** mobile đều đẹp; hay bắt lỗi padding/đường kẻ/khoảng cách.
 
 ## 9. Nhật ký phiên (thêm mục mới ở đầu danh sách)
+
+- **08/11/2026** — Thí điểm chuẩn cấu trúc HTML ở trang chủ (chi tiết: `docs/chuan-cau-truc-html.md` mục 5). Sửa `public/index.html` (1 main/1 h1, section có aria-labelledby, h2, 3 `<template>`: nhóm giải, hàng trận, nút xem thêm), `public/js/app.js` (hàng trận là `<a href>` trong `<li>`, dựng bằng `matchRowEl`/`leagueGroupEl`; thay 80 `onclick/onerror/oninput` bằng `data-action`; xoá chế độ SCS không dùng), thêm `public/js/core/actions.js` (bộ xử lý `data-action` dùng chung) và `public/css/pages/home.css`. Đã so số đo trước/sau 4 trường hợp (2 trang × 1440/375px): trùng khớp; đã thử các thao tác chính, không lỗi console. Chưa kiểm tra dark mode riêng, chưa đổi modal sang `<dialog>`, chưa áp dụng cho trang khác, chưa commit/deploy.
+- **08/11/2026** — Phân tích ngược cấu trúc HTML của `vnexpress.net/du-lich/travel-awards` và khảo sát HTML 6 trang hiện tại; viết chuẩn đích + kế hoạch chuyển đổi tại `docs/chuan-cau-truc-html.md`. Chưa sửa HTML/JS/CSS nào; chờ người dùng chọn phạm vi (đề xuất thí điểm trang chủ). Trang Travel Awards dựng nhầm trước đó đã gỡ (file + route).
+- **08/11/2026 — Bàn giao cho Claude theo yêu cầu trực tiếp của người dùng.** Phiên này chỉ cập nhật `HANDOFF.md`, đọc trạng thái Git và đối chiếu file; không sửa code/giao diện, không commit/push/deploy, không đổi branch, không chạy `scripts/sol-run`.
+
+  **Trạng thái Git hiện tại (ưu tiên thông tin này so với ghi chú cũ ở mục 1 và 6.7):**
+  - Workspace: `/Users/thienkhoi/Downloads/all-new-ltd-full`.
+  - Branch: `fix/sol-run-bo-qua-briefs`; HEAD: `e7c548a` — `sol-run: bỏ qua briefs khi kiểm tra cây bẩn`.
+  - Các thay đổi giao diện trước đó, gồm active "Đội của tôi" và footer, đã có trong commit `6a4e4f8` — `Cài workflow Claude + Codex.`; không còn là thay đổi chưa commit như nhật ký 06/11 mô tả.
+  - Đầu phiên, `git diff`, `git diff --stat` và `git diff --cached` đều không có output (exit code 0). `git status --short --branch` trả nguyên văn:
+
+    ```text
+    ## fix/sol-run-bo-qua-briefs
+    ?? briefs/thu-nghiem.md
+    ```
+
+  - Sau bàn giao, chỉ `HANDOFF.md` có thay đổi tracked từ phiên này; `briefs/thu-nghiem.md` vẫn là file untracked có sẵn. `git diff` không bao gồm file untracked. Không stage file nào.
+
+  **Những phần đã làm từ phiên trước để Claude tiếp tục:**
+  - `public/js/app.js`: `syncLeagueTabActiveState()` đồng bộ active và `aria-pressed` của "Đội của tôi" khi mở bảng chọn; đóng bảng khôi phục tab lọc trước đó, áp dụng danh sách đội giữ active.
+  - `public/js/footer.js`: footer chung cho 6 trang (`index`, `league-detail`, `team-detail`, `match-detail`, `player-detail`, `article`), nạp bằng `/js/footer.js?v=1`. Desktop có menu nhiều cột; mobile có nhóm hai cột, ứng dụng, liên hệ, chính sách, mạng xã hội và thông tin tòa soạn.
+  - CSS footer được nối cuối `public/css/vds-adaptations.css`, bắt đầu ở khối `Footer dùng chung theo VnExpress`; 6 trang đang nạp CSS `v=279`. Tiếp tục tuân thủ append-only và VDS 0.5.0.
+  - Kiểm tra trình duyệt ghi trong nhật ký 06/11 là kết quả của phiên đó; phiên 08/11 chưa chạy lại giao diện, không coi các kết quả cũ là xác nhận cho HEAD hiện tại.
+
+  **Điểm Claude cần kiểm tra tiếp (chưa sửa):**
+  - Khi đối chiếu commit `6a4e4f8`, thấy các file `AppIcon__Marathon.svg` và `AppIcon__NgoiSao.svg` đã bị xóa khỏi thư mục `logos/{light,dark,themeable}`. `public/js/footer.js` vẫn dùng hai tên này cho ứng dụng mobile; kiểm tra lại ảnh ứng dụng trước khi coi footer hoàn tất. Phiên này chỉ xác nhận file thiếu trên filesystem, chưa kiểm tra bằng trình duyệt.
+  - Các việc cũ ở mục 6.1–6.6 vẫn cần được Claude xác minh trước khi sửa; chưa có yêu cầu mới chọn lỗi cụ thể.
+  - `briefs/thu-nghiem.md` chỉ yêu cầu kiểm tra cú pháp `server.js` và `player-service.js`, không sửa file. Brief có sẵn này chưa được thực thi trong phiên bàn giao.
+  - Đã đọc `AGENTS.md` và `CLAUDE.md` mới: Claude điều phối/UI và cập nhật nhật ký; Sol chỉ làm brief với danh sách file được phép. Không tự chạy brief, tạo worktree, commit, merge hay triển khai.
+  - Hai công cụ `public/mobile-preview.html`, `public/dev-preview-btn.js` vẫn được `.gitignore` và `.vercelignore` loại trừ, không được Git track.
+
+  **Kiểm tra và giới hạn phiên bàn giao:** `git diff --check` không có output, exit code 0. Không sửa JS nên không có file JS cần `node --check` trong phiên này; không dùng `npm test` placeholder làm bằng chứng. Cổng 3000 đang có tiến trình Node lắng nghe khi kiểm tra; chưa mở lại desktop/mobile, chưa xác minh trạng thái triển khai hoặc remote GitHub.
 
 - **06/11/2026** — Cập nhật footer theo `vnexpress.net` sau khi đo bản desktop và bản mobile bằng user-agent iPhone: thêm `public/js/footer.js`, nạp trên 6 trang HTML, chỉ nối CSS cuối `vds-adaptations.css`, tăng CSS lên `v=279`, ghi cách dùng tại mục 3 của HANDOFF. Dùng token/thẻ button/icon/logo VDS tự host; menu desktop nhiều cột, mobile hai cột, 4 ứng dụng, liên hệ, chính sách, mạng xã hội và thông tin tòa soạn. Đã kiểm tra 6 loại trang, computed style desktop 1453px/tablet 768px/mobile 375px, light/dark, không tràn ngang/không cắt số liên hệ; kiểm tra cú pháp JS và diff đạt, hai file preview vẫn được ignore. Chưa deploy/push; không sửa các lỗi khác ở mục 6.
 - **06/11/2026** — Sửa `public/js/app.js`: đồng bộ class active và `aria-pressed` của "Đội của tôi" với trạng thái bảng chọn/bộ lọc, khôi phục tab trước khi đóng bằng nút hoặc bấm ngoài; không đổi CSS. Đã kiểm tra desktop 1453px/mobile 375px bằng computed style, light/dark, áp dụng đội và bỏ lọc; `node --check` và `git diff --check` đạt. Chưa deploy/push; chưa kiểm tra lại các lỗi khác ở mục 6.

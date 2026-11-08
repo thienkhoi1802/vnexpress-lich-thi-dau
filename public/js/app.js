@@ -113,7 +113,6 @@ const state = {
   selectedLeague: null,
   selectedTeam: null,
   searchQuery: '',
-  viewMode: 'timeline', // 'timeline' (demo-final.jpeg) | 'scs' (scs.jpeg)
   newsPage: 1,
   newsLimit: 20,
   filterPickerType: 'leagues',
@@ -314,8 +313,8 @@ function renderSidebarFilters() {
     const isActive = state.selectedLeague === l.id;
     return `
       <li>
-        <button class="vne-filter-item-btn ${isActive ? 'active' : ''}" onclick="selectLeague(${l.id})">
-          <img src="${l.logo}" class="vne-filter-icon" alt="${l.vnName}" onerror="this.src='https://is.vnecdn.net/objects/leagues/39.png?v=1'">
+        <button class="vne-filter-item-btn ${isActive ? 'active' : ''}" data-action="selectLeague" data-arg="${l.id}">
+          <img src="${l.logo}" class="vne-filter-icon" alt="${l.vnName}" data-fallback="https://is.vnecdn.net/objects/leagues/39.png?v=1">
           <div class="vne-filter-name-col">
             <span class="vne-filter-name" title="${l.vnName}">${l.vnName}</span>
             <span class="vne-filter-sub">${l.country}</span>
@@ -339,8 +338,8 @@ function renderSidebarFilters() {
     const isActive = state.selectedTeam === t.id;
     return `
       <li>
-        <button class="vne-filter-item-btn ${isActive ? 'active' : ''}" onclick="selectTeam(${t.id})" title="${t.name}" aria-pressed="${isActive}">
-          <img src="${t.logo}" class="vne-filter-icon" alt="" onerror="this.src='https://is.vnecdn.net/objects/teams/42.png?v=1'">
+        <button class="vne-filter-item-btn ${isActive ? 'active' : ''}" data-action="selectTeam" data-arg="${t.id}" title="${t.name}" aria-pressed="${isActive}">
+          <img src="${t.logo}" class="vne-filter-icon" alt="" data-fallback="https://is.vnecdn.net/objects/teams/42.png?v=1">
           <span class="vne-filter-name">${t.name}</span>
         </button>
       </li>
@@ -349,7 +348,7 @@ function renderSidebarFilters() {
 
   // Show/hide reset filter box
   const hasFilter = state.favMode || state.selectedLeague !== null || state.selectedTeam !== null || state.searchQuery !== '';
-  document.getElementById('reset-filter-box').style.display = hasFilter ? 'block' : 'none';
+  document.getElementById('reset-filter-box').hidden = !hasFilter;
 
   // Also render mobile quick league chips
   renderMobileLeagueChips();
@@ -375,29 +374,29 @@ function renderLeagueTabs() {
 
   const selTeam = state.selectedTeam ? ((state.selectedTeamMeta && state.selectedTeamMeta.id === state.selectedTeam ? state.selectedTeamMeta : null) || favTeamPool().find(t => t.id === state.selectedTeam) || (state.config.hotTeams || []).find(t => t.id === state.selectedTeam)) : null;
   const teamChip = state.selectedTeam ? `
-    <button type="button" class="vne-league-tab vne-team-filter active" onclick="clearFilters()" title="Bỏ lọc đội này" aria-label="Bỏ lọc ${selTeam ? String(selTeam.name).replace(/"/g, '') : 'đội'}">
-      ${selTeam && selTeam.logo ? `<img src="${selTeam.logo}" alt="" onerror="this.hidden=true">` : ''}<span>${selTeam ? selTeam.name : 'Đội đã chọn'}</span><span class="vne-team-filter-x" aria-hidden="true">✕</span>
+    <button type="button" class="vne-league-tab vne-team-filter active" data-action="clearFilters" title="Bỏ lọc đội này" aria-label="Bỏ lọc ${selTeam ? String(selTeam.name).replace(/"/g, '') : 'đội'}">
+      ${selTeam && selTeam.logo ? `<img src="${selTeam.logo}" alt="" data-fallback="hide">` : ''}<span>${selTeam ? selTeam.name : 'Đội đã chọn'}</span><span class="vne-team-filter-x" aria-hidden="true">✕</span>
     </button>` : '';
   container.innerHTML = `
-    <button type="button" class="vne-league-tab ${!state.favMode && state.selectedLeague === null && state.selectedTeam === null ? 'active' : ''}" data-league-id="" onclick="selectLeagueTab(null)">Tất cả</button>${teamChip}
+    <button type="button" class="vne-league-tab ${!state.favMode && state.selectedLeague === null && state.selectedTeam === null ? 'active' : ''}" data-league-id="" data-action="selectLeagueTab" data-arg="null">Tất cả</button>${teamChip}
     <div class="vne-fav-group ${state.favMode ? 'active' : ''}${state.favPanel ? ' panel-open' : ''}${state.favTeams.length ? '' : ' is-empty'}">
-      <button type="button" class="vne-fav-main" title="Đội của tôi" aria-label="Đội của tôi${state.favTeams.length ? ` (${state.favTeams.length})` : ''}" onclick="selectFavMode()" aria-pressed="${state.favMode}">
+      <button type="button" class="vne-fav-main" title="Đội của tôi" aria-label="Đội của tôi${state.favTeams.length ? ` (${state.favTeams.length})` : ''}" data-action="selectFavMode" aria-pressed="${state.favMode}">
         <span aria-hidden="true" class="vne-fav-star-ic">${state.favTeams.length ? '★' : '☆'}</span><span class="vne-fav-label">Đội của tôi</span>${state.favTeams.length ? `<span class="vne-fav-count">${state.favTeams.length}</span>` : ''}
       </button>
-      ${state.favTeams.length ? `<button type="button" class="vne-fav-gear" onclick="toggleFavPanel()" aria-haspopup="dialog" aria-expanded="${!!state.favPanel}" aria-controls="fav-bar" title="Quản lý đội theo dõi" aria-label="Quản lý đội theo dõi">
+      ${state.favTeams.length ? `<button type="button" class="vne-fav-gear" data-action="toggleFavPanel" aria-haspopup="dialog" aria-expanded="${!!state.favPanel}" aria-controls="fav-bar" title="Quản lý đội theo dõi" aria-label="Quản lý đội theo dõi">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
       </button>` : ''}
-      ${state.favMode ? `<button type="button" class="vne-fav-x" onclick="selectFavMode()" title="Bỏ lọc" aria-label="Bỏ lọc Đội của tôi, về mặc định"><span class="vne-fav-x-ic" aria-hidden="true">✕</span></button>` : ''}
+      ${state.favMode ? `<button type="button" class="vne-fav-x" data-action="selectFavMode" title="Bỏ lọc" aria-label="Bỏ lọc Đội của tôi, về mặc định"><span class="vne-fav-x-ic" aria-hidden="true">✕</span></button>` : ''}
     </div>
     ${featuredLeagues.map(item => `
-      <button type="button" class="vne-league-tab ${state.selectedLeague === item.id ? 'active' : ''}" data-league-id="${item.id}" onclick="selectLeagueTab(${item.id})">
-        <img src="${item.league.logo}" alt="" onerror="this.hidden=true">
-        <span class="vne-lg-full">${item.label}</span><span class="vne-lg-short" aria-hidden="true">${item.short || item.label}</span>${state.selectedLeague === item.id ? `<span class="vne-tab-x" role="button" tabindex="0" aria-label="Bỏ lọc, về mặc định" title="Bỏ lọc" onclick="event.stopPropagation();selectLeagueTab(null)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();selectLeagueTab(null)}">✕</span>` : ''}
+      <button type="button" class="vne-league-tab ${state.selectedLeague === item.id ? 'active' : ''}" data-league-id="${item.id}" data-action="selectLeagueTab" data-arg="${item.id}">
+        <img src="${item.league.logo}" alt="" data-fallback="hide">
+        <span class="vne-lg-full">${item.label}</span><span class="vne-lg-short" aria-hidden="true">${item.short || item.label}</span>${state.selectedLeague === item.id ? `<span class="vne-tab-x" role="button" tabindex="0" aria-label="Bỏ lọc, về mặc định" title="Bỏ lọc" data-action="selectLeagueTab" data-arg="null" data-stop>✕</span>` : ''}
       </button>
     `).join('')}
-    <button type="button" class="vne-league-tab vne-league-more ${selectedOther ? 'active' : ''}" data-league-id="${selectedOther ? selectedOther.id : 'other'}" onclick="toggleLeagueMore()" aria-haspopup="dialog" aria-expanded="${!!state.leagueMoreOpen}" aria-controls="league-more-pop">
-      ${selectedOther ? `<img src="${selectedOther.logo}" alt="" onerror="this.hidden=true"><span class="vne-league-more-name">${selectedOther.vnName || selectedOther.name}</span>` : '<span>Giải khác</span>'}
-      ${selectedOther ? `<span class="vne-tab-x" role="button" tabindex="0" aria-label="Bỏ lọc, về mặc định" title="Bỏ lọc" onclick="event.stopPropagation();selectLeagueTab(null)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();selectLeagueTab(null)}">✕</span>` : '<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.5 5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'}
+    <button type="button" class="vne-league-tab vne-league-more ${selectedOther ? 'active' : ''}" data-league-id="${selectedOther ? selectedOther.id : 'other'}" data-action="toggleLeagueMore" aria-haspopup="dialog" aria-expanded="${!!state.leagueMoreOpen}" aria-controls="league-more-pop">
+      ${selectedOther ? `<img src="${selectedOther.logo}" alt="" data-fallback="hide"><span class="vne-league-more-name">${selectedOther.vnName || selectedOther.name}</span>` : '<span>Giải khác</span>'}
+      ${selectedOther ? `<span class="vne-tab-x" role="button" tabindex="0" aria-label="Bỏ lọc, về mặc định" title="Bỏ lọc" data-action="selectLeagueTab" data-arg="null" data-stop>✕</span>` : '<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.5 5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'}
     </button>
   `;
   container.classList.toggle('has-team', !!state.selectedTeam);
@@ -483,7 +482,7 @@ function renderLeagueMore() {
     pop.className = 'vne-more-pop';
     pop.setAttribute('role', 'dialog');
     pop.setAttribute('aria-label', 'Chọn giải đấu khác');
-    pop.innerHTML = `<div class="vne-more-titlebar"><h3 class="vne-more-title">Giải đấu khác</h3><button type="button" class="vne-more-close" onclick="toggleLeagueMore(false)" aria-label="Đóng">×</button></div><div class="vne-more-searchbox"><input id="league-more-search" type="search" autocomplete="off" placeholder="Tìm giải đấu hoặc quốc gia..." aria-label="Tìm giải đấu" oninput="renderLeagueMoreList()"></div><div class="vne-more-list" id="league-more-list"></div><div class="vne-keyhints" aria-hidden="true"><span><kbd>Esc</kbd> đóng</span><span><kbd>↑</kbd><kbd>↓</kbd> di chuyển</span><span><kbd>Enter</kbd> chọn</span></div>`;
+    pop.innerHTML = `<div class="vne-more-titlebar"><h3 class="vne-more-title">Giải đấu khác</h3><button type="button" class="vne-more-close" data-action="toggleLeagueMore" data-arg="false" aria-label="Đóng">×</button></div><div class="vne-more-searchbox"><input id="league-more-search" type="search" autocomplete="off" placeholder="Tìm giải đấu hoặc quốc gia..." aria-label="Tìm giải đấu" data-input-action="renderLeagueMoreList"></div><div class="vne-more-list" id="league-more-list"></div><div class="vne-keyhints" aria-hidden="true"><span><kbd>Esc</kbd> đóng</span><span><kbd>↑</kbd><kbd>↓</kbd> di chuyển</span><span><kbd>Enter</kbd> chọn</span></div>`;
     pop.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') { e.stopPropagation(); toggleLeagueMore(false); return; }
       if (e.key === 'Enter' && e.target.id === 'league-more-search') { e.preventDefault(); pop.querySelector('.vne-more-item')?.click(); return; }
@@ -511,13 +510,13 @@ function renderLeagueMoreList() {
   const q = norm(document.getElementById('league-more-search')?.value);
   const all = otherLeagueList().filter(l => !q || norm(`${l.vnName || ''} ${l.name} ${l.country}`).includes(q));
   if (!all.length) { list.innerHTML = '<p class="vne-fav-empty">Không tìm thấy giải đấu.</p>'; return; }
-  const item = l => `<button type="button" class="vne-more-item${state.selectedLeague === l.id ? ' on' : ''}" onclick="pickMoreLeague(${l.id})"><img src="${l.logo}" alt="" onerror="this.src='https://is.vnecdn.net/objects/leagues/39.png?v=1'"><span class="n">${l.vnName || l.name}</span><span class="c">${l.country || ''}</span><span class="k">${state.selectedLeague === l.id ? '✓' : ''}</span></button>`;
+  const item = l => `<button type="button" class="vne-more-item${state.selectedLeague === l.id ? ' on' : ''}" data-action="pickMoreLeague" data-arg="${l.id}"><img src="${l.logo}" alt="" data-fallback="https://is.vnecdn.net/objects/leagues/39.png?v=1"><span class="n">${l.vnName || l.name}</span><span class="c">${l.country || ''}</span><span class="k">${state.selectedLeague === l.id ? '✓' : ''}</span></button>`;
   const groups = new Map();
   all.sort((a, b) => (a.tier || 9) - (b.tier || 9) || String(a.country).localeCompare(String(b.country)) || (a.vnName || a.name).localeCompare(b.vnName || b.name));
   all.forEach(l => { const k = (l.tier || 9) <= 1 ? 'Giải VĐQG & châu lục' : 'Cúp & giải khác'; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(l); });
   const sel = state.selectedLeague && all.find(l => l.id === state.selectedLeague);
   let html = '';
-  if (sel && !q) html += `<div class="vne-more-head">Đang chọn</div>${item(sel)}<button type="button" class="vne-more-reset" onclick="pickMoreLeague(null)">Bỏ chọn giải</button>`;
+  if (sel && !q) html += `<div class="vne-more-head">Đang chọn</div>${item(sel)}<button type="button" class="vne-more-reset" data-action="pickMoreLeague" data-arg="null">Bỏ chọn giải</button>`;
   groups.forEach((arr, k) => { html += `<div class="vne-more-head">${q ? 'Kết quả' : k} · ${arr.length}</div>${arr.map(item).join('')}`; });
   list.innerHTML = html;
 }
@@ -592,13 +591,13 @@ function renderFavBar() {
     bar.setAttribute('role', 'dialog');
     bar.setAttribute('aria-label', 'Quản lý đội theo dõi');
     bar.innerHTML = `
-      <div class="vne-fav-head"><h3 class="vne-fav-heading">Đội của tôi</h3><button type="button" class="vne-fav-close" onclick="toggleFavPanel(false)" aria-label="Đóng">×</button></div>
-      <div class="vne-fav-searchbox"><input id="fav-search" class="vne-fav-search" type="search" autocomplete="off" placeholder="Tìm đội hoặc giải đấu để thêm..." aria-label="Tìm đội hoặc giải đấu để thêm" oninput="renderFavResults()"></div>
+      <div class="vne-fav-head"><h3 class="vne-fav-heading">Đội của tôi</h3><button type="button" class="vne-fav-close" data-action="toggleFavPanel" data-arg="false" aria-label="Đóng">×</button></div>
+      <div class="vne-fav-searchbox"><input id="fav-search" class="vne-fav-search" type="search" autocomplete="off" placeholder="Tìm đội hoặc giải đấu để thêm..." aria-label="Tìm đội hoặc giải đấu để thêm" data-input-action="renderFavResults"></div>
       <div class="vne-fav-body">
-        <section class="vne-fav-sec" id="fav-sec-follow"><div class="vne-fav-sec-head"><span id="fav-title"></span><button type="button" class="vne-fav-clear" onclick="clearFavTeams()">Xóa tất cả</button></div><div class="vne-fav-chips" id="fav-chips"></div></section>
+        <section class="vne-fav-sec" id="fav-sec-follow"><div class="vne-fav-sec-head"><span id="fav-title"></span><button type="button" class="vne-fav-clear" data-action="clearFavTeams">Xóa tất cả</button></div><div class="vne-fav-chips" id="fav-chips"></div></section>
         <section class="vne-fav-sec" id="fav-results"></section>
       </div>
-      <div class="vne-fav-foot"><vds-button variant="accent" full-width id="fav-apply" onclick="applyFavDraft()">Áp dụng</vds-button></div>
+      <div class="vne-fav-foot"><vds-button variant="accent" full-width id="fav-apply" data-action="applyFavDraft">Áp dụng</vds-button></div>
       <div class="vne-keyhints" aria-hidden="true"><span><kbd>Esc</kbd> đóng</span></div>`;
     bar.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); toggleFavPanel(false); } });
   }
@@ -609,7 +608,7 @@ function renderFavBar() {
   document.getElementById('fav-chips').innerHTML = favList().map(id => {
     const t = pool.find(x => Number(x.id) === id);
     const name = t ? t.name : `Đội #${id}`;
-    return `<span class="vne-fav-chip">${t?.logo ? `<img src="${t.logo}" alt="" onerror="this.hidden=true">` : ''}<span>${name}</span><button type="button" aria-label="Bỏ theo dõi ${name}" title="Bỏ theo dõi ${name}" onclick="toggleFavDraft(${id})">×</button></span>`;
+    return `<span class="vne-fav-chip">${t?.logo ? `<img src="${t.logo}" alt="" data-fallback="hide">` : ''}<span>${name}</span><button type="button" aria-label="Bỏ theo dõi ${name}" title="Bỏ theo dõi ${name}" data-action="toggleFavDraft" data-arg="${id}">×</button></span>`;
   }).join('');
   bar.querySelector('.vne-fav-clear').hidden = favList().length < 2;
   const ap = document.getElementById('fav-apply');
@@ -627,11 +626,11 @@ function renderFavResults() {
   const leagueName = id => { const l = leagues.find(x => x.id === id); return l ? (l.vnName || l.name) : ''; };
   const row = t => {
     const on = favHas(t.id);
-    return `<button type="button" class="vne-fav-row${on ? ' on' : ''}" onclick="toggleFavDraft(${t.id})" aria-pressed="${on}"><img src="${t.logo}" alt="" onerror="this.hidden=true"><span class="n">${t.name}</span><span class="l">${leagueName(t.leagueId)}</span><span class="s">${on ? '★' : '☆'}</span></button>`;
+    return `<button type="button" class="vne-fav-row${on ? ' on' : ''}" data-action="toggleFavDraft" data-arg="${t.id}" aria-pressed="${on}"><img src="${t.logo}" alt="" data-fallback="hide"><span class="n">${t.name}</span><span class="l">${leagueName(t.leagueId)}</span><span class="s">${on ? '★' : '☆'}</span></button>`;
   };
   if (!q) {
     const sugg = pool.filter(t => t.hot !== false && !favHas(t.id)).slice(0, 12);
-    box.innerHTML = sugg.length ? `<div class="vne-fav-sec-head"><span>Gợi ý thêm</span></div><div class="vne-fav-sugg">${sugg.map(t => `<button type="button" class="vne-fav-sugg-item" onclick="toggleFavDraft(${t.id})"><img src="${t.logo}" alt="" onerror="this.hidden=true"><span>${t.name}</span><b>+</b></button>`).join('')}</div>` : '';
+    box.innerHTML = sugg.length ? `<div class="vne-fav-sec-head"><span>Gợi ý thêm</span></div><div class="vne-fav-sugg">${sugg.map(t => `<button type="button" class="vne-fav-sugg-item" data-action="toggleFavDraft" data-arg="${t.id}"><img src="${t.logo}" alt="" data-fallback="hide"><span>${t.name}</span><b>+</b></button>`).join('')}</div>` : '';
     return;
   }
   const lids = new Set(leagues.filter(l => norm(`${l.vnName || ''} ${l.name} ${l.country}`).includes(q)).map(l => l.id));
@@ -699,7 +698,7 @@ function renderMobileLeagueChips() {
   const leagues = state.config.leagues.filter(l => topLeagueIds.includes(l.id));
 
   let html = `
-    <button class="vne-mobile-chip ${state.selectedLeague === null ? 'active' : ''}" onclick="selectLeague(null)">
+    <button class="vne-mobile-chip ${state.selectedLeague === null ? 'active' : ''}" data-action="selectLeague" data-arg="null">
       <span>Tất cả giải</span>
     </button>
   `;
@@ -707,8 +706,8 @@ function renderMobileLeagueChips() {
   html += leagues.map(l => {
     const isActive = state.selectedLeague === l.id;
     return `
-      <button class="vne-mobile-chip ${isActive ? 'active' : ''}" onclick="selectLeague(${l.id})">
-        <img src="${l.logo}" alt="${l.vnName}" onerror="this.src='https://is.vnecdn.net/objects/leagues/39.png?v=1'">
+      <button class="vne-mobile-chip ${isActive ? 'active' : ''}" data-action="selectLeague" data-arg="${l.id}">
+        <img src="${l.logo}" alt="${l.vnName}" data-fallback="https://is.vnecdn.net/objects/leagues/39.png?v=1">
         <span>${l.vnName}</span>
       </button>
     `;
@@ -1139,7 +1138,7 @@ function renderRangePresets() {
   if (state.currentMode === 'live') { el.innerHTML = ''; el.hidden = true; return; }
   el.hidden = false;
   el.innerHTML = presetDefs().map(def => `
-    <button type="button" class="vne-date-item-btn vne-range-chip ${isPresetActive(def) ? 'active' : ''}${def.type === 'day' && todayInSpan() ? ' in-week' : ''}" onclick="applyRangePreset('${def.key}')" aria-pressed="${isPresetActive(def)}">
+    <button type="button" class="vne-date-item-btn vne-range-chip ${isPresetActive(def) ? 'active' : ''}${def.type === 'day' && todayInSpan() ? ' in-week' : ''}" data-action="applyRangePreset" data-arg="${def.key}" aria-pressed="${isPresetActive(def)}">
       <span>${def.label}</span>${def.sub ? `<span class="date-day-sub">${def.sub}</span>` : ''}
     </button>
   `).join('');
@@ -1193,10 +1192,10 @@ function leagueNameById(id) {
 function renderRangeNavigator(container) {
   const label = rangeNavLabel();
   container.innerHTML = `
-    <button type="button" class="vne-range-step" onclick="stepRange(-1)" aria-label="Trước"${navOff(-1) ? ' disabled' : ''}>‹</button>
+    <button type="button" class="vne-range-step" data-action="stepRange" data-arg="-1" aria-label="Trước"${navOff(-1) ? ' disabled' : ''}>‹</button>
     <div class="vne-range-label"><strong>${label.main}</strong>${label.sub ? `<span>${label.sub}</span>` : ''}</div>
-    <button type="button" class="vne-range-step" onclick="stepRange(1)" aria-label="Sau"${navOff(1) ? ' disabled' : ''}>›</button>
-    ${state.rangeType === 'round' && state.selectedLeague ? `<button type="button" class="vne-range-league" onclick="selectLeagueTab(null)" aria-label="Bỏ lọc giải ${leagueNameById(state.selectedLeague)}">${leagueNameById(state.selectedLeague)} <span aria-hidden="true">✕</span></button>` : ''}
+    <button type="button" class="vne-range-step" data-action="stepRange" data-arg="1" aria-label="Sau"${navOff(1) ? ' disabled' : ''}>›</button>
+    ${state.rangeType === 'round' && state.selectedLeague ? `<button type="button" class="vne-range-league" data-action="selectLeagueTab" data-arg="null" aria-label="Bỏ lọc giải ${leagueNameById(state.selectedLeague)}">${leagueNameById(state.selectedLeague)} <span aria-hidden="true">✕</span></button>` : ''}
   `;
 }
 
@@ -1313,8 +1312,7 @@ function renderRangeMatches(matches, live) {
       if (!grouped[id]) grouped[id] = { league: match.league_meta || match.league, round: match.round, matches: [] };
       grouped[id].matches.push(match);
     });
-    if (state.viewMode === 'scs') renderSCSComboView(grouped, listEl);
-    else renderTimelineView(grouped, listEl);
+    renderTimelineView(grouped, listEl);
     if (listEl.querySelector('.vne-past-empty')) return; // ngày chưa có trận kết thúc: ẩn cả mục
     section.append(heading, listEl);
     container.append(section);
@@ -1453,10 +1451,10 @@ function renderCalendar() {
   const tab = state.cal.tab || 'day';
   const tabs = [['day', 'Ngày'], ['week', 'Tuần'], ['round', 'Vòng']];
   const seg = `<div class="cal-seg" role="tablist" aria-label="Xem theo">${tabs.map(([k, l]) =>
-    `<button type="button" role="tab" class="cal-seg-btn${tab === k ? ' active' : ''}" aria-selected="${tab === k}" onclick="setCalTab('${k}')">${l}</button>`).join('')}</div>`;
+    `<button type="button" role="tab" class="cal-seg-btn${tab === k ? ' active' : ''}" aria-selected="${tab === k}" data-action="setCalTab" data-arg="${k}">${l}</button>`).join('')}</div>`;
   const isDefault = state.rangeType === 'day' && state.selectedDate === TODAY_DATE;
-  const reset = `<div class="cal-reset-row"><button type="button" class="cal-reset" onclick="resetCalView()"${isDefault ? ' disabled' : ''}>Đặt lại</button></div>`;
-  const head = `<div class="cal-sheet-head"><h3 class="cal-sheet-title">Tuỳ chọn xem</h3><button type="button" class="cal-sheet-close" onclick="closeCalendar()" aria-label="Đóng">×</button></div>`;
+  const reset = `<div class="cal-reset-row"><button type="button" class="cal-reset" data-action="resetCalView"${isDefault ? ' disabled' : ''}>Đặt lại</button></div>`;
+  const head = `<div class="cal-sheet-head"><h3 class="cal-sheet-title">Tuỳ chọn xem</h3><button type="button" class="cal-sheet-close" data-action="closeCalendar" aria-label="Đóng">×</button></div>`;
   pop.innerHTML = head + seg + (tab === 'round' ? calRoundBody() : tab === 'week' && !state.cal.weekGrid ? calWeekListBody() : calGridBody(tab)) + reset;
 }
 
@@ -1488,25 +1486,24 @@ function calGridBody(tab) {
       const inRange = range && state.rangeType !== 'day' && d >= range.from && d <= range.to;
       const cls = ['cal-day', inMonth ? '' : 'out', d === TODAY_DATE ? 'today' : '', has ? 'has-match' : '', hasData && !has ? 'no-match' : '', selected ? 'selected' : '', inRange ? 'in-range' : '', disabled ? 'is-disabled' : ''].filter(Boolean).join(' ');
       const label = `${VN_DAYS[dowOf(d)]}, ${fmtDM(d)}${has ? ', có trận' : hasData ? ', không có trận' : ''}`;
-      const act = isWeek ? `pickCalWeek('${monday}')` : `pickCalDay('${d}')`;
-      cells += `<button type="button" class="${cls}" data-date="${d}" tabindex="${d === (state.selectedDate || TODAY_DATE) ? 0 : -1}" aria-label="${label}"${disabled ? ' disabled' : ''}${selected ? ' aria-pressed="true"' : ''} onclick="${act}"><span>${Number(d.slice(8))}</span></button>`;
+      cells += `<button type="button" class="${cls}" data-date="${d}" tabindex="${d === (state.selectedDate || TODAY_DATE) ? 0 : -1}" aria-label="${label}"${disabled ? ' disabled' : ''}${selected ? ' aria-pressed="true"' : ''} data-action="${isWeek ? 'pickCalWeek' : 'pickCalDay'}" data-arg="${isWeek ? monday : d}"><span>${Number(d.slice(8))}</span></button>`;
     }
     weeks += `<div class="cal-row${isWeek ? ' week-pick' : ''}">${cells}</div>`;
   }
 
   let foot;
   if (isWeek) {
-    foot = `<button type="button" class="cal-link" onclick="setCalWeekGrid(false)">‹ Về danh sách tuần</button>`;
+    foot = `<button type="button" class="cal-link" data-action="setCalWeekGrid" data-arg="false">‹ Về danh sách tuần</button>`;
   } else {
-    foot = `<button type="button" class="cal-link" onclick="pickCalDay('${TODAY_DATE}')">Hôm nay</button>
-      ${nearest ? `<button type="button" class="cal-link" onclick="pickCalDay('${nearest}')">Ngày có trận gần nhất · ${fmtDM(nearest)}</button>` : ''}`;
+    foot = `<button type="button" class="cal-link" data-action="pickCalDay" data-arg="${TODAY_DATE}">Hôm nay</button>
+      ${nearest ? `<button type="button" class="cal-link" data-action="pickCalDay" data-arg="${nearest}">Ngày có trận gần nhất · ${fmtDM(nearest)}</button>` : ''}`;
   }
 
   return `
     <div class="cal-head">
-      <button type="button" class="cal-nav" onclick="stepCalMonth(-1)" aria-label="Tháng trước"${prevOff ? ' disabled' : ''}>‹</button>
+      <button type="button" class="cal-nav" data-action="stepCalMonth" data-arg="-1" aria-label="Tháng trước"${prevOff ? ' disabled' : ''}>‹</button>
       <div class="cal-title" aria-live="polite">Tháng ${m}/${y}</div>
-      <button type="button" class="cal-nav" onclick="stepCalMonth(1)" aria-label="Tháng sau"${nextOff ? ' disabled' : ''}>›</button>
+      <button type="button" class="cal-nav" data-action="stepCalMonth" data-arg="1" aria-label="Tháng sau"${nextOff ? ' disabled' : ''}>›</button>
     </div>
     <div class="cal-dow">${['T2','T3','T4','T5','T6','T7','CN'].map((n, i) => `<span class="${i > 4 ? 'we' : ''}">${n}</span>`).join('')}</div>
     <div class="cal-grid">${weeks}</div>
@@ -1527,12 +1524,12 @@ function calWeekListBody() {
     if (counts) { n = 0; for (let d = w.from; d <= w.to; d = addDaysIso(d, 1)) n += counts[d] || 0; }
     const on = state.rangeType === 'week' && state.rangeOffset === o;
     const meta = n === null ? '…' : n ? `${n} trận` : 'Không có trận';
-    return `<button type="button" class="cal-list-row${on ? ' selected' : ''}${n === 0 ? ' is-empty' : ''}" aria-pressed="${on}" onclick="pickCalWeek('${w.from}')">
+    return `<button type="button" class="cal-list-row${on ? ' selected' : ''}${n === 0 ? ' is-empty' : ''}" aria-pressed="${on}" data-action="pickCalWeek" data-arg="${w.from}">
       <span class="cal-list-main"><strong>${weekOffsetLabel(o)}</strong><span>${fmtDM(w.from)} – ${fmtDM(w.to)}</span></span>
       <span class="cal-list-meta">${meta}</span></button>`;
   }).join('');
   return `<div class="cal-list" role="list">${rows}</div>
-    <div class="cal-foot"><button type="button" class="cal-link" onclick="setCalWeekGrid(true)">Chọn tuần khác trong lịch</button></div>
+    <div class="cal-foot"><button type="button" class="cal-link" data-action="setCalWeekGrid" data-arg="true">Chọn tuần khác trong lịch</button></div>
     ${state.selectedLeague || state.selectedTeam || state.favMode ? '<div class="cal-hint">Số trận theo bộ lọc đang chọn</div>' : ''}`;
 }
 
@@ -1570,21 +1567,21 @@ function calRoundBody() {
     const cur = list.find(r => anchor && r.from <= anchor && anchor <= r.to) || (isPast ? list[list.length - 1] : list[0]);
     body = `<div class="cal-list cal-round-list" role="list">${list.map((r, i) => {
       const on = state.rangeType === 'round' && state.selectedLeague === lid && state.rangeRound === r.key;
-      return `<button type="button" class="cal-list-row${on ? ' selected' : ''}${r === cur ? ' is-current' : ''}" aria-pressed="${on}" onclick="pickCalRound(${i})">
+      return `<button type="button" class="cal-list-row${on ? ' selected' : ''}${r === cur ? ' is-current' : ''}" aria-pressed="${on}" data-action="pickCalRound" data-arg="${i}">
         <span class="cal-list-main"><strong>${roundLabel(r.key)}</strong><span>${r.from === r.to ? fmtDM(r.from) : `${fmtDM(r.from)} – ${fmtDM(r.to)}`}</span></span>
         <span class="cal-badge ${r.status}">${badge[r.status]}</span></button>`;
     }).join('')}</div>
-    <div class="cal-foot"><button type="button" class="cal-link" onclick="scrollCalRoundTo()">${isPast ? 'Về vòng gần nhất' : 'Về vòng sắp tới'}</button></div>`;
+    <div class="cal-foot"><button type="button" class="cal-link" data-action="scrollCalRoundTo">${isPast ? 'Về vòng gần nhất' : 'Về vòng sắp tới'}</button></div>`;
   }
   const open = state.cal.leagueOpen || lid == null; // chưa chọn giải: mở sẵn danh sách (giải nổi bật trước)
   const caret = '<svg class="cal-combo-caret" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.5 5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   // Một vùng duy nhất vừa tìm vừa chọn: ô nhập nằm ngay trong trường "Giải đấu"
   const field = open
     ? `<div class="cal-field"><label for="cal-league-search" id="cal-league-label">Giải đấu</label>
-        <div class="cal-select cal-combo cal-combo-input is-open">${calLeagueLogo(cur)}<input type="search" class="cal-combo-search" id="cal-league-search" placeholder="${cur ? 'Tìm giải đấu khác…' : 'Chọn hoặc tìm giải đấu…'}" aria-label="Tìm hoặc chọn giải đấu" autocomplete="off" oninput="renderCalLeagueList(this.value)">${lid != null ? `<button type="button" class="cal-combo-toggle" onclick="toggleCalLeague()" aria-label="Đóng danh sách giải">${caret}</button>` : ''}</div></div>
+        <div class="cal-select cal-combo cal-combo-input is-open">${calLeagueLogo(cur)}<input type="search" class="cal-combo-search" id="cal-league-search" placeholder="${cur ? 'Tìm giải đấu khác…' : 'Chọn hoặc tìm giải đấu…'}" aria-label="Tìm hoặc chọn giải đấu" autocomplete="off" data-input-action="renderCalLeagueList" data-input-arg="@value">${lid != null ? `<button type="button" class="cal-combo-toggle" data-action="toggleCalLeague" aria-label="Đóng danh sách giải">${caret}</button>` : ''}</div></div>
        <div class="cal-combo-list" id="cal-league-list" role="listbox">${calLeagueListHtml('')}</div>`
     : `<div class="cal-field"><span id="cal-league-label">Giải đấu</span>
-        <button type="button" class="cal-select cal-combo" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="cal-league-label" onclick="toggleCalLeague()">${calLeagueLogo(cur)}<span class="cal-combo-name">${cur ? (cur.vnName || cur.name) : 'Chọn giải'}</span>${caret}</button></div>
+        <button type="button" class="cal-select cal-combo" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="cal-league-label" data-action="toggleCalLeague">${calLeagueLogo(cur)}<span class="cal-combo-name">${cur ? (cur.vnName || cur.name) : 'Chọn giải'}</span>${caret}</button></div>
        <div class="cal-hint cal-note">Chọn vòng sẽ lọc trang theo giải này.</div>
        ${body}`;
   return field;
@@ -1599,7 +1596,7 @@ function calNorm(v) { return String(v || '').normalize('NFD').replace(/[\u0300-\
 function calLeagueListHtml(q) {
   const nq = calNorm(q);
   const all = (state.config?.leagues || []).filter(l => !nq || calNorm(`${l.vnName || ''} ${l.name} ${l.country || ''}`).includes(nq));
-  const row = l => `<button type="button" role="option" class="cal-combo-opt${l.id === state.cal.roundLeague ? ' selected' : ''}" aria-selected="${l.id === state.cal.roundLeague}" onclick="chooseCalLeague(${l.id})">${calLeagueLogo(l)}<span>${l.vnName || l.name}</span></button>`;
+  const row = l => `<button type="button" role="option" class="cal-combo-opt${l.id === state.cal.roundLeague ? ' selected' : ''}" aria-selected="${l.id === state.cal.roundLeague}" data-action="chooseCalLeague" data-arg="${l.id}">${calLeagueLogo(l)}<span>${l.vnName || l.name}</span></button>`;
   const top = all.filter(l => (l.tier || 9) <= 1), rest = all.filter(l => (l.tier || 9) > 1);
   if (!all.length) return '<div class="cal-hint">Không tìm thấy giải đấu.</div>';
   if (nq) return all.map(row).join('');
@@ -1825,7 +1822,7 @@ function generateDateTabsCore() {
     const weekend = dow === 0 || dow === 6;
     const newWeek = index > 0 && mondayOf(tab.dateStr) !== mondayOf(tabs[index - 1].dateStr);
     return `
-      <button class="vne-date-item-btn ${isActive ? 'active' : ''}${tab.title === 'Ngày mai' ? ' is-tomorrow' : ''}${inWeek ? ' in-week' : ''}${weekend ? ' is-weekend' : ''}${newWeek ? ' week-start' : ''}" onclick="selectDate('${tab.dateStr}')">
+      <button class="vne-date-item-btn ${isActive ? 'active' : ''}${tab.title === 'Ngày mai' ? ' is-tomorrow' : ''}${inWeek ? ' in-week' : ''}${weekend ? ' is-weekend' : ''}${newWeek ? ' week-start' : ''}" data-action="selectDate" data-arg="${tab.dateStr}">
         <span>${tab.title}</span>
         <span class="date-day-sub">${tab.sub}</span>
       </button>
@@ -1920,15 +1917,6 @@ window.addEventListener('popstate', (e) => {
   }
 });
 
-// View Mode Switcher (Timeline vs SCS Combo Card)
-function switchViewMode(view) {
-  state.viewMode = view;
-  const btnTimeline = document.getElementById('btn-view-timeline');
-  if (btnTimeline) btnTimeline.classList.toggle('active', view === 'timeline');
-  const btnScs = document.getElementById('btn-view-scs');
-  if (btnScs) btnScs.classList.toggle('active', view === 'scs');
-  renderMatches();
-}
 
 // Load Fixtures and Results from API
 function isLiveMatch(match) {
@@ -2121,14 +2109,14 @@ function renderMatches() {
     const emptyMsg = todayEmpty ? 'Hôm nay không còn trận nào đang diễn ra hoặc sắp diễn ra.' : 'Không tìm thấy trận đấu nào phù hợp với điều kiện lọc.';
     if (state.currentMode === 'future') setTimeout(labelNextMatchDay, 0);
     container.innerHTML = `
-      <div style="background: var(--vds-surface-000); border: 1px solid var(--vne-border);border-radius: var(--vds-radii-lg);padding: var(--vds-spacing-lg) var(--vds-spacing-sm); text-align: center; color: var(--vne-text-muted);">
-        <i data-lucide="info" style="width: 32px; height: 32px;margin-bottom: var(--vds-spacing-2xs); color: var(--vne-text-subtle);"></i>
+      <div class="ltd-empty">
+        <vds-icon name="Info__Regular__32" size="32" class="ltd-empty-icon" aria-hidden="true"></vds-icon>
         <div class="vne-empty-title">Không có dữ liệu trận đấu</div>
         <div class="vne-empty-sub">${emptyMsg}</div>
-        <button type="button" id="btn-next-match-day" class="vne-empty-btn" onclick="goNextMatchDay()">
+        <button type="button" id="btn-next-match-day" class="vne-empty-btn" data-action="goNextMatchDay">
           Xem lịch thi đấu sắp tới
         </button>
-        ${state.currentMode === 'future' ? '<div><button type="button" class="vne-empty-link" onclick="switchMode(\'past\')">Xem kết quả</button></div>' : ''}
+        ${state.currentMode === 'future' ? '<div><button type="button" class="vne-empty-link" data-action="switchMode" data-arg="past">Xem kết quả</button></div>' : ''}
       </div>
     `;
     if (window.lucide) lucide.createIcons();
@@ -2159,8 +2147,7 @@ function renderMatches() {
     const section = document.createElement('section');
     section.className = 'vne-match-section';
     const matchList = document.createElement('div');
-    if (state.viewMode === 'scs') renderSCSComboView(grouped, matchList);
-    else renderTimelineView(grouped, matchList);
+    renderTimelineView(grouped, matchList);
     section.append(matchList);
     container.append(section);
   });
@@ -2211,13 +2198,13 @@ function channelBadgeHtml(name) {
   // Kênh chưa có logo: dùng thử logo VTV, chuyển xám + thu nhỏ (tên kênh vẫn ở alt/title)
   if (!info.slug) return `<span class="vne-ch-logo-wrap is-placeholder" data-slug="placeholder"><img class="vne-ch-logo" src="/img/channels/vtv.png" alt="${esc}" title="${esc}"></span>`;
   // Thử .svg, lỗi thì thử .png, lỗi tiếp thì hiện chữ
-  return `<span class="vne-ch-logo-wrap" data-slug="${info.slug}"><img class="vne-ch-logo" src="/img/channels/${info.slug}.png" alt="${esc}" title="${esc}" onerror="channelLogoFallback(this, '${info.slug}', '${esc}')">${info.suffix ? `<span class="vne-ch-suffix">${info.suffix}</span>` : ''}</span>`;
+  return `<span class="vne-ch-logo-wrap" data-slug="${info.slug}"><img class="vne-ch-logo" src="/img/channels/${info.slug}.png" alt="${esc}" title="${esc}" data-fallback-fn="channelLogoFallback">${info.suffix ? `<span class="vne-ch-suffix">${info.suffix}</span>` : ''}</span>`;
 }
 
-function channelLogoFallback(img, slug, name) {
+function channelLogoFallback(img) {
   const span = document.createElement('span');
   span.className = 'vne-ch-text';
-  span.textContent = name;
+  span.textContent = img.alt;
   img.closest('.vne-ch-logo-wrap')?.replaceWith(span);
 }
 
@@ -2225,31 +2212,6 @@ function channelLogoFallback(img, slug, name) {
 // Danh sách trận dài: hiện 5 trận đầu (và mọi trận đang diễn ra), phần còn lại gập sau nút "Xem thêm N trận".
 const GROUP_ROWS_LIMIT = 5, GROUP_ROWS_SHOWN = 5;
 const expandedGroups = new Set();
-function renderGroupRows(rows, group, groupCount) {
-  if (rows.length <= GROUP_ROWS_LIMIT) return rows.join('');
-  const key = `${group.league.id}|${String(group.matches[0]?.event_date || '').slice(0, 10)}`;
-  const open = expandedGroups.has(key);
-  const shown = [], hidden = [];
-  rows.forEach((r, i) => {
-    const live = matchState(group.matches[i]).kind === 'live';
-    (i < GROUP_ROWS_SHOWN || live ? shown : hidden).push(r);
-  });
-  if (!hidden.length) return rows.join('');
-  return `${shown.join('')}
-    <div class="vne-group-more-rows" ${open ? '' : 'hidden'}>${hidden.join('')}</div>
-    <button type="button" class="vne-group-more-btn" data-key="${key}" data-count="${hidden.length}" aria-expanded="${open}" onclick="toggleGroupRows(this)">
-      <span>${open ? 'Thu gọn' : `Xem thêm ${hidden.length} trận`}</span>
-      <vds-icon name="Chevron__${open ? 'Up' : 'Down'}__Regular__16" size="16"></vds-icon>
-    </button>`;
-}
-function toggleGroupRows(btn) {
-  const key = btn.dataset.key, rows = btn.previousElementSibling;
-  const open = rows.hasAttribute('hidden');
-  if (open) { rows.removeAttribute('hidden'); expandedGroups.add(key); } else { rows.setAttribute('hidden', ''); expandedGroups.delete(key); }
-  btn.setAttribute('aria-expanded', open);
-  btn.innerHTML = `<span>${open ? 'Thu gọn' : `Xem thêm ${btn.dataset.count} trận`}</span><vds-icon name="Chevron__${open ? 'Up' : 'Down'}__Regular__16" size="16"></vds-icon>`;
-}
-
 function renderTimelineView(grouped, container = document.getElementById('matches-main-container')) {
   const viewDate = state.rangeType === 'day' && state.currentMode !== 'live' ? (state.selectedDate || TODAY_DATE) : null;
   const dateTagOf = m => { const d = (m.event_date || '').split('T')[0]; return viewDate && d && d !== viewDate ? fmtDM(d) : ''; };
@@ -2262,12 +2224,12 @@ function renderTimelineView(grouped, container = document.getElementById('matche
     });
     grouped = only;
     if (!Object.keys(grouped).length) {
-      container.innerHTML = '<div class="vne-past-empty" style="text-align:center;padding: var(--vds-spacing-xl);color: var(--vne-text-muted,var(--vds-text-subdued))">Chưa có trận nào kết thúc trong ngày này.</div>';
+      container.innerHTML = '<p class="vne-past-empty ltd-empty-note">Chưa có trận nào kết thúc trong ngày này.</p>';
       return;
     }
   }
 
-  const html = Object.values(grouped).map(group => {
+  const groups = Object.values(grouped).map(group => {
     const league = group.league;
     const roundText = group.round ? roundLabel(group.round) : '';
 
@@ -2355,190 +2317,113 @@ function renderTimelineView(grouped, container = document.getElementById('matche
         else if (aw) { homeCls = ' is-lose'; awayCls = ' is-win'; }
       }
 
-      const actionHtml = isFinished ? `
-        <button class="vne-btn-highlight vne-match-detail-arrow" aria-label="Xem chi tiết trận đấu" onclick="goToMatchDetail(${m.fixture_id}, '${escapeHtml(m.home_team.team_name)}', '${escapeHtml(m.away_team.team_name)}', event)">
-          <i data-lucide="chevron-right"></i>
-        </button>
-      ` : `
-        <button class="vne-btn-highlight vne-match-detail-arrow" aria-label="Xem chi tiết trận đấu" onclick="goToMatchDetail(${m.fixture_id}, '${escapeHtml(m.home_team.team_name)}', '${escapeHtml(m.away_team.team_name)}', event)">
-          <i data-lucide="chevron-right"></i>
-        </button>
-      `;
-
-      return `
-        <div class="vne-match-row" style="cursor: pointer;" data-status="${isLive ? 'live' : isFinished ? 'finished' : isOff ? 'off' : 'upcoming'}"${timeStatusHtml.trim() ? '' : ' data-nostatus="1"'} onclick="goToMatchDetail(${m.fixture_id}, '${escapeHtml(m.home_team.team_name)}', '${escapeHtml(m.away_team.team_name)}')">
-          <div class="vne-match-time-status">
-            ${timeStatusHtml}
-          </div>
-          <div class="vne-match-teams-score">
-            <div class="vne-team-side home${homeCls}">
-              <span class="vne-team-name" title="${m.home_team.team_name}">${m.home_team.team_name}</span>
-              <img src="${m.home_team.logo}" class="vne-team-logo" alt="${m.home_team.team_name}" onerror="this.src='https://is.vnecdn.net/objects/teams/42.png?v=1'">
-            </div>
-            ${scoreHtml}
-            <div class="vne-team-side away${awayCls}">
-              <img src="${m.away_team.logo}" class="vne-team-logo" alt="${m.away_team.team_name}" onerror="this.src='https://is.vnecdn.net/objects/teams/42.png?v=1'">
-              <span class="vne-team-name" title="${m.away_team.team_name}">${m.away_team.team_name}</span>
-            </div>
-          </div>
-          <div class="vne-match-action-col">
-            ${actionHtml}
-          </div>
-        </div>
-      `;
+      return matchRowEl(m, {
+        status: isLive ? 'live' : isFinished ? 'finished' : isOff ? 'off' : 'upcoming',
+        noStatus: !timeStatusHtml.trim(),
+        statusHtml: timeStatusHtml,
+        scoreHtml,
+        homeCls,
+        awayCls
+      });
     });
 
     const leagueObj = state.config?.leagues?.find(x => x.id === league.id);
     const leagueSlug = league.slug || leagueObj?.slug || 'ngoai-hang-anh';
+    return leagueGroupEl({ league, leagueSlug, roundText, rows: matchRows, group });
+  });
 
-    return `
-      <div class="vne-league-group">
-        <div class="vne-league-group-header">
-          <div class="vne-league-info-left" style="cursor: pointer;" onclick="window.location.href='/giai-dau/${leagueSlug}'">
-            <img src="${league.logo}" class="vne-league-logo" alt="${league.name}" onerror="this.src='https://is.vnecdn.net/objects/leagues/39.png?v=1'">
-            <span class="vne-league-name">${league.vnName || league.name}</span>
-            ${roundText ? `<span class="vne-round-tag">${roundText}</span>` : ''}
-          </div>
-          <a class="vne-view-detail-link" href="/giai-dau/${leagueSlug}">
-            <span>Xem chi tiết</span>
-            <i data-lucide="chevron-right" style="width: 14px; height: 14px;"></i>
-          </a>
-        </div>
-        <div>
-          ${renderGroupRows(matchRows, group, Object.keys(grouped).length)}
-        </div>
-      </div>
-    `;
-  }).join('');
-
-  container.innerHTML = html;
+  container.replaceChildren(...groups);
 }
 
-// Mode 2: SCS Combo View (scs.jpeg) - Lịch đấu, Kết quả, Bảng điểm
-function renderSCSComboView(grouped, container = document.getElementById('matches-main-container')) {
+/* ---------- Dựng HTML từ <template> trong index.html (DEV đọc template là thấy cấu trúc) ---------- */
+const tpl = id => document.getElementById(id).content.firstElementChild.cloneNode(true);
 
-  const html = Object.values(grouped).map(group => {
-    const league = group.league;
-    const matches = group.matches;
-
-    // Split matches into upcoming vs finished
-    const upcoming = matches.filter(m => !['FT', 'AET', 'PEN', 'Match Finished'].includes(m.status_short)).slice(0, 5);
-    const finished = matches.filter(m => ['FT', 'AET', 'PEN', 'Match Finished'].includes(m.status_short)).slice(0, 5);
-    const standings = state.standingsMap[league.id] || [];
-    const roundText = group.round ? roundLabel(group.round) : 'Vòng đấu';
-
-    const leagueObj = state.config?.leagues?.find(x => x.id === league.id);
-    const leagueSlug = league.slug || leagueObj?.slug || 'ngoai-hang-anh';
-
-    return `
-      <div class="vne-league-group">
-        <div class="vne-league-group-header" style="background-color: var(--vds-surface-000);border-bottom: 2px solid var(--vds-component-divider-fill-regular); border-left: 5px solid var(--vne-dark-header);">
-          <div class="vne-league-info-left" style="cursor: pointer;" onclick="window.location.href='/giai-dau/${leagueSlug}'">
-            <img src="${league.logo}" class="vne-league-logo" alt="${league.name}" onerror="this.src='https://is.vnecdn.net/objects/leagues/39.png?v=1'">
-            <span class="vne-league-name" style="font-size: var(--vds-typography-font-size-300); font-weight: 700;">${league.vnName || league.name}</span>
-          </div>
-          <a class="vne-view-detail-link" style="color: var(--vne-dark-header); font-weight: 700;" href="/giai-dau/${leagueSlug}">
-            <span>Chi tiết giải đấu &gt;</span>
-          </a>
-        </div>
-
-        <div class="vne-scs-combo-container">
-          <!-- Box 1: Lịch đấu (scs.jpeg) -->
-          <div class="vne-scs-box">
-            <div class="vne-scs-box-header">
-              <span>Lịch đấu</span>
-              <span class="vne-scs-date-pill">
-                <span>&lt;</span>
-                <span>${formatTemplateDateOnly(state.selectedDate || TODAY_DATE)}</span>
-                <span>&gt;</span>
-              </span>
-            </div>
-            <div class="vne-scs-box-body">
-              <div style="font-size: var(--vds-typography-font-size-050); font-weight: 700;color: var(--vds-text-subdued); text-align: center;padding: var(--vds-spacing-4xs) 0;border-bottom: 1px solid var(--vds-component-divider-fill-subdued);">${roundText}</div>
-              ${upcoming.length === 0 ? '<div style="color: var(--vds-text-subdued-lighter);font-size: var(--vds-typography-font-size-100); text-align: center;padding: var(--vds-spacing-md) 0;">Không có trận sắp tới</div>' : 
-                upcoming.map(m => `
-                  <div class="vne-scs-match-item" style="cursor: pointer;" onclick="goToMatchDetail(${m.fixture_id}, '${escapeHtml(m.home_team.team_name)}', '${escapeHtml(m.away_team.team_name)}')" title="${formatTemplateDateTime(m.event_date)}">
-                    <span style="font-weight: 600;font-size: var(--vds-typography-font-size-100); flex: 1; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${m.home_team.team_name}</span>
-                    <span style="padding: 1px var(--vds-spacing-3xs);background: var(--vds-surface-100);border-radius: var(--vds-radii-md); font-weight: 800;font-size: var(--vds-typography-font-size-100);margin: 0 var(--vds-spacing-3xs);color: var(--vds-text-regular);">${formatMatchItemTime(m.event_date)}</span>
-                    <span style="font-weight: 600;font-size: var(--vds-typography-font-size-100); flex: 1; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${m.away_team.team_name}</span>
-                  </div>
-                `).join('')
-              }
-              <button class="vne-scs-pill-btn" onclick="filterLeague(${league.id}); switchMode('future');">Xem tất cả &gt;</button>
-            </div>
-          </div>
-
-          <!-- Box 2: Kết quả (scs.jpeg) -->
-          <div class="vne-scs-box">
-            <div class="vne-scs-box-header">
-              <span>Kết quả</span>
-              <span class="vne-scs-date-pill">
-                <span>&lt;</span>
-                <span>${formatTemplateDateOnly(state.selectedDate || TODAY_DATE)}</span>
-                <span>&gt;</span>
-              </span>
-            </div>
-            <div class="vne-scs-box-body">
-              <div style="font-size: var(--vds-typography-font-size-050); font-weight: 700;color: var(--vds-text-subdued); text-align: center;padding: var(--vds-spacing-4xs) 0;border-bottom: 1px solid var(--vds-component-divider-fill-subdued);">${roundText}</div>
-              ${finished.length === 0 ? '<div style="color: var(--vds-text-subdued-lighter);font-size: var(--vds-typography-font-size-100); text-align: center;padding: var(--vds-spacing-md) 0;">Chưa có kết quả mới</div>' : 
-                finished.map(m => `
-                  <div class="vne-scs-match-item" style="cursor: pointer;" onclick="goToMatchDetail(${m.fixture_id}, '${escapeHtml(m.home_team.team_name)}', '${escapeHtml(m.away_team.team_name)}')" title="${formatTemplateDateTime(m.event_date)}">
-                    <span style="font-weight: 600;font-size: var(--vds-typography-font-size-100); flex: 1; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${m.home_team.team_name}</span>
-                    <span style="padding: 1px var(--vds-spacing-3xs);background: var(--vds-surface-200);border-radius: var(--vds-radii-md); font-weight: 800;font-size: var(--vds-typography-font-size-100);margin: 0 var(--vds-spacing-3xs);color: var(--vds-text-regular);">${m.goals_home_team}-${m.goals_away_team}</span>
-                    <span style="font-weight: 600;font-size: var(--vds-typography-font-size-100); flex: 1; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${m.away_team.team_name}</span>
-                  </div>
-                `).join('')
-              }
-              <button class="vne-scs-pill-btn" onclick="filterLeague(${league.id}); switchMode('past');">Xem tất cả &gt;</button>
-            </div>
-          </div>
-
-          <!-- Box 3: Bảng điểm (scs.jpeg) -->
-          <div class="vne-scs-box">
-            <div class="vne-scs-box-header">
-              <span>Bảng điểm</span>
-              <span class="vne-scs-date-pill">Top 5</span>
-            </div>
-            <div class="vne-scs-box-body" style="padding: var(--vds-spacing-3xs);">
-              ${standings.length === 0 ? '<div style="color: var(--vds-text-subdued-lighter);font-size: var(--vds-typography-font-size-100); text-align: center;padding: var(--vds-spacing-md) 0;">Đang cập nhật bảng xếp hạng</div>' : `
-                <table class="vne-table-mini">
-                  <thead>
-                    <tr>
-                      <th style="width: 14px;">#</th>
-                      <th>CLB</th>
-                      <th style="width: 20px;">Tr</th>
-                      <th style="width: 24px;">HS</th>
-                      <th style="width: 24px;">Đ</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    ${standings.slice(0, 5).map(s => `
-                      <tr>
-                        <td class="vne-rank-num ${s.rank <= 3 ? 'top-rank' : ''}">${s.rank}</td>
-                        <td>
-                          <div class="vne-standings-clb-col">
-                            <img src="${s.logo}" class="vne-standings-logo" onerror="this.src='https://is.vnecdn.net/objects/teams/42.png?v=1'">
-                            <a href="/doi-bong/${toTeamSlug(s.team_name, s.team_id)}" class="vne-standings-name" style="color:inherit; text-decoration:none;" title="Xem chi tiết ${s.team_name}">${s.team_name}</a>
-                          </div>
-                        </td>
-                        <td>${s.all?.matchs_played ?? s.all?.played ?? '-'}</td>
-                        <td>${s.goals_diff >= 0 ? '+' + s.goals_diff : s.goals_diff}</td>
-                        <td class="vne-standings-pts">${s.points}</td>
-                      </tr>
-                    `).join('')}
-                  </tbody>
-                </table>
-              `}
-              <a class="vne-scs-pill-btn" href="/giai-dau/${leagueSlug}/bang-xep-hang" style="text-decoration:none; display:inline-block; text-align:center;">Chi tiết &gt;</a>
-            </div>
-          </div>
-        </div>
-      </div>
-    `;
-  }).join('');
-
-  container.innerHTML = html;
+// Đường dẫn trang chi tiết trận, cùng quy tắc với goToMatchDetail()
+function matchDetailHref(m) {
+  const hSlug = toSeoSlug(m.home_team.team_name) || 'home';
+  const aSlug = toSeoSlug(m.away_team.team_name) || 'away';
+  return `/tran-dau/${hSlug}-vs-${aSlug}-${m.fixture_id || 1001}`;
 }
+
+// Hàng trận: <template id="tpl-match-row"> → <li class="ltd-match-item"><a class="vne-match-row ltd-match">…
+function matchRowEl(m, { status, noStatus, statusHtml, scoreHtml, homeCls, awayCls }) {
+  const li = tpl('tpl-match-row');
+  const row = li.querySelector('.ltd-match');
+  row.setAttribute('href', matchDetailHref(m));
+  row.dataset.status = status;
+  if (noStatus) row.dataset.nostatus = '1';
+  li.querySelector('[data-slot="status"]').innerHTML = statusHtml;
+  const fillTeam = (side, team, cls) => {
+    const el = li.querySelector(`[data-slot="${side}"]`);
+    if (cls) el.classList.add(cls.trim());
+    const name = el.querySelector('.vne-team-name');
+    name.textContent = team.team_name;
+    name.title = team.team_name;
+    const logo = el.querySelector('.vne-team-logo');
+    logo.src = team.logo;
+    logo.alt = team.team_name;
+  };
+  fillTeam('home', m.home_team, homeCls);
+  fillTeam('away', m.away_team, awayCls);
+  li.querySelector('[data-slot="score"]').outerHTML = scoreHtml;
+  return li;
+}
+
+// Nhóm giải: <template id="tpl-league-group"> → <section class="vne-league-group ltd-league-group">
+function leagueGroupEl({ league, leagueSlug, roundText, rows, group }) {
+  const el = tpl('tpl-league-group');
+  const headingId = `lg-${league.id}-${String(group.matches[0]?.event_date || '').slice(0, 10)}`;
+  el.setAttribute('aria-labelledby', headingId);
+  el.querySelectorAll('[data-field="league-href"]').forEach(a => a.setAttribute('href', `/giai-dau/${leagueSlug}`));
+  const logo = el.querySelector('.vne-league-logo');
+  logo.src = league.logo;
+  logo.alt = league.name;
+  const name = el.querySelector('.vne-league-name');
+  name.id = headingId;
+  name.textContent = league.vnName || league.name;
+  const round = el.querySelector('.vne-round-tag');
+  if (roundText) { round.textContent = roundText; round.hidden = false; } else round.remove();
+  const list = el.querySelector('.ltd-match-list');
+  const more = groupRowsSplit(rows, group);
+  list.append(...rows);
+  if (more) list.after(more);
+  return el;
+}
+
+// Danh sách dài: hiện GROUP_ROWS_SHOWN trận đầu (và mọi trận đang diễn ra), phần còn lại ẩn sau nút "Xem thêm N trận".
+// Trả về nút (hoặc null); các <li> bị gập được gắn hidden + data-more và dồn xuống cuối danh sách.
+function groupRowsSplit(rows, group) {
+  if (rows.length <= GROUP_ROWS_LIMIT) return null;
+  const key = `${group.league.id}|${String(group.matches[0]?.event_date || '').slice(0, 10)}`;
+  const open = expandedGroups.has(key);
+  const shown = [], hidden = [];
+  rows.forEach((r, i) => {
+    const live = matchState(group.matches[i]).kind === 'live';
+    (i < GROUP_ROWS_SHOWN || live ? shown : hidden).push(r);
+  });
+  if (!hidden.length) return null;
+  hidden.forEach(li => { li.dataset.more = ''; li.hidden = !open; });
+  rows.splice(0, rows.length, ...shown, ...hidden);
+  const btn = tpl('tpl-group-more');
+  btn.dataset.key = key;
+  btn.dataset.count = hidden.length;
+  setGroupMoreLabel(btn, open);
+  return btn;
+}
+function setGroupMoreLabel(btn, open) {
+  btn.setAttribute('aria-expanded', open);
+  btn.querySelector('span').textContent = open ? 'Thu gọn' : `Xem thêm ${btn.dataset.count} trận`;
+  btn.querySelector('vds-icon').setAttribute('name', `Chevron__${open ? 'Up' : 'Down'}__Regular__16`);
+}
+function toggleGroupRows(btn) {
+  const key = btn.dataset.key;
+  const items = btn.previousElementSibling.querySelectorAll('li[data-more]');
+  const open = [...items].some(li => li.hidden);
+  items.forEach(li => { li.hidden = !open; });
+  if (open) expandedGroups.add(key); else expandedGroups.delete(key);
+  setGroupMoreLabel(btn, open);
+}
+
 
 async function loadStandings() {
   try {
@@ -2573,7 +2458,7 @@ async function loadNews(page = 1) {
     container.innerHTML = items.map(news => `
       <a href="${getArticleUrl(news.link)}" class="vne-news-card">
         <div class="vne-news-thumb-col">
-          <img src="${news.thumbnail}" class="vne-news-thumb" alt="${escapeHtml(news.title)}" loading="lazy" onerror="this.src='https://s1.vnecdn.net/vnexpress/restruct/i/v9525/v2_2019/pc/graphics/placeholder.png'">
+          <img src="${news.thumbnail}" class="vne-news-thumb" alt="${escapeHtml(news.title)}" loading="lazy" data-fallback="https://s1.vnecdn.net/vnexpress/restruct/i/v9525/v2_2019/pc/graphics/placeholder.png">
         </div>
         <div class="vne-news-text-col">
           <div>
@@ -2602,19 +2487,19 @@ function renderNewsPagination(currentPage, totalPages) {
   let buttons = '';
 
   if (currentPage > 1) {
-    buttons += `<button class="vne-page-btn" onclick="loadNews(${currentPage - 1})">&lt; Trước</button>`;
+    buttons += `<button class="vne-page-btn" data-action="loadNews" data-arg="${currentPage - 1}">&lt; Trước</button>`;
   }
 
   for (let p = 1; p <= totalPages; p++) {
     buttons += `
-      <button class="vne-page-btn ${p === currentPage ? 'active' : ''}" onclick="loadNews(${p})">
+      <button class="vne-page-btn ${p === currentPage ? 'active' : ''}" data-action="loadNews" data-arg="${p}">
         ${p}
       </button>
     `;
   }
 
   if (currentPage < totalPages) {
-    buttons += `<button class="vne-page-btn" onclick="loadNews(${currentPage + 1})">Sau &gt;</button>`;
+    buttons += `<button class="vne-page-btn" data-action="loadNews" data-arg="${currentPage + 1}">Sau &gt;</button>`;
   }
 
   container.innerHTML = buttons;

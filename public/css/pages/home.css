@@ -1,0 +1,57 @@
+/* =========================================================================
+   home.css — CSS riêng trang chủ Lịch thi đấu / Kết quả (cấu trúc HTML mới, xem docs/chuan-cau-truc-html.md)
+   Nạp SAU style.css + vds-adaptations.css. Chỉ token var(--vds-*) / alias --vne-*.
+   Mục lục: 1. Khung trang  2. Header  3. Danh sách trận (template)  4. Trạng thái rỗng / đang tải
+            5. Cột phải  6. Tin tức  7. Hộp thoại
+   ========================================================================= */
+
+/* 1. Khung trang ---------------------------------------------------------- */
+.skip-link { position: absolute; left: var(--vds-spacing-sm); top: calc(-1 * var(--vds-spacing-lg) * 2); z-index: 1000; padding: var(--vds-spacing-2xs) var(--vds-spacing-sm); background: var(--vds-surface-000); color: var(--vds-text-link-regular); border-radius: var(--vds-radii-md); }
+.skip-link:focus { top: var(--vds-spacing-2xs); }
+
+/* 2. Header --------------------------------------------------------------- */
+.vne-breadcrumbs a.site-breadcrumb-current { color: var(--vds-text-regular); font-weight: 700; }
+
+/* 3. Danh sách trận ------------------------------------------------------- */
+/* Tiêu đề nhóm giải là h2 nằm trong link: bỏ lề mặc định của h2 */
+.ltd-league-group .vne-league-name { margin: 0; }
+.ltd-league-group a.vne-league-info-left { color: inherit; text-decoration: none; cursor: pointer; }
+
+/* Danh sách có thứ tự: bỏ đánh số/lề mặc định */
+.ltd-match-list { list-style: none; margin: 0; padding: 0; }
+.ltd-match-item[hidden] { display: none; }
+
+/* Cả hàng trận là link: giữ màu chữ, không gạch chân */
+a.ltd-match, a.ltd-match:hover, a.ltd-match:visited { color: inherit; text-decoration: none; }
+/* Mỗi hàng nằm trong <li> riêng → :last-child của .vne-match-row luôn đúng; kẻ ngăn cách theo <li> */
+.ltd-match-list > .ltd-match-item > .vne-match-row { border-bottom: 1px solid var(--vne-border-light); }
+.ltd-match-list > .ltd-match-item:last-child > .vne-match-row { border-bottom: none; }
+
+/* 4. Trạng thái rỗng / đang tải ------------------------------------------- */
+.ltd-loading { text-align: center; padding: var(--vds-spacing-xl); color: var(--vne-text-muted); }
+.ltd-loading .live-dot-pulse { margin-bottom: var(--vds-spacing-2xs); }
+.ltd-loading p { margin: 0; }
+.ltd-empty { background: var(--vds-surface-000); border: 1px solid var(--vne-border); border-radius: var(--vds-radii-lg); padding: var(--vds-spacing-lg) var(--vds-spacing-sm); text-align: center; color: var(--vne-text-muted); }
+.ltd-empty-icon { margin-bottom: var(--vds-spacing-2xs); color: var(--vne-text-subtle); }
+.ltd-empty-note { margin: 0; text-align: center; padding: var(--vds-spacing-xl); color: var(--vne-text-muted, var(--vds-text-subdued)); }
+
+/* 5. Cột phải: bộ lọc ----------------------------------------------------- */
+.vne-sidebar-left h2.vne-sidebar-title { margin: 0; }
+.vne-sidebar-left h2.ltd-filter-teams-title { margin-top: var(--vds-spacing-xs); }
+.ltd-reset-filters { margin-top: var(--vds-spacing-xs); padding-top: var(--vds-spacing-2xs); border-top: 1px dashed var(--vne-border); }
+.ltd-reset-filters-btn { width: 100%; background: var(--vds-surface-100); border: 1px solid var(--vds-border-subdued); padding: var(--vds-spacing-3xs); border-radius: var(--vds-radii-lg); font-size: var(--vds-typography-font-size-100); font-weight: 600; cursor: pointer; color: var(--vds-text-info-regular); }
+
+/* 6. Tin tức -------------------------------------------------------------- */
+.ltd-news h2.vne-news-title { margin: 0; }
+
+/* 7. Hộp thoại ------------------------------------------------------------ */
+.vne-modal-header h2.vne-modal-title { margin: 0; }
+.ltd-highlight { max-width: 680px; }
+.ltd-highlight-body { padding: 0; }
+.ltd-highlight-player { position: relative; padding-bottom: 56.25%; height: 0; background-color: var(--vds-surface-dark-000); display: flex; align-items: center; justify-content: center; }
+.ltd-highlight-overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--vds-text-on-color-regular); }
+.ltd-highlight-play { width: 60px; height: 60px; background: var(--vds-icon-background-contrast); border-radius: var(--vds-radii-circle); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.ltd-highlight-play vds-icon { margin-left: var(--vds-spacing-3xs); }
+.ltd-highlight-banner { margin: var(--vds-spacing-sm) 0 0; font-weight: 700; font-size: var(--vds-typography-font-size-500); }
+.ltd-highlight-note { margin: var(--vds-spacing-3xs) 0 0; font-size: var(--vds-typography-font-size-100); color: var(--vds-text-subdued-lighter); }
+.ltd-highlight-meta { padding: var(--vds-spacing-xs) var(--vds-spacing-sm); }
