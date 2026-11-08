@@ -22,7 +22,8 @@ MODEL="${SOL_MODEL:-gpt-6.1-sol}"
 
 if [ ! -d "$WT" ]; then
   # Worktree mới xuất phát từ commit HEAD: mọi thay đổi chưa commit (kể cả AGENTS.md) sẽ không có trong đó.
-  if [ -z "${SOL_ALLOW_DIRTY:-}" ] && [ -n "$(git -C "$ROOT" status --porcelain)" ]; then
+  # briefs/ được bỏ qua vì brief được truyền thẳng vào prompt, không cần có trong worktree.
+  if [ -z "${SOL_ALLOW_DIRTY:-}" ] && [ -n "$(git -C "$ROOT" status --porcelain -- . ':(exclude)briefs')" ]; then
     echo "DIRTY_TREE: còn thay đổi chưa commit. Worktree xuất phát từ commit HEAD nên sẽ thiếu chúng. Hãy commit hoặc stash rồi chạy lại (hoặc SOL_ALLOW_DIRTY=1 nếu chắc chắn)." >&2
     exit 3
   fi
