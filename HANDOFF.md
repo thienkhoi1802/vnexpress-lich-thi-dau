@@ -8,11 +8,11 @@
 ## Trạng thái hiện tại (ghi đè mỗi lần kết thúc lô việc)
 
 - **Cách làm việc:** chỉ Codex hoặc Antigravity, không dùng CLI giao việc (đã xoá `scripts/sol-run`, `briefs/`). Quy trình handoff nằm ở `AGENTS.md` mục "Handoff giữa các AI"; hook `.githooks/pre-commit` bắt buộc commit phải kèm `HANDOFF.md` (cài bằng `git config core.hooksPath .githooks`).
-- **Git đã xác minh 09/11/2026:** nhánh `fix/sol-run-bo-qua-briefs`; HEAD đầu phiên `2e987b7`, cây tracked sạch. Lô hiện tại đồng bộ UI thông báo Hôm nay desktop/mobile ở `public/index.html`, `public/js/app.js`, `public/css/pages/home.css`, README/HANDOFF; commit tiếng Việt kèm HANDOFF, xem commit mới nhất bằng `git log -1`. File nội bộ `public/mobile-preview.html` có sửa local từ phiên trước và đã ignore, tuyệt đối không force-add.
+- **Git đã xác minh 09/11/2026:** nhánh `fix/sol-run-bo-qua-briefs`; HEAD đầu phiên `169e25a`, cây tracked sạch. Lô hiện tại thêm khung đồng nhất cho mọi ngày không có trận ở `public/index.html`, `public/js/app.js`, README/HANDOFF; commit tiếng Việt kèm HANDOFF, xem commit mới nhất bằng `git log -1`. File nội bộ `public/mobile-preview.html` có sửa local từ phiên trước và đã ignore, tuyệt đối không force-add.
 - **Production:** nhật ký trước ghi đã deploy 09/11/2026. Source chuẩn hoá nay đã có trong Git tại `2cf3164`; phiên này không push/deploy và chưa xác minh lại production/remote GitHub.
 - **Đã xong Lịch thi đấu cuộn liên tục:** hiển thị toàn bộ trận theo 15 nhóm ngày GMT+7 (-7…+7), ngày cũ trước/ngày mới sau. Thanh ngày ghim dưới header, active theo nhóm đang đi qua mép dưới timeline; bấm ngày cuộn tới nhóm, không thay/tải lại danh sách. Mỗi ngày có tiêu đề, số trận; ngày trống báo gọn. Không gập trận sau 5 dòng; nhóm "Đã kết thúc" hôm nay luôn hiện. Ban đầu cuộn tới hôm nay/ngày có trận tiếp theo theo rule đã chốt; giữ vị trí trận khi làm mới. API/ranking khối đáng chú ý vẫn từ lô `61913be`; chi tiết mục 4.
-- **UI Hôm nay desktop/mobile mới:** dùng chung template `tpl-schedule-today-notice`, bỏ thông báo chữ desktop trùng lặp. Khi tự active ngày kế tiếp vẫn có "Hôm nay, ngày/tháng/năm", khung viền/icon Info VDS bên dưới, rồi tiêu đề và trận ngày kế tiếp. Copy: "Các trận hôm nay đã kết thúc. Lịch tiếp theo vào 10/11." hoặc "Hôm nay không có trận. Lịch tiếp theo vào …"; giữ nút xem kết quả. Chọn hôm nay trống cũng có khung. Nếu không có lịch sắp tới, heading thật của hôm nay đứng trước khung. CSS `home.css?v=6`, JS `app.js?v=86`. Mobile F5 và preview nội bộ giữ logic từ `2e987b7`.
-- **Kiểm tra:** cú pháp JS/diff đạt; desktop 1440/1969px, mobile 375/440px, 20 lượt F5 mobile từ ngày 14/11 trên 5 trạng thái đạt. Kiểm lại 7 nhóm hồi quy cuộn với 186 trận đạt: đủ 15 ranh giới ngày, lọc, làm mới, ngày trống/lỗi, Tuần/Vòng, nửa đêm GMT+7 và Kết quả. Dữ liệu thật `/lich-thi-dau`: 317/317 trận, heading/khung/ngày tiếp theo đúng thứ tự; viền `1px`, icon `Info__Regular__16`, Arial/Merriweather Sans đúng vai trò, không shadow/tràn ngang; 1 main/1 h1 và 0 lỗi JS ở kịch bản điều khiển.
+- **UI thông báo desktop/mobile mới:** mọi ngày không có trận đều dùng chung template `tpl-schedule-today-notice`: tiêu đề ngày ở trên, khung viền xám + icon Info VDS, câu thông báo và nút xem ngày tiếp theo có trận bên trong. Khi tự active ngày kế tiếp vẫn có "Hôm nay, ngày/tháng/năm" và khung như lô `169e25a`; giữ nút xem kết quả. Hết lịch sắp tới thì heading hôm nay thật đứng trước khung. Tái dùng CSS `home.css?v=6`, JS `app.js?v=87`; không sửa CSS hay logic chọn ngày/F5/preview.
+- **Kiểm tra lô này:** cú pháp JS/diff đạt; dữ liệu thật desktop 1969/mobile 375 tại ngày 12/11: viền xám `1px`, padding `12px` qua token, icon `Info__Regular__16`, Arial, không shadow/tràn ngang; đủ 317/317 trận, nút Xem lịch tới 13/11 đúng. Bộ hồi quy 186 trận/7 nhóm đạt khi chạy lại, gồm 15 ranh giới ngày desktop 1440/mobile 375, lọc/làm mới/lỗi/Tuần/Vòng/nửa đêm/Kết quả; lần chạy đầu lỗi assertion reset bộ lọc không lặp lại ở lần sau, xem nhật ký. Kiểm F5 375/440 của lô trước vẫn là bằng chứng gần nhất, phiên này không chạy lại.
 - **Việc còn lại:** lỗi cũ ở mục 6 chưa được yêu cầu sửa; chưa kiểm production hoặc thiết bị vật lý/Safari, chưa push/deploy. Desktop giữ `scrollRestoration=auto`; kiểm mở rộng F5 desktop từ vị trí cuộn sâu chưa đạt đích đầu ngày, không thuộc yêu cầu UI hiện tại (mục 6). Khối đáng chú ý/worktree bài viết giữ nguyên. Preview chỉ tồn tại local, không nằm trong commit hay deploy.
 
 ## 0. Cách đọc & cách làm việc (dành cho AI)
@@ -131,6 +131,7 @@ Trên Vercel không chạy `setInterval`/`preload` (`process.env.VERCEL`).
 11. Đã đổi Lịch thi đấu sang danh sách cuộn đầy đủ 15 ngày + timeline active theo cuộn như người dùng yêu cầu. Bỏ gập trận theo giải/kết quả hôm nay; click ngày cuộn tại chỗ, refresh giữ vị trí. Đã kiểm 1440/375 với 317 trận thật và 186 trận điều khiển, đủ 15 ranh giới ngày; bàn phím, reduced motion, bộ lọc, ngày trống/lỗi, Tuần/Vòng và hồi quy Kết quả đạt. Chưa push/deploy, chưa kiểm Safari/thiết bị vật lý.
 12. Đã sửa lỗi mobile trong preview bị kéo tới ngày 14/11 khi tải: nguyên nhân đồng bộ scroll theo tỉ lệ từ desktop lúc khởi tạo. File preview chỉ sửa local/ignore. Lịch thi đấu mobile F5 đặt về hôm nay hoặc ngày tiếp có trận; UI vẫn hiện title Hôm nay + thông báo viền/icon. Kiểm 375/440 và preview F5 nhiều lần đạt, desktop/Kết quả giữ nguyên. Chưa kiểm Safari/thiết bị thật.
 13. Đã đồng bộ UI Hôm nay desktop với mobile: tiêu đề ngày hiện tại → khung thông báo Info VDS → tiêu đề/lịch ngày tiếp theo, giữ xem kết quả và toàn bộ trận. Desktop 1440/1969, mobile 375/440, hồi quy cuộn/Kết quả đạt; không sửa logic chọn ngày/F5. Kiểm mở rộng F5 desktop từ vị trí sâu không bảo đảm về đầu ngày do vẫn dùng khôi phục cuộn native `auto`; chưa áp rule F5 mobile lên desktop vì ngoài yêu cầu UI này.
+14. Đã áp cùng khung viền xám/icon/thông báo/nút xem lịch cho mọi ngày không có trận, gồm ngày 12/11 người dùng chỉ ra, trên desktop/mobile. Dùng lại template/CSS hiện có, không đổi logic ngày. Kiểm computed 1969/375 và điều hướng 13/11 đạt; hồi quy cuộn 186 trận đạt khi chạy lại.
 
 ## 7. Quy trình deploy (chỉ khi người dùng yêu cầu)
 
@@ -147,6 +148,26 @@ Trên Vercel không chạy `setInterval`/`preload` (`process.env.VERCEL`).
 - Ưu tiên desktop **và** mobile đều đẹp; hay bắt lỗi padding/đường kẻ/khoảng cách.
 
 ## 9. Nhật ký phiên (thêm mục mới ở đầu danh sách)
+
+- **09/11/2026 — Codex đồng nhất khung thông báo cho mọi ngày không có trận.** Đầu phiên tracked sạch tại `169e25a`. `scheduleEmptyDay` luôn dùng template thông báo sẵn có, thay vì chỉ dùng cho hôm nay; mọi ngày trống có cùng viền xám/icon Info, nội dung và hành động xem ngày tiếp theo. Không thêm CSS, không đổi API/timeline/bộ lọc/F5; JS cache `v=87`, CSS giữ `v=6`. Cập nhật README, mục trạng thái/6/10; không sửa file nội bộ/worktree/trang khác.
+
+  ```text
+  $ node --check public/js/app.js
+  (không stdout/stderr), exit code: 0
+  $ git diff --check
+  (không stdout/stderr), exit code: 0
+  PASS 1969/375: 12/11 có khung viền xám, heading đứng trên; Xem lịch tới 13/11
+  computed: border 1px rgba(0, 0, 0, 0.15); padding 12px; Arial; Info__Regular__16; shadow none
+  source/rendered: 317/317; overflow false; pageerror []
+  PASS 7 nhóm hồi quy cuộn, 186 trận, desktop 1440/mobile 375 (lần chạy lại)
+  $ git check-ignore public/mobile-preview.html public/dev-preview-btn.js
+  public/mobile-preview.html
+  public/dev-preview-btn.js
+  $ git ls-files -- public/mobile-preview.html public/dev-preview-btn.js
+  (không stdout/stderr), exit code: 0
+  ```
+
+  Dùng server local `node server.js` đã chạy từ phiên trước. Ảnh `/tmp/ltd-empty-frame-1969.png`, `/tmp/ltd-empty-frame-375.png`, đã xem ảnh mobile. Bộ hồi quy lần đầu dừng ở `Clear filters resets and scrolls to today`, lúc đó active 03/11; chạy nguyên bộ lần hai không sửa code/test thì đạt cả 7 nhóm. Chưa kết luận nguyên nhân của lần lỗi không ổn định, chưa sửa ngoài phạm vi; nếu lặp lại cần kiểm thời điểm scrollspy sau khi reset. Chưa chạy lại toàn bộ F5, chưa kiểm Safari/thiết bị thật/production. Không push/deploy.
 
 - **09/11/2026 — Codex bổ sung tiêu đề Hôm nay và khung thông báo desktop.** Đầu phiên tracked sạch tại `2e987b7`, giữ nhánh. Chia sẻ template/CSS thông báo với mobile, đổi tên sang `tpl-schedule-today-notice`/`ltd-today-context`/`ltd-schedule-message`, bỏ DOM thông báo desktop trùng; thêm tiêu đề hiện tại và khung Info VDS trước lịch ngày tiếp theo. Hôm nay không có trận cũng dùng khung, trường hợp hết lịch sắp tới đặt notice dưới heading hôm nay thật. Copy gọn "Các trận hôm nay đã kết thúc. Lịch tiếp theo vào 10/11.", giữ nút xem kết quả; không đổi API/scrollspy/logic F5, dependency, trang khác, CSS append-only hoặc file preview local. Cache CSS `v=6`, JS `v=86`.
 
@@ -375,7 +396,7 @@ Trên Vercel không chạy `setInterval`/`preload` (`process.env.VERCEL`).
 ### 10.2 Bảng tiến độ (cập nhật mỗi khi xong/dở một trang)
 | Trang | File HTML / JS | Brief | Trạng thái | Commit | Ghi chú |
 |---|---|---|---|---|---|
-| Trang chủ | `index.html`, `app.js` | — | **Xong** (15 ngày, scrollspy, F5 mobile, UI Hôm nay desktop/mobile) | `f805272`, `2cf3164`, `61913be`, `9c8951a`, `2e987b7`, commit UI desktop xem `git log` | 20 template; 1 main/1 h1, skip-link, 0 style/handler nội tuyến; JS không có `innerHTML`/`insertAdjacentHTML`/`style.display`. 15 ngày đầy đủ, refresh nền giữ vị trí; mobile F5 reset ngày; desktop/mobile dùng chung title Hôm nay + viền/icon. Kiểm 375/440/1440/1969, 317 trận thật/186 điều khiển, computed/ARIA/ID/Kết quả đạt. Modal còn là `div`. |
+| Trang chủ | `index.html`, `app.js` | — | **Xong** (15 ngày, scrollspy, F5 mobile, khung mọi ngày trống) | `f805272`, `2cf3164`, `61913be`, `9c8951a`, `2e987b7`, `169e25a`, commit ngày trống xem `git log` | 20 template; 1 main/1 h1, skip-link, 0 style/handler nội tuyến; JS không có `innerHTML`/`insertAdjacentHTML`/`style.display`. 15 ngày đầy đủ, refresh nền giữ vị trí; mobile F5 reset ngày; desktop/mobile dùng chung khung viền xám/icon cho mọi ngày trống và context Hôm nay. Kiểm 375/440/1440/1969, 317 trận thật/186 điều khiển, computed/ARIA/ID/Kết quả đạt. Modal còn là `div`. |
 | Bài viết | `article.html`, `article.js`, `css/article.css` | — | **Ngoài phạm vi** (giữ nguyên) | `2cf3164` | Bản có sẵn đã được commit chung trong lô trước. KHÔNG làm thêm/sửa trang này. Worktree Sol cũ là bản riêng dở dang, không merge. |
 | Cầu thủ | `player-detail.html`, `player-detail.js`, `css/pages/player-detail.css` | — | **Xong** (phạm vi đã chốt) | `2cf3164` | 11 template; kiểm tra tĩnh 09/11 đạt. `<style>` 590 dòng đã chuyển nguyên văn; icon nhóm chỉ số vẫn `<i data-lucide>` do API trả tên; `#64748b` giữ nguyên; hero ngoài main; không dùng dark mode. Chưa chạy lại trình duyệt phiên xác minh. |
 | Trận đấu | `match-detail.html`, `match-detail.js`, `css/pages/match-detail.css` | — | **Xong** (phạm vi đã chốt) | `2cf3164` | 54 template; kiểm tra tĩnh 09/11 đạt: 1 main/1 h1, skip-link, 0 style/handler nội tuyến HTML và 0 `innerHTML`/`insertAdjacentHTML`/`style.display` trong JS. Còn `style.width` động của thống kê, pane là `div`; chưa chạy lại trình duyệt phiên xác minh. |

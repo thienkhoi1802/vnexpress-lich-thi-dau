@@ -2382,9 +2382,7 @@ function scheduleEmptyDay(matches, day) {
       ? 'Hôm nay không có trận. Chưa có lịch thi đấu trong 7 ngày tới.'
       : hasMatchFilter() || state.searchQuery ? 'Không có trận phù hợp trong ngày này.' : 'Không có trận đấu trong ngày này.';
   const nextAction = () => next ? H('vds-button', { variant: 'link', size: 'sm', 'data-action': 'selectDate', 'data-arg': next.schedule_day }, `Xem lịch ${fmtDM(next.schedule_day)}`) : null;
-  return H('div', { class: 'ltd-schedule-empty' }, day === TODAY_DATE
-    ? scheduleTodayNotice(message, { action: nextAction() })
-    : [H('p', { class: 'vds-text-article-paragraph-standard-regular-xs' }, message), nextAction()]);
+  return H('div', { class: 'ltd-schedule-empty' }, scheduleTodayNotice(message, { action: nextAction() }));
 }
 
 function renderScheduleMatches(focusDate = null) {
