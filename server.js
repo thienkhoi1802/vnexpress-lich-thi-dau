@@ -523,6 +523,53 @@ app.get('/api/config', (req, res) => {
   });
 });
 
+let teamCatalogCache = null;
+
+app.get('/api/teams', async (req, res) => {
+  if (!teamCatalogCache || Date.now() - teamCatalogCache.loadedAt >= 60000) {
+    const promise = Promise.all(LEAGUES.map(async league => ({
+      league,
+      matches: await getLeagueFixtures(league.id, true)
+    }))).then(lists => {
+      const canonicalId = id => Number(FEATURED_TEAMS.aliases[id] || id);
+      const legacyTeamIds = new Set(HOT_TEAMS.filter(team => canonicalId(team.id) !== team.id).map(team => canonicalId(team.id)));
+      const teams = new Map(HOT_TEAMS.map(team => [canonicalId(team.id), {
+        ...team, hot: true, names: [team.name]
+      }]));
+      lists.forEach(({ league, matches }) => matches.forEach(match => {
+        [match.home_team, match.away_team].forEach(team => {
+          const id = canonicalId(team?.team_id);
+          if (!Number.isSafeInteger(id) || id <= 0 || !team?.team_name) return;
+          const current = teams.get(id);
+          if (current) {
+            if (!current.names.includes(team.team_name)) current.names.push(team.team_name);
+            if (!current.hot && league.tier < current.leagueTier) {
+              current.leagueId = league.id;
+              current.leagueTier = league.tier;
+              current.country = league.country;
+            }
+            if (legacyTeamIds.has(id)) current.logo = team.logo || current.logo;
+          } else {
+            teams.set(id, {
+              id, name: team.team_name, names: [team.team_name], logo: team.logo,
+              country: league.country, leagueId: league.id, leagueTier: league.tier, hot: false
+            });
+          }
+        });
+      }));
+      return [...teams.values()];
+    });
+    teamCatalogCache = { loadedAt: Date.now(), promise };
+  }
+  const entry = teamCatalogCache;
+  try {
+    res.json({ complete: true, teams: await entry.promise });
+  } catch (error) {
+    if (teamCatalogCache === entry) teamCatalogCache = null;
+    res.status(503).json({ error: 'Chưa tải được đầy đủ danh sách đội. Vui lòng thử lại.' });
+  }
+});
+
 // API: Standings
 app.get('/api/standings', async (req, res) => {
   const { league_id } = req.query;

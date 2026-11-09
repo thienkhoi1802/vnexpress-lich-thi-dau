@@ -15,36 +15,48 @@
 
   <!-- Core Design System CSS -->
   <link rel="stylesheet" href="/css/style.css?v=34">
-  <link rel="stylesheet" href="/css/vds-adaptations.css?v=279">
+  <link rel="stylesheet" href="/css/vds-adaptations.css?v=289">
   <link rel="stylesheet" href="/css/article.css?v=4">
+  <link rel="stylesheet" href="/css/header.css?v=2">
 </head>
 <body class="vne-article-page page page--bai-viet">
   <a class="skip-link" href="#main">Bỏ qua tới nội dung chính</a>
 
   <!-- Header: logo + breadcrumb + điều hướng chính -->
-  <header class="vne-header-wrapper site-header">
+  <header class="vne-header-wrapper site-header ltd-site-header">
     <div class="vne-container">
       <div class="vne-topbar">
         <div class="vne-header-left">
           <nav class="vne-breadcrumbs" aria-label="Đường dẫn">
             <a href="/" class="vds-logo-link" title="Báo điện tử VnExpress">
-              <vds-logo name="Logo__VnExpress__Standard" aria-label="VnExpress" class="vds-header-logo"></vds-logo>
+              <vds-logo name="Logo__VnExpress__Standard" aria-label="VnExpress" class="vds-header-logo ltd-header-logo-full"></vds-logo>
+              <vds-logo name="Logo__VnExpress__Logomark__Standard" aria-label="VnExpress" class="ltd-header-logo-mark"></vds-logo>
             </a>
-            <span class="vne-breadcrumb-slash" aria-hidden="true">/</span>
-            <a href="/" class="vne-sub-brand">Thể thao</a>
-            <span class="vne-breadcrumb-slash" aria-hidden="true">/</span>
-            <a href="/" class="vne-sub-brand ar-breadcrumb-current" aria-current="page">Bóng đá</a>
+            <span class="vne-breadcrumb-slash" aria-hidden="true">|</span>
+            <a href="https://vnexpress.net/the-thao">Thể thao</a>
+            <span class="vne-breadcrumb-slash" aria-hidden="true">|</span>
+            <a class="site-breadcrumb-current" href="/lich-thi-dau">Lịch thi đấu</a>
           </nav>
         </div>
 
-        <nav class="vne-header-nav" aria-label="Điều hướng chính">
-          <a href="/" class="vne-nav-item">Trang chủ</a>
-          <a href="/lich-thi-dau" class="vne-nav-item">Lịch thi đấu</a>
-          <a href="/ket-qua" class="vne-nav-item">Kết quả</a>
-          <a href="/giai-dau/ngoai-hang-anh/bang-xep-hang" class="vne-nav-item">Bảng xếp hạng</a>
-          <a href="/live" class="vne-nav-item">
-            <span class="vne-live-dot" aria-hidden="true"></span>Trực tiếp
-          </a>
+        <nav class="ltd-header-actions" aria-label="Tiện ích">
+          <div class="ltd-header-search-desktop" data-action="openFilterPicker" data-arg="leagues">
+            <vds-input-text-field id="ltd-header-search" size="sm" label="Tìm đội bóng, giải đấu" label-hidden icon="Search__Regular"
+                                  placeholder="Tìm đội, giải đấu" readonly role="button" aria-keyshortcuts="Meta+D Control+D Meta+K Control+K"
+                                  data-action="openFilterPicker" data-arg="leagues"><kbd class="ltd-header-search-shortcut" aria-hidden="true">⌘ D</kbd></vds-input-text-field>
+          </div>
+          <vds-button-touch class="ltd-header-search-mobile" size="sm" icon="Search__Regular" aria-label="Tìm kiếm" title="Tìm kiếm" data-action="openFilterPicker" data-arg="leagues"></vds-button-touch>
+          <span class="ltd-header-action-separator" aria-hidden="true"></span>
+          <vds-button-touch size="sm" icon="PersonCircle__Regular" href="https://my.vnexpress.net/" aria-label="Tài khoản" title="Tài khoản"></vds-button-touch>
+          <span class="ltd-header-action-separator" aria-hidden="true"></span>
+          <div class="ltd-header-notifications">
+            <vds-button-touch id="ltd-notifications-toggle" size="sm" icon="Alert__Regular" aria-label="Thông báo" title="Thông báo"
+                              aria-expanded="false" aria-controls="ltd-notifications" data-action="toggleHeaderNotifications"></vds-button-touch>
+            <section id="ltd-notifications" class="ltd-notifications" aria-labelledby="ltd-notifications-title" hidden>
+              <h2 id="ltd-notifications-title" class="vds-text-heading-xs">Thông báo</h2>
+              <p class="vds-text-article-paragraph-standard-regular-sm">Chưa có thông báo.</p>
+            </section>
+          </div>
         </nav>
       </div>
     </div>
@@ -305,6 +317,7 @@
 
   <!-- Script: hành vi chung → footer → trang -->
   <script src="/js/core/actions.js?v=1"></script>
+  <script src="/js/header.js?v=1"></script>
   <script src="/js/footer.js?v=1"></script>
   <script src="/js/article.js?v=2"></script>
   <!-- Công cụ nội bộ: chỉ nạp ở localhost (file dev-preview-btn.js không deploy, không lên GitHub) -->

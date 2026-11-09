@@ -7,14 +7,20 @@
 
 ## Trạng thái hiện tại (cập nhật khi chốt nhóm thay đổi hoặc bàn giao)
 
-- **Git:** nhánh `fix/sol-run-bo-qua-briefs`, HEAD đầu nhóm này `22b14be`, cây sạch trước khi sửa. Nhóm này chỉ đổi quy trình trong AGENTS/PROMPT/HANDOFF và hook; ứng dụng giữ tại `22b14be`. Không push/deploy.
+- **Kiểm tra — quyết định mới nhất:** bỏ yêu cầu tự mở trình duyệt, chụp/xem lại màn hình, đo computed style và kiểm desktop/mobile sau mỗi lần sửa, kể cả đo trước–sau khi chuẩn hoá HTML. Mặc định kiểm cú pháp JS/diff và logic liên quan khi cần; chỉ dùng trình duyệt khi người dùng yêu cầu hoặc cần tái hiện lỗi không thể xác định qua code. Đã đồng bộ AGENTS và prompt tiếp nhận; quy tắc này thay yêu cầu kiểm UI cũ. Auto-review xét quyền thao tác, không thay việc kiểm thử giao diện.
+- **Git/bàn giao 09/11/2026:** nhánh `fix/sol-run-bo-qua-briefs`; toàn bộ nhóm audit UX + header chung + chỉnh UI + tài liệu được chốt trong commit bàn giao mới nhất (xem `git log -1`, mốc trước nhóm là `d5a2b0a`). Không push/deploy. Cây chính dự kiến sạch sau commit; AI tiếp theo xác nhận bằng `git status`. Không có yêu cầu sửa UI còn dở trong cây chính.
 - **Quy trình mới:** cùng phiên dùng ngữ cảnh sẵn có, không đọc lại HANDOFF/AGENTS/README mỗi yêu cầu. Sửa nhỏ chỉ sửa/kiểm phần ảnh hưởng/báo ngắn. Chốt nhóm mới ghi HANDOFF vài dòng và commit; khi bàn giao bổ sung file dở/chưa commit và bước tiếp theo. README chỉ cập nhật tính năng/cách dùng đổi đáng kể. Hook chỉ kiểm whitespace, không bắt HANDOFF. Claude tự nạp AGENTS qua `CLAUDE.md`. Quy trình này thay yêu cầu cũ trong nhật ký; AI mới đối chiếu Git/diff vì các sửa nhỏ có thể chưa được ghi HANDOFF.
 - **Kết quả — mới nhất:** người dùng xác nhận áp cho toàn tab: chế độ Ngày cuộn liên tục từ mới đến cũ, mặc định Hôm nay + 7 ngày trước. Bộ lọc giải/đội/Đội của tôi lấy tối đa 7 ngày có kết quả trước hôm nay + hôm nay nếu có trận; không bó ±7 ngày lịch. Hiện đủ hàng kết thúc/live hôm nay, không trận chưa đá, không gập. Timeline/section/calendar cùng ngày; click cuộn tại chỗ, scrollspy active theo nội dung. Vào/F5/bỏ lọc về Hôm nay kể cả rỗng; ngày rỗng dùng khung VDS. Dữ liệu Tuần/Vòng giữ luồng cũ. Rule này thay các mô tả Kết quả30 ngày/khung giờ cũ.
-- **Lịch thi đấu:** giữ rule mặc định -7/Hôm nay/+7, bỏ kết quả hôm nay; lọc giải/Đội của tôi lấy 7 ngày có trận mỗi phía + hôm nay nếu còn trận. Đội của tôi ưu tiên ngày có lịch gần nhất; bỏ lọc/xóa đội cuối về Hôm nay. Giữ alias đội Việt Nam và cache60giây.
-- **UI giữ nguyên:** header48px + viền1px; desktop frame1100px giữa/search tối đa360px, mobile search icon; menu chia hai phần, padding trên12px token xs. Cuộn xuống giữ menu+timeline, lên thêm filter. Không sửa CSS lô này; cache home20/adaptations284/app98. Preview nội bộ không track/deploy.
-- **API:** thêm `view=results` dùng cùng nguồn strict/chuẩn hóa GMT+7/dedup/không cắt150 hàng; chọn `from/to` hoặc `match_days=7` cùng `team_ids`/`league_id`. Client cache riêng kết quả theo ngày/bộ lọc60giây.
-- **Đã kiểm:** `/tmp/ltd-results-continuous-check.cjs` API PASS85 trận; Chrome1440/375 PASS cuộn/active/click không fetch/calendar xa/lọc/rỗng/clear/chuyển mode/F5, `pageErrors:[]`; heading padding12px/0px, Merriweather Sans. Hồi quy `/tmp/ltd-favorites-seven-days-check.cjs` PASS169 trận/7+7 cả hai kích thước. Dữ liệu thật Kết quả8 ngày/181 hàng đầy đủ; fav33,42 có7 ngày/7 trận, active8/11, clear9/11, không tràn/lỗi JS. Ảnh `/tmp/ltd-results-real-{1440,375}.png`, đã xem mobile. Restart `npm start` trên3000; node --check server.js/app.js và git diff --check output rỗng exit0.
-- **Chưa kiểm/làm:** Safari, thiết bị vật lý, dark, toàn bộ Tuần/Vòng; không sửa lỗi cũ mục6, preview hoặc worktree bài viết. Chưa kiểm production/remote, chưa push/deploy.
+- **Lịch thi đấu — rule cuối cùng:** chế độ Ngày lấy cửa sổ -7/Hôm nay/+7, bỏ kết quả hôm nay; chỉ dựng timeline/section cho ngày có trận, riêng **Hôm nay luôn hiện dù rỗng**, kể cả khi lọc. Lọc giải/đội đơn/Đội của tôi lấy 7 ngày có trận mỗi phía + Hôm nay; không bó ±7 ngày lịch. `scheduleDayAvailable()` dùng chung cho render, chọn ngày và calendar. Tuần/Vòng giữ luồng cũ. Thay mọi mô tả cũ về đủ 15 section/ngày trống bị disabled hoặc tự nhảy lịch tới khi lọc.
+- **UX tìm kiếm:** danh mục toàn bộ đội từ lịch đầy đủ của các giải, không cắt150 hàng; tên quan sát được + alias MU/Man Utd/C1/HAGL/Nam Định, bỏ dấu và xếp hạng chính xác trước. Có trạng thái đang tải/lỗi/thử lại; không báo “không tìm thấy” khi tải chưa đủ. Logo lỗi được ẩn. Calendar phân biệt ngày ngoài khoảng đang xem với ngày không có trận.
+- **Header chung:** `public/css/header.css` + `public/js/header.js` áp dụng cho index/giải/đội/trận/cầu thủ/bài viết. Desktop ≥769px: container header căn giữa màn hình, nội dung trái/phải vẫn tách; search 200px, viền `border-subdued`, nhãn “⌘ D”/“Ctrl D”. ⌘/Ctrl+D và K mở tìm kiếm; từ trang chi tiết chuyển `/lich-thi-dau?search=1`. Mobile giữ nút tìm kiếm và vùng chạm44px.
+- **UI lịch/kết quả:** nút mũi tên góc phải về Hôm nay hoặc đầu danh sách khi lọc; tab thu gọn theo trạng thái cuộn (desktop32px, mobile40px). Bỏ số trận và đường kẻ trên tiêu đề ngày, tiêu đề18px; bỏ vạch đầu tuần/khoảng lùi nếu là ngày đầu timeline. Khung trống padding-top1px từ token, icon căn cùng dòng chữ. Thông báo mới: “Hôm nay không có trận đấu. Trận tiếp theo diễn ra vào ngày …” (ngày động, kể cả khi trận hôm nay đã kết thúc; không tự đổi lại câu cũ). Link nhóm giải “Chi tiết” dùng Arial theo yêu cầu riêng.
+- **UI hàng kết quả/BXH:** cột trạng thái và giờ nhạt hơn; AET/PEN → KT, giữ tỷ số luân lưu; giờ ở cột trạng thái bỏ số0 trước giờ (`03:00`→`3:00`, `00:30`→`0:30`), không đổi formatter toàn ứng dụng. Trong tab BXH trang trận, badge thắng/xanh, bại/đỏ, hòa/xám có viền + token theme. CSS adaptations chỉ nối cuối. Cache hiện tại index: home32/adaptations290/app108/header2; match-detail: adaptations290/header2, header.js1.
+- **API:** thêm `/api/teams`, gộp tên/ID alias, chia sẻ request đang tải và cache60giây; lỗi bất kỳ nguồn trả503 để tránh coi danh mục thiếu là đầy đủ. Giữ `view=results`, chuẩn GMT+7/dedup và cache kết quả riêng.
+- **Đã kiểm nhóm UX:** browser local desktop1440×900/mobile375×812: search200px, touch44px, nhãn giải, không tràn; MU/C1/HAGL/tên đầy đủ/Nam Dinh/Plymouth/ha noi/truy vấn rỗng kết quả; MU lịch14 ngày có trận (7+7), kết quả7 ngày, clear về15 ngày/Hôm nay; tìm HAGL trong Đội của tôi; calendar ngoài khoảng; chặn mạng danh mục→thử lại thành công, chặn logo→ẩn ảnh hỏng. API thật1325 đội; test VM cache chia sẻ/hết hạn, alias, đội sau hàng150, nguồn lỗi503→retry PASS. `node --check server.js`, `node --check public/js/app.js`, `git diff --check` đạt. Server local3000 đang chạy. Bằng chứng tại `/Users/thienkhoi/Documents/Codex/2026-11-09/c-d-n-va-1-handoff-2/outputs/ux-fix-verification.md`.
+- **Kiểm bàn giao:** `node --check` server/app/header, `sh -n` hook và `git diff --check` đạt; kiểm assets CSS/JS local 6 trang, khối VDS không đổi, adaptations giữ nguyên phần cũ, preview bị ignore trong Git/Vercel đạt. Logic đã kiểm từng lượt: ngày có/không trận và Hôm nay, nội dung thông báo/ngày tiếp theo, AET/PEN/FT/live và tỷ số penalty, giờ0/3/10. Local `/lich-thi-dau` HTTP200. Không mở trình duyệt trong các lượt UI sau khi bỏ quy tắc; các số đo browser của nhóm audit phía trên là bằng chứng cũ, không chứng minh các chỉnh UI sau đó.
+- **File dở ngoài cây chính:** worktree `.worktrees/sol-chuan-html-bai-viet`, nhánh `sol/chuan-html-bai-viet` tại `155378d`, còn chưa commit `public/article.html`, `public/css/article.css`, `public/js/article.js`. Không sửa/commit/merge chúng. `public/article.html` trong cây chính chỉ được đổi header chung; khi hợp nhất worktree sau này cần giữ header mới.
+- **Bước tiếp/chưa kiểm:** chưa có yêu cầu tiếp theo; nhận annotation mới và sửa đúng phạm vi, không tự mở rộng audit. Chưa kiểm browser cho các sửa UI cuối, Safari/thiết bị thật/toàn bộ Tuần/Vòng/production; chỉ mở browser khi được yêu cầu hoặc cần tái hiện lỗi không xác định qua code. Không sửa lỗi cũ mục6, không đụng worktree bài viết, không bật thêm dark-mode UI. Không push/deploy. Tài liệu trạng thái này ưu tiên hơn nhật ký và các mục hoàn thành cũ.
 
 ## 0. Cách đọc & cách làm việc (dành cho AI)
 
@@ -22,7 +28,7 @@
 2. Không đoán. Chưa chắc token/thẻ VDS thì tra tài liệu ở `AGENTS.md` mục "Tra cứu" hoặc grep trong `public/vds-0.5.0/`.
 3. Người dùng nói **tiếng Việt**, thường gửi ảnh chụp + phần tử đã chọn (HTML/CSS của element). Trả lời tiếng Việt, ngắn gọn, nói rõ việc đã làm / chưa làm / chưa kiểm tra.
 4. **Chỉ làm đúng điều được yêu cầu**, không đổi thêm. Câu "chỉ áp dụng trên bản Mobile" nghĩa là desktop giữ nguyên.
-5. Kiểm theo phạm vi thay đổi: UI kiểm phần ảnh hưởng trên desktop/mobile 375px bằng computed style; JS kiểm cú pháp; logic kiểm trường hợp chính/biên liên quan. Tài liệu/hook không cần kiểm UI. Dừng khi kiểm đạt, chỉ chạy lại khi có thay đổi/lỗi liên quan.
+5. Kiểm tra gọn: JS kiểm cú pháp, kiểm diff; logic kiểm trường hợp liên quan khi cần. Không tự mở trình duyệt, chụp/xem lại màn hình hoặc đo desktop/mobile sau mỗi lần sửa. Chỉ dùng trình duyệt khi người dùng yêu cầu hoặc cần tái hiện lỗi không thể xác định qua code. Dừng khi kiểm đạt, chỉ chạy lại khi có thay đổi/lỗi liên quan.
 6. **Không deploy Vercel, không push GitHub nếu người dùng chưa yêu cầu rõ** ("Đẩy vercel", "push github"); không hỏi lại về deploy sau mỗi sửa nhỏ.
 7. Sửa nhỏ không bắt ghi tài liệu/commit riêng. Chốt nhóm: HANDOFF ngắn (đã làm, quyết định, đã kiểm/chưa kiểm, bước tiếp), một dòng nhật ký rồi commit theo nhóm. Khi bàn giao/chuyển AI, bổ sung file dở/chưa commit. Git giữ lịch sử; README chỉ cập nhật thay đổi đáng kể về tính năng/cách dùng.
 
@@ -116,6 +122,8 @@ Trên Vercel không chạy `setInterval`/`preload` (`process.env.VERCEL`).
 
 ## 5. Cách kiểm tra giao diện
 
+Chỉ áp dụng khi người dùng yêu cầu kiểm UI hoặc cần tái hiện lỗi không thể xác định qua code; không tự chạy sau mỗi lần sửa.
+
 - Khởi động: `npm start` (cổng 3000). Tab trình duyệt cần mở `http://localhost:3000/...`.
 - Mobile: resize 375×812; desktop: rộng ≥1280. Dùng `getComputedStyle` để xác minh số đo.
 - URL thử nhanh: `/` · `/giai-dau/v-league/lich-thi-dau` · `/tran-dau/psg-vs-barca-1001/thong-ke` (trận demo) · `/doi-bong/psg-85`.
@@ -150,6 +158,8 @@ Trên Vercel không chạy `setInterval`/`preload` (`process.env.VERCEL`).
 
 24. Đã đồng bộ toàn tab Kết quả chế độ Ngày với rule cuộn/ngày/lọc của Lịch thi đấu. API/85 trận điều khiển/181 trận thật và desktop1440/mobile375 đạt; Tuần/Vòng chưa kiểm lại.
 
+25. **Bàn giao mới nhất 09/11/2026:** nhóm audit UX/header chung/UI đã chốt; rule ngày trống, thông báo, định dạng giờ và file dở ngoài cây chính xem "Trạng thái hiện tại". Các bộ kiểm ngoài repo còn giả định đủ15 section, tab ngày trống disabled, số trận, nhãn luân lưu/hiệp phụ hoặc nút cũ cần cập nhật kỳ vọng nếu được yêu cầu chạy lại. Chưa kiểm browser cho UI cuối; không có lỗi mới đã xác nhận, không tự sửa tồn đọng.
+
 ## 7. Quy trình deploy (chỉ khi người dùng yêu cầu)
 
 1. Kiểm tra `.vercelignore` còn `public/mobile-preview.html` và `public/dev-preview-btn.js`.
@@ -165,6 +175,12 @@ Trên Vercel không chạy `setInterval`/`preload` (`process.env.VERCEL`).
 - Ưu tiên desktop **và** mobile đều đẹp; hay bắt lỗi padding/đường kẻ/khoảng cách.
 
 ## 9. Nhật ký phiên (thêm mục mới ở đầu danh sách)
+
+- **09/11/2026 — Chốt nhóm UX/header và bàn giao AI tiếp theo.** Commit toàn bộ nhóm đang dở từ `d5a2b0a`: API/tìm kiếm đầy đủ, header chung6 trang + shortcut/search200px, nút về đầu, bố cục760+20|line|20+300, tab thu gọn, ẩn ngày trống trừ Hôm nay, bỏ số trận/divider ngày, chỉnh thông báo/font/icon, KT/giờ gọn và badge BXH. Đồng bộ HANDOFF/README/prompt/quy tắc kiểm gọn; cú pháp server/app/header, hook, diff, assets6 trang, VDS nguyên vẹn/append-only/preview ignore đạt. Các test logic từng lượt đạt; không kiểm browser lại cho UI cuối. Cây chính chốt commit, worktree bài viết còn3 file chưa commit nêu trên; bước tiếp nhận yêu cầu mới, không push/deploy.
+
+- **09/11/2026 — Bỏ tự kiểm UI sau mỗi lần sửa theo yêu cầu.** Đồng bộ AGENTS (ngoài khối VDS), prompt và HANDOFF; bỏ bắt buộc mở trình duyệt/chụp màn hình/đo desktop-mobile, mặc định kiểm cú pháp JS và diff. Chỉ kiểm trình duyệt khi được yêu cầu hoặc cần tái hiện lỗi qua UI. Chỉ sửa tài liệu; chưa commit.
+
+- **09/11/2026 — Sửa7 lỗi audit UX desktop/mobile.** Mở tìm kiếm toàn nguồn qua `/api/teams` (cache60giây/strict503), alias và xếp hạng MU/C1/HAGL, lịch đội đơn7+7 ngày có trận, calendar ngoài khoảng, touch mobile44px/nhãn giải, placeholder ngắn cho search200px và fallback logo; desktop1440/mobile375 + API/VM/lỗi mạng/ảnh/cú pháp/diff PASS. 6 file nêu trên chưa commit; bước tiếp người dùng xem local; chưa Safari/thiết bị thật/toàn bộ Tuần/Vòng, không push/deploy.
 
 - **09/11/2026 — Áp dụng quy trình gọn.** Cập nhật AGENTS ngoài khối VDS, prompt tiếp nhận và HANDOFF: đọc một lần khi AI mới vào; sửa nhỏ không bắt ghi tài liệu/commit; chốt nhóm ghi ngắn, bàn giao ghi đủ file dở/bước tiếp. README chỉ cập nhật thay đổi đáng kể. Hook bỏ bắt buộc HANDOFF, kiểm whitespace. Đã kiểm cú pháp hook/diff, khối VDS không đổi; repo tạm PASS commit thiếu HANDOFF và chặn whitespace. Không sửa ứng dụng nên không chạy UI; không push/deploy.
 
@@ -526,13 +542,15 @@ Giá trị trạng thái: `Chưa làm` · `Đang làm (nhánh/file dở: …)` �
 
 ### 10.3 Quy trình mỗi trang
 1. Đọc `docs/chuan-cau-truc-html.md` mục 3 và 5, xem `index.html` + `app.js` làm mẫu.
-2. **Chụp mốc đo TRƯỚC khi sửa** (xem 10.4), ở 1440px và 375px.
+2. Không bắt chụp mốc đo trước khi sửa; chỉ dùng cách đo ở 10.4 khi người dùng yêu cầu hoặc cần tái hiện lỗi qua UI.
 3. Chỉ sửa file của trang đó. Không sửa `style.css`, `vds-adaptations.css`, `core/actions.js`, trang khác. Cần tính năng mới cho `actions.js` → viết hàm riêng trong JS của trang và ghi vào nhật ký.
 4. Chạy lệnh kiểm tra (`node --check`, đếm `main`/`h1`/`style=`/`onclick=`, so danh sách `id`). Dán output thật vào nhật ký.
-5. So số đo SAU với mốc TRƯỚC (10.4): phải trùng khớp, trừ phần tử mới ẩn (skip-link).
+5. Nếu đang thực hiện kiểm UI theo yêu cầu hoặc để tái hiện lỗi, so số đo sau với mốc trước (10.4) khi có; không tự mở trình duyệt để tạo hoặc so mốc.
 6. Commit riêng cho trang đó (1 trang = 1 commit), cập nhật bảng 10.2 + thêm dòng nhật ký mục 9. Không push/deploy khi chưa được yêu cầu.
 
 ### 10.4 Cách đo trước–sau (không cần công cụ ngoài)
+Tham khảo khi cần kiểm UI theo điều kiện ở mục 5; không phải bước bắt buộc sau mỗi lần sửa.
+
 Mở trang ở `http://localhost:3000/<đường dẫn>` (`npm start`), rồi trong console của trình duyệt chạy hàm sau (lưu bản đo vào `localStorage` theo đường dẫn + bề rộng cửa sổ), trước và sau khi sửa, ở 1440px và 375px:
 ```js
 // ĐO: gọi snap('truoc') trước khi sửa, snap('sau') sau khi sửa, rồi diff('truoc','sau')

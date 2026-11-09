@@ -12,8 +12,9 @@
   <link rel="stylesheet" href="/vds-0.5.0/components/vds-components.css">
   <!-- 2. CSS dự án: nền cũ → ghi đè VDS → CSS riêng trang chủ (cấu trúc mới) -->
   <link rel="stylesheet" href="/css/style.css?v=35">
-  <link rel="stylesheet" href="/css/vds-adaptations.css?v=284">
-  <link rel="stylesheet" href="/css/pages/home.css?v=20">
+  <link rel="stylesheet" href="/css/vds-adaptations.css?v=290">
+  <link rel="stylesheet" href="/css/pages/home.css?v=32">
+  <link rel="stylesheet" href="/css/header.css?v=2">
 
   <script src="/vds-0.5.0/components/vds-components.js" defer></script>
   <script src="/vds/vds-helper.js?v=3"></script>
@@ -65,9 +66,11 @@
           <div class="ltd-header-search-desktop" data-action="openFilterPicker" data-arg="leagues">
             <vds-input-text-field id="ltd-header-search" size="sm"
                                 label="Tìm đội bóng, giải đấu" label-hidden icon="Search__Regular"
-                                placeholder="Nhập tên đội, tên giải đấu ..." readonly role="button"
-                                aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K"
-                                data-action="openFilterPicker" data-arg="leagues"></vds-input-text-field>
+                                placeholder="Tìm đội, giải đấu" readonly role="button"
+                                aria-haspopup="dialog" aria-keyshortcuts="Meta+D Control+D Meta+K Control+K"
+                                data-action="openFilterPicker" data-arg="leagues">
+              <kbd class="ltd-header-search-shortcut" aria-hidden="true">⌘ D</kbd>
+            </vds-input-text-field>
           </div>
           <vds-button-touch class="ltd-header-search-mobile" size="sm" icon="Search__Regular" aria-label="Tìm kiếm" title="Tìm kiếm"
                             data-action="openFilterPicker" data-arg="leagues"></vds-button-touch>
@@ -224,6 +227,10 @@
        FOOTER (dùng chung) — nội dung do /js/footer.js dựng
        ===================================================================== -->
   <footer class="vne-footer site-footer"></footer>
+  <vds-button id="ltd-back-to-start" class="ltd-back-to-start" variant="contained-bordered"
+              size="lg" circle icon="Chevron__Up__Regular" data-action="scrollToScheduleStart"
+              aria-label="Về Hôm nay hoặc đầu danh sách đang lọc"
+              title="Về Hôm nay hoặc đầu danh sách đang lọc"></vds-button>
 
   <!-- =====================================================================
        HỘP THOẠI
@@ -270,7 +277,7 @@
           <span class="vne-round-tag" hidden></span>
         </a>
         <a class="vne-view-detail-link" href="" data-field="league-href">
-          <span>Xem chi tiết</span>
+          <span>Chi tiết</span>
           <vds-icon name="Chevron__Right__Regular__12" size="12" aria-hidden="true"></vds-icon>
         </a>
       </div>
@@ -358,8 +365,7 @@
   <template id="tpl-schedule-day">
     <section class="ltd-schedule-day" aria-labelledby="">
       <header class="ltd-schedule-day-header">
-        <h2 class="vds-text-heading-xs" data-slot="day-title"></h2>
-        <span class="vds-text-microcopy-label-regular-xsm" data-slot="day-count"></span>
+        <h2 class="vds-text-heading-sm" data-slot="day-title"></h2>
       </header>
       <div class="ltd-schedule-day-notice ltd-schedule-notice" role="status" hidden></div>
       <div data-slot="day-matches"></div>
@@ -398,7 +404,7 @@
   <script src="/js/core/actions.js?v=1"></script>
   <script src="/js/core/dom.js?v=1"></script>
   <script src="/js/footer.js?v=2"></script>
-  <script src="/js/app.js?v=98"></script>
+  <script src="/js/app.js?v=108"></script>
   <!-- Công cụ nội bộ: chỉ nạp ở localhost (file dev-preview-btn.js không deploy, không lên GitHub) -->
   <script>if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { var s = document.createElement('script'); s.src = '/dev-preview-btn.js'; document.head.appendChild(s); }</script>
 </body>

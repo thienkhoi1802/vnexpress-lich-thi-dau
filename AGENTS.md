@@ -99,7 +99,7 @@ Khối này nằm ngoài khối VDS. Chuẩn đầy đủ: `docs/chuan-cau-truc-
 - Ẩn/hiện bằng thuộc tính `hidden` (không `style.display`); khoá cuộn bằng `body.is-scroll-locked`.
 - Icon: `<vds-icon name="…">`, không dán `<svg>`. Hàng trận và mục điều hướng là `<a href>` thật.
 - Class đặt theo vai trò với tiền tố trang (`ltd`, `lg`, `tm`, `md`, `pl`), không dùng tên tự sinh kiểu `x-u12`. CSS riêng trang nằm ở `public/css/pages/<trang>.css`.
-- Giao diện nhìn giống hệt trước khi sửa: so trước–sau (cách đo ở `HANDOFF.md` mục 10.4), không lỗi console.
+- Khi chỉ chuẩn hoá cấu trúc HTML/JS, giữ nguyên giao diện; không bắt đo hoặc chụp màn hình trước–sau.
 
 ## Handoff giữa các AI (Codex, Claude, Antigravity)
 
@@ -113,7 +113,7 @@ Khối này nằm ngoài khối VDS. Mọi việc giao diện vẫn phải theo 
 ### Trong cùng phiên
 - Dùng ngữ cảnh đã có; chỉ đọc code liên quan. Không đọc lại HANDOFF/AGENTS/README mỗi yêu cầu. Khi thiếu ngữ cảnh hoặc có thay đổi bên ngoài, đọc lại đúng phần cần thiết; nếu bản tóm tắt còn đủ thì tiếp tục từ đó.
 - Sửa nhỏ: sửa → kiểm phần bị ảnh hưởng → báo ngắn. Không bắt cập nhật HANDOFF/README hoặc commit riêng từng yêu cầu.
-- Kiểm tra theo phạm vi: `node --check <file>` cho JS đã sửa; UI kiểm phần thay đổi ở desktop/mobile 375px bằng computed style; logic kiểm trường hợp chính và biên liên quan. Dùng server local đang chạy, chỉ chạy `npm start`/restart khi cần. Chỉ sửa tài liệu/hook thì không chạy UI. Kiểm đã đạt thì dừng, chỉ chạy lại khi có thay đổi hoặc lỗi liên quan. `npm test` là placeholder, không dùng làm bằng chứng.
+- Kiểm tra gọn: `node --check <file>` cho JS đã sửa và `git diff --check`; logic kiểm trường hợp liên quan khi cần. Không tự mở trình duyệt, chụp/xem lại màn hình, đo computed style hoặc kiểm desktop/mobile sau mỗi lần sửa. Chỉ kiểm bằng trình duyệt khi người dùng yêu cầu hoặc cần tái hiện lỗi không thể xác định qua code. Quy tắc này thay các yêu cầu kiểm UI/đo trước–sau cũ trong tài liệu dự án. Kiểm đã đạt thì dừng, chỉ chạy lại khi có thay đổi hoặc lỗi liên quan. `npm test` là placeholder, không dùng làm bằng chứng.
 
 ### Khi chốt nhóm thay đổi hoặc bàn giao
 1. Chốt một nhóm thay đổi có ý nghĩa: cập nhật ngắn "Trạng thái hiện tại" và một dòng mục 9 trong HANDOFF: đã làm, quyết định mới, đã kiểm/chưa kiểm, việc tiếp theo. Không chép toàn bộ output/log; ghi kết quả và nơi xem bằng chứng khi cần. Chỉ cập nhật mục 6/10 khi trạng thái tương ứng đổi.

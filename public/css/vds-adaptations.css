@@ -6729,3 +6729,112 @@ body .ltd-controls .vne-schedule-search[hidden] { display: none !important; }
 
 /* Bỏ đường kẻ dư dưới bộ lọc của trang Lịch thi đấu/Kết quả. */
 body .ltd-controls.is-schedule-controls #league-tabs { border-bottom: none !important; }
+
+@media (max-width: 768px) {
+  body.page--lich-thi-dau .ltd-header-actions .vds-button-touch {
+    width: var(--vds-dimension-550);
+    min-width: var(--vds-dimension-550);
+    height: var(--vds-dimension-550);
+    min-height: var(--vds-dimension-550);
+  }
+  body.page--lich-thi-dau .ltd-controls #league-tabs .vne-league-tab,
+  body.page--lich-thi-dau .ltd-controls #league-tabs .vne-fav-group,
+  body.page--lich-thi-dau .ltd-controls #league-tabs .vne-fav-main {
+    height: var(--vds-dimension-550) !important;
+    min-height: var(--vds-dimension-550) !important;
+  }
+  body.page--lich-thi-dau #modal-filter-picker .vne-modal-close-btn,
+  body.page--lich-thi-dau #modal-filter-picker .vne-fav-star,
+  body.page--lich-thi-dau #btn-calendar {
+    min-width: var(--vds-dimension-550) !important;
+    min-height: var(--vds-dimension-550) !important;
+  }
+}
+
+body.page--lich-thi-dau .ltd-back-to-start {
+  position: fixed;
+  right: var(--vds-spacing-md);
+  bottom: calc(var(--vds-spacing-md) + env(safe-area-inset-bottom, 0));
+  z-index: 70;
+  width: var(--vds-dimension-550);
+  min-width: var(--vds-dimension-550);
+  height: var(--vds-dimension-550);
+  min-height: var(--vds-dimension-550);
+  padding: 0;
+}
+body.page--lich-thi-dau:has(#dev-preview-btn) .ltd-back-to-start {
+  bottom: calc(var(--vds-spacing-md) + var(--vds-dimension-550) + env(safe-area-inset-bottom, 0));
+}
+
+body.page--lich-thi-dau .ltd-controls .vne-date-nav-bar {
+  border: 0 !important;
+  padding-inline: 0 !important;
+}
+body.page--lich-thi-dau .ltd-controls .vne-date-nav-bar #date-slider-container {
+  border: 0;
+  padding-left: 0 !important;
+  margin-left: 0 !important;
+  scroll-padding-left: 0;
+}
+body.page--lich-thi-dau .ltd-controls .vne-date-nav-bar #range-presets:is([hidden], :empty) {
+  display: none !important;
+}
+
+@media (min-width: 769px) {
+  body.page--lich-thi-dau .vne-news-section.page-layout {
+    max-width: calc(var(--vds-dimension-500) * 19 + var(--vds-dimension-500) + var(--vds-border-weight-md) + var(--vds-dimension-150) * 25) !important;
+  }
+  body.page--lich-thi-dau .page-layout > .vne-news-layout {
+    grid-template-columns: minmax(0, calc(var(--vds-dimension-500) * 19 + var(--vds-dimension-500) / 2)) var(--vds-border-weight-md) calc(var(--vds-dimension-150) * 25 + var(--vds-dimension-500) / 2) !important;
+    max-width: 100%;
+    column-gap: 0 !important;
+  }
+  body.page--lich-thi-dau .page-layout > .vne-news-layout > .vne-news-column {
+    padding-left: 0;
+    padding-right: calc(var(--vds-dimension-500) / 2);
+    box-sizing: border-box;
+  }
+  body.page--lich-thi-dau .page-layout > .vne-news-layout::before {
+    width: var(--vds-border-weight-md);
+  }
+  body.page--lich-thi-dau .page-layout > .vne-news-layout > .vne-news-rail {
+    width: 100%;
+    padding-left: calc(var(--vds-dimension-500) / 2);
+    padding-right: 0;
+    box-sizing: border-box;
+  }
+  body.page--lich-thi-dau .page-layout > .vne-news-layout > .vne-news-rail > .vne-news-ad {
+    width: calc(var(--vds-dimension-150) * 25);
+    margin-inline: 0;
+  }
+}
+
+html:has(body[data-md-state] > .ltd-site-header) {
+  --vne-header-h: var(--vds-spacing-2xl) !important;
+}
+body[data-md-state] > .ltd-site-header {
+  position: sticky !important;
+}
+
+body.page--lich-thi-dau .ltd-controls #date-slider-container > .ltd-date-tab.week-start:first-child {
+  margin-left: 0;
+}
+body.page--lich-thi-dau .ltd-controls #date-slider-container > .ltd-date-tab.week-start:first-child::before {
+  content: none;
+}
+
+body #md-pane-bang-xep-hang .vne-md-form-badge.win {
+  background: var(--vds-surface-positive) !important;
+  color: var(--vds-text-positive-regular) !important;
+  border: var(--vds-border-weight-md) solid var(--vds-text-positive-regular);
+}
+body #md-pane-bang-xep-hang .vne-md-form-badge.loss {
+  background: var(--vds-surface-negative) !important;
+  color: var(--vds-text-negative-regular) !important;
+  border: var(--vds-border-weight-md) solid var(--vds-text-negative-regular);
+}
+body #md-pane-bang-xep-hang .vne-md-form-badge.draw {
+  background: var(--vds-surface-300) !important;
+  color: var(--vds-text-regular) !important;
+  border: var(--vds-border-weight-md) solid var(--vds-text-subdued);
+}

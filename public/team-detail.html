@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="/vds-0.5.0/tokens/vds.css">
   <link rel="stylesheet" href="/vds-0.5.0/components/vds-components.css">
   <link rel="stylesheet" href="/css/style.css?v=35">
-  <link rel="stylesheet" href="/css/vds-adaptations.css?v=281">
+  <link rel="stylesheet" href="/css/vds-adaptations.css?v=289">
   <link rel="stylesheet" href="/css/pages/team-detail.css?v=3">
   <script src="/vds-0.5.0/components/vds-components.js" defer></script>
   <script src="/vds/vds-helper.js?v=3"></script>
@@ -53,45 +53,48 @@
   }
   </script>
 
+  <link rel="stylesheet" href="/css/header.css?v=2">
 </head>
 <body class="page page--doi-bong">
   <a class="skip-link" href="#main">Bỏ qua tới nội dung chính</a>
 
   <!-- Pinned / Sticky Header (Shared across site) -->
-  <header class="vne-header-wrapper">
+  <header class="vne-header-wrapper site-header ltd-site-header">
     <div class="vne-container">
       <div class="vne-topbar">
         <div class="vne-header-left">
           <nav class="vne-breadcrumbs" aria-label="Đường dẫn">
             <a href="/" class="vds-logo-link" title="Báo điện tử VnExpress">
-              <vds-logo name="Logo__VnExpress__Standard" aria-label="VnExpress" class="vds-header-logo"></vds-logo>
+              <vds-logo name="Logo__VnExpress__Standard" aria-label="VnExpress" class="vds-header-logo ltd-header-logo-full"></vds-logo>
+              <vds-logo name="Logo__VnExpress__Logomark__Standard" aria-label="VnExpress" class="ltd-header-logo-mark"></vds-logo>
             </a>
-            <span class="vne-breadcrumb-slash" aria-hidden="true">/</span>
-            <a href="/">Thể thao</a>
-            <span class="vne-breadcrumb-slash" aria-hidden="true">/</span>
-            <a class="tm-link-bold" href="/">Bóng đá</a>
+            <span class="vne-breadcrumb-slash" aria-hidden="true">|</span>
+            <a href="https://vnexpress.net/the-thao">Thể thao</a>
+            <span class="vne-breadcrumb-slash" aria-hidden="true">|</span>
+            <a class="site-breadcrumb-current" href="/lich-thi-dau">Lịch thi đấu</a>
           </nav>
 
-          <div class="vne-nav-tabs" role="tablist" aria-label="Điều hướng dữ liệu bóng đá">
-            <a href="/lich-thi-dau" class="vne-tab-btn" id="tab-future" role="tab" aria-selected="false">
-              <vds-icon name="Calendar__Regular__16" size="16"></vds-icon>
-              <span>Lịch thi đấu</span>
-            </a>
-            <a href="/ket-qua" class="vne-tab-btn" id="tab-past" role="tab" aria-selected="false">
-              <vds-icon name="SportSoccer__Regular__16" size="16"></vds-icon>
-              <span>Kết quả</span>
-            </a>
-            <a href="/live" class="vne-tab-btn" id="tab-live" role="tab" aria-selected="false">
-              <span class="live-dot-pulse"></span>
-              <span>LIVE</span>
-              <span class="vne-live-pill-badge" id="live-count-badge">0</span>
-            </a>
-          </div>
         </div>
 
-        <div class="vne-header-right">
-          <span id="current-datetime-display"></span>
-        </div>
+        <nav class="ltd-header-actions" aria-label="Tiện ích">
+          <div class="ltd-header-search-desktop" data-action="openFilterPicker" data-arg="leagues">
+            <vds-input-text-field id="ltd-header-search" size="sm" label="Tìm đội bóng, giải đấu" label-hidden icon="Search__Regular"
+                                  placeholder="Tìm đội, giải đấu" readonly role="button" aria-keyshortcuts="Meta+D Control+D Meta+K Control+K"
+                                  data-action="openFilterPicker" data-arg="leagues"><kbd class="ltd-header-search-shortcut" aria-hidden="true">⌘ D</kbd></vds-input-text-field>
+          </div>
+          <vds-button-touch class="ltd-header-search-mobile" size="sm" icon="Search__Regular" aria-label="Tìm kiếm" title="Tìm kiếm" data-action="openFilterPicker" data-arg="leagues"></vds-button-touch>
+          <span class="ltd-header-action-separator" aria-hidden="true"></span>
+          <vds-button-touch size="sm" icon="PersonCircle__Regular" href="https://my.vnexpress.net/" aria-label="Tài khoản" title="Tài khoản"></vds-button-touch>
+          <span class="ltd-header-action-separator" aria-hidden="true"></span>
+          <div class="ltd-header-notifications">
+            <vds-button-touch id="ltd-notifications-toggle" size="sm" icon="Alert__Regular" aria-label="Thông báo" title="Thông báo"
+                              aria-expanded="false" aria-controls="ltd-notifications" data-action="toggleHeaderNotifications"></vds-button-touch>
+            <section id="ltd-notifications" class="ltd-notifications" aria-labelledby="ltd-notifications-title" hidden>
+              <h2 id="ltd-notifications-title" class="vds-text-heading-xs">Thông báo</h2>
+              <p class="vds-text-article-paragraph-standard-regular-sm">Chưa có thông báo.</p>
+            </section>
+          </div>
+        </nav>
       </div>
     </div>
   </header>
@@ -712,6 +715,7 @@
   </template>
 
   <script src="/js/core/actions.js?v=1"></script>
+  <script src="/js/header.js?v=1"></script>
   <script src="/js/footer.js?v=2"></script>
   <script src="/js/team-detail.js?v=9"></script>
 
