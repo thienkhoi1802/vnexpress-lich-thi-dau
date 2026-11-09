@@ -1085,6 +1085,7 @@ function scheduleKind(match) {
 
 async function sendScheduleFixtures(req, res) {
   const { from, to, league_id } = req.query;
+  const results = req.query.view === 'results';
   const byMatchDays = req.query.match_days === '7';
   const teamIds = typeof req.query.team_ids === 'string' && /^\d+(,\d+)*$/.test(req.query.team_ids)
     ? req.query.team_ids.split(',').map(Number) : [];
@@ -1121,8 +1122,9 @@ async function sendScheduleFixtures(req, res) {
       if (teamIds.length && ![match.home_team?.team_id, match.away_team?.team_id].some(id => teamIds.includes(Number(id)))) return false;
       const day = match.schedule_day;
       if (!day || !byMatchDays && (day < from || day > to)) return false;
+      if (results && (day > today || !(match.schedule_kind === 'finished' || day === today && match.schedule_kind === 'live'))) return false;
       if (day < today && match.schedule_kind !== 'finished') return false;
-      if (byMatchDays && day === today && match.schedule_kind === 'finished') return false;
+      if (!results && byMatchDays && day === today && match.schedule_kind === 'finished') return false;
       const key = match.fixture_id ?? `${match.league_id}|${match.event_date}|${match.home_team?.team_id}|${match.away_team?.team_id}`;
       if (seen.has(String(key))) return false;
       seen.add(String(key));
@@ -1155,7 +1157,7 @@ async function sendScheduleFixtures(req, res) {
 }
 
 app.get('/api/fixtures', async (req, res) => {
-  if (req.query.view === 'schedule') return sendScheduleFixtures(req, res);
+  if (['schedule', 'results'].includes(req.query.view)) return sendScheduleFixtures(req, res);
   const { mode = 'future', date, league_id, team_id, search } = req.query;
   const today = getTodayYmd();
 
