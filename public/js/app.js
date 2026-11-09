@@ -39,7 +39,7 @@ function getClientTodayYmd() {
   return vnNow().toISOString().slice(0, 10);
 }
 let TODAY_DATE = getClientTodayYmd();
-if (detectInitialMode() === 'future' && window.matchMedia('(max-width: 640px)').matches) window.history.scrollRestoration = 'manual';
+if (detectInitialMode() === 'future') window.history.scrollRestoration = 'manual';
 
 // Standard VDS Date & Time Formatters (Follows https://vnexpress-design-system.vne-designops.workers.dev/content/time/)
 function formatTemplateDateTime(eventDateStr) {
@@ -128,7 +128,7 @@ const state = {
   matchDaysKey: '',
   config: null,
   allFixtures: [],
-  schedule: { matches: null, loadedAt: 0, day: TODAY_DATE, initial: true, notice: null, loading: false, error: false, featuredOpen: false, renderKey: '', focusDate: null },
+  schedule: { matches: null, loadedAt: 0, day: TODAY_DATE, initial: true, todayFinished: false, loading: false, error: false, featuredOpen: false, renderKey: '', focusDate: null },
   standingsMap: {},
   liveMatches: []
 };
@@ -180,7 +180,7 @@ let scheduleRenderId = 0;
 // Initialize
 async function initApp() {
   if (window.lucide) lucide.createIcons();
-  if (state.currentMode === 'future' && window.matchMedia('(max-width: 640px)').matches) window.scrollTo({ top: 0, behavior: 'instant' });
+  if (state.currentMode === 'future') window.scrollTo({ top: 0, behavior: 'instant' });
   setupEventListeners();
 
   const headerDateEl = document.getElementById('current-datetime-display');
@@ -1919,7 +1919,6 @@ function selectDate(dateStr) {
   if (state.currentMode === 'future') {
     if (dateStr < addDaysIso(TODAY_DATE, -7) || dateStr > addDaysIso(TODAY_DATE, 7)) return;
     state.schedule.initial = false;
-    state.schedule.notice = null;
     const continuous = state.rangeType === 'day' && state.schedule.renderKey === scheduleViewKey();
     state.rangeType = 'day';
     state.selectedDate = dateStr;
@@ -2057,7 +2056,6 @@ function switchMode(mode, updateUrl = true, evt = null) {
   if (evt) evt.preventDefault();
   state.currentMode = mode;
   state.schedule.initial = mode === 'future';
-  state.schedule.notice = null;
   state.schedule.error = false;
   state.schedule.renderKey = '';
   state.schedule.focusDate = null;
@@ -2075,7 +2073,7 @@ function switchMode(mode, updateUrl = true, evt = null) {
 
 // Update UI and URL according to current mode
 function updateModeUI(mode, updateUrl = true) {
-  window.history.scrollRestoration = mode === 'future' && window.matchMedia('(max-width: 640px)').matches ? 'manual' : 'auto';
+  window.history.scrollRestoration = mode === 'future' ? 'manual' : 'auto';
   const matchesContainer = document.getElementById('matches-main-container');
   if (matchesContainer) {
     matchesContainer.classList.remove('hide-broadcast-channels');
@@ -2224,7 +2222,6 @@ async function loadScheduleFixtures(requestId) {
     const wasToday = state.selectedDate === TODAY_DATE;
     TODAY_DATE = day;
     if (wasToday || state.selectedDate < addDaysIso(day, -7) || state.selectedDate > addDaysIso(day, 7)) state.selectedDate = day;
-    state.schedule.notice = null;
     state.cal.cache = {};
     state.cal.rounds = {};
   }
@@ -2245,23 +2242,11 @@ async function loadScheduleFixtures(requestId) {
       if (from < addDaysIso(TODAY_DATE, -7) || to > addDaysIso(TODAY_DATE, 7)) all = await fetchScheduleMatches(from, to);
     }
     if (requestId !== fixturesRequestId) return;
-    const matches = filterScheduleMatches(all);
+    const filtered = filterScheduleMatches(all);
+    state.schedule.todayFinished = filtered.some(match => match.schedule_day === TODAY_DATE && match.schedule_kind === 'finished');
+    const matches = filtered.filter(match => match.schedule_day !== TODAY_DATE || match.schedule_kind !== 'finished');
     const initial = state.schedule.initial;
-    if (state.schedule.initial && state.rangeType === 'day') {
-      const today = matches.filter(match => match.schedule_day === TODAY_DATE);
-      if (!today.some(schedulePending)) {
-        const next = matches.find(match => match.schedule_day > TODAY_DATE && schedulePending(match));
-        if (next) {
-          state.selectedDate = next.schedule_day;
-          state.schedule.notice = {
-            date: next.schedule_day,
-            key: scheduleFilterKey(),
-            finished: today.length > 0 && today.every(match => match.schedule_kind === 'finished'),
-            unavailable: today.length > 0
-          };
-        }
-      }
-    }
+    if (initial && state.rangeType === 'day') state.selectedDate = TODAY_DATE;
     state.schedule.initial = false;
     if (state.rangeType === 'round') {
       state.rounds = roundKeysByDate(matches);
@@ -2324,21 +2309,12 @@ function scheduleLeagueList(matches, prefix) {
 
 function scheduleDayContent(matches, day) {
   const content = H('div');
-  const finishedToday = day === TODAY_DATE ? matches.filter(match => match.schedule_kind === 'finished') : [];
-  const main = matches.filter(match => !finishedToday.includes(match));
-  if (main.length) content.append(scheduleLeagueList(main, `schedule-${day}`));
-  if (finishedToday.length) {
-    content.append(H('div', { class: 'ltd-finished', 'data-schedule-finished': day },
-      H('h3', { class: 'vds-text-microcopy-label-bold-sm' }, `Đã kết thúc (${finishedToday.length} trận)`),
-      scheduleLeagueList(finishedToday, `finished-${day}`)));
-  }
+  if (matches.length) content.append(scheduleLeagueList(matches, `schedule-${day}`));
   return content;
 }
 
-function scheduleTodayNotice(message, { todayTitle = false, action = null } = {}) {
+function scheduleTodayNotice(message, { action = null } = {}) {
   const element = tpl('tpl-schedule-today-notice');
-  slot(element, 'today-title', `Hôm nay, ${fmtDM(TODAY_DATE)}/${TODAY_DATE.slice(0, 4)}`);
-  element.querySelector('[data-slot="today-title"]').hidden = !todayTitle;
   slot(element, 'message', message);
   if (action) element.querySelector('[data-slot="notice-actions"]').append(action);
   return element;
@@ -2348,32 +2324,15 @@ function renderScheduleNotice() {
   const notice = document.getElementById('ltd-schedule-notice');
   notice.hidden = true;
   document.querySelectorAll('.ltd-schedule-day-notice').forEach(element => { element.hidden = true; });
-  if (state.rangeType !== 'day') return;
-  const automatic = state.schedule.notice;
-  if (automatic && automatic.key === scheduleFilterKey()) {
-    const lead = hasMatchFilter() || state.searchQuery ? 'Hôm nay không có trận phù hợp.' :
-      automatic.finished ? 'Các trận hôm nay đã kết thúc.' : automatic.unavailable ? 'Hôm nay không còn trận sắp diễn ra.' : 'Hôm nay không có trận.';
-    const target = scheduleSections.find(section => section.dataset.scheduleDay === automatic.date)?.querySelector('.ltd-schedule-day-notice');
-    target?.replaceChildren(scheduleTodayNotice(`${lead} Lịch tiếp theo vào ${fmtDM(automatic.date)}.`, {
-      todayTitle: true
-    }));
-    if (target) target.hidden = false;
-  } else if (!state.allFixtures.some(match => match.schedule_day >= TODAY_DATE && schedulePending(match))) {
-    const today = state.allFixtures.filter(match => match.schedule_day === TODAY_DATE);
-    if (!today.length) return;
-    const lead = today.every(match => match.schedule_kind === 'finished') ? 'Các trận hôm nay đã kết thúc.' : 'Hôm nay không còn trận sắp diễn ra.';
-    const target = scheduleSections.find(section => section.dataset.scheduleDay === TODAY_DATE)?.querySelector('.ltd-schedule-day-notice');
-    target?.replaceChildren(scheduleTodayNotice(`${lead} Chưa có lịch thi đấu trong 7 ngày tới.`));
-    if (target) target.hidden = false;
-  }
 }
 
 function scheduleEmptyDay(matches, day) {
   const next = matches.find(match => match.schedule_day > day && schedulePending(match));
-  const noUpcoming = day === TODAY_DATE && !hasMatchFilter() && !state.searchQuery && !next;
-  const message = noUpcoming
-      ? 'Hôm nay không có trận. Chưa có lịch thi đấu trong 7 ngày tới.'
-      : hasMatchFilter() || state.searchQuery ? 'Không có trận phù hợp trong ngày này.' : 'Không có trận đấu trong ngày này.';
+  const filtered = hasMatchFilter() || state.searchQuery;
+  const lead = filtered ? 'Hôm nay không có trận phù hợp.' : state.schedule.todayFinished ? 'Các trận hôm nay đã kết thúc.' : 'Hôm nay không có trận.';
+  const message = day === TODAY_DATE
+    ? `${lead}${next ? ` Lịch tiếp theo vào ${fmtDM(next.schedule_day)}.` : filtered ? '' : ' Chưa có lịch thi đấu trong 7 ngày tới.'}`
+    : filtered ? 'Không có trận phù hợp trong ngày này.' : 'Không có trận đấu trong ngày này.';
   const nextAction = () => next ? H('vds-button', { variant: 'link', size: 'sm', 'data-action': 'selectDate', 'data-arg': next.schedule_day }, `Xem lịch ${fmtDM(next.schedule_day)}`) : null;
   return H('div', { class: 'ltd-schedule-empty' }, scheduleTodayNotice(message, { action: nextAction() }));
 }
@@ -2382,6 +2341,7 @@ function renderScheduleMatches(focusDate = null) {
   if (!state.schedule.matches) return;
   const container = document.getElementById('matches-main-container');
   const position = captureSchedulePosition();
+  const selectedDate = state.selectedDate;
   const sameView = state.schedule.renderKey === scheduleViewKey();
   const renderId = ++scheduleRenderId;
   scheduleScrollTarget = null;
@@ -2398,7 +2358,6 @@ function renderScheduleMatches(focusDate = null) {
       const heading = slot(section, 'day-title', `${formatDayLabel(day).title}, ${fmtDM(day)}/${day.slice(0, 4)}`);
       heading.id = `ltd-day-title-${day}`;
       section.setAttribute('aria-labelledby', heading.id);
-      if (day === TODAY_DATE) section.querySelector('.ltd-schedule-day-header').after(section.querySelector('.ltd-schedule-day-notice'));
       slot(section, 'day-count', `${daily.length} trận`);
       section.querySelector('[data-slot="day-matches"]').append(daily.length ? scheduleDayContent(daily, day) : scheduleEmptyDay(matches, day));
       scheduleSections.push(section);
@@ -2424,13 +2383,13 @@ function renderScheduleMatches(focusDate = null) {
     else if (position?.beforeList) {
       window.scrollTo({ top: position.scrollY, behavior: 'instant' });
       queueScheduleScrollSync();
-    } else if (position && sameView && position.date === state.selectedDate) {
+    } else if (position && sameView && position.date === selectedDate) {
       const section = scheduleSections.find(element => element.dataset.scheduleDay === position.date);
       const row = [...(section?.querySelectorAll('.ltd-match') || [])].find(element => element.getAttribute('href') === position.href);
       const anchor = row || section;
       if (anchor) window.scrollTo({ top: Math.max(0, anchor.getBoundingClientRect().top + window.scrollY - (row ? position.rowTop : position.top)), behavior: 'instant' });
       queueScheduleScrollSync();
-    } else if (position) scrollToScheduleDate(state.selectedDate, 'instant');
+    } else if (position) scrollToScheduleDate(selectedDate, 'instant');
     else queueScheduleScrollSync();
   });
 }
