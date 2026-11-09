@@ -741,6 +741,10 @@ function selectLeagueTab(leagueId) {
   } else {
     lastLeagueClick = { id: leagueId, at: now };
   }
+  if (leagueId === null && state.currentMode === 'future') {
+    clearFilters();
+    return;
+  }
   state.favMode = false;
   state.selectedLeague = leagueId;
   state.selectedTeam = null;
@@ -977,6 +981,10 @@ function renderFilterPickerOptions() {
 }
 
 function selectLeague(leagueId) {
+  if (state.currentMode === 'future' && state.selectedLeague === leagueId) {
+    clearFilters();
+    return;
+  }
   state.favMode = false;
   state.selectedLeague = (state.selectedLeague === leagueId) ? null : leagueId;
   state.selectedTeam = null; // reset team when league clicked
@@ -1860,8 +1868,7 @@ function generateDateTabsCore() {
   }
 
   if (state.currentMode === 'future') {
-    for (let offset = -7; offset <= 7; offset++) {
-      const iso = addDaysIso(TODAY_DATE, offset);
+    for (const iso of scheduleDayDates()) {
       const label = formatDayLabel(iso);
       tabs.push({ dateStr: iso, title: label.title, sub: label.sub });
     }
@@ -1944,6 +1951,7 @@ function updateDateNavigation() {
 function selectDate(dateStr) {
   if (state.currentMode === 'future') {
     if (dateStr < addDaysIso(TODAY_DATE, -7) || dateStr > addDaysIso(TODAY_DATE, 7)) return;
+    if (state.selectedLeague && state.rangeType === 'day' && !scheduleDayDates().includes(dateStr)) return;
     state.schedule.initial = false;
     const continuous = state.rangeType === 'day' && state.schedule.renderKey === scheduleViewKey();
     state.rangeType = 'day';
@@ -1986,6 +1994,15 @@ function scheduleDateTab(date, span = null) {
 
 function scheduleViewKey() {
   return [state.rangeType, state.rangeOffset, state.rangeRound || '', scheduleFilterKey()].join('|');
+}
+
+function scheduleDayDates() {
+  const dates = Array.from({ length: 15 }, (_, index) => addDaysIso(TODAY_DATE, index - 7));
+  if (!state.selectedLeague || state.rangeType !== 'day') return dates;
+  const matchDays = new Set(state.allFixtures
+    .filter(match => Number(match.league_id) === Number(state.selectedLeague))
+    .map(match => match.schedule_day));
+  return dates.filter(date => matchDays.has(date));
 }
 
 function setScheduleControls(view) {
@@ -2316,6 +2333,13 @@ async function loadScheduleFixtures(requestId) {
     }
     state.allFixtures = matches;
     state.liveMatches = matches.filter(match => match.schedule_kind === 'live');
+    if (state.selectedLeague && state.rangeType === 'day') {
+      const dates = scheduleDayDates();
+      if (!dates.includes(state.selectedDate)) {
+        state.selectedDate = dates.find(date => date >= TODAY_DATE) || dates.at(-1) || TODAY_DATE;
+        state.schedule.focusDate = dates.length ? state.selectedDate : null;
+      }
+    }
     state.schedule.loading = false;
     container.setAttribute('aria-busy', 'false');
     generateDateTabs();
@@ -2406,8 +2430,7 @@ function renderScheduleMatches(focusDate = null) {
   const matches = state.allFixtures;
   if (state.rangeType === 'day') {
     scheduleSections = [];
-    for (let offset = -7; offset <= 7; offset++) {
-      const day = addDaysIso(TODAY_DATE, offset);
+    for (const day of scheduleDayDates()) {
       const daily = matches.filter(match => match.schedule_day === day);
       const section = tpl('tpl-schedule-day');
       section.id = `ltd-day-${day}`;
@@ -2420,6 +2443,10 @@ function renderScheduleMatches(focusDate = null) {
       scheduleSections.push(section);
     }
     container.append(...scheduleSections);
+    if (!scheduleSections.length) {
+      container.append(H('div', { class: 'ltd-schedule-empty' },
+        scheduleTodayNotice('Không có trận của giải này trong khoảng thời gian đang xem.')));
+    }
   } else {
     scheduleSections = [];
     const span = activeSpan();
@@ -2437,6 +2464,10 @@ function renderScheduleMatches(focusDate = null) {
   requestAnimationFrame(() => {
     if (renderId !== scheduleRenderId || state.currentMode !== 'future' || state.rangeType !== 'day') return;
     scheduleControlsUserScroll = false;
+    if (!scheduleSections.length) {
+      window.scrollTo({ top: Math.max(0, container.getBoundingClientRect().top + window.scrollY - scheduleScrollOffset()), behavior: 'instant' });
+      return;
+    }
     if (focusDate) {
       scrollToScheduleDate(focusDate, 'instant');
       document.fonts.ready.then(() => {
