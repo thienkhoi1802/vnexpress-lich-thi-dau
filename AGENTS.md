@@ -89,6 +89,18 @@ Tự kiểm từng mục; mục nào chưa đạt thì sửa trước khi báo x
 - Component đang dùng: chưa dùng thẻ `vds-button`, `vds-tabs`, `vds-selection-item-chip` (chip, tab, nút vẫn là class `vne-*` dựng bằng JS).
 - Bản sao lưu CSS trước khi chuẩn hoá: `_backup/*.pre-vds`.
 
+## Cấu trúc HTML/JS khi viết hoặc sửa trang
+
+Khối này nằm ngoài khối VDS. Chuẩn đầy đủ: `docs/chuan-cau-truc-html.md` (mục 3 = bắt buộc). Mẫu đã làm xong: `public/index.html` + `public/js/app.js`. Áp dụng cho mọi trang (trừ trang bài viết, ngoài phạm vi) và cả code mới thêm vào các trang đã chuẩn hoá.
+
+- Mỗi trang đúng 1 `<main id="main">`, 1 `<h1>`, có skip-link; khối dùng `section` + `aria-labelledby`.
+- Không `style=`, `onclick`/`oninput`/`onerror` trong HTML hoặc chuỗi JS. Dùng class, `data-action` (+ `data-arg`...) xử lý bởi `public/js/core/actions.js`, `data-fallback` cho ảnh lỗi.
+- Không dựng giao diện bằng `innerHTML`/`insertAdjacentHTML`. Markup lặp lại viết trong `<template id="tpl-…">` ở file HTML, JS nhân bản bằng helper của trang và điền bằng `textContent`/`setAttribute`. Ghép có điều kiện dùng `window.vnH` (`public/js/core/dom.js`). Dữ liệu từ API không bao giờ nối thẳng vào chuỗi HTML.
+- Ẩn/hiện bằng thuộc tính `hidden` (không `style.display`); khoá cuộn bằng `body.is-scroll-locked`.
+- Icon: `<vds-icon name="…">`, không dán `<svg>`. Hàng trận và mục điều hướng là `<a href>` thật.
+- Class đặt theo vai trò với tiền tố trang (`ltd`, `lg`, `tm`, `md`, `pl`), không dùng tên tự sinh kiểu `x-u12`. CSS riêng trang nằm ở `public/css/pages/<trang>.css`.
+- Giao diện nhìn giống hệt trước khi sửa: so trước–sau (cách đo ở `HANDOFF.md` mục 10.4), không lỗi console.
+
 ## Handoff giữa các AI (Codex, Antigravity)
 
 Khối này nằm ngoài khối VDS. Mọi việc giao diện vẫn phải theo khối VDS ở trên. Dự án làm việc trực tiếp trên Codex hoặc Antigravity, không có bước giao việc qua CLI (không `sol-run`, không brief, không worktree phụ).
