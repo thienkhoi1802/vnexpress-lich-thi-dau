@@ -8,9 +8,10 @@
 ## Trạng thái hiện tại (ghi đè mỗi lần kết thúc lô việc)
 
 - **Cách làm việc:** chỉ Codex hoặc Antigravity, không dùng CLI giao việc (đã xoá `scripts/sol-run`, `briefs/`). Quy trình handoff nằm ở `AGENTS.md` mục "Handoff giữa các AI"; hook `.githooks/pre-commit` bắt buộc commit phải kèm `HANDOFF.md` (cài bằng `git config core.hooksPath .githooks`).
-- **Production:** đã deploy 09/11/2026 từ cây làm việc (toàn bộ chuẩn hoá `<template>`); chưa commit, chưa push GitHub nên production chứa code chưa có trong git.
-- **Chuẩn hoá HTML:** xong trang chủ, Cầu thủ, Trận đấu, Đội bóng, Giải đấu (bảng ở mục 10.2). Bài viết ngoài phạm vi. Không dùng dark mode.
-- **Việc kế tiếp gợi ý:** commit cây làm việc theo nhóm (trang chủ / Trận đấu / Đội bóng / Giải đấu / dùng chung). Worktree `.worktrees/sol-chuan-html-bai-viet` và branch `sol/chuan-html-bai-viet` là bản dở bị bỏ, còn thay đổi chưa commit ở file bài viết; chờ người dùng đồng ý mới xoá.
+- **Git đã xác minh 09/11/2026:** nhánh `fix/sol-run-bo-qua-briefs`; HEAD đầu phiên `4531e07`. Cây làm việc chính sạch khi bắt đầu. Toàn bộ lô chuẩn hoá đã có trong commit `2cf3164`; cập nhật quy tắc HTML/JS và xoá cấu hình model ở `4531e07`. Gợi ý cũ "commit cây làm việc theo nhóm" đã hết hiệu lực; không tách lại lịch sử đã commit.
+- **Production:** nhật ký trước ghi đã deploy 09/11/2026. Source chuẩn hoá nay đã có trong Git tại `2cf3164`; phiên này không push/deploy và chưa xác minh lại production/remote GitHub.
+- **Chuẩn hoá HTML:** xong phạm vi đã chốt ở trang chủ, Cầu thủ, Trận đấu, Đội bóng, Giải đấu (bảng ở mục 10.2). Phiên này xác minh lại cú pháp 8 file JS và cấu trúc tĩnh 5 trang; chưa chạy lại trình duyệt. Bài viết ngoài phạm vi. Không dùng dark mode.
+- **Việc còn lại:** các lỗi cũ ở mục 6 chưa được yêu cầu sửa cụ thể; cần người dùng chọn phạm vi kế tiếp. Worktree `.worktrees/sol-chuan-html-bai-viet` và branch `sol/chuan-html-bai-viet` vẫn là bản dở bị bỏ, có thay đổi chưa commit ở 3 file bài viết; chưa merge/xoá, chỉ xử lý khi người dùng đồng ý.
 
 ## 0. Cách đọc & cách làm việc (dành cho AI)
 
@@ -31,8 +32,8 @@
 
 Bản dựng lại giao diện **Lịch thi đấu / Kết quả / Chi tiết giải – đội – trận – cầu thủ** của VnExpress Thể thao, theo **VnExpress Design System (VDS) 0.5.0**. Stack: **Node + Express 5 (`server.js`) + HTML/CSS/JS thuần** (không framework, không build step).
 
-- Repo GitHub: `thienkhoi1802/vnexpress-lich-thi-dau` (nhánh chính; có 1 commit đầu, **rất nhiều thay đổi chưa commit/push** — hơn 10 file đang thay đổi).
-- Vercel project: `vnexpress-lich-thi-dau` (`.vercel/project.json`), URL: https://vnexpress-lich-thi-dau.vercel.app. Lần deploy gần nhất: sau khi phóng to icon lịch; **các thay đổi sau đó (Thống kê, bộ lọc ngày giải đấu…) chưa deploy**.
+- Repo GitHub: `thienkhoi1802/vnexpress-lich-thi-dau`. Nhánh đang làm và trạng thái commit hiện tại xem mục "Trạng thái hiện tại"; không dùng mô tả cây bẩn trong nhật ký cũ làm trạng thái mới.
+- Vercel project: `vnexpress-lich-thi-dau` (`.vercel/project.json`), URL: https://vnexpress-lich-thi-dau.vercel.app. Nhật ký ghi deploy production ngày 09/11/2026; phiên xác minh bàn giao hiện tại chưa kiểm tra lại bản đang phục vụ.
 - Chạy local: `npm install && npm start` → http://localhost:3000.
 
 ## 2. Cấu trúc thư mục
@@ -115,7 +116,7 @@ Trên Vercel không chạy `setInterval`/`preload` (`process.env.VERCEL`).
 4. Trang giải đấu: khối "Tin tức mới nhất" dưới danh sách trận chưa đồng bộ style.
 5. Dòng "Tỉ lệ kiểm soát bóng" trong Thống kê chưa là thanh dài 1 màu có số bên trong như Premier League (đã hỏi, người dùng chưa yêu cầu).
 6. Bản mobile (375px) của tab Thống kê và bộ lọc ngày giải đấu **chưa được kiểm tra** sau chỉnh sửa gần nhất.
-7. Chưa deploy Vercel / chưa commit sau các thay đổi gần đây.
+7. Source chuẩn hoá đã được commit tại `2cf3164`; quy tắc HTML/JS tại `4531e07`. Nhật ký ghi đã deploy ngày 09/11/2026; phiên xác minh bàn giao chưa kiểm tra production/remote và không push/deploy thêm.
 8. Đã sửa trạng thái active của tab "Đội của tôi" khi mở bảng chọn dù chưa theo dõi đội; đóng bảng khôi phục tab lọc trước đó, áp dụng danh sách đội giữ active. Đã kiểm tra computed style trên desktop 1453px và mobile 375px, cả light/dark.
 9. Đã cập nhật footer desktop/mobile theo VnExpress, dùng chung cho trang chủ/giải/đội/trận/cầu thủ/bài viết; đã kiểm tra desktop 1453px, tablet 768px, mobile 375px, light/dark và icon/logo. Chưa deploy/push.
 
@@ -134,6 +135,51 @@ Trên Vercel không chạy `setInterval`/`preload` (`process.env.VERCEL`).
 - Ưu tiên desktop **và** mobile đều đẹp; hay bắt lỗi padding/đường kẻ/khoảng cách.
 
 ## 9. Nhật ký phiên (thêm mục mới ở đầu danh sách)
+
+- **09/11/2026 — Codex tiếp tục theo "Trạng thái hiện tại", xác minh và cập nhật bàn giao.** Đã đọc HANDOFF → AGENTS → README và chuẩn HTML; `git status --short --branch` đầu phiên chỉ có `## fix/sol-run-bo-qua-briefs` (cây sạch), HEAD `4531e07`. Đối chiếu `git show`: lô chuẩn hoá đã được commit trong `2cf3164`, nên không còn diff ứng dụng để commit theo nhóm; không viết lại/tách lịch sử. Chỉ sửa `HANDOFF.md`: trạng thái hiện tại, thông tin Git/triển khai cũ, mục 6.7 và bảng 10.2. Hook `.githooks` đã được cấu hình, không bỏ qua hook. Worktree bài viết vẫn có 3 file sửa (`public/article.html`, `public/css/article.css`, `public/js/article.js`), giữ nguyên. Hai file preview nội bộ vẫn được ignore và không được track. Không sửa code/UI, không cài dependency, không chạy CLI giao việc, không push/deploy/đổi branch.
+
+  Output kiểm tra cú pháp thực tế (mỗi lệnh không có stdout/stderr; dòng exit code do bộ chạy in):
+
+  ```text
+  $ node --check public/js/app.js
+  exit code: 0
+  $ node --check public/js/player-detail.js
+  exit code: 0
+  $ node --check public/js/match-detail.js
+  exit code: 0
+  $ node --check public/js/team-detail.js
+  exit code: 0
+  $ node --check public/js/league-detail.js
+  exit code: 0
+  $ node --check public/js/footer.js
+  exit code: 0
+  $ node --check public/js/core/actions.js
+  exit code: 0
+  $ node --check public/js/core/dom.js
+  exit code: 0
+  ```
+
+  Output kiểm tra cấu trúc tĩnh thực tế:
+
+  ```text
+  HTML structure (HTMLParser; comments excluded):
+  index: main=1, main#main=1, h1=1, skip-link=1, inline-style=0, inline-handler=0, templates=16
+  player-detail: main=1, main#main=1, h1=1, skip-link=1, inline-style=0, inline-handler=0, templates=11
+  match-detail: main=1, main#main=1, h1=1, skip-link=1, inline-style=0, inline-handler=0, templates=54
+  team-detail: main=1, main#main=1, h1=1, skip-link=1, inline-style=0, inline-handler=0, templates=40
+  league-detail: main=1, main#main=1, h1=1, skip-link=1, inline-style=0, inline-handler=0, templates=24
+  public/js/app.js: innerHTML=0, insertAdjacentHTML=0, style.display=0
+  public/js/player-detail.js: innerHTML=0, insertAdjacentHTML=0, style.display=0
+  public/js/match-detail.js: innerHTML=0, insertAdjacentHTML=0, style.display=0
+  public/js/team-detail.js: innerHTML=0, insertAdjacentHTML=0, style.display=0
+  public/js/league-detail.js: innerHTML=0, insertAdjacentHTML=0, style.display=0
+  public/js/footer.js: innerHTML=0, insertAdjacentHTML=0, style.display=0
+  $ git diff --check
+  exit code: 0
+  ```
+
+  Giới hạn: kiểm tra tĩnh không thay cho kiểm tra tương tác/giao diện; chưa chạy lại desktop/mobile hay production, không sửa trang bài viết. Phép đếm regex ban đầu báo nhầm 2 `<main>` ở trang chủ vì đếm cả chữ trong comment; đã dùng `HTMLParser` bỏ comment, kết quả thật là 1 `<main>`. Các kiểm tra trình duyệt ở những nhật ký trước vẫn chỉ là kết quả của phiên đó.
+
 - **09/11/2026** — Xoá `.codex/config.toml` (để Codex tự chọn model). Thêm vào `AGENTS.md` mục "Cấu trúc HTML/JS khi viết hoặc sửa trang" (tóm tắt `docs/chuan-cau-truc-html.md`: `<template>` thay `innerHTML`, `data-action`, `hidden`, `<vds-icon>`, đặt tên class) để AI sau viết code mới đúng cấu trúc.
 - **09/11/2026** — **Bỏ quy trình điều phối Claude Code × Codex CLI.** Xoá `scripts/sol-run`, `briefs/`, `PROMPT_CHATGPT_HANDOFF.md`; viết lại `AGENTS.md` (mục "Handoff giữa các AI") và `CLAUDE.md` (chỉ còn `@AGENTS.md`); thêm `.githooks/pre-commit` (từ chối commit không kèm `HANDOFF.md`, bỏ qua bằng `HANDOFF_SKIP=1`); đặt `core.hooksPath=.githooks`. Giữ `.codex/config.toml`, worktree/branch `sol/chuan-html-bai-viet`. Deploy production từ cây làm việc (alias vnexpress-lich-thi-dau.vercel.app; `/mobile-preview.html` 404). Chưa commit.
 
@@ -199,12 +245,12 @@ Trên Vercel không chạy `setInterval`/`preload` (`process.env.VERCEL`).
 ### 10.2 Bảng tiến độ (cập nhật mỗi khi xong/dở một trang)
 | Trang | File HTML / JS | Brief | Trạng thái | Commit | Ghi chú |
 |---|---|---|---|---|---|
-| Trang chủ | `index.html`, `app.js` | — | **Xong** | `f805272` | 0 `innerHTML`/`style=`/`<svg>` dán thẳng trong `app.js` (xem nhật ký 09/11/2026); modal còn là `div` |
-| Bài viết | `article.html`, `article.js`, `css/article.css` | — | **Ngoài phạm vi** (đã làm sẵn, giữ nguyên, chưa commit) | — | Người dùng 08/11: loại trang chi tiết tin tức khỏi phạm vi; KHÔNG làm thêm/sửa trang này. Bản đã làm: 0 khác biệt đo trước–sau; 3 `<svg>` giữ nguyên |
-| Cầu thủ | `player-detail.html`, `player-detail.js`, `css/pages/player-detail.css` | — | **Xong** (chưa commit) | — | `<style>` 590 dòng đã chuyển nguyên văn; icon nhóm chỉ số vẫn `<i data-lucide>` (tên icon do API trả về); `#64748b` giữ nguyên; hero nằm ngoài `<main>` (section có `aria-labelledby`); không dùng dark mode |
-| Trận đấu | `match-detail.html`, `match-detail.js`, `css/pages/match-detail.css` | — | **Xong một phần** (chưa commit) | — | Đã: 1 main/1 h1 (ẩn bằng `vds-visually-hidden`, JS điền tên trận), skip-link, 0 `style=`/`onclick`/`onerror` trong HTML và JS, hàng trận/thẻ trận/BXH/bộ lọc là `<a href>`, tab hidden + href thật, 117 id giữ nguyên, đo 14 tổ hợp (tab × trạng thái) × 2 cỡ khớp. **Đã chuyển 49/49** chỗ `innerHTML` sang `<template>` (xong, 0 `innerHTML`); 0 `.style.display` (đã chuyển sang `hidden`), còn `style.width` động của thanh thống kê; pane vẫn là `div` |
-| Đội bóng | `team-detail.html`, `team-detail.js`, `css/pages/team-detail.css` | — | **Xong một phần** (chưa commit) | — | Đã: 1 main/1 h1, `<style>` 280 dòng → CSS trang nguyên văn, 0 `style=`/`onclick`/`onerror` (HTML+JS), tab pane `role=tabpanel`, hàng trận = `<a>`. Class `tm-uN` TỰ SINH từ style nội tuyến (nên đặt tên lại). **Đã chuyển `<template>` (57 → 0 `innerHTML`)**, 0 `<svg>` dán thẳng, 0 `.style.display`, class đã đặt tên theo vai trò (`tm-col-*`, `tm-leader-*`…)
-| Giải đấu | `league-detail.html`, `league-detail.js`, `css/pages/league-detail.css` | — | **Xong một phần** (chưa commit) | — | Như trang Đội bóng: 1 main/1 h1, 0 inline, hàng trận `<a>`, class `lg-uN` tự sinh. **Đã chuyển `<template>` (53 → 0 `innerHTML`)**, 0 `<svg>` dán thẳng, 0 `.style.display`, class đã đặt tên theo vai trò (`lg-col-*`, `lg-scorer-*`…)
+| Trang chủ | `index.html`, `app.js` | — | **Xong** (phạm vi đã chốt) | `f805272`, `2cf3164` | 16 template; kiểm tra tĩnh 09/11 xác nhận 1 main/1 h1, skip-link, 0 style/handler nội tuyến trong HTML; JS không còn `innerHTML`/`insertAdjacentHTML`/`style.display`. Modal còn là `div`; chưa chạy lại trình duyệt phiên xác minh. |
+| Bài viết | `article.html`, `article.js`, `css/article.css` | — | **Ngoài phạm vi** (giữ nguyên) | `2cf3164` | Bản có sẵn đã được commit chung trong lô trước. KHÔNG làm thêm/sửa trang này. Worktree Sol cũ là bản riêng dở dang, không merge. |
+| Cầu thủ | `player-detail.html`, `player-detail.js`, `css/pages/player-detail.css` | — | **Xong** (phạm vi đã chốt) | `2cf3164` | 11 template; kiểm tra tĩnh 09/11 đạt. `<style>` 590 dòng đã chuyển nguyên văn; icon nhóm chỉ số vẫn `<i data-lucide>` do API trả tên; `#64748b` giữ nguyên; hero ngoài main; không dùng dark mode. Chưa chạy lại trình duyệt phiên xác minh. |
+| Trận đấu | `match-detail.html`, `match-detail.js`, `css/pages/match-detail.css` | — | **Xong** (phạm vi đã chốt) | `2cf3164` | 54 template; kiểm tra tĩnh 09/11 đạt: 1 main/1 h1, skip-link, 0 style/handler nội tuyến HTML và 0 `innerHTML`/`insertAdjacentHTML`/`style.display` trong JS. Còn `style.width` động của thống kê, pane là `div`; chưa chạy lại trình duyệt phiên xác minh. |
+| Đội bóng | `team-detail.html`, `team-detail.js`, `css/pages/team-detail.css` | — | **Xong** (phạm vi đã chốt) | `2cf3164` | 40 template; kiểm tra tĩnh 09/11 đạt. Class tự sinh đã đổi sang tên theo vai trò (`tm-col-*`, `tm-leader-*`…); tab pane có `role=tabpanel`, hàng trận là `<a>`. Chưa chạy lại trình duyệt phiên xác minh. |
+| Giải đấu | `league-detail.html`, `league-detail.js`, `css/pages/league-detail.css` | — | **Xong** (phạm vi đã chốt) | `2cf3164` | 24 template; kiểm tra tĩnh 09/11 đạt. Class đã đổi tên theo vai trò (`lg-col-*`, `lg-scorer-*`…); hàng trận là `<a>`. Chưa chạy lại trình duyệt phiên xác minh. |
 
 Giá trị trạng thái: `Chưa làm` · `Đang làm (nhánh/file dở: …)` · `Xong — chờ kiểm giao diện` · `Xong`.
 
