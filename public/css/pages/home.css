@@ -77,6 +77,8 @@ html body .ltd-news-error.ltd-news-error { padding: var(--vds-spacing-sm); text-
 .ltd-schedule-day-header { display: flex; align-items: baseline; justify-content: space-between; gap: var(--vds-spacing-2xs); padding: var(--vds-spacing-xs) 0; border-top: var(--vds-component-divider-thickness-regular) solid var(--vds-component-divider-fill-subdued); }
 .ltd-schedule-day-header h2 { margin: 0; }
 .ltd-schedule-day-header > span { white-space: nowrap; }
+.ltd-mobile-today-context,
+.ltd-mobile-empty-message { display: none; }
 .ltd-finished { margin-top: var(--vds-spacing-sm); }
 .ltd-finished > h3 { margin: 0; padding: var(--vds-spacing-xs) 0; color: var(--vds-text-regular); }
 .ltd-featured { margin-bottom: var(--vds-spacing-sm); border-bottom: var(--vds-component-divider-thickness-regular) solid var(--vds-component-divider-fill-subdued); }
@@ -96,6 +98,18 @@ a.ltd-featured-match:hover { background: var(--vds-surface-100); }
 .ltd-featured-match.is-live .ltd-featured-meta { color: var(--vds-text-accent-regular); }
 
 @media (max-width: 640px) {
+  .ltd-mobile-today-context { display: block; }
+  .ltd-mobile-today-context > h2 { margin: 0; padding: var(--vds-spacing-xs) 0; }
+  .ltd-schedule-day-notice:has(.ltd-mobile-today-context) { padding-top: 0; }
+  .ltd-schedule-day-notice:has(.ltd-mobile-today-context) > p,
+  .ltd-schedule-empty:has(.ltd-mobile-empty-message) > p,
+  .ltd-schedule-empty:has(.ltd-mobile-empty-message) > [data-action] { display: none; }
+  .ltd-mobile-schedule-message { width: 100%; padding: var(--vds-spacing-xs); border: var(--vds-component-divider-thickness-regular) solid var(--vds-component-divider-fill-regular); border-radius: var(--vds-radii-md); background: var(--vds-surface-000); box-sizing: border-box; }
+  .ltd-mobile-schedule-message .vds-alert-inline { align-items: flex-start; }
+  .ltd-mobile-schedule-message .vds-alert-inline__message { color: var(--vds-text-regular); font: var(--vds-font-article-paragraph-standard-regular-xs); }
+  .ltd-mobile-schedule-actions { padding-left: var(--vds-spacing-md); }
+  .ltd-mobile-schedule-actions:empty { display: none; }
+  .ltd-mobile-empty-message { display: block; }
   a.ltd-featured-match { grid-template-columns: max-content minmax(0, 1fr); gap: var(--vds-spacing-3xs) var(--vds-spacing-2xs); padding: var(--vds-spacing-2xs) 0; }
   .ltd-featured-meta { grid-column: 2; }
   .ltd-featured-time { grid-row: 1 / 3; }

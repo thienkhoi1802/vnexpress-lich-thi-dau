@@ -39,6 +39,7 @@ function getClientTodayYmd() {
   return vnNow().toISOString().slice(0, 10);
 }
 let TODAY_DATE = getClientTodayYmd();
+if (detectInitialMode() === 'future' && window.matchMedia('(max-width: 640px)').matches) window.history.scrollRestoration = 'manual';
 
 // Standard VDS Date & Time Formatters (Follows https://vnexpress-design-system.vne-designops.workers.dev/content/time/)
 function formatTemplateDateTime(eventDateStr) {
@@ -179,6 +180,7 @@ let scheduleRenderId = 0;
 // Initialize
 async function initApp() {
   if (window.lucide) lucide.createIcons();
+  if (state.currentMode === 'future' && window.matchMedia('(max-width: 640px)').matches) window.scrollTo({ top: 0, behavior: 'instant' });
   setupEventListeners();
 
   const headerDateEl = document.getElementById('current-datetime-display');
@@ -2073,6 +2075,7 @@ function switchMode(mode, updateUrl = true, evt = null) {
 
 // Update UI and URL according to current mode
 function updateModeUI(mode, updateUrl = true) {
+  window.history.scrollRestoration = mode === 'future' && window.matchMedia('(max-width: 640px)').matches ? 'manual' : 'auto';
   const matchesContainer = document.getElementById('matches-main-container');
   if (matchesContainer) {
     matchesContainer.classList.remove('hide-broadcast-channels');
@@ -2338,6 +2341,15 @@ function showScheduleTodayResults() {
   if (finished) scrollToScheduleDate(TODAY_DATE, 'smooth', finished);
 }
 
+function scheduleMobileNotice(message, { todayTitle = false, action = null } = {}) {
+  const element = tpl('tpl-schedule-mobile-notice');
+  slot(element, 'today-title', `Hôm nay, ${fmtDM(TODAY_DATE)}/${TODAY_DATE.slice(0, 4)}`);
+  element.querySelector('[data-slot="today-title"]').hidden = !todayTitle;
+  slot(element, 'message', message);
+  if (action) element.querySelector('[data-slot="notice-actions"]').append(action);
+  return element;
+}
+
 function renderScheduleNotice() {
   const notice = document.getElementById('ltd-schedule-notice');
   notice.hidden = true;
@@ -2351,6 +2363,10 @@ function renderScheduleNotice() {
     target?.replaceChildren(H('p', { class: 'vds-text-article-paragraph-standard-regular-xs' },
       `${lead} Đang xem lịch ngày ${fmtDM(automatic.date)}. `,
       automatic.finished ? H('vds-button', { variant: 'link', size: 'sm', 'data-action': 'showScheduleTodayResults' }, 'Xem kết quả hôm nay') : null));
+    target?.append(scheduleMobileNotice(`${lead} Lịch tiếp theo vào ${fmtDM(automatic.date)}.`, {
+      todayTitle: true,
+      action: automatic.finished ? H('vds-button', { variant: 'link', size: 'sm', 'data-action': 'showScheduleTodayResults' }, 'Xem kết quả hôm nay') : null
+    }));
     if (target) target.hidden = false;
   } else if (!state.allFixtures.some(match => match.schedule_day >= TODAY_DATE && schedulePending(match))) {
     const today = state.allFixtures.filter(match => match.schedule_day === TODAY_DATE);
@@ -2358,6 +2374,7 @@ function renderScheduleNotice() {
     const lead = today.every(match => match.schedule_kind === 'finished') ? 'Các trận hôm nay đã kết thúc.' : 'Hôm nay không còn trận sắp diễn ra.';
     const target = scheduleSections.find(section => section.dataset.scheduleDay === TODAY_DATE)?.querySelector('.ltd-schedule-day-notice');
     target?.replaceChildren(H('p', { class: 'vds-text-article-paragraph-standard-regular-xs' }, `${lead} Chưa có lịch thi đấu trong 7 ngày tới.`));
+    target?.append(scheduleMobileNotice(`${lead} Chưa có lịch thi đấu trong 7 ngày tới.`));
     if (target) target.hidden = false;
   }
 }
@@ -2365,11 +2382,18 @@ function renderScheduleNotice() {
 function scheduleEmptyDay(matches, day) {
   const next = matches.find(match => match.schedule_day > day && schedulePending(match));
   const noUpcoming = day === TODAY_DATE && !hasMatchFilter() && !state.searchQuery && !next;
-  return H('div', { class: 'ltd-schedule-empty' },
-    H('p', { class: 'vds-text-article-paragraph-standard-regular-xs' }, noUpcoming
+  const message = noUpcoming
       ? 'Hôm nay không có trận. Chưa có lịch thi đấu trong 7 ngày tới.'
-      : hasMatchFilter() || state.searchQuery ? 'Không có trận phù hợp trong ngày này.' : 'Không có trận đấu trong ngày này.'),
-    next ? H('vds-button', { variant: 'link', size: 'sm', 'data-action': 'selectDate', 'data-arg': next.schedule_day }, `Xem lịch ${fmtDM(next.schedule_day)}`) : null);
+      : hasMatchFilter() || state.searchQuery ? 'Không có trận phù hợp trong ngày này.' : 'Không có trận đấu trong ngày này.';
+  const nextAction = () => next ? H('vds-button', { variant: 'link', size: 'sm', 'data-action': 'selectDate', 'data-arg': next.schedule_day }, `Xem lịch ${fmtDM(next.schedule_day)}`) : null;
+  const empty = H('div', { class: 'ltd-schedule-empty' },
+    H('p', { class: 'vds-text-article-paragraph-standard-regular-xs' }, message), nextAction());
+  if (day === TODAY_DATE) {
+    const mobile = scheduleMobileNotice(message, { action: nextAction() });
+    mobile.classList.add('ltd-mobile-empty-message');
+    empty.append(mobile);
+  }
+  return empty;
 }
 
 function renderScheduleMatches(focusDate = null) {
