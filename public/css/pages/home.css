@@ -19,9 +19,8 @@
   top: var(--vne-header-h);
   z-index: 60;
   padding-bottom: var(--vds-spacing-2xs);
-  border-bottom: var(--vds-component-divider-thickness-regular) solid var(--vds-component-divider-fill-subdued);
 }
-.ltd-controls > .vne-schedule-heading { margin-bottom: var(--vds-spacing-sm); }
+.ltd-controls > .vne-schedule-heading { margin-bottom: 0; }
 .ltd-mode-tabs {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -51,7 +50,6 @@
   outline: var(--vds-component-focus-border-weight) solid var(--vds-border-focus);
   outline-offset: var(--vds-spacing-4xs);
 }
-.ltd-controls.is-schedule-controls:not([data-view="full"]) > .vne-schedule-heading { margin-bottom: var(--vds-spacing-2xs); }
 .ltd-calendar-search { margin-bottom: var(--vds-spacing-xs); }
 @media (min-width: 769px) {
   .ltd-controls.is-schedule-controls[data-view="full"] { padding-top: var(--vds-spacing-sm); }
