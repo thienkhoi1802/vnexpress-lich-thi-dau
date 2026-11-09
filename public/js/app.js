@@ -302,7 +302,7 @@ function setupEventListeners() {
   window.addEventListener('wheel', event => {
     if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
     scheduleControlsUserScroll = true;
-    if (state.currentMode === 'future' && !document.body.classList.contains('is-scroll-locked')) {
+    if (['future', 'past'].includes(state.currentMode) && !document.body.classList.contains('is-scroll-locked')) {
       setScheduleControls(window.scrollY <= 0 && event.deltaY < 0 ? 'full' : event.deltaY > 0 ? 'timeline' : 'filters');
     }
   }, { passive: true });
@@ -1220,10 +1220,8 @@ function renderRangePresets() {
 // Khi đổi ngày/tuần lúc thanh timeline đang sticky: tự cuộn về đầu danh sách trận
 function scrollToScheduleTop() {
   const box = document.getElementById('matches-main-container');
-  const bar = document.querySelector('.vne-date-nav-bar');
   if (!box) return;
-  const headerH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--vne-header-h')) || 64;
-  const target = box.getBoundingClientRect().top + window.scrollY - headerH - (bar ? bar.offsetHeight : 0) - 8;
+  const target = box.getBoundingClientRect().top + window.scrollY - scheduleScrollOffset();
   if (window.scrollY > target + 4) window.scrollTo({ top: Math.max(0, target), behavior: 'smooth' });
 }
 
@@ -2022,7 +2020,7 @@ function setScheduleControls(view) {
   const anchor = document.getElementById('matches-main-container');
   const before = anchor.getBoundingClientRect().top + window.scrollY;
   controls.dataset.view = view;
-  controls.querySelector('.vne-schedule-heading').hidden = view !== 'full';
+  controls.querySelector('.vne-schedule-search').hidden = view !== 'full';
   document.getElementById('league-tabs').hidden = view === 'timeline';
   const shift = anchor.getBoundingClientRect().top + window.scrollY - before;
   if (window.scrollY > 0 && shift) window.scrollBy({ top: shift, behavior: 'instant' });
@@ -2037,7 +2035,7 @@ function resetScheduleControls() {
 function syncScheduleControls() {
   const delta = window.scrollY - scheduleControlsScrollY;
   scheduleControlsScrollY = window.scrollY;
-  if (state.currentMode !== 'future' || !scheduleControlsUserScroll || scheduleScrollTarget || Math.abs(delta) < 2) return;
+  if (!['future', 'past'].includes(state.currentMode) || !scheduleControlsUserScroll || scheduleScrollTarget || Math.abs(delta) < 2) return;
   setScheduleControls(window.scrollY <= 0 ? 'full' : delta > 0 ? 'timeline' : 'filters');
 }
 
@@ -2152,13 +2150,14 @@ function switchMode(mode, updateUrl = true, evt = null) {
   resetRange();
 
   updateModeUI(mode, updateUrl);
+  if (['future', 'past'].includes(mode)) window.scrollTo({ top: 0, behavior: 'instant' });
   generateDateTabs();
   loadFixtures();
 }
 
 // Update UI and URL according to current mode
 function updateModeUI(mode, updateUrl = true) {
-  document.getElementById('ltd-controls').classList.toggle('is-schedule-controls', mode === 'future');
+  document.getElementById('ltd-controls').classList.toggle('is-schedule-controls', ['future', 'past'].includes(mode));
   resetScheduleControls();
   window.history.scrollRestoration = mode === 'future' ? 'manual' : 'auto';
   const matchesContainer = document.getElementById('matches-main-container');

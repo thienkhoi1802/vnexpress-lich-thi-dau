@@ -6723,3 +6723,6 @@ body .ltd-controls.is-schedule-controls .vne-date-nav-bar {
 body .ltd-controls.is-schedule-controls #league-tabs { margin-bottom: 0 !important; }
 body .ltd-controls .vne-schedule-heading[hidden],
 body .ltd-controls #league-tabs[hidden] { display: none !important; }
+
+/* Hai mục điều hướng luôn hiện; chỉ ẩn tìm kiếm khi thu gọn theo hướng cuộn. */
+body .ltd-controls .vne-schedule-search[hidden] { display: none !important; }
