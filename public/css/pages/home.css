@@ -100,6 +100,7 @@ a.ltd-featured-match:hover { background: var(--vds-surface-100); }
 .ltd-featured-match.is-live .ltd-featured-meta { color: var(--vds-text-accent-regular); }
 
 @media (max-width: 640px) {
+  .ltd-schedule-day-header { padding-block: 0; }
   a.ltd-featured-match { grid-template-columns: max-content minmax(0, 1fr); gap: var(--vds-spacing-3xs) var(--vds-spacing-2xs); padding: var(--vds-spacing-2xs) 0; }
   .ltd-featured-meta { grid-column: 2; }
   .ltd-featured-time { grid-row: 1 / 3; }

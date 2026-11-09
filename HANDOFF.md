@@ -8,11 +8,11 @@
 ## Trạng thái hiện tại (ghi đè mỗi lần kết thúc lô việc)
 
 - **Cách làm việc:** chỉ Codex hoặc Antigravity, không dùng CLI giao việc (đã xoá `scripts/sol-run`, `briefs/`). Quy trình handoff nằm ở `AGENTS.md` mục "Handoff giữa các AI"; hook `.githooks/pre-commit` bắt buộc commit phải kèm `HANDOFF.md` (cài bằng `git config core.hooksPath .githooks`).
-- **Git đã xác minh 09/11/2026:** nhánh `fix/sol-run-bo-qua-briefs`; HEAD đầu phiên `4167fc7`, cây tracked sạch. Lô hiện tại bỏ nút Xem lịch trong mọi khung thông báo ở `public/index.html`, `public/js/app.js`, `public/css/pages/home.css`, README/HANDOFF; commit tiếng Việt kèm HANDOFF, xem commit mới nhất bằng `git log -1`. File nội bộ `public/mobile-preview.html` có sửa local từ phiên trước và đã ignore, tuyệt đối không force-add.
+- **Git đã xác minh 09/11/2026:** nhánh `fix/sol-run-bo-qua-briefs`; HEAD đầu phiên `6c81493`, cây tracked sạch. Lô hiện tại bỏ padding dọc tiêu đề nhóm ngày riêng mobile ở `public/css/pages/home.css`, tăng cache CSS trong `public/index.html`, cập nhật HANDOFF; commit tiếng Việt kèm HANDOFF, xem commit mới nhất bằng `git log -1`. File nội bộ `public/mobile-preview.html` có sửa local từ phiên trước và đã ignore, tuyệt đối không force-add.
 - **Production:** nhật ký trước ghi đã deploy 09/11/2026. Source chuẩn hoá nay đã có trong Git tại `2cf3164`; phiên này không push/deploy và chưa xác minh lại production/remote GitHub.
 - **Rule mới nhất — thay rule tự nhảy ngày trước đây:** vào trang/F5/chuyển sang Lịch thi đấu luôn active **Hôm nay** theo GMT+7 và cuộn tới section thật của hôm nay trên desktop/mobile, dù trống hoặc tất cả trận đã kết thúc. Bỏ nhóm **Đã kết thúc** hôm nay và các hàng trận đã kết thúc hôm nay khỏi dữ liệu hiển thị Lịch thi đấu ở Ngày/Tuần/Vòng; giữ kết quả 7 ngày trước. Kết quả hôm nay xem tại trang Kết quả. Danh sách vẫn liên tục 15 ngày, chọn/cuộn tới ngày nào active ngày đó; cập nhật nền giữ vị trí. Không còn context Hôm nay lặp trong ngày khác.
-- **UI thông báo:** mọi khung ngày trống/hết trận chỉ còn icon và nội dung Arial 16px trong viền xám; đã bỏ toàn bộ nút **Xem lịch…**, phần dựng hành động, slot `notice-actions` và CSS `.ltd-schedule-actions`. Chuyển ngày bằng timeline/cuộn. Giữ copy gợi ý ngày kế tiếp, heading/số trận và rule Hôm nay từ `4167fc7`. CSS `home.css?v=9`, JS `app.js?v=90`; không sửa rule ngày/F5/scroll.
-- **Kiểm tra lô này:** cú pháp/diff đạt; local desktop 1969/mobile 375: cả khung Hôm nay và 12/11 không button/link/action/container thừa, font 16px, viền 1px, không tràn ngang, 309/309 hàng đủ điều kiện, 0 pageerror. Click ngày 12/11 trên timeline và F5 về Hôm nay đạt. Lọc đội không có trận tạo 15 khung đều không nút. Không chạy lại toàn bộ bộ F5/186 trận của lô trước vì thay đổi chỉ bỏ nút.
+- **UI mới:** `.ltd-schedule-day-header` bỏ padding trên/dưới bằng `padding-block: 0` trong breakpoint mobile có sẵn `max-width: 640px`, áp dụng mọi nhóm ngày. Desktop >640 giữ padding token `xs` (12px). Các khung thông báo vẫn chỉ icon/nội dung Arial 16px, không nút; giữ rule ngày/F5/scroll từ lô trước. CSS `home.css?v=10`, JS vẫn `app.js?v=90`.
+- **Kiểm tra lô này:** computed đủ 15 heading ở 375/440/640: top/bottom 0px; 641/1969: top/bottom 12px; không tràn ngang. Kiểm trực tiếp `iframe#framePhone` của preview đúng URL người dùng: viewport con 440px, padding 0px/0px; 0 pageerror. Diff đạt. Không sửa JS, không chạy lại bộ F5/186 trận cho thay đổi CSS này.
 - **Việc còn lại:** lỗi cũ ở mục 6 chưa được yêu cầu sửa; chưa kiểm production hoặc thiết bị vật lý/Safari, chưa push/deploy. Lỗi F5 desktop/refresh lệch ngày đã xử lý trong `4167fc7`; khối đáng chú ý/worktree bài viết giữ nguyên. Preview chỉ tồn tại local, không nằm trong commit hay deploy. Script `ltd-scroll-check.js` ngoài repo còn nhấn nút Xem lịch vừa bỏ, cần chuyển sang thao tác timeline trước khi chạy lại; bộ `ltd-today-rule-check.js` kiểm rule F5 mới vẫn dùng được.
 
 ## 0. Cách đọc & cách làm việc (dành cho AI)
@@ -135,6 +135,7 @@ Trên Vercel không chạy `setInterval`/`preload` (`process.env.VERCEL`).
 15. Đã tăng chữ nội dung khung thông báo lên 16px qua token paragraph `sm` và bỏ nút Xem kết quả hôm nay theo annotation mới. Kiểm desktop 1969/mobile 375: 16px, không nút/thừa khoảng trống, kết quả vẫn truy cập qua tab Hôm nay; nút Xem lịch ở ngày trống giữ nguyên. Hai bộ test ngoài repo còn kỳ vọng nút vừa bỏ (`ltd-scroll-check.js`, `ltd-mobile-refresh-check.js`), cần cập nhật trước khi chạy lại.
 16. Rule mới: bỏ nhóm kết quả hôm nay khỏi Lịch thi đấu; vào/F5 luôn Hôm nay, ngày trống/hết trận không tự nhảy ngày. Đã bỏ context Hôm nay lặp ở ngày kế tiếp, đồng bộ số trận theo nội dung. Sửa refresh đôi lúc lệch ngày bằng giữ đích trước render và tắt native scroll anchoring riêng danh sách ngày. Kiểm F5 14 trường hợp, live→FT, giữ vị trí refresh và hồi quy cuộn/Kết quả đạt. `ltd-scroll-check.js` ngoài repo đã cập nhật; dùng `ltd-today-rule-check.js` thay bộ mobile cũ. Kết quả hôm nay xem ở trang Kết quả, thay mô tả ở các mục hoàn thành cũ 11/12/15.
 17. Đã bỏ nút Xem lịch trong mọi khung thông báo ngày trống trên desktop/mobile, gồm cả Hôm nay và ngày khác. Bỏ luôn slot/CSS hành động thừa, giữ icon/viền/font 16px và nội dung. Đã kiểm thật 1969/375, timeline/F5 và 15 khung khi lọc không có trận. Bộ kiểm cuộn ngoài repo còn thao tác nút cũ cần cập nhật theo rule này, chưa chạy lại trong lô bỏ nút.
+18. Đã bỏ padding trên/dưới mọi tiêu đề nhóm ngày riêng mobile ≤640px theo annotation trong iframe phone. Desktop giữ 12px; computed 375/440/640/641/1969 và iframe phone 440 đạt, không tràn ngang/lỗi JS. Không sửa logic lịch hay file preview nội bộ.
 
 ## 7. Quy trình deploy (chỉ khi người dùng yêu cầu)
 
@@ -151,6 +152,19 @@ Trên Vercel không chạy `setInterval`/`preload` (`process.env.VERCEL`).
 - Ưu tiên desktop **và** mobile đều đẹp; hay bắt lỗi padding/đường kẻ/khoảng cách.
 
 ## 9. Nhật ký phiên (thêm mục mới ở đầu danh sách)
+
+- **09/11/2026 — Codex bỏ padding dọc tiêu đề nhóm ngày trên mobile.** Đầu phiên tracked sạch tại `6c81493`. Thêm `.ltd-schedule-day-header { padding-block: 0; }` trong media query ≤640px có sẵn ở `home.css`, áp dụng mọi ngày như thành phần dùng chung; desktop giữ token padding `xs`. CSS cache `v=10`, JS giữ `v=90`. Không sửa JS/API/rule/F5/file preview, dependency hay trang khác.
+
+  ```text
+  $ git diff --check
+  (không stdout/stderr), exit code: 0
+  PASS 375/440/640: all 15 day headings padding-top/bottom 0px
+  PASS 641/1969: all 15 day headings padding-top/bottom 12px
+  PASS preview iframe#framePhone: innerWidth 440, top 0px, bottom 0px
+  overflow false at all widths; pageerror []
+  ```
+
+  Dùng server local đang chạy và kiểm cả URL `mobile-preview.html?path=%2Flich-thi-dau`; ảnh `/tmp/ltd-day-heading-no-padding-preview.png`. Không có JS thay đổi nên không chạy `node --check`; chưa chạy lại bộ cuộn/F5 đầy đủ, Safari/thiết bị thật/production. Không push/deploy.
 
 - **09/11/2026 — Codex bỏ nút Xem lịch ở toàn bộ khung thông báo ngày.** Đầu phiên tracked sạch tại `4167fc7`. Bỏ `nextAction`/tham số action trong helper, slot `notice-actions` trong template và CSS `.ltd-schedule-actions`; áp dụng mọi khung qua template chung. Giữ copy ngày kế tiếp, viền/icon/Arial 16px, timeline và rule vào/F5 Hôm nay. Cache CSS `v=9`, JS `v=90`. Không sửa API, preview nội bộ, trang khác/dependency/worktree.
 
