@@ -1086,9 +1086,13 @@ function scheduleKind(match) {
 async function sendScheduleFixtures(req, res) {
   const { from, to, league_id } = req.query;
   const byMatchDays = req.query.match_days === '7';
-  if (req.query.match_days !== undefined &&
-      (!byMatchDays || !LEAGUES.some(league => league.id === Number(league_id)))) {
-    return res.status(400).json({ error: 'Chọn giải hợp lệ và tối đa 7 ngày có trận ở mỗi phía.' });
+  const teamIds = typeof req.query.team_ids === 'string' && /^\d+(,\d+)*$/.test(req.query.team_ids)
+    ? req.query.team_ids.split(',').map(Number) : [];
+  const validTeams = teamIds.length > 0 && teamIds.length <= 100 && teamIds.every(id => Number.isSafeInteger(id) && id > 0);
+  const validMatchFilter = req.query.team_ids !== undefined
+    ? validTeams && league_id === undefined : LEAGUES.some(league => league.id === Number(league_id));
+  if ((req.query.match_days !== undefined || req.query.team_ids !== undefined) && (!byMatchDays || !validMatchFilter)) {
+    return res.status(400).json({ error: 'Chọn đội hoặc giải hợp lệ và tối đa 7 ngày có trận ở mỗi phía.' });
   }
   const validDate = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
     Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
@@ -1114,6 +1118,7 @@ async function sendScheduleFixtures(req, res) {
     }));
     const seen = new Set();
     let matches = lists.flat().filter(match => {
+      if (teamIds.length && ![match.home_team?.team_id, match.away_team?.team_id].some(id => teamIds.includes(Number(id)))) return false;
       const day = match.schedule_day;
       if (!day || !byMatchDays && (day < from || day > to)) return false;
       if (day < today && match.schedule_kind !== 'finished') return false;

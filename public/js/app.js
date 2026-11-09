@@ -154,6 +154,11 @@ function toggleFavTeam(teamId) {
   const id = Number(teamId);
   state.favTeams = isFavTeam(id) ? state.favTeams.filter(x => x !== id) : [...state.favTeams, id];
   saveFavTeams(state.favTeams);
+  if (state.favMode && !state.favTeams.length && state.currentMode === 'future') {
+    clearFilters();
+    renderFilterPickerOptions();
+    return;
+  }
   if (state.favMode && !state.favTeams.length) state.favMode = false;
   renderLeagueTabs();
   renderFilterPickerOptions();
@@ -161,7 +166,14 @@ function toggleFavTeam(teamId) {
 }
 function selectFavMode() {
   if (!state.favTeams.length) { toggleFavPanel(); return; }
+  if (state.favMode && state.currentMode === 'future') { clearFilters(); return; }
   state.favMode = !state.favMode;
+  if (state.currentMode === 'future') {
+    resetScheduleControls();
+    resetRange();
+    state.selectedDate = TODAY_DATE;
+    state.schedule.focusDate = TODAY_DATE;
+  }
   state.favPanel = false; // bấm vào tab chỉ bật/tắt lọc; popup quản lý mở bằng nút bánh răng
   state.selectedLeague = null;
   state.selectedTeam = null;
@@ -725,6 +737,12 @@ function applyFavDraft() {
   state.favTeams = list;
   saveFavTeams(list);
   state.favMode = list.length > 0;
+  if (state.currentMode === 'future') {
+    resetScheduleControls();
+    resetRange();
+    state.selectedDate = TODAY_DATE;
+    state.schedule.focusDate = TODAY_DATE;
+  }
   state.selectedLeague = null;
   state.selectedTeam = null;
   state.favPanel = false;
@@ -1415,7 +1433,9 @@ function calKey() {
 async function loadCalDays() {
   const key = calKey();
   if (state.currentMode === 'future') {
-    const matches = filterScheduleMatches(state.selectedLeague && state.rangeType === 'day'
+    const matches = filterScheduleMatches(state.favMode && state.rangeType === 'day'
+      ? await scheduleFavoriteMatches()
+      : state.selectedLeague && state.rangeType === 'day'
       ? await scheduleLeagueMatches(state.selectedLeague)
       : await fetchScheduleMatches(addDaysIso(TODAY_DATE, -7), addDaysIso(mondayOf(TODAY_DATE), 41)));
     const counts = {};
@@ -1581,7 +1601,7 @@ function calGridBody(tab) {
       const d = addDaysIso(monday, i);
       const inMonth = d.slice(0, 7) === state.cal.month;
       const disabled = isWeek ? weekDisabled : (isPast ? d > TODAY_DATE : state.currentMode === 'future'
-        ? d < bounds.from || d > bounds.to || state.selectedLeague && state.rangeType === 'day' && !scheduleDayDates().includes(d) : d < TODAY_DATE);
+        ? d < bounds.from || d > bounds.to || (state.selectedLeague || state.favMode) && state.rangeType === 'day' && !scheduleDayDates().includes(d) : d < TODAY_DATE);
       const has = hasData && days.has(d);
       const selected = !isWeek && state.rangeType === 'day' && d === state.selectedDate;
       const inRange = range && state.rangeType !== 'day' && d >= range.from && d <= range.to;
@@ -1971,7 +1991,7 @@ function selectDate(dateStr) {
   if (state.currentMode === 'future') {
     const bounds = scheduleDateBounds();
     if (dateStr < bounds.from || dateStr > bounds.to) return;
-    if (state.selectedLeague && state.rangeType === 'day' && !scheduleDayDates().includes(dateStr)) return;
+    if ((state.selectedLeague || state.favMode) && state.rangeType === 'day' && !scheduleDayDates().includes(dateStr)) return;
     state.schedule.initial = false;
     const continuous = state.rangeType === 'day' && state.schedule.renderKey === scheduleViewKey();
     state.rangeType = 'day';
@@ -2018,9 +2038,9 @@ function scheduleViewKey() {
 
 function scheduleDayDates() {
   const dates = Array.from({ length: 15 }, (_, index) => addDaysIso(TODAY_DATE, index - 7));
-  if (!state.selectedLeague || state.rangeType !== 'day') return dates;
+  if ((!state.selectedLeague && !state.favMode) || state.rangeType !== 'day') return dates;
   const matchDays = new Set(state.allFixtures
-    .filter(match => Number(match.league_id) === Number(state.selectedLeague))
+    .filter(match => !state.selectedLeague || Number(match.league_id) === Number(state.selectedLeague))
     .map(match => match.schedule_day));
   return [...matchDays].sort();
 }
@@ -2271,8 +2291,10 @@ async function loadLivePreview(params) {
 let scheduleWindowRequest = null;
 const scheduleLeagueCache = new Map();
 
-async function fetchScheduleMatches(from, to, leagueId = null) {
-  const params = new URLSearchParams(leagueId
+async function fetchScheduleMatches(from, to, leagueId = null, teamIds = null) {
+  const params = new URLSearchParams(teamIds
+    ? { view: 'schedule', team_ids: teamIds.join(','), match_days: '7' }
+    : leagueId
     ? { view: 'schedule', league_id: leagueId, match_days: '7' }
     : { view: 'schedule', from, to });
   const response = await fetch(`/api/fixtures?${params}`);
@@ -2280,6 +2302,21 @@ async function fetchScheduleMatches(from, to, leagueId = null) {
   const data = await response.json();
   if (data.complete !== true || !Array.isArray(data.matches)) throw new Error('Dữ liệu lịch thi đấu chưa đầy đủ');
   return data.matches;
+}
+
+async function scheduleFavoriteMatches() {
+  const ids = [...new Set(state.favTeams.map(scheduleTeamId))].sort((first, second) => first - second);
+  const key = `${TODAY_DATE}|teams:${ids.join(',')}`;
+  const cached = scheduleLeagueCache.get(key);
+  if (cached && Date.now() - cached.loadedAt < 60000) return cached.promise;
+  const entry = { loadedAt: Date.now(), promise: fetchScheduleMatches(null, null, null, ids) };
+  scheduleLeagueCache.set(key, entry);
+  try {
+    return await entry.promise;
+  } catch (error) {
+    if (scheduleLeagueCache.get(key) === entry) scheduleLeagueCache.delete(key);
+    throw error;
+  }
 }
 
 async function scheduleLeagueMatches(leagueId) {
@@ -2344,7 +2381,7 @@ async function loadScheduleFixtures(requestId) {
   if (day !== TODAY_DATE) {
     const wasToday = state.selectedDate === TODAY_DATE;
     TODAY_DATE = day;
-    if (wasToday || (!state.selectedLeague || state.rangeType !== 'day') &&
+    if (wasToday || ((!state.selectedLeague && !state.favMode) || state.rangeType !== 'day') &&
         (state.selectedDate < addDaysIso(day, -7) || state.selectedDate > addDaysIso(day, 7))) state.selectedDate = day;
     state.cal.cache = {};
     state.cal.rounds = {};
@@ -2361,7 +2398,9 @@ async function loadScheduleFixtures(requestId) {
     container.replaceChildren(loadingEl('Đang tải lịch thi đấu...'));
   }
   try {
-    let all = state.selectedLeague && state.rangeType === 'day'
+    let all = state.favMode && state.rangeType === 'day'
+      ? await scheduleFavoriteMatches()
+      : state.selectedLeague && state.rangeType === 'day'
       ? await scheduleLeagueMatches(state.selectedLeague)
       : await scheduleWindowMatches();
     if (state.rangeType === 'week' || state.rangeType === 'weekend') {
@@ -2384,7 +2423,7 @@ async function loadScheduleFixtures(requestId) {
     }
     state.allFixtures = matches;
     state.liveMatches = matches.filter(match => match.schedule_kind === 'live');
-    if (state.selectedLeague && state.rangeType === 'day') {
+    if ((state.selectedLeague || state.favMode) && state.rangeType === 'day') {
       const dates = scheduleDayDates();
       if (!dates.includes(state.selectedDate)) {
         state.selectedDate = dates.find(date => date >= TODAY_DATE) || dates.at(-1) || TODAY_DATE;
@@ -2420,6 +2459,7 @@ async function loadScheduleFixtures(requestId) {
 
 function retrySchedule() {
   state.schedule.loadedAt = 0;
+  if (state.favMode) scheduleLeagueCache.clear();
   scheduleLeagueCache.delete(`${TODAY_DATE}|${state.selectedLeague}`);
   loadFixtures();
 }
@@ -2471,7 +2511,7 @@ function scheduleEmptyDay(matches, day) {
 }
 
 function renderScheduleMatches(focusDate = null) {
-  if (!state.schedule.matches && !state.selectedLeague) return;
+  if (!state.schedule.matches && !state.selectedLeague && !state.favMode) return;
   const container = document.getElementById('matches-main-container');
   const position = captureSchedulePosition();
   const selectedDate = state.selectedDate;
@@ -2497,7 +2537,9 @@ function renderScheduleMatches(focusDate = null) {
     container.append(...scheduleSections);
     if (!scheduleSections.length) {
       container.append(H('div', { class: 'ltd-schedule-empty' },
-        scheduleTodayNotice('Không có trận của giải này trong khoảng thời gian đang xem.')));
+        scheduleTodayNotice(state.favMode
+          ? 'Chưa có lịch thi đấu hoặc kết quả của các đội đã chọn.'
+          : 'Không có trận của giải này trong khoảng thời gian đang xem.')));
     }
   } else {
     scheduleSections = [];
