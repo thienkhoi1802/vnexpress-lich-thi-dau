@@ -1085,9 +1085,14 @@ function scheduleKind(match) {
 
 async function sendScheduleFixtures(req, res) {
   const { from, to, league_id } = req.query;
+  const byMatchDays = req.query.match_days === '7';
+  if (req.query.match_days !== undefined &&
+      (!byMatchDays || !LEAGUES.some(league => league.id === Number(league_id)))) {
+    return res.status(400).json({ error: 'Chọn giải hợp lệ và tối đa 7 ngày có trận ở mỗi phía.' });
+  }
   const validDate = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
     Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
-  if (!validDate(from) || !validDate(to) || from > to || (Date.parse(to) - Date.parse(from)) / 86400000 > 61) {
+  if (!byMatchDays && (!validDate(from) || !validDate(to) || from > to || (Date.parse(to) - Date.parse(from)) / 86400000 > 61)) {
     return res.status(400).json({ error: 'Khoảng ngày không hợp lệ (tối đa 62 ngày).' });
   }
   const today = getTodayYmd();
@@ -1108,10 +1113,11 @@ async function sendScheduleFixtures(req, res) {
       });
     }));
     const seen = new Set();
-    const matches = lists.flat().filter(match => {
+    let matches = lists.flat().filter(match => {
       const day = match.schedule_day;
-      if (!day || day < from || day > to) return false;
+      if (!day || !byMatchDays && (day < from || day > to)) return false;
       if (day < today && match.schedule_kind !== 'finished') return false;
+      if (byMatchDays && day === today && match.schedule_kind === 'finished') return false;
       const key = match.fixture_id ?? `${match.league_id}|${match.event_date}|${match.home_team?.team_id}|${match.away_team?.team_id}`;
       if (seen.has(String(key))) return false;
       seen.add(String(key));
@@ -1119,9 +1125,24 @@ async function sendScheduleFixtures(req, res) {
     }).sort((first, second) =>
       (Number(first.event_timestamp) || Date.parse(first.event_date) / 1000) -
       (Number(second.event_timestamp) || Date.parse(second.event_date) / 1000));
+    if (byMatchDays) {
+      const dates = [...new Set(matches.map(match => match.schedule_day))].sort();
+      const selected = new Set([
+        ...dates.filter(day => day < today).slice(-7),
+        ...dates.filter(day => day === today),
+        ...dates.filter(day => day > today).slice(0, 7)
+      ]);
+      matches = matches.filter(match => selected.has(match.schedule_day));
+    }
     const days = {};
     matches.forEach(match => { days[match.schedule_day] = (days[match.schedule_day] || 0) + 1; });
-    return res.json({ from, to, complete: true, totalMatches: matches.length, days, matches });
+    const dates = Object.keys(days).sort();
+    return res.json({
+      from: byMatchDays ? dates[0] || today : from,
+      to: byMatchDays ? dates.at(-1) || today : to,
+      matchDays: byMatchDays ? 7 : undefined,
+      complete: true, totalMatches: matches.length, days, matches
+    });
   } catch (err) {
     console.error('Không tải đủ dữ liệu lịch thi đấu:', err.message);
     return res.status(503).json({ error: 'Chưa tải được đầy đủ lịch thi đấu. Vui lòng thử lại.' });

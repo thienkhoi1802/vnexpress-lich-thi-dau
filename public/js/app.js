@@ -1413,7 +1413,9 @@ function calKey() {
 async function loadCalDays() {
   const key = calKey();
   if (state.currentMode === 'future') {
-    const matches = filterScheduleMatches(await fetchScheduleMatches(addDaysIso(TODAY_DATE, -7), addDaysIso(mondayOf(TODAY_DATE), 41)));
+    const matches = filterScheduleMatches(state.selectedLeague && state.rangeType === 'day'
+      ? await scheduleLeagueMatches(state.selectedLeague)
+      : await fetchScheduleMatches(addDaysIso(TODAY_DATE, -7), addDaysIso(mondayOf(TODAY_DATE), 41)));
     const counts = {};
     matches.forEach(match => { counts[match.schedule_day] = (counts[match.schedule_day] || 0) + 1; });
     state.cal.counts[key] = counts;
@@ -1509,8 +1511,9 @@ function focusCalDay(iso) {
 function stepCalMonth(dir) {
   const cm = TODAY_DATE.slice(0, 7), past = state.currentMode === 'past';
   const scheduleDay = state.currentMode === 'future' && state.cal.tab === 'day';
-  const minMonth = scheduleDay ? addDaysIso(TODAY_DATE, -7).slice(0, 7) : cm;
-  const maxMonth = addDaysIso(TODAY_DATE, 7).slice(0, 7);
+  const bounds = scheduleDateBounds();
+  const minMonth = scheduleDay ? bounds.from.slice(0, 7) : cm;
+  const maxMonth = bounds.to.slice(0, 7);
   if ((!past && dir < 0 && state.cal.month <= minMonth) || (past && dir > 0 && state.cal.month >= cm) ||
       (scheduleDay && dir > 0 && state.cal.month >= maxMonth)) return;
   const [y, m] = state.cal.month.split('-').map(Number);
@@ -1552,8 +1555,9 @@ function calGridBody(tab) {
   const nearest = nearestMatchDay();
   const curM = TODAY_DATE.slice(0, 7);
   const isPast = state.currentMode === 'past';
-  const prevOff = !isPast && state.cal.month <= (state.currentMode === 'future' && !isWeek ? addDaysIso(TODAY_DATE, -7).slice(0, 7) : curM);
-  const nextOff = isPast ? state.cal.month >= curM : state.currentMode === 'future' && !isWeek && state.cal.month >= addDaysIso(TODAY_DATE, 7).slice(0, 7);
+  const bounds = scheduleDateBounds();
+  const prevOff = !isPast && state.cal.month <= (state.currentMode === 'future' && !isWeek ? bounds.from.slice(0, 7) : curM);
+  const nextOff = isPast ? state.cal.month >= curM : state.currentMode === 'future' && !isWeek && state.cal.month >= bounds.to.slice(0, 7);
 
   const weeks = [];
   for (let monday = mondayOf(first); monday <= lastDay; monday = addDaysIso(monday, 7)) {
@@ -1563,7 +1567,7 @@ function calGridBody(tab) {
       const d = addDaysIso(monday, i);
       const inMonth = d.slice(0, 7) === state.cal.month;
       const disabled = isWeek ? weekDisabled : (isPast ? d > TODAY_DATE : state.currentMode === 'future'
-        ? d < addDaysIso(TODAY_DATE, -7) || d > addDaysIso(TODAY_DATE, 7) : d < TODAY_DATE);
+        ? d < bounds.from || d > bounds.to || state.selectedLeague && state.rangeType === 'day' && !scheduleDayDates().includes(d) : d < TODAY_DATE);
       const has = hasData && days.has(d);
       const selected = !isWeek && state.rangeType === 'day' && d === state.selectedDate;
       const inRange = range && state.rangeType !== 'day' && d >= range.from && d <= range.to;
@@ -1770,8 +1774,9 @@ function pickCalRound(i) {
 }
 
 function pickCalDay(iso) {
+  const bounds = scheduleDateBounds();
   if (state.currentMode === 'past' ? iso > TODAY_DATE : state.currentMode === 'future'
-    ? iso < addDaysIso(TODAY_DATE, -7) || iso > addDaysIso(TODAY_DATE, 7) : iso < TODAY_DATE) return;
+    ? iso < bounds.from || iso > bounds.to : iso < TODAY_DATE) return;
   closeCalendar(false);
   selectDate(iso);
 }
@@ -1950,7 +1955,8 @@ function updateDateNavigation() {
 
 function selectDate(dateStr) {
   if (state.currentMode === 'future') {
-    if (dateStr < addDaysIso(TODAY_DATE, -7) || dateStr > addDaysIso(TODAY_DATE, 7)) return;
+    const bounds = scheduleDateBounds();
+    if (dateStr < bounds.from || dateStr > bounds.to) return;
     if (state.selectedLeague && state.rangeType === 'day' && !scheduleDayDates().includes(dateStr)) return;
     state.schedule.initial = false;
     const continuous = state.rangeType === 'day' && state.schedule.renderKey === scheduleViewKey();
@@ -2002,7 +2008,12 @@ function scheduleDayDates() {
   const matchDays = new Set(state.allFixtures
     .filter(match => Number(match.league_id) === Number(state.selectedLeague))
     .map(match => match.schedule_day));
-  return dates.filter(date => matchDays.has(date));
+  return [...matchDays].sort();
+}
+
+function scheduleDateBounds() {
+  const dates = scheduleDayDates();
+  return { from: dates[0] || TODAY_DATE, to: dates.at(-1) || TODAY_DATE };
 }
 
 function setScheduleControls(view) {
@@ -2239,14 +2250,31 @@ async function loadLivePreview(params) {
 }
 
 let scheduleWindowRequest = null;
+const scheduleLeagueCache = new Map();
 
-async function fetchScheduleMatches(from, to) {
-  const params = new URLSearchParams({ view: 'schedule', from, to });
+async function fetchScheduleMatches(from, to, leagueId = null) {
+  const params = new URLSearchParams(leagueId
+    ? { view: 'schedule', league_id: leagueId, match_days: '7' }
+    : { view: 'schedule', from, to });
   const response = await fetch(`/api/fixtures?${params}`);
   if (!response.ok) throw new Error('Không thể tải đầy đủ lịch thi đấu');
   const data = await response.json();
   if (data.complete !== true || !Array.isArray(data.matches)) throw new Error('Dữ liệu lịch thi đấu chưa đầy đủ');
   return data.matches;
+}
+
+async function scheduleLeagueMatches(leagueId) {
+  const key = `${TODAY_DATE}|${leagueId}`;
+  const cached = scheduleLeagueCache.get(key);
+  if (cached && Date.now() - cached.loadedAt < 60000) return cached.promise;
+  const entry = { loadedAt: Date.now(), promise: fetchScheduleMatches(null, null, leagueId) };
+  scheduleLeagueCache.set(key, entry);
+  try {
+    return await entry.promise;
+  } catch (error) {
+    if (scheduleLeagueCache.get(key) === entry) scheduleLeagueCache.delete(key);
+    throw error;
+  }
 }
 
 async function scheduleWindowMatches() {
@@ -2297,9 +2325,11 @@ async function loadScheduleFixtures(requestId) {
   if (day !== TODAY_DATE) {
     const wasToday = state.selectedDate === TODAY_DATE;
     TODAY_DATE = day;
-    if (wasToday || state.selectedDate < addDaysIso(day, -7) || state.selectedDate > addDaysIso(day, 7)) state.selectedDate = day;
+    if (wasToday || (!state.selectedLeague || state.rangeType !== 'day') &&
+        (state.selectedDate < addDaysIso(day, -7) || state.selectedDate > addDaysIso(day, 7))) state.selectedDate = day;
     state.cal.cache = {};
     state.cal.rounds = {};
+    scheduleLeagueCache.clear();
   }
   const container = document.getElementById('matches-main-container');
   const keepContent = state.schedule.renderKey === scheduleViewKey() && scheduleSections[0]?.isConnected;
@@ -2312,7 +2342,9 @@ async function loadScheduleFixtures(requestId) {
     container.replaceChildren(loadingEl('Đang tải lịch thi đấu...'));
   }
   try {
-    let all = await scheduleWindowMatches();
+    let all = state.selectedLeague && state.rangeType === 'day'
+      ? await scheduleLeagueMatches(state.selectedLeague)
+      : await scheduleWindowMatches();
     if (state.rangeType === 'week' || state.rangeType === 'weekend') {
       const { from, to } = computeRange();
       if (from < addDaysIso(TODAY_DATE, -7) || to > addDaysIso(TODAY_DATE, 7)) all = await fetchScheduleMatches(from, to);
@@ -2369,6 +2401,7 @@ async function loadScheduleFixtures(requestId) {
 
 function retrySchedule() {
   state.schedule.loadedAt = 0;
+  scheduleLeagueCache.delete(`${TODAY_DATE}|${state.selectedLeague}`);
   loadFixtures();
 }
 
@@ -2419,7 +2452,7 @@ function scheduleEmptyDay(matches, day) {
 }
 
 function renderScheduleMatches(focusDate = null) {
-  if (!state.schedule.matches) return;
+  if (!state.schedule.matches && !state.selectedLeague) return;
   const container = document.getElementById('matches-main-container');
   const position = captureSchedulePosition();
   const selectedDate = state.selectedDate;
