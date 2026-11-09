@@ -22,44 +22,42 @@
   border-bottom: var(--vds-component-divider-thickness-regular) solid var(--vds-component-divider-fill-subdued);
 }
 .ltd-controls > .vne-schedule-heading { margin-bottom: var(--vds-spacing-sm); }
-.ltd-controls .vne-title-tab,
-.ltd-controls .vne-title-tab:not(.active):hover { color: var(--vds-text-regular-lighter); }
-.ltd-controls .vne-title-tab.active { color: var(--vds-text-regular); }
-.ltd-controls.is-schedule-controls:not([data-view="full"]) > .vne-schedule-heading { margin-bottom: 0; }
-.ltd-controls.is-schedule-controls:not([data-view="full"]) .vne-title-tabs {
-  height: auto !important;
-  min-height: var(--vds-component-button-height-md) !important;
-  padding-right: 0;
-  gap: var(--vds-spacing-md);
-}
-.ltd-controls.is-schedule-controls:not([data-view="full"]) .vne-title-tab {
-  min-height: var(--vds-component-button-height-md);
+.ltd-mode-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+  gap: var(--vds-spacing-3xs);
+  padding: var(--vds-spacing-3xs);
   box-sizing: border-box;
-  font: var(--vds-font-microcopy-label-regular-md) !important;
-  border-bottom: var(--vds-border-weight-lg) solid transparent;
+  border-radius: var(--vds-radii-lg);
+  background: var(--vds-surface-200);
 }
-.ltd-controls.is-schedule-controls:not([data-view="full"]) .vne-title-tab.active {
-  font: var(--vds-font-microcopy-label-bold-md) !important;
-  color: var(--vds-text-accent-regular);
-  border-bottom-color: var(--vds-icon-fill-accent-strong);
+.ltd-controls .ltd-mode-tab {
+  min-width: 0;
+  width: 100%;
+  color: var(--vds-text-regular-lighter);
+  border: var(--vds-border-weight-md) solid transparent;
+  border-radius: var(--vds-radii-md);
+  font: var(--vds-font-microcopy-label-bold-md);
+  text-decoration: none;
 }
-.ltd-controls.is-schedule-controls:not([data-view="full"]) .vne-title-sep { display: none; }
-.ltd-controls .vne-title-tab:focus-visible {
+.ltd-controls .ltd-mode-tab.active,
+.ltd-controls .ltd-mode-tab.active:hover {
+  color: var(--vds-text-regular);
+  background: var(--vds-surface-000);
+  border-color: var(--vds-border-subdued);
+}
+.ltd-controls .ltd-mode-tab:focus-visible {
   outline: var(--vds-component-focus-border-weight) solid var(--vds-border-focus);
   outline-offset: var(--vds-spacing-4xs);
 }
+.ltd-controls.is-schedule-controls:not([data-view="full"]) > .vne-schedule-heading { margin-bottom: var(--vds-spacing-2xs); }
+.ltd-calendar-search { margin-bottom: var(--vds-spacing-xs); }
 @media (min-width: 769px) {
   .ltd-controls.is-schedule-controls[data-view="full"] { padding-top: var(--vds-spacing-sm); }
 }
 @media (max-width: 640px) {
   .ltd-controls > .vne-schedule-heading { position: relative; margin-bottom: 0; gap: 0; }
-  .ltd-controls .vne-schedule-search {
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: var(--vds-component-button-height-md);
-    margin: 0;
-  }
 }
 
 /* 3. Danh sách trận ------------------------------------------------------- */

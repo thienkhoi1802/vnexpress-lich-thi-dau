@@ -243,8 +243,6 @@ if (document.readyState === 'loading') {
 function setupEventListeners() {
   // Phím tắt ⌘K / Ctrl+K: mở ô tìm kiếm đội bóng, giải đấu
   const isMac = /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent || '');
-  const kbd = document.getElementById('search-kbd');
-  if (kbd) kbd.textContent = isMac ? '⌘K' : 'Ctrl K';
   document.querySelectorAll('.vne-mod-key').forEach(k => { k.textContent = isMac ? '⌘K' : 'Ctrl K'; });
   document.addEventListener('keydown', (event) => {
     if ((event.metaKey || event.ctrlKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'k') {
@@ -780,7 +778,7 @@ function openFilterPicker(type, mode) {
   state.pickerMode = mode || null;
   const modal = document.getElementById('modal-filter-picker');
   filterPickerTrigger = document.activeElement === document.body
-    ? document.getElementById('schedule-search-input')
+    ? document.getElementById('btn-calendar')
     : document.activeElement;
   filterPickerBodyOverflow = document.body.style.overflow;
   document.getElementById('filter-picker-search').value = '';
@@ -1009,7 +1007,7 @@ function clearFilters() {
   state.selectedTeam = null;
   state.searchQuery = '';
   state.selectedDate = TODAY_DATE; // Reset to Hôm nay
-  document.querySelectorAll('#schedule-search-input, #sidebar-search-input').forEach(searchInput => {
+  document.querySelectorAll('#sidebar-search-input').forEach(searchInput => {
     searchInput.value = '';
   });
   renderSidebarFilters();
@@ -1501,6 +1499,12 @@ function closeCalendar(returnFocus = true) {
   if (returnFocus) btn?.focus();
 }
 
+function openCalendarSearch() {
+  closeCalendar(false);
+  document.getElementById('btn-calendar').focus({ preventScroll: true });
+  openFilterPicker('leagues');
+}
+
 function focusCalDay(iso) {
   const el = document.querySelector(`#cal-popover [data-date="${iso}"]`);
   if (el) el.focus({ preventScroll: true });
@@ -1538,7 +1542,7 @@ function renderCalendar() {
   const isDefault = state.rangeType === 'day' && state.selectedDate === TODAY_DATE;
   const reset = H('div', { class: 'cal-reset-row' }, H('button', { type: 'button', class: 'cal-reset', 'data-action': 'resetCalView', disabled: isDefault }, 'Đặt lại'));
   const head = H('div', { class: 'cal-sheet-head' }, H('h3', { class: 'cal-sheet-title' }, 'Tuỳ chọn xem'), H('button', { type: 'button', class: 'cal-sheet-close', 'data-action': 'closeCalendar', 'aria-label': 'Đóng' }, '×'));
-  pop.replaceChildren(head, seg, ...(tab === 'round' ? calRoundBody() : tab === 'week' && !state.cal.weekGrid ? calWeekListBody() : calGridBody(tab)).filter(Boolean), reset);
+  pop.replaceChildren(head, tpl('tpl-calendar-search'), seg, ...(tab === 'round' ? calRoundBody() : tab === 'week' && !state.cal.weekGrid ? calWeekListBody() : calGridBody(tab)).filter(Boolean), reset);
 }
 
 function calGridBody(tab) {
@@ -2020,7 +2024,6 @@ function setScheduleControls(view) {
   const anchor = document.getElementById('matches-main-container');
   const before = anchor.getBoundingClientRect().top + window.scrollY;
   controls.dataset.view = view;
-  controls.querySelector('.vne-schedule-search').hidden = view !== 'full';
   document.getElementById('league-tabs').hidden = view === 'timeline';
   const shift = anchor.getBoundingClientRect().top + window.scrollY - before;
   if (window.scrollY > 0 && shift) window.scrollBy({ top: shift, behavior: 'instant' });
@@ -2172,6 +2175,7 @@ function updateModeUI(mode, updateUrl = true) {
   if (activeTabBtn) activeTabBtn.classList.add('active');
 
   // Tab trên tiêu đề: tab đang chọn đậm, tab còn lại màu nhạt
+  document.getElementById('page-title').textContent = mode === 'past' ? 'Kết quả bóng đá' : mode === 'live' ? 'Trực tiếp bóng đá' : 'Lịch thi đấu bóng đá';
   document.querySelectorAll('.vne-title-tab').forEach(t => {
     const on = t.dataset.titleMode === mode;
     t.classList.toggle('active', on);
@@ -3175,10 +3179,3 @@ document.addEventListener('pointerdown', (event) => {
     document.querySelector('.vne-league-more')?.setAttribute('aria-expanded', 'false');
   }
 }, true);
-
-// Ô tìm kiếm: bấm vào icon hoặc vùng đệm quanh nút cũng mở bảng tìm (icon không còn chặn click)
-document.addEventListener('click', (e) => {
-  const wrap = e.target.closest && e.target.closest('.vne-schedule-heading .vne-search-input-wrapper');
-  if (!wrap || e.target.id === 'schedule-search-input') return;
-  openFilterPicker('leagues');
-});

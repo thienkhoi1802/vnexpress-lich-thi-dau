@@ -13,7 +13,7 @@
   <!-- 2. CSS dự án: nền cũ → ghi đè VDS → CSS riêng trang chủ (cấu trúc mới) -->
   <link rel="stylesheet" href="/css/style.css?v=35">
   <link rel="stylesheet" href="/css/vds-adaptations.css?v=283">
-  <link rel="stylesheet" href="/css/pages/home.css?v=13">
+  <link rel="stylesheet" href="/css/pages/home.css?v=14">
 
   <script src="/vds-0.5.0/components/vds-components.js" defer></script>
   <script src="/vds/vds-helper.js?v=3"></script>
@@ -77,23 +77,15 @@
           <!-- Cột chính -->
           <div class="vne-news-column">
             <section id="lich-thi-dau" class="vne-content-middle ltd-schedule" aria-labelledby="page-title">
+              <h1 id="page-title" class="vds-visually-hidden">Lịch thi đấu bóng đá</h1>
               <div id="ltd-controls" class="ltd-controls">
                 <div class="vne-schedule-heading">
-                  <h1 id="page-title" class="vne-page-title vne-title-tabs">
-                    <a href="/lich-thi-dau" class="vne-title-tab" data-title-mode="future"
-                       data-action="switchMode" data-arg="future" data-arg2="true" data-pass-event>Lịch thi đấu</a>
-                    <span class="vne-title-sep" aria-hidden="true">|</span>
-                    <a href="/ket-qua" class="vne-title-tab" data-title-mode="past"
-                       data-action="switchMode" data-arg="past" data-arg2="true" data-pass-event>Kết quả</a>
-                  </h1>
-                  <div class="vne-search-input-wrapper vne-schedule-search">
-                    <vds-icon name="Search__Regular__16" size="16" class="vne-search-icon"></vds-icon>
-                    <input type="text" id="schedule-search-input" class="vne-search-input"
-                           placeholder="Tìm đội bóng, giải đấu..." readonly
-                           role="button" aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K"
-                           data-action="openFilterPicker" data-arg="leagues">
-                    <kbd class="vne-kbd" id="search-kbd" aria-hidden="true">⌘K</kbd>
-                  </div>
+                  <nav class="ltd-mode-tabs" aria-label="Lịch thi đấu và kết quả">
+                    <vds-button href="/lich-thi-dau" variant="ghost" class="vne-title-tab ltd-mode-tab" data-title-mode="future"
+                                data-action="switchMode" data-arg="future" data-arg2="true" data-pass-event>Lịch thi đấu</vds-button>
+                    <vds-button href="/ket-qua" variant="ghost" class="vne-title-tab ltd-mode-tab" data-title-mode="past"
+                                data-action="switchMode" data-arg="past" data-arg2="true" data-pass-event>Kết quả</vds-button>
+                  </nav>
                 </div>
 
                 <!-- Chip giải nhanh (chỉ mobile) — renderMobileLeagueChips() -->
@@ -297,6 +289,11 @@
   </template>
 
   <!-- Mẫu cho bộ lọc, thanh giải đấu, đội theo dõi, lịch chọn ngày, tin tức (app.js clone bằng tpl / tplFrag, điền chữ bằng slot) -->
+  <template id="tpl-calendar-search">
+    <vds-button variant="contained-bordered" full-width icon-left="Search__Regular" class="ltd-calendar-search"
+                aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K"
+                data-action="openCalendarSearch">Tìm đội bóng, giải đấu</vds-button>
+  </template>
   <template id="tpl-filter-league">
     <li><button class="vne-filter-item-btn" data-action="selectLeague"><img class="vne-filter-icon" alt="" data-fallback="https://is.vnecdn.net/objects/leagues/39.png?v=1"><div class="vne-filter-name-col"><span class="vne-filter-name" data-slot="name"></span><span class="vne-filter-sub" data-slot="sub"></span></div></button></li>
   </template>
@@ -378,7 +375,7 @@
   <script src="/js/core/actions.js?v=1"></script>
   <script src="/js/core/dom.js?v=1"></script>
   <script src="/js/footer.js?v=2"></script>
-  <script src="/js/app.js?v=94"></script>
+  <script src="/js/app.js?v=95"></script>
   <!-- Công cụ nội bộ: chỉ nạp ở localhost (file dev-preview-btn.js không deploy, không lên GitHub) -->
   <script>if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { var s = document.createElement('script'); s.src = '/dev-preview-btn.js'; document.head.appendChild(s); }</script>
 </body>
