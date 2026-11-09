@@ -79,7 +79,7 @@
   z-index: 60;
   padding-bottom: var(--vds-spacing-2xs);
 }
-.ltd-controls > .vne-schedule-heading { margin-bottom: 0; }
+.ltd-controls > .vne-schedule-heading { margin-bottom: 0; padding-top: var(--vds-spacing-xs); }
 .ltd-mode-tabs {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
