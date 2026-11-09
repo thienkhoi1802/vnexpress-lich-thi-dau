@@ -2313,10 +2313,9 @@ function scheduleDayContent(matches, day) {
   return content;
 }
 
-function scheduleTodayNotice(message, { action = null } = {}) {
+function scheduleTodayNotice(message) {
   const element = tpl('tpl-schedule-today-notice');
   slot(element, 'message', message);
-  if (action) element.querySelector('[data-slot="notice-actions"]').append(action);
   return element;
 }
 
@@ -2333,8 +2332,7 @@ function scheduleEmptyDay(matches, day) {
   const message = day === TODAY_DATE
     ? `${lead}${next ? ` Lịch tiếp theo vào ${fmtDM(next.schedule_day)}.` : filtered ? '' : ' Chưa có lịch thi đấu trong 7 ngày tới.'}`
     : filtered ? 'Không có trận phù hợp trong ngày này.' : 'Không có trận đấu trong ngày này.';
-  const nextAction = () => next ? H('vds-button', { variant: 'link', size: 'sm', 'data-action': 'selectDate', 'data-arg': next.schedule_day }, `Xem lịch ${fmtDM(next.schedule_day)}`) : null;
-  return H('div', { class: 'ltd-schedule-empty' }, scheduleTodayNotice(message, { action: nextAction() }));
+  return H('div', { class: 'ltd-schedule-empty' }, scheduleTodayNotice(message));
 }
 
 function renderScheduleMatches(focusDate = null) {
