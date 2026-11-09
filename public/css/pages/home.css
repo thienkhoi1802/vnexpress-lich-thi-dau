@@ -22,6 +22,9 @@
   border-bottom: var(--vds-component-divider-thickness-regular) solid var(--vds-component-divider-fill-subdued);
 }
 .ltd-controls > .vne-schedule-heading { margin-bottom: var(--vds-spacing-sm); }
+@media (min-width: 769px) {
+  .ltd-controls.is-schedule-controls[data-view="full"] { padding-top: var(--vds-spacing-sm); }
+}
 @media (max-width: 640px) {
   .ltd-controls > .vne-schedule-heading { position: relative; margin-bottom: 0; gap: 0; }
   .ltd-controls .vne-schedule-search {
