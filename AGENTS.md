@@ -101,20 +101,26 @@ Khối này nằm ngoài khối VDS. Chuẩn đầy đủ: `docs/chuan-cau-truc-
 - Class đặt theo vai trò với tiền tố trang (`ltd`, `lg`, `tm`, `md`, `pl`), không dùng tên tự sinh kiểu `x-u12`. CSS riêng trang nằm ở `public/css/pages/<trang>.css`.
 - Giao diện nhìn giống hệt trước khi sửa: so trước–sau (cách đo ở `HANDOFF.md` mục 10.4), không lỗi console.
 
-## Handoff giữa các AI (Codex, Antigravity)
+## Handoff giữa các AI (Codex, Claude, Antigravity)
 
-Khối này nằm ngoài khối VDS. Mọi việc giao diện vẫn phải theo khối VDS ở trên. Dự án làm việc trực tiếp trên Codex hoặc Antigravity, không có bước giao việc qua CLI (không `sol-run`, không brief, không worktree phụ).
+Khối này nằm ngoài khối VDS. Mọi việc giao diện vẫn phải theo khối VDS ở trên. Dự án làm việc trực tiếp với AI, không có bước giao việc qua CLI (không `sol-run`, không brief, không worktree phụ). Quy trình gọn này thay các yêu cầu cũ về đọc tài liệu, ghi nhật ký và commit sau mỗi lượt sửa.
 
-### Bắt đầu phiên
-- Đọc `HANDOFF.md` trước (mục "Trạng thái hiện tại" rồi dòng nhật ký mới nhất), sau đó `AGENTS.md`. Prompt khởi động: `PROMPT_TIEP_TUC.md`.
-- Chạy `git status` và `git log --oneline -5` để biết cây làm việc đang ở đâu.
+### Khi AI mới tiếp nhận hoặc đổi tài khoản
+- Đọc `HANDOFF.md` ("Trạng thái hiện tại" và nhật ký mới nhất), sau đó `AGENTS.md` một lần. Chỉ đọc các mục khác và `README.md` khi liên quan đến yêu cầu. Prompt khởi động: `PROMPT_TIEP_TUC.md`.
+- Chạy `git status` và `git log --oneline -5`; nếu có thay đổi chưa commit thì xem diff liên quan. HANDOFF có thể chưa chứa các sửa nhỏ gần nhất; đối chiếu code/Git trước khi tiếp tục, không ghi đè công việc dở.
 - Cài hook một lần cho mỗi bản clone: `git config core.hooksPath .githooks`.
 
-### Kết thúc mỗi lô việc (AI nào cũng phải làm)
-1. Chạy kiểm tra: `node --check <file>` cho mỗi file JS đã sửa, dán output thật. `npm test` chỉ là placeholder, không dùng làm bằng chứng. Chạy thử trang bằng `npm start` (`node server.js`) khi sửa giao diện.
-2. Cập nhật `HANDOFF.md`: ghi đè "Trạng thái hiện tại", thêm dòng nhật ký ở mục 9 (đã làm gì, đã kiểm tra gì kèm output, chưa kiểm tra gì, quyết định đã chọn), cập nhật bảng tiến độ mục 10 nếu có.
-3. Commit: tiêu đề tiếng Việt, một lô việc một commit. Hook `.githooks/pre-commit` từ chối commit không sửa `HANDOFF.md`; bỏ qua có chủ đích bằng `HANDOFF_SKIP=1 git commit ...`.
-4. Không `git push`, không deploy Vercel, không đổi branch khi người dùng chưa yêu cầu rõ.
+### Trong cùng phiên
+- Dùng ngữ cảnh đã có; chỉ đọc code liên quan. Không đọc lại HANDOFF/AGENTS/README mỗi yêu cầu. Khi thiếu ngữ cảnh hoặc có thay đổi bên ngoài, đọc lại đúng phần cần thiết; nếu bản tóm tắt còn đủ thì tiếp tục từ đó.
+- Sửa nhỏ: sửa → kiểm phần bị ảnh hưởng → báo ngắn. Không bắt cập nhật HANDOFF/README hoặc commit riêng từng yêu cầu.
+- Kiểm tra theo phạm vi: `node --check <file>` cho JS đã sửa; UI kiểm phần thay đổi ở desktop/mobile 375px bằng computed style; logic kiểm trường hợp chính và biên liên quan. Dùng server local đang chạy, chỉ chạy `npm start`/restart khi cần. Chỉ sửa tài liệu/hook thì không chạy UI. Kiểm đã đạt thì dừng, chỉ chạy lại khi có thay đổi hoặc lỗi liên quan. `npm test` là placeholder, không dùng làm bằng chứng.
+
+### Khi chốt nhóm thay đổi hoặc bàn giao
+1. Chốt một nhóm thay đổi có ý nghĩa: cập nhật ngắn "Trạng thái hiện tại" và một dòng mục 9 trong HANDOFF: đã làm, quyết định mới, đã kiểm/chưa kiểm, việc tiếp theo. Không chép toàn bộ output/log; ghi kết quả và nơi xem bằng chứng khi cần. Chỉ cập nhật mục 6/10 khi trạng thái tương ứng đổi.
+2. Khi người dùng nói "bàn giao", kết thúc phiên hoặc chuyển AI/tài khoản: bổ sung file dở/chưa commit, lỗi còn lại và bước tiếp theo đủ để AI mới tiếp tục. Không coi mỗi lượt trả lời là kết thúc phiên.
+3. Commit theo nhóm đã chốt, tiêu đề tiếng Việt; không gom sửa dở không liên quan. Hook chỉ kiểm whitespace của diff đã stage, không bắt kèm HANDOFF.
+4. HANDOFF giữ trạng thái hiện tại; Git giữ lịch sử. README chỉ cập nhật khi tính năng/cách sử dụng thay đổi đáng kể, gom cập nhật khi chốt nhóm, không lặp nhật ký sửa nhỏ.
+5. Không `git push`, không deploy Vercel, không đổi branch khi người dùng chưa yêu cầu rõ.
 
 ### Giới hạn
 - Chỉ làm đúng điều được yêu cầu. Cần thêm dependency thì hỏi trước.

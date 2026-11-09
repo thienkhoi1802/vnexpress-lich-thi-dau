@@ -1,13 +1,14 @@
 # HANDOFF — Bàn giao ngữ cảnh cho AI tiếp theo
 
-> Đọc file này **đầu tiên**, sau đó đọc `AGENTS.md` (quy tắc VDS bắt buộc). Cập nhật mục 9 ("Nhật ký") cuối mỗi phiên làm việc.
+> AI mới đọc "Trạng thái hiện tại" + nhật ký mới nhất, rồi `AGENTS.md` một lần. Trong cùng phiên, chỉ đọc lại phần thiếu hoặc đã thay đổi. Cập nhật ngắn khi chốt nhóm thay đổi; bổ sung đầy đủ khi bàn giao.
 > Cập nhật lần cuối: 09/11/2026.
 
 ---
 
-## Trạng thái hiện tại (ghi đè mỗi lần kết thúc lô việc)
+## Trạng thái hiện tại (cập nhật khi chốt nhóm thay đổi hoặc bàn giao)
 
-- **Git:** nhánh `fix/sol-run-bo-qua-briefs`, HEAD đầu lô `56e0faa`, cây sạch trước khi sửa. Lô này sửa server/app/index và tài liệu; không push/deploy.
+- **Git:** nhánh `fix/sol-run-bo-qua-briefs`, HEAD đầu nhóm này `22b14be`, cây sạch trước khi sửa. Nhóm này chỉ đổi quy trình trong AGENTS/PROMPT/HANDOFF và hook; ứng dụng giữ tại `22b14be`. Không push/deploy.
+- **Quy trình mới:** cùng phiên dùng ngữ cảnh sẵn có, không đọc lại HANDOFF/AGENTS/README mỗi yêu cầu. Sửa nhỏ chỉ sửa/kiểm phần ảnh hưởng/báo ngắn. Chốt nhóm mới ghi HANDOFF vài dòng và commit; khi bàn giao bổ sung file dở/chưa commit và bước tiếp theo. README chỉ cập nhật tính năng/cách dùng đổi đáng kể. Hook chỉ kiểm whitespace, không bắt HANDOFF. Claude tự nạp AGENTS qua `CLAUDE.md`. Quy trình này thay yêu cầu cũ trong nhật ký; AI mới đối chiếu Git/diff vì các sửa nhỏ có thể chưa được ghi HANDOFF.
 - **Kết quả — mới nhất:** người dùng xác nhận áp cho toàn tab: chế độ Ngày cuộn liên tục từ mới đến cũ, mặc định Hôm nay + 7 ngày trước. Bộ lọc giải/đội/Đội của tôi lấy tối đa 7 ngày có kết quả trước hôm nay + hôm nay nếu có trận; không bó ±7 ngày lịch. Hiện đủ hàng kết thúc/live hôm nay, không trận chưa đá, không gập. Timeline/section/calendar cùng ngày; click cuộn tại chỗ, scrollspy active theo nội dung. Vào/F5/bỏ lọc về Hôm nay kể cả rỗng; ngày rỗng dùng khung VDS. Dữ liệu Tuần/Vòng giữ luồng cũ. Rule này thay các mô tả Kết quả30 ngày/khung giờ cũ.
 - **Lịch thi đấu:** giữ rule mặc định -7/Hôm nay/+7, bỏ kết quả hôm nay; lọc giải/Đội của tôi lấy 7 ngày có trận mỗi phía + hôm nay nếu còn trận. Đội của tôi ưu tiên ngày có lịch gần nhất; bỏ lọc/xóa đội cuối về Hôm nay. Giữ alias đội Việt Nam và cache60giây.
 - **UI giữ nguyên:** header48px + viền1px; desktop frame1100px giữa/search tối đa360px, mobile search icon; menu chia hai phần, padding trên12px token xs. Cuộn xuống giữ menu+timeline, lên thêm filter. Không sửa CSS lô này; cache home20/adaptations284/app98. Preview nội bộ không track/deploy.
@@ -17,12 +18,13 @@
 
 ## 0. Cách đọc & cách làm việc (dành cho AI)
 
-1. Đọc theo thứ tự: `HANDOFF.md` (file này) → `AGENTS.md` (khối VDS 0.5.0, **không sửa phần trong khối**; muốn thêm ghi chú thì thêm ở mục "VDS trong dự án này") → `README.md` (tính năng) → file code liên quan.
+1. AI mới đọc "Trạng thái hiện tại" + nhật ký mới nhất → `AGENTS.md` một lần; xem Git/diff và code liên quan. README/các mục HANDOFF khác chỉ đọc khi cần. Trong cùng phiên, dùng ngữ cảnh sẵn có, không lặp bước này nếu không thiếu thông tin hoặc có thay đổi bên ngoài. Không sửa khối VDS.
 2. Không đoán. Chưa chắc token/thẻ VDS thì tra tài liệu ở `AGENTS.md` mục "Tra cứu" hoặc grep trong `public/vds-0.5.0/`.
 3. Người dùng nói **tiếng Việt**, thường gửi ảnh chụp + phần tử đã chọn (HTML/CSS của element). Trả lời tiếng Việt, ngắn gọn, nói rõ việc đã làm / chưa làm / chưa kiểm tra.
 4. **Chỉ làm đúng điều được yêu cầu**, không đổi thêm. Câu "chỉ áp dụng trên bản Mobile" nghĩa là desktop giữ nguyên.
-5. Sau mỗi chỉnh sửa giao diện: tự kiểm bằng trình duyệt (desktop + mobile 375px), đo computed style thay vì chỉ nhìn ảnh.
-6. **Không deploy Vercel, không push GitHub nếu người dùng chưa yêu cầu rõ** ("Đẩy vercel", "push github"). Cuối việc, hỏi người dùng có muốn deploy không.
+5. Kiểm theo phạm vi thay đổi: UI kiểm phần ảnh hưởng trên desktop/mobile 375px bằng computed style; JS kiểm cú pháp; logic kiểm trường hợp chính/biên liên quan. Tài liệu/hook không cần kiểm UI. Dừng khi kiểm đạt, chỉ chạy lại khi có thay đổi/lỗi liên quan.
+6. **Không deploy Vercel, không push GitHub nếu người dùng chưa yêu cầu rõ** ("Đẩy vercel", "push github"); không hỏi lại về deploy sau mỗi sửa nhỏ.
+7. Sửa nhỏ không bắt ghi tài liệu/commit riêng. Chốt nhóm: HANDOFF ngắn (đã làm, quyết định, đã kiểm/chưa kiểm, bước tiếp), một dòng nhật ký rồi commit theo nhóm. Khi bàn giao/chuyển AI, bổ sung file dở/chưa commit. Git giữ lịch sử; README chỉ cập nhật thay đổi đáng kể về tính năng/cách dùng.
 
 ### Ràng buộc cứng (người dùng đã nói rõ)
 - `public/mobile-preview.html` và `public/dev-preview-btn.js` là **công cụ nội bộ** (khung iPhone + MacBook, đồng bộ cuộn/thao tác). **Tuyệt đối không đưa lên Vercel, không đưa lên GitHub.** Đã nằm trong `.vercelignore` và `.gitignore` — giữ nguyên. Trước khi commit: kiểm tra `git status` không có 2 file này. Sau deploy: `/mobile-preview.html` phải trả 404.
@@ -163,6 +165,8 @@ Trên Vercel không chạy `setInterval`/`preload` (`process.env.VERCEL`).
 - Ưu tiên desktop **và** mobile đều đẹp; hay bắt lỗi padding/đường kẻ/khoảng cách.
 
 ## 9. Nhật ký phiên (thêm mục mới ở đầu danh sách)
+
+- **09/11/2026 — Áp dụng quy trình gọn.** Cập nhật AGENTS ngoài khối VDS, prompt tiếp nhận và HANDOFF: đọc một lần khi AI mới vào; sửa nhỏ không bắt ghi tài liệu/commit; chốt nhóm ghi ngắn, bàn giao ghi đủ file dở/bước tiếp. README chỉ cập nhật thay đổi đáng kể. Hook bỏ bắt buộc HANDOFF, kiểm whitespace. Đã kiểm cú pháp hook/diff, khối VDS không đổi; repo tạm PASS commit thiếu HANDOFF và chặn whitespace. Không sửa ứng dụng nên không chạy UI; không push/deploy.
 
 - **09/11/2026 — Áp rule hiển thị cho toàn tab Kết quả.** Người dùng xác nhận danh sách cuộn liên tục/timeline active/bộ lọc7 ngày có kết quả. Dùng chung template/scrollspy với Lịch, mặc định Hôm nay+7 ngày trước; lọc giải/đội/favorites lấy7 ngày cũ có kết quả+hôm nay nếu có. Hiện đủ hàng, không gập; bỏ preset Hôm nay trùng; F5/clear về Hôm nay. API results chỉ kết thúc/live hôm nay, loại sắp đá, chuẩn GMT+7/dedup/không cắt150; cache riêng60giây, app98. Không CSS/dependency/preview; đã restart npm start. `node --check server.js`, `node --check public/js/app.js`, `git diff --check`: output rỗng exit0. Script `/tmp/ltd-results-continuous-check.cjs`: API PASS85 hàng; Chrome1440/375 PASS cuộn/active/click không fetch/calendar/lọc/empty/clear/chuyển mode/F5, `pageErrors:[]`, computed padding12px/0px/Merriweather Sans. Hồi quy favorites schedule PASS169 hàng/7+7 cả hai kích thước. Dữ liệu thật: `days:8,rows:181,visible:181`; favorites33,42 `days:7,rows:7,selected:2026-11-08,overflow:false`, clearPASS, không lỗi JS. Ảnh `/tmp/ltd-results-real-{1440,375}.png`, đã xem mobile. Chưa Safari/thiết bị thật/dark/toàn bộ Tuần/Vòng; không push/deploy.
 
@@ -551,5 +555,5 @@ window.diff = (a, b) => {
 ```
 Trang động (dữ liệu API): chờ ~3 giây sau khi tải rồi mới `snap`. Phải mở lại trang (reload) giữa trước/sau vì code đã đổi; hàm `snap`/`diff` dán lại sau mỗi lần tải.
 
-### 10.5 Chuyển giữa Codex và Antigravity
-Trước khi dừng, AI đang làm PHẢI: (1) commit phần đã xong hoặc ghi rõ file dở chưa commit; (2) cập nhật bảng 10.2 và "Trạng thái hiện tại"; (3) thêm dòng nhật ký mục 9 (đã làm gì, đã kiểm tra gì kèm output, chưa kiểm tra gì, quyết định đã chọn, lỗi gặp). AI tiếp theo nhận prompt trong `PROMPT_TIEP_TUC.md`, chạy `git status`/`git log --oneline -8`, xác minh lại lệnh kiểm tra của trang cuối cùng rồi mới làm tiếp.
+### 10.5 Chuyển giữa Codex, Claude và Antigravity
+Khi bàn giao hoặc kết thúc phiên thật sự (không phải mỗi lượt trả lời): cập nhật "Trạng thái hiện tại", một dòng nhật ký và bảng 10.2 nếu trạng thái trang đổi; ghi phần đã xong, quyết định, kiểm tra đã đạt/chưa làm, file dở/chưa commit và bước tiếp theo. Commit phần đã chốt hoặc ghi rõ phần chưa commit. AI tiếp theo dùng `PROMPT_TIEP_TUC.md`, đọc trạng thái/AGENTS một lần rồi đối chiếu Git/diff. Không chạy lại kiểm tra cũ chỉ vì đổi AI nếu code không đổi và bằng chứng còn đầy đủ.
