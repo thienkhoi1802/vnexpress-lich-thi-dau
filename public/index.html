@@ -13,7 +13,7 @@
   <!-- 2. CSS dự án: nền cũ → ghi đè VDS → CSS riêng trang chủ (cấu trúc mới) -->
   <link rel="stylesheet" href="/css/style.css?v=35">
   <link rel="stylesheet" href="/css/vds-adaptations.css?v=284">
-  <link rel="stylesheet" href="/css/pages/home.css?v=16">
+  <link rel="stylesheet" href="/css/pages/home.css?v=17">
 
   <script src="/vds-0.5.0/components/vds-components.js" defer></script>
   <script src="/vds/vds-helper.js?v=3"></script>
@@ -62,7 +62,14 @@
         </div>
 
         <nav class="ltd-header-actions" aria-label="Tiện ích">
-          <vds-button-touch size="sm" icon="Search__Regular" aria-label="Tìm kiếm" title="Tìm kiếm"
+          <div class="ltd-header-search-desktop" data-action="openFilterPicker" data-arg="leagues">
+            <vds-input-text-field id="ltd-header-search" size="sm"
+                                label="Tìm đội bóng, giải đấu" label-hidden icon="Search__Regular"
+                                placeholder="Nhập tên đội, tên giải đấu ..." readonly role="button"
+                                aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K"
+                                data-action="openFilterPicker" data-arg="leagues"></vds-input-text-field>
+          </div>
+          <vds-button-touch class="ltd-header-search-mobile" size="sm" icon="Search__Regular" aria-label="Tìm kiếm" title="Tìm kiếm"
                             data-action="openFilterPicker" data-arg="leagues"></vds-button-touch>
           <span class="ltd-header-action-separator" aria-hidden="true"></span>
           <vds-button-touch size="sm" icon="PersonCircle__Regular" href="https://my.vnexpress.net/"
