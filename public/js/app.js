@@ -2341,8 +2341,8 @@ function showScheduleTodayResults() {
   if (finished) scrollToScheduleDate(TODAY_DATE, 'smooth', finished);
 }
 
-function scheduleMobileNotice(message, { todayTitle = false, action = null } = {}) {
-  const element = tpl('tpl-schedule-mobile-notice');
+function scheduleTodayNotice(message, { todayTitle = false, action = null } = {}) {
+  const element = tpl('tpl-schedule-today-notice');
   slot(element, 'today-title', `Hôm nay, ${fmtDM(TODAY_DATE)}/${TODAY_DATE.slice(0, 4)}`);
   element.querySelector('[data-slot="today-title"]').hidden = !todayTitle;
   slot(element, 'message', message);
@@ -2360,10 +2360,7 @@ function renderScheduleNotice() {
     const lead = hasMatchFilter() || state.searchQuery ? 'Hôm nay không có trận phù hợp.' :
       automatic.finished ? 'Các trận hôm nay đã kết thúc.' : automatic.unavailable ? 'Hôm nay không còn trận sắp diễn ra.' : 'Hôm nay không có trận.';
     const target = scheduleSections.find(section => section.dataset.scheduleDay === automatic.date)?.querySelector('.ltd-schedule-day-notice');
-    target?.replaceChildren(H('p', { class: 'vds-text-article-paragraph-standard-regular-xs' },
-      `${lead} Đang xem lịch ngày ${fmtDM(automatic.date)}. `,
-      automatic.finished ? H('vds-button', { variant: 'link', size: 'sm', 'data-action': 'showScheduleTodayResults' }, 'Xem kết quả hôm nay') : null));
-    target?.append(scheduleMobileNotice(`${lead} Lịch tiếp theo vào ${fmtDM(automatic.date)}.`, {
+    target?.replaceChildren(scheduleTodayNotice(`${lead} Lịch tiếp theo vào ${fmtDM(automatic.date)}.`, {
       todayTitle: true,
       action: automatic.finished ? H('vds-button', { variant: 'link', size: 'sm', 'data-action': 'showScheduleTodayResults' }, 'Xem kết quả hôm nay') : null
     }));
@@ -2373,8 +2370,7 @@ function renderScheduleNotice() {
     if (!today.length) return;
     const lead = today.every(match => match.schedule_kind === 'finished') ? 'Các trận hôm nay đã kết thúc.' : 'Hôm nay không còn trận sắp diễn ra.';
     const target = scheduleSections.find(section => section.dataset.scheduleDay === TODAY_DATE)?.querySelector('.ltd-schedule-day-notice');
-    target?.replaceChildren(H('p', { class: 'vds-text-article-paragraph-standard-regular-xs' }, `${lead} Chưa có lịch thi đấu trong 7 ngày tới.`));
-    target?.append(scheduleMobileNotice(`${lead} Chưa có lịch thi đấu trong 7 ngày tới.`));
+    target?.replaceChildren(scheduleTodayNotice(`${lead} Chưa có lịch thi đấu trong 7 ngày tới.`));
     if (target) target.hidden = false;
   }
 }
@@ -2386,14 +2382,9 @@ function scheduleEmptyDay(matches, day) {
       ? 'Hôm nay không có trận. Chưa có lịch thi đấu trong 7 ngày tới.'
       : hasMatchFilter() || state.searchQuery ? 'Không có trận phù hợp trong ngày này.' : 'Không có trận đấu trong ngày này.';
   const nextAction = () => next ? H('vds-button', { variant: 'link', size: 'sm', 'data-action': 'selectDate', 'data-arg': next.schedule_day }, `Xem lịch ${fmtDM(next.schedule_day)}`) : null;
-  const empty = H('div', { class: 'ltd-schedule-empty' },
-    H('p', { class: 'vds-text-article-paragraph-standard-regular-xs' }, message), nextAction());
-  if (day === TODAY_DATE) {
-    const mobile = scheduleMobileNotice(message, { action: nextAction() });
-    mobile.classList.add('ltd-mobile-empty-message');
-    empty.append(mobile);
-  }
-  return empty;
+  return H('div', { class: 'ltd-schedule-empty' }, day === TODAY_DATE
+    ? scheduleTodayNotice(message, { action: nextAction() })
+    : [H('p', { class: 'vds-text-article-paragraph-standard-regular-xs' }, message), nextAction()]);
 }
 
 function renderScheduleMatches(focusDate = null) {
@@ -2416,6 +2407,7 @@ function renderScheduleMatches(focusDate = null) {
       const heading = slot(section, 'day-title', `${formatDayLabel(day).title}, ${fmtDM(day)}/${day.slice(0, 4)}`);
       heading.id = `ltd-day-title-${day}`;
       section.setAttribute('aria-labelledby', heading.id);
+      if (day === TODAY_DATE) section.querySelector('.ltd-schedule-day-header').after(section.querySelector('.ltd-schedule-day-notice'));
       slot(section, 'day-count', `${daily.length} trận`);
       section.querySelector('[data-slot="day-matches"]').append(daily.length ? scheduleDayContent(daily, day) : scheduleEmptyDay(matches, day));
       scheduleSections.push(section);
