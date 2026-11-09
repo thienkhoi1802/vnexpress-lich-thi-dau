@@ -16,7 +16,7 @@ Hệ thống giao diện Lịch thi đấu, Kết quả trực tiếp (LIVE) và
   - Trang *Kết quả* (tab Hôm nay): Hiển thị kết quả các trận đã đá trong ngày + lịch thi đấu các trận trong 12 tiếng tới.
 - **Dữ liệu lịch đầy đủ**: `/api/fixtures?view=schedule&from=YYYY-MM-DD&to=YYYY-MM-DD` trả đầy đủ trận và số trận theo ngày (tối đa 62 ngày mỗi khoảng), không áp dụng giới hạn 150 trận của API cũ. Lỗi nguồn trả lỗi tải, không giả làm ngày trống. Các tuỳ chọn Tuần/Vòng vẫn dùng được; giới hạn 15 ngày áp dụng dải ngày mặc định.
 - **API ngày có trận theo giải**: `/api/fixtures?view=schedule&league_id=39&match_days=7` trả tối đa 7 ngày có trận mỗi phía và Hôm nay, không cần `from/to` và không giới hạn theo số ngày lịch. Client cache riêng từng giải 60 giây.
-- **Header cố định (Sticky/Pinned Header)**: Ghim cố định ở đầu trang trên cả PC và Mobile khi cuộn trang.
+- **Header cố định (Sticky/Pinned Header)**: Trang chủ dùng header gọn 48px, bên trái VnExpress | Thể thao | tên trang; bên phải Tìm kiếm, Tài khoản và Thông báo. Mobile dùng biểu tượng VnExpress để đủ chỗ. Tìm kiếm mở bộ lọc, Tài khoản liên kết trang tài khoản VnExpress; khung Thông báo hiện trạng thái trống, chưa kết nối nguồn dữ liệu.
 - **Chuẩn hóa thời gian**: Định dạng template `Thứ [x] [dd]/[mm]/[yyyy], [hh]:[mm]`. Trên item trận đấu hiển thị gọn `[dd]/[mm], [hh]:[mm]`.
 - **Trạng thái chuẩn**: Đổi trạng thái `FT` thành `KT`, bỏ nhãn `SẮP DIỄN RA`.
 - **Chế độ xem**: Chế độ dòng thời gian (Timeline) và Chế độ SCS Combo View (Lịch đấu - Kết quả - Bảng điểm).

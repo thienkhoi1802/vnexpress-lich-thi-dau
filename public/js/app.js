@@ -241,6 +241,12 @@ if (document.readyState === 'loading') {
 
 // Event Listeners
 function setupEventListeners() {
+  document.addEventListener('click', event => {
+    if (!event.target.closest('.ltd-header-notifications')) toggleHeaderNotifications(false);
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') toggleHeaderNotifications(false);
+  });
   // Phím tắt ⌘K / Ctrl+K: mở ô tìm kiếm đội bóng, giải đấu
   const isMac = /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent || '');
   document.querySelectorAll('.vne-mod-key').forEach(k => { k.textContent = isMac ? '⌘K' : 'Ctrl K'; });
@@ -1505,6 +1511,12 @@ function openCalendarSearch() {
   openFilterPicker('leagues');
 }
 
+function toggleHeaderNotifications(open) {
+  const panel = document.getElementById('ltd-notifications');
+  panel.hidden = typeof open === 'boolean' ? !open : !panel.hidden;
+  document.getElementById('ltd-notifications-toggle').setAttribute('aria-expanded', String(!panel.hidden));
+}
+
 function focusCalDay(iso) {
   const el = document.querySelector(`#cal-popover [data-date="${iso}"]`);
   if (el) el.focus({ preventScroll: true });
@@ -2176,6 +2188,10 @@ function updateModeUI(mode, updateUrl = true) {
 
   // Tab trên tiêu đề: tab đang chọn đậm, tab còn lại màu nhạt
   document.getElementById('page-title').textContent = mode === 'past' ? 'Kết quả bóng đá' : mode === 'live' ? 'Trực tiếp bóng đá' : 'Lịch thi đấu bóng đá';
+  const current = document.getElementById('ltd-header-current');
+  current.textContent = mode === 'past' ? 'Kết quả' : mode === 'live' ? 'Trực tiếp' : 'Lịch thi đấu';
+  current.href = mode === 'past' ? '/ket-qua' : mode === 'live' ? '/live' : '/lich-thi-dau';
+  current.dataset.arg = mode;
   document.querySelectorAll('.vne-title-tab').forEach(t => {
     const on = t.dataset.titleMode === mode;
     t.classList.toggle('active', on);

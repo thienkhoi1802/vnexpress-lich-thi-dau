@@ -10,7 +10,46 @@
 .skip-link:focus { top: var(--vds-spacing-2xs); }
 
 /* 2. Header --------------------------------------------------------------- */
+:root { --vne-header-h: var(--vds-spacing-2xl); }
 .vne-breadcrumbs a.site-breadcrumb-current { color: var(--vds-text-regular); font-weight: 700; }
+.ltd-site-header .vne-topbar {
+  height: var(--vne-header-h);
+  min-height: var(--vne-header-h);
+  flex-direction: row;
+  align-items: center;
+  padding-block: 0;
+  gap: var(--vds-spacing-2xs);
+}
+.ltd-site-header .vne-header-left { min-width: 0; width: auto; flex: 1; }
+.ltd-site-header .vne-breadcrumbs { gap: var(--vds-spacing-2xs); font: var(--vds-font-microcopy-label-regular-xsm); }
+.ltd-site-header .vds-header-logo { height: var(--vds-spacing-md); }
+.ltd-header-logo-mark { display: none; }
+.ltd-header-actions { display: flex; align-items: center; gap: var(--vds-spacing-3xs); flex-shrink: 0; }
+.ltd-header-action-separator {
+  height: var(--vds-spacing-sm);
+  border-left: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular);
+}
+.ltd-header-notifications { position: relative; }
+.ltd-notifications {
+  position: absolute;
+  top: calc(100% + var(--vds-spacing-2xs));
+  right: 0;
+  width: min(calc(100vw - var(--vds-spacing-md)), calc(var(--vds-spacing-2xl) * 6));
+  box-sizing: border-box;
+  padding: var(--vds-spacing-sm);
+  border: var(--vds-border-weight-md) solid var(--vds-border-subdued);
+  border-radius: var(--vds-radii-md);
+  background: var(--vds-surface-000);
+  color: var(--vds-text-regular);
+}
+.ltd-notifications h2 { margin: 0 0 var(--vds-spacing-2xs); }
+.ltd-notifications p { margin: 0; }
+@media (max-width: 640px) {
+  .ltd-site-header .vne-breadcrumbs { gap: var(--vds-spacing-3xs); }
+  .ltd-site-header .ltd-header-logo-full { display: none; }
+  .ltd-header-logo-mark { display: block; width: var(--vds-spacing-md); height: var(--vds-spacing-md); }
+  .ltd-header-actions { gap: 0; }
+}
 
 .ltd-controls { display: contents; min-width: 0; background: var(--vds-surface-000); }
 .ltd-controls.is-schedule-controls {
