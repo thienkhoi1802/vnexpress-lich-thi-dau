@@ -3849,7 +3849,7 @@ select,
 .vne-league-tabs .vne-league-tab { padding: 0 var(--vds-spacing-2xs); }
 .vne-fav-main { padding: 0 var(--vds-spacing-2xs) !important; }
 .vne-league-more { gap: var(--vds-spacing-3xs); max-width: 190px; }
-.vne-league-more svg { flex: 0 0 auto; opacity: .7; }
+.vne-league-more svg { flex: 0 0 auto; opacity: .7; width: 10px; height: 10px; }
 .vne-league-more-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .vne-more-pop { position: fixed; z-index: 1000; display: flex; flex-direction: column; max-height: min(460px, calc(100vh - 120px)); background: var(--vds-surface-000); border: 1px solid var(--vds-border-subdued); border-radius: var(--vds-radii-lg); box-shadow: var(--vds-shadow-elavation-B); overflow: hidden; }
 .vne-more-pop[hidden] { display: none !important; }
@@ -6022,7 +6022,7 @@ body[data-md-tab="ket-qua-gan-day"] #md-pane-ket-qua-gan-day .vne-md-recent-team
 /* Chọn giải trong tab Vòng: logo + tìm kiếm + ưu tiên giải quan trọng */
 .cal-combo { display: flex; align-items: center; gap: var(--vds-spacing-2xs); text-align: left; cursor: pointer; }
 .cal-combo-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cal-combo-caret { flex: 0 0 auto; color: var(--vds-text-subdued); }
+.cal-combo-caret { flex: 0 0 auto; color: var(--vds-text-subdued); width: 10px; height: 10px; }
 .cal-combo[aria-expanded="true"] { border-color: var(--vne-red); }
 .cal-combo[aria-expanded="true"] .cal-combo-caret { transform: rotate(180deg); }
 .cal-league-logo { flex: 0 0 auto; width: 20px; height: 20px; object-fit: contain; }

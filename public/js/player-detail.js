@@ -12,6 +12,10 @@ const state = {
   newsPerPage: 20
 };
 
+// Nhân bản phần tử mẫu từ <template id="…"> trong player-detail.html
+const tpl = id => document.getElementById(id).content.firstElementChild.cloneNode(true);
+const setSlot = (root, name, text) => { const el = root.querySelector(`[data-slot="${name}"]`); if (el) el.textContent = text; return el; };
+
 // Initialize Application
 document.addEventListener('DOMContentLoaded', () => {
   parsePlayerUrlRoute();
@@ -26,6 +30,7 @@ function parsePlayerUrlRoute() {
 
   if (match) {
     state.playerSlug = match[1] || 'lamine-yamal-386828';
+    document.querySelectorAll('[data-tab-link="thong-ke"]').forEach(a => { a.href = `/cau-thu/${state.playerSlug}/thong-ke`; });
     const subTab = match[2];
     if (subTab === 'thong-ke') {
       state.activeTab = 'thong-ke';
@@ -69,21 +74,19 @@ function switchPlayerTab(tabKey, evt = null, pushHistory = true) {
   state.activeTab = tabKey;
 
   // Update Subnav button states
-  document.querySelectorAll('.vne-subnav-btn').forEach(btn => btn.classList.remove('active'));
+  document.querySelectorAll('.vne-subnav-btn').forEach(btn => {
+    btn.classList.remove('active');
+    btn.setAttribute('aria-selected', 'false');
+  });
   const activeBtn = document.getElementById(`subnav-${tabKey}`);
-  if (activeBtn) activeBtn.classList.add('active');
+  if (activeBtn) { activeBtn.classList.add('active'); activeBtn.setAttribute('aria-selected', 'true'); }
 
-  // Toggle Tab Panes
+  // Toggle Tab Panes (class active + thuộc tính hidden; CSS trang xử lý hiển thị)
   const paneTongQuan = document.getElementById('tab-pane-tong-quan');
   const paneThongKe = document.getElementById('tab-pane-thong-ke');
-
-  if (tabKey === 'thong-ke') {
-    if (paneTongQuan) paneTongQuan.style.display = 'none';
-    if (paneThongKe) paneThongKe.style.display = 'block';
-  } else {
-    if (paneTongQuan) paneTongQuan.style.display = 'block';
-    if (paneThongKe) paneThongKe.style.display = 'none';
-  }
+  const showStats = tabKey === 'thong-ke';
+  if (paneTongQuan) { paneTongQuan.hidden = showStats; paneTongQuan.classList.toggle('active', !showStats); }
+  if (paneThongKe) { paneThongKe.hidden = !showStats; paneThongKe.classList.toggle('active', showStats); }
 
   // Update URL using PushState
   if (pushHistory) {
@@ -206,7 +209,7 @@ function renderNewsFeed() {
   const pagination = document.getElementById('player-news-pagination');
 
   if (news.length === 0) {
-    if (topListContainer) topListContainer.innerHTML = '<div style="padding: var(--vds-spacing-sm);color: var(--vds-text-subdued);">Đang cập nhật tin tức...</div>';
+    if (topListContainer) topListContainer.replaceChildren(tpl('tpl-pl-news-empty'));
     return;
   }
 
@@ -219,45 +222,27 @@ function renderNewsFeed() {
     // Item 1: Hero article
     const hero = pageItems[0];
     if (heroContainer && hero) {
-      heroContainer.style.display = 'block';
-      heroContainer.innerHTML = `
-        <article class="vne-league-hero-card" style="margin-bottom: var(--vds-spacing-sm);">
-          <div class="vne-league-hero-thumb-wrapper">
-            <a href="${getArticleUrl(hero.link)}">
-              <img src="${hero.thumbnail}" class="vne-league-hero-thumb" alt="${hero.title}" onerror="this.src='https://s1.vnecdn.net/vnexpress/restruct/i/v9525/v2_2019/pc/graphics/placeholder.png'">
-            </a>
-          </div>
-          <div class="vne-league-hero-body">
-            <h2 class="vne-league-hero-title">
-              <a href="${getArticleUrl(hero.link)}">${hero.title}</a>
-            </h2>
-            <p class="vne-league-hero-lead">${hero.description}</p>
-            <div class="vne-league-hero-footer">
-              <span class="vne-news-time">${hero.timeAgo}</span>
-              <span class="vne-news-comments">💬 ${hero.commentsCount || 42}</span>
-            </div>
-          </div>
-        </article>
-      `;
+      heroContainer.hidden = false;
+      heroContainer.replaceChildren(newsItemEl('tpl-pl-news-hero', hero, 42));
     }
 
     // Items 2 & 3: Rendered right before the compact stats box
     const items2and3 = pageItems.slice(1, 3);
     if (topListContainer) {
-      topListContainer.innerHTML = items2and3.map(item => renderNewsCardHtml(item)).join('');
+      topListContainer.replaceChildren(...items2and3.map(item => newsItemEl('tpl-pl-news-card', item, 25)));
     }
 
     // Items 4+: Rendered below the compact stats box
     const restItems = pageItems.slice(3);
     if (restListContainer) {
-      restListContainer.innerHTML = restItems.map(item => renderNewsCardHtml(item)).join('');
+      restListContainer.replaceChildren(...restItems.map(item => newsItemEl('tpl-pl-news-card', item, 25)));
     }
   } else {
     // If on other pages, hide hero and render all in rest list
-    if (heroContainer) heroContainer.style.display = 'none';
-    if (topListContainer) topListContainer.innerHTML = '';
+    if (heroContainer) heroContainer.hidden = true;
+    if (topListContainer) topListContainer.replaceChildren();
     if (restListContainer) {
-      restListContainer.innerHTML = pageItems.map(item => renderNewsCardHtml(item)).join('');
+      restListContainer.replaceChildren(...pageItems.map(item => newsItemEl('tpl-pl-news-card', item, 25)));
     }
   }
 
@@ -271,25 +256,17 @@ function renderNewsFeed() {
   // Update Pagination Buttons
   const totalPages = Math.ceil(news.length / perPage) || 1;
   if (pagination) {
-    let pagesHtml = '';
-    pagesHtml += `
-      <button class="vne-page-btn" ${page <= 1 ? 'disabled style="opacity:0.4; cursor:not-allowed;"' : `onclick="changePlayerNewsPage(${page - 1})"`}>
-        ‹ Trước
-      </button>
-    `;
-    for (let p = 1; p <= totalPages; p++) {
-      pagesHtml += `
-        <button class="vne-page-btn ${p === page ? 'active' : ''}" onclick="changePlayerNewsPage(${p})">
-          ${p}
-        </button>
-      `;
-    }
-    pagesHtml += `
-      <button class="vne-page-btn" ${page >= totalPages ? 'disabled style="opacity:0.4; cursor:not-allowed;"' : `onclick="changePlayerNewsPage(${page + 1})"`}>
-        Sau ›
-      </button>
-    `;
-    pagination.innerHTML = pagesHtml;
+    const pageBtn = (label, target, { active = false, disabled = false } = {}) => {
+      const btn = tpl('tpl-pl-page-btn');
+      btn.textContent = label;
+      if (active) btn.classList.add('active');
+      if (disabled) btn.disabled = true; else btn.dataset.arg = target;
+      return btn;
+    };
+    const buttons = [pageBtn('‹ Trước', page - 1, { disabled: page <= 1 })];
+    for (let p = 1; p <= totalPages; p++) buttons.push(pageBtn(String(p), p, { active: p === page }));
+    buttons.push(pageBtn('Sau ›', page + 1, { disabled: page >= totalPages }));
+    pagination.replaceChildren(...buttons);
   }
 }
 
@@ -311,18 +288,26 @@ function renderCompactStatsWidget(compact, player) {
 
   const matchesEl = document.getElementById('compact-matches-played');
   if (matchesEl) {
-    matchesEl.innerHTML = `Đã thi đấu: <strong>${compact.totalMatchesText} (${compact.totalMinutesText})</strong>`;
+    const strong = document.createElement('strong');
+    strong.textContent = `${compact.totalMatchesText} (${compact.totalMinutesText})`;
+    matchesEl.replaceChildren('Đã thi đấu: ', strong);
   }
 
   const gridEl = document.getElementById('compact-metrics-grid');
   if (gridEl && compact.metrics) {
-    gridEl.innerHTML = compact.metrics.map(m => `
-      <div class="vne-compact-metric-item">
-        <div class="vne-compact-metric-val ${m.highlight ? 'highlight' : ''}">${m.value}</div>
-        <div class="vne-compact-metric-label">${m.label}</div>
-        ${m.sub ? `<div class="vne-compact-metric-sub">${m.sub}</div>` : ''}
-      </div>
-    `).join('');
+    gridEl.replaceChildren(...compact.metrics.map(m => {
+      const el = tpl('tpl-pl-metric');
+      const val = el.querySelector('.vne-compact-metric-val');
+      val.textContent = m.value;
+      if (m.highlight) val.classList.add('highlight');
+      el.querySelector('.vne-compact-metric-label').textContent = m.label;
+      if (m.sub) {
+        const sub = tpl('tpl-pl-metric-sub');
+        sub.textContent = m.sub;
+        el.append(sub);
+      }
+      return el;
+    }));
   }
 }
 
@@ -420,7 +405,7 @@ function renderTournamentBreakdown(tournaments, totals, player) {
 
   if (!tbody || !tournaments) return;
 
-  const rowsHtml = tournaments.map(t => {
+  const rows = tournaments.map(t => {
     const isHigh = parseFloat(t.games.rating) >= 7.8;
     let colGoalsVal = t.goals.total;
     let colAssistsVal = t.goals.assists;
@@ -439,28 +424,25 @@ function renderTournamentBreakdown(tournaments, totals, player) {
       colDuelsVal = `${t.defense.duelsWonPct || 70}%`;
     }
 
-    return `
-      <tr>
-        <td class="td-left">
-          <div class="vne-stats-league-cell">
-            <img src="${t.league.logo || ''}" alt="" class="vne-stats-league-logo" onerror="this.style.display='none'">
-            <span>${t.league.vnName || t.league.name}</span>
-          </div>
-        </td>
-        <td class="td-left">${t.team.name}</td>
-        <td><strong>${t.games.appearences}</strong> <span style="font-size: var(--vds-typography-font-size-100);color: var(--vds-text-subdued);">(${t.games.lineups})</span></td>
-        <td>${(t.games.minutes || 0).toLocaleString('vi-VN')}'</td>
-        <td style="font-weight:800; color:${colGoalsVal > 0 ? 'var(--vne-red)' : 'inherit'};">${colGoalsVal}</td>
-        <td style="font-weight:700;">${colAssistsVal}</td>
-        <td>${colShotsVal}</td>
-        <td>${t.passes.accuracy}% <span style="font-size: var(--vds-typography-font-size-100);color: var(--vds-text-subdued);">(${t.passes.key || 0})</span></td>
-        <td>${colDuelsVal}</td>
-        <td>
-          <span class="vne-rating-pill ${isHigh ? 'high' : ''}">${t.games.rating}</span>
-        </td>
-      </tr>
-    `;
-  }).join('');
+    const row = tpl('tpl-pl-stat-row');
+    const logo = row.querySelector('.vne-stats-league-logo');
+    if (t.league.logo) logo.src = t.league.logo; else logo.hidden = true;
+    setSlot(row, 'league', t.league.vnName || t.league.name);
+    setSlot(row, 'team', t.team.name);
+    setSlot(row, 'apps', t.games.appearences);
+    setSlot(row, 'lineups', `(${t.games.lineups})`);
+    setSlot(row, 'minutes', `${(t.games.minutes || 0).toLocaleString('vi-VN')}'`);
+    const goals = setSlot(row, 'goals', colGoalsVal);
+    if (colGoalsVal > 0) goals.classList.add('is-scorer');
+    setSlot(row, 'assists', colAssistsVal);
+    setSlot(row, 'shots', colShotsVal);
+    row.querySelector('[data-slot="pass-cell"]').prepend(`${t.passes.accuracy}% `);
+    setSlot(row, 'key', `(${t.passes.key || 0})`);
+    setSlot(row, 'duels', colDuelsVal);
+    const rating = setSlot(row, 'rating', t.games.rating);
+    if (isHigh) rating.classList.add('high');
+    return row;
+  });
 
   // Season Total Row
   let totGoals = totals?.goals || 0;
@@ -480,24 +462,18 @@ function renderTournamentBreakdown(tournaments, totals, player) {
     totDuels = `${totals?.duelWinPct || 71}%`;
   }
 
-  const totalRowHtml = `
-    <tr class="total-row">
-      <td class="td-left" style="font-weight:800;">TỔNG CỘNG MÙA GIẢI</td>
-      <td class="td-left">-</td>
-      <td><strong>${totals?.appearences || 28}</strong> (${totals?.lineups || 27})</td>
-      <td>${(totals?.minutes || 2179).toLocaleString('vi-VN')}'</td>
-      <td style="font-weight:800; color:var(--vne-red);">${totGoals}</td>
-      <td style="font-weight:800;">${totAssists}</td>
-      <td>${totShots}</td>
-      <td>${totals?.passAccuracyPct || 81}% (${totals?.keyPasses || 0})</td>
-      <td>${totDuels}</td>
-      <td>
-        <span class="vne-rating-pill high">${totals?.rating || '7.96'}</span>
-      </td>
-    </tr>
-  `;
+  const total = tpl('tpl-pl-total-row');
+  setSlot(total, 'apps', totals?.appearences || 28);
+  total.querySelector('[data-slot="apps-cell"]').append(` (${totals?.lineups || 27})`);
+  setSlot(total, 'minutes', `${(totals?.minutes || 2179).toLocaleString('vi-VN')}'`);
+  setSlot(total, 'goals', totGoals);
+  setSlot(total, 'assists', totAssists);
+  setSlot(total, 'shots', totShots);
+  setSlot(total, 'pass', `${totals?.passAccuracyPct || 81}% (${totals?.keyPasses || 0})`);
+  setSlot(total, 'duels', totDuels);
+  setSlot(total, 'rating', totals?.rating || '7.96');
 
-  tbody.innerHTML = rowsHtml + totalRowHtml;
+  tbody.replaceChildren(...rows, total);
 }
 
 // 6. TAB 2: Render In-Depth Metric Categories (Strict Ordering by Position)
@@ -517,48 +493,43 @@ function renderDeepStatCategories(categories, player) {
 
   if (!container || !categories) return;
 
-  container.innerHTML = categories.map(cat => `
-    <div class="vne-deep-cat-card ${cat.isPrimary ? 'primary' : ''}">
-      <h3 class="vne-deep-cat-title">
-        <i data-lucide="${cat.icon || 'star'}" style="width: 17px; height: 17px; color: ${cat.isPrimary ? 'var(--vne-red)' : '#64748b'};"></i>
-        <span>${cat.title}</span>
-      </h3>
-      <div class="vne-deep-stat-list">
-        ${cat.stats.map(s => `
-          <div class="vne-deep-stat-row">
-            <div class="vne-deep-stat-left">
-              <div class="vne-deep-stat-name">${s.label}</div>
-              ${s.sub ? `<div class="vne-deep-stat-sub">${s.sub}</div>` : ''}
-            </div>
-            <div class="vne-deep-stat-val">${s.value}</div>
-          </div>
-        `).join('')}
-      </div>
-    </div>
-  `).join('');
+  container.replaceChildren(...categories.map(cat => {
+    const card = tpl('tpl-pl-deep-cat');
+    if (cat.isPrimary) card.classList.add('primary');
+    // Tên icon do API trả về (flame, sparkles, zap, shield…): vds-icons.js đổi <i data-lucide> thành <vds-icon>
+    const icon = card.querySelector('[data-lucide]');
+    icon.setAttribute('data-lucide', cat.icon || 'star');
+    icon.classList.add(cat.isPrimary ? 'pl-deep-icon--primary' : 'pl-deep-icon--muted');
+    setSlot(card, 'title', cat.title);
+    const list = card.querySelector('.vne-deep-stat-list');
+    list.replaceChildren(...cat.stats.map(st => {
+      const row = tpl('tpl-pl-deep-stat');
+      row.querySelector('.vne-deep-stat-name').textContent = st.label;
+      if (st.sub) {
+        const sub = tpl('tpl-pl-deep-stat-sub');
+        sub.textContent = st.sub;
+        row.querySelector('.vne-deep-stat-left').append(sub);
+      }
+      row.querySelector('.vne-deep-stat-val').textContent = st.value;
+      return row;
+    }));
+    return card;
+  }));
 }
 
-// Helper: News Card HTML
-function renderNewsCardHtml(item) {
-  return `
-    <article class="vne-league-news-card" style="margin-bottom: var(--vds-spacing-sm);">
-      <div class="vne-league-news-thumb-col">
-        <a href="${getArticleUrl(item.link)}">
-          <img src="${item.thumbnail}" class="vne-league-news-thumb" alt="${item.title}" onerror="this.src='https://s1.vnecdn.net/vnexpress/restruct/i/v9525/v2_2019/pc/graphics/placeholder.png'">
-        </a>
-      </div>
-      <div class="vne-league-news-body-col">
-        <h3 class="vne-league-news-heading">
-          <a href="${getArticleUrl(item.link)}">${item.title}</a>
-        </h3>
-        <p class="vne-league-news-lead">${item.description}</p>
-        <div class="vne-league-news-footer">
-          <span class="vne-news-time">${item.timeAgo}</span>
-          <span class="vne-news-comments">💬 ${item.commentsCount || 25}</span>
-        </div>
-      </div>
-    </article>
-  `;
+// Helper: dựng một tin (bài lớn hoặc bài thường) từ <template>
+function newsItemEl(templateId, item, defaultComments) {
+  const el = tpl(templateId);
+  const href = getArticleUrl(item.link);
+  el.querySelectorAll('[data-slot="link"]').forEach(a => { a.href = href; });
+  const img = el.querySelector('img');
+  img.src = item.thumbnail;
+  img.alt = item.title;
+  el.querySelector('h2 a, h3 a').textContent = item.title;
+  el.querySelector('p').textContent = item.description;
+  el.querySelector('.vne-news-time').textContent = item.timeAgo;
+  el.querySelector('.vne-news-comments').textContent = `💬 ${item.commentsCount || defaultComments}`;
+  return el;
 }
 
 // Helper: Transform URL to local article format

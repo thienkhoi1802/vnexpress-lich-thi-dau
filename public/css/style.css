@@ -5131,6 +5131,8 @@ a.vne-standings-name:hover {
   text-decoration: underline !important;
 }
 
+/* Phần tử có thuộc tính hidden luôn ẩn, dù class đã đặt display */
+[hidden] { display: none !important; }
 
-
-
+/* Khoá cuộn trang khi mở hộp thoại */
+body.is-scroll-locked { overflow: hidden; }

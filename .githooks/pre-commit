@@ -1,0 +1,12 @@
+#!/bin/sh
+# Từ chối commit nếu HANDOFF.md không nằm trong thay đổi đã stage.
+# Bỏ qua có chủ đích: HANDOFF_SKIP=1 git commit ...
+[ -n "$HANDOFF_SKIP" ] && exit 0
+git diff --cached --quiet && exit 0
+if git diff --cached --name-only | grep -qx 'HANDOFF.md'; then
+  exit 0
+fi
+echo "pre-commit: HANDOFF.md chưa được cập nhật trong commit này." >&2
+echo "Cập nhật 'Trạng thái hiện tại' + nhật ký rồi 'git add HANDOFF.md'," >&2
+echo "hoặc bỏ qua có chủ đích: HANDOFF_SKIP=1 git commit ..." >&2
+exit 1

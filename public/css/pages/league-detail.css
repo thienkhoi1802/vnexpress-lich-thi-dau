@@ -1,0 +1,82 @@
+/* =========================================================================
+   league-detail.css — CSS riêng trang (cấu trúc HTML chuẩn, xem docs/chuan-cau-truc-html.md)
+   Mục lục: 1. (nếu có) CSS chuyển NGUYÊN VĂN từ khối <style> nội tuyến  2. Quy tắc dùng chung cho cấu trúc mới
+            3. Class tiện ích `lg-*` (lg-col-*, lg-scorer-*, lg-*-empty…) thay cho style="" nội tuyến cũ (giá trị y hệt; đã đặt tên theo vai trò)
+   ========================================================================= */
+
+/* ---- 2. Cấu trúc mới ---- */
+.skip-link { position: absolute; left: var(--vds-spacing-sm); top: calc(-1 * var(--vds-spacing-lg) * 2); z-index: 1000; padding: var(--vds-spacing-2xs) var(--vds-spacing-sm); background: var(--vds-surface-000); color: var(--vds-text-link-regular); border-radius: var(--vds-radii-md); }
+.skip-link:focus { top: var(--vds-spacing-2xs); }
+/* Phần tử không phải link/nút nhưng bấm được (role="link"/"button" + data-action) */
+[data-action][role="link"], [data-action][role="button"] { cursor: pointer; }
+/* Nút phân trang bị vô hiệu (trước đây style nội tuyến) */
+.vne-page-btn[disabled] { opacity: 0.4; cursor: not-allowed; }
+/* Ảnh lỗi bị ẩn bằng thuộc tính hidden */
+img[hidden] { display: none; }
+
+/* ---- 3. Class tự sinh từ style="" nội tuyến ---- */
+html body .lg-link-bold.lg-link-bold { color: var(--vds-text-regular); font-weight: 700; }
+html body .lg-label-muted-sm.lg-label-muted-sm { font-size: var(--vds-typography-font-size-100); color: var(--vne-text-muted); font-weight: 600; }
+html body .lg-empty-note.lg-empty-note { padding: var(--vds-spacing-sm); color: var(--vds-text-subdued); font-size: var(--vds-typography-font-size-100); text-align: center; width: 100%; }
+html body .lg-pagination.lg-pagination { margin-top: var(--vds-spacing-md); }
+html body .lg-row-gap.lg-row-gap { display: flex; align-items: center; gap: var(--vds-spacing-3xs); }
+html body .lg-icon-warning.lg-icon-warning { color:var(--vds-text-warning-regular); }
+html body .lg-text-muted-sm.lg-text-muted-sm { font-size: var(--vds-typography-font-size-100); color: var(--vne-text-muted); }
+html body .lg-col-24.lg-col-24 { width: 24px; }
+html body .lg-col-38-center.lg-col-38-center { text-align: center; width: 38px; }
+html body .lg-hero-spaced.lg-hero-spaced { margin-bottom: var(--vds-spacing-sm); }
+html body .lg-icon-accent.lg-icon-accent { color: var(--vne-red, var(--vds-text-accent-regular)); }
+html body .lg-icon-red.lg-icon-red { color:var(--vne-red); }
+html body .lg-icon-red.lg-icon-red { color: var(--vne-red); }
+html body .lg-label-muted.lg-label-muted { font-size: var(--vds-typography-font-size-200); color: var(--vne-text-muted); font-weight: 600; }
+html body .lg-col-44.lg-col-44 { width: 44px; }
+html body .lg-col-48.lg-col-48 { width: 48px; }
+html body .lg-col-52.lg-col-52 { width: 52px; }
+html body .lg-col-58.lg-col-58 { width: 58px; }
+html body .lg-col-140.lg-col-140 { width: 140px; }
+html body .lg-legend-c1.lg-legend-c1 { background: var(--vds-icon-fill-info-regular); }
+html body .lg-legend-el.lg-legend-el { background: var(--vds-surface-warning); }
+html body .lg-legend-rel.lg-legend-rel { background: var(--vds-surface-input-negative-selected); }
+html body .lg-col-80.lg-col-80 { width: 80px; }
+html body .lg-col-70.lg-col-70 { width: 70px; }
+html body .lg-col-80-center.lg-col-80-center { width: 80px; text-align: center; }
+html body .lg-widget-empty.lg-widget-empty { padding: var(--vds-spacing-sm); color: var(--vne-text-muted); font-size: var(--vds-typography-font-size-100); text-align: center; width: 100%; }
+html body .lg-clickable.lg-clickable { cursor: pointer; }
+html body .lg-news-empty.lg-news-empty { padding: var(--vds-spacing-lg); text-align: center; color: var(--vds-text-subdued); }
+html body .lg-predict-empty.lg-predict-empty { padding: var(--vds-spacing-xs); color: var(--vds-text-subdued); font-size: var(--vds-typography-font-size-100); text-align: center; }
+html body .lg-table-empty-row.lg-table-empty-row { text-align:center; padding: var(--vds-spacing-sm); color: var(--vds-text-subdued); }
+html body .lg-scorer-name.lg-scorer-name { font-weight: 700; color: var(--vne-text-main); font-size: var(--vds-typography-font-size-100); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 120px; }
+html body .lg-scorer-sub.lg-scorer-sub { font-size: var(--vds-typography-font-size-050); color: var(--vne-text-muted); }
+html body .lg-scorer-team.lg-scorer-team { max-width: 80px; color:inherit; text-decoration:none; }
+html body .lg-scorer-goals.lg-scorer-goals { text-align: center; font-weight: 800; color: var(--vds-text-negative-regular); font-size: var(--vds-typography-font-size-200); }
+html body .lg-modal-empty.lg-modal-empty { grid-column: 1 / -1; padding: var(--vds-spacing-md); text-align: center; color: var(--vne-text-muted); }
+html body .lg-text-muted-sm.lg-text-muted-sm { font-size: var(--vds-typography-font-size-100); color:var(--vne-text-muted); }
+html body .lg-fixtures-empty.lg-fixtures-empty { padding: var(--vds-spacing-lg); text-align: center; color: var(--vne-text-muted); }
+html body .lg-filter-empty.lg-filter-empty { padding: var(--vds-spacing-md); text-align: center; color: var(--vne-text-muted); background: var(--vne-bg-subtle); border-radius: var(--vds-radii-lg); }
+html body .lg-news-load-msg.lg-news-load-msg { grid-column: 1 / -1; padding: var(--vds-spacing-sm); text-align: center; color: var(--vne-text-muted); }
+html body .lg-sidebar-msg.lg-sidebar-msg { padding: var(--vds-spacing-sm); text-align: center; color: var(--vne-text-muted); }
+html body .lg-col-28.lg-col-28 { width: 28px; }
+html body .lg-standings-empty-row.lg-standings-empty-row { text-align:center; padding: var(--vds-spacing-md); color: var(--vds-text-subdued); }
+html body .lg-fullscorer-name.lg-fullscorer-name { font-weight:700; color: var(--vds-text-regular); }
+html body .lg-fullscorer-team.lg-fullscorer-team { max-width:140px; color:inherit; text-decoration:none; }
+html body .lg-fullscorer-goals.lg-fullscorer-goals { font-weight:800; font-size: var(--vds-typography-font-size-300); color: var(--vds-text-accent-regular); }
+
+/* ---- 4. Class đặt tên tay thay cho style="" nằm trong chuỗi JS ---- */
+html body .lg-dot-sm.lg-dot-sm { width: 6px; height: 6px; }
+html body .lg-kt-label.lg-kt-label { color: var(--vds-text-subdued); font-weight: 700; font-size: var(--vds-typography-font-size-050); }
+html body .lg-link-plain.lg-link-plain { color: inherit; text-decoration: none; }
+html body .lg-gd.lg-gd { font-weight: 600; }
+html body .lg-gd.is-pos.lg-gd { color: #16a34a; }
+html body .lg-gd.is-neg.lg-gd { color: #dc2626; }
+html body .lg-gd.is-zero.lg-gd { color: #64748b; }
+html body .lg-forme-empty.lg-forme-empty { color: var(--vds-text-subdued-lighter); font-size: var(--vds-typography-font-size-100); }
+html body .lg-sq-name.lg-sq-name { font-weight: 700; color: var(--vne-text-main); font-size: var(--vds-typography-font-size-300); }
+html body .lg-sq-role.lg-sq-role { font-size: var(--vds-typography-font-size-100); color: var(--vne-text-muted); margin-top: var(--vds-spacing-4xs); }
+html body td.lg-fw600.lg-fw600 { font-weight: 600; }
+html body td.lg-fw700.lg-fw700 { font-weight: 700; }
+html body td.lg-fw800.lg-fw800 { font-weight: 800; color: inherit; }
+html body td.lg-fw800.is-scorer.lg-fw800 { color: var(--vne-red, #9f224e); }
+html body a.lg-nodeco.lg-nodeco { text-decoration: none; }
+
+/* Hàng trận là link thật: giữ màu chữ, không gạch chân */
+a.vne-match-row, a.vne-match-row:hover, a.vne-match-row:visited { color: inherit; text-decoration: none; }

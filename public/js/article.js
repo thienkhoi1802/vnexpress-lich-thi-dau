@@ -40,6 +40,9 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;');
 }
 
+// Nhân bản phần tử mẫu từ <template id="…"> trong article.html
+const tpl = id => document.getElementById(id).content.firstElementChild.cloneNode(true);
+
 // Convert vnexpress URL to local app article URL
 function getArticleUrl(link) {
   if (!link) return '#';
@@ -69,11 +72,7 @@ async function initArticlePage() {
   } catch (err) {
     console.error('Error loading article:', err);
     document.getElementById('article-title').innerText = 'Không thể tải nội dung bài viết';
-    document.getElementById('article-body').innerHTML = `
-      <p class="Normal" style="color: var(--vds-text-negative-regular);">
-        Có lỗi xảy ra khi kết nối đến máy chủ. Vui lòng thử lại sau hoặc quay lại <a href="/">Trang chủ</a>.
-      </p>
-    `;
+    document.getElementById('article-body').replaceChildren(tpl('tpl-ar-load-error'));
   }
 }
 
@@ -85,7 +84,10 @@ function renderArticle(data) {
   // 2. Breadcrumb
   const crumbLeague = document.getElementById('crumb-league');
   if (crumbLeague && data.league) {
-    crumbLeague.innerHTML = `<a href="/giai-dau/${data.league.slug}">${data.league.vnName || data.league.name}</a>`;
+    const leagueLink = document.createElement('a');
+    leagueLink.href = `/giai-dau/${data.league.slug}`;
+    leagueLink.textContent = data.league.vnName || data.league.name;
+    crumbLeague.replaceChildren(leagueLink);
   }
 
   // 3. Publish Date
@@ -115,7 +117,9 @@ function renderArticle(data) {
   // 7. Author Signature
   const authorEl = document.getElementById('article-author');
   if (authorEl && data.author) {
-    authorEl.innerHTML = `<strong>${data.author}</strong>`;
+    const strong = document.createElement('strong');
+    strong.textContent = data.author;
+    authorEl.replaceChildren(strong);
   }
 
   // 8. Embedded Match Widget (100% Identical to Image 2 + User Navigations)
@@ -150,19 +154,22 @@ function renderEmbeddedMatchWidget(widget, league) {
 
   const listEl = document.getElementById('ew-match-list');
   if (listEl && widget.matches && widget.matches.length > 0) {
-    listEl.innerHTML = widget.matches.map(m => `
-      <a href="/tran-dau/${m.matchSlug}" class="vne-ew-match-row" title="Xem chi tiết trận đấu ${m.homeTeam} vs ${m.awayTeam}">
-        <span class="vne-ew-round">${m.round}</span>
-        <div class="vne-ew-match-info">
-          <span class="vne-ew-team-home">${m.homeTeam}</span>
-          <img src="${m.homeLogo}" alt="${m.homeTeam}" class="vne-ew-team-logo" loading="lazy" onerror="this.src='https://is.vnecdn.net/objects/teams/40.png?v=1'">
-          <span class="vne-ew-score-time ${m.isLive ? 'is-live' : ''}">${m.timeOrScore}</span>
-          <img src="${m.awayLogo}" alt="${m.awayTeam}" class="vne-ew-team-logo" loading="lazy" onerror="this.src='https://is.vnecdn.net/objects/teams/40.png?v=1'">
-          <span class="vne-ew-team-away">${m.awayTeam}</span>
-        </div>
-        <span class="vne-ew-arrow" aria-hidden="true">&rsaquo;</span>
-      </a>
-    `).join('');
+    listEl.replaceChildren(...widget.matches.map(m => {
+      const li = tpl('tpl-ar-match-row');
+      const a = li.querySelector('a');
+      a.href = `/tran-dau/${m.matchSlug}`;
+      a.title = `Xem chi tiết trận đấu ${m.homeTeam} vs ${m.awayTeam}`;
+      li.querySelector('.vne-ew-round').textContent = m.round;
+      li.querySelector('.vne-ew-team-home').textContent = m.homeTeam;
+      li.querySelector('.vne-ew-team-away').textContent = m.awayTeam;
+      const score = li.querySelector('.vne-ew-score-time');
+      score.textContent = m.timeOrScore;
+      if (m.isLive) score.classList.add('is-live');
+      const [homeLogo, awayLogo] = li.querySelectorAll('.vne-ew-team-logo');
+      homeLogo.src = m.homeLogo; homeLogo.alt = m.homeTeam;
+      awayLogo.src = m.awayLogo; awayLogo.alt = m.awayTeam;
+      return li;
+    }));
   }
 
   // 2 Navigation Buttons (User requirement: no 'Xem tất cả', add Kết quả & Lịch thi đấu)
@@ -184,14 +191,18 @@ function renderTags(tags) {
   if (!container || !wrap) return;
 
   if (!tags || tags.length === 0) {
-    wrap.style.display = 'none';
+    wrap.hidden = true;
     return;
   }
 
-  wrap.style.display = 'block';
-  container.innerHTML = tags.map(tag => `
-    <a href="/?q=${encodeURIComponent(tag)}" class="vne-tag-pill">${escapeHtml(tag)}</a>
-  `).join('');
+  wrap.hidden = false;
+  container.replaceChildren(...tags.map(tag => {
+    const li = tpl('tpl-ar-tag');
+    const a = li.querySelector('a');
+    a.href = `/?q=${encodeURIComponent(tag)}`;
+    a.textContent = tag;
+    return li;
+  }));
 }
 
 // Render Sidebar
@@ -199,26 +210,27 @@ function renderSidebar(data) {
   // 1. Most Viewed ("Xem nhiều")
   const mvContainer = document.getElementById('sidebar-most-viewed');
   if (mvContainer && data.mostViewed) {
-    mvContainer.innerHTML = data.mostViewed.map((item, idx) => `
-      <a href="${getArticleUrl(item.link)}" class="vne-most-viewed-item">
-        <span class="vne-mv-num">${idx + 1}</span>
-        <h4 class="vne-mv-title">${escapeHtml(item.title)}</h4>
-      </a>
-    `).join('');
+    mvContainer.replaceChildren(...data.mostViewed.map((item, idx) => {
+      const li = tpl('tpl-ar-most-viewed');
+      li.querySelector('a').href = getArticleUrl(item.link);
+      li.querySelector('.vne-mv-num').textContent = idx + 1;
+      li.querySelector('.vne-mv-title').textContent = item.title;
+      return li;
+    }));
   }
 
   // 2. Latest News ("Tin mới nhận")
   const latestContainer = document.getElementById('sidebar-latest-news');
   if (latestContainer && data.mostViewed) {
-    latestContainer.innerHTML = data.mostViewed.slice(0, 4).map(item => `
-      <a href="${getArticleUrl(item.link)}" class="vne-latest-item">
-        <img src="${item.thumbnail}" alt="${escapeHtml(item.title)}" class="vne-latest-thumb" loading="lazy" onerror="this.src='https://s1.vnecdn.net/vnexpress/restruct/i/v9525/v2_2019/pc/graphics/placeholder.png'">
-        <div class="vne-latest-content">
-          <h4 class="vne-latest-title">${escapeHtml(item.title)}</h4>
-          <span class="vne-latest-time">${item.timeAgo || 'Vừa xong'}</span>
-        </div>
-      </a>
-    `).join('');
+    latestContainer.replaceChildren(...data.mostViewed.slice(0, 4).map(item => {
+      const li = tpl('tpl-ar-latest');
+      li.querySelector('a').href = getArticleUrl(item.link);
+      const img = li.querySelector('img');
+      img.src = item.thumbnail; img.alt = item.title;
+      li.querySelector('.vne-latest-title').textContent = item.title;
+      li.querySelector('.vne-latest-time').textContent = item.timeAgo || 'Vừa xong';
+      return li;
+    }));
   }
 
   // 3. League Nav Box
@@ -242,15 +254,15 @@ function renderRelatedNews(relatedNews) {
   const container = document.getElementById('article-related-grid');
   if (!container || !relatedNews) return;
 
-  container.innerHTML = relatedNews.map(item => `
-    <a href="${getArticleUrl(item.link)}" class="vne-related-card">
-      <img src="${item.thumbnail}" alt="${escapeHtml(item.title)}" class="vne-related-thumb" loading="lazy" onerror="this.src='https://s1.vnecdn.net/vnexpress/restruct/i/v9525/v2_2019/pc/graphics/placeholder.png'">
-      <div class="vne-related-content">
-        <h4 class="vne-related-heading">${escapeHtml(item.title)}</h4>
-        <span class="vne-related-time">${item.timeAgo || 'Gần đây'}</span>
-      </div>
-    </a>
-  `).join('');
+  container.replaceChildren(...relatedNews.map(item => {
+    const li = tpl('tpl-ar-related');
+    li.querySelector('a').href = getArticleUrl(item.link);
+    const img = li.querySelector('img');
+    img.src = item.thumbnail; img.alt = item.title;
+    li.querySelector('.vne-related-heading').textContent = item.title;
+    li.querySelector('.vne-related-time').textContent = item.timeAgo || 'Gần đây';
+    return li;
+  }));
 }
 
 // Initial Comments Data
@@ -285,19 +297,19 @@ function renderComments(data) {
   if (countEl) countEl.innerText = total;
   if (badgeEl) badgeEl.innerText = total;
 
-  container.innerHTML = sampleComments.map((c, i) => `
-    <div class="vne-comment-item" id="comment-item-${i}">
-      <div class="vne-comment-item-header">
-        <span class="vne-comment-user">${escapeHtml(c.name)}</span>
-        <span class="vne-comment-time">• ${c.time}</span>
-      </div>
-      <div class="vne-comment-text">${escapeHtml(c.text)}</div>
-      <div class="vne-comment-actions">
-        <button class="vne-comment-like-btn" onclick="likeComment(${i})">👍 Thích (<span id="like-cnt-${i}">${c.likes}</span>)</button>
-        <button class="vne-comment-reply-btn" onclick="replyComment('${c.name}')">Trả lời</button>
-      </div>
-    </div>
-  `).join('');
+  container.replaceChildren(...sampleComments.map((c, i) => {
+    const li = tpl('tpl-ar-comment');
+    li.querySelector('.vne-comment-item').id = `comment-item-${i}`;
+    li.querySelector('.vne-comment-user').textContent = c.name;
+    li.querySelector('.vne-comment-time').textContent = `• ${c.time}`;
+    li.querySelector('.vne-comment-text').textContent = c.text;
+    const count = li.querySelector('.ar-like-count');
+    count.id = `like-cnt-${i}`;
+    count.textContent = c.likes;
+    li.querySelector('.vne-comment-like-btn').dataset.arg = i;
+    li.querySelector('.vne-comment-reply-btn').dataset.arg = c.name;
+    return li;
+  }));
 }
 
 // Post New Comment
@@ -354,6 +366,11 @@ function copyArticleUrl() {
   }).catch(() => {
     prompt('Sao chép đường dẫn dưới đây:', window.location.href);
   });
+}
+
+// Lên đầu trang
+function scrollArticleToTop() {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 // Share Facebook

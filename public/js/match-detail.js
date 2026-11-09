@@ -20,7 +20,7 @@ const mdState = {
 // VnExpress Design System Football Event Icons
 // VDS Date & Time: "Thứ năm, 5/11/2026, 00:45 - Lượt 4" (không số 0 đầu ở ngày/tháng, có dấu phẩy sau thứ)
 // "Xem" + logo kênh (kênh chưa có logo: dùng logo VTV màu xám, tên kênh nằm ở alt/title)
-function mdChannelPill(name) {
+function mdChannelPillEl(name) {
   const n = String(name || '').toLowerCase().replace(/\s+/g, ' ').trim();
   const num = (n.match(/(\d+)\s*$/) || [])[1] || '';
   let slug = '', suffix = '';
@@ -29,11 +29,18 @@ function mdChannelPill(name) {
   else if (n.startsWith('vtvcab')) slug = '';
   else if (n.startsWith('vtv')) { slug = 'vtv'; suffix = num; }
   else if (n.startsWith('htv')) slug = 'htv';
-  const esc = String(name).replace(/"/g, '&quot;');
-  const img = slug
-    ? `<img class="vne-md-ch-logo" src="/img/channels/${slug}.png" alt="${esc}" title="${esc}">${suffix ? `<span class="vne-md-ch-suffix">${suffix}</span>` : ''}`
-    : `<img class="vne-md-ch-logo is-placeholder" src="/img/channels/vtv.png" alt="${esc}" title="${esc}">`;
-  return `<span class="vne-match-channel-pill vne-md-ch-pill" title="Xem trực tiếp: ${esc}"><vds-icon name="Video__Regular__16" size="16" aria-hidden="true"></vds-icon>${img}</span>`;
+  const label = String(name);
+  const el = mdTpl('tpl-md-channel-pill');
+  el.title = `Xem trực tiếp: ${label}`;
+  const img = el.querySelector('img'), suffixEl = el.querySelector('.vne-md-ch-suffix');
+  img.alt = label; img.title = label;
+  if (slug) {
+    img.src = `/img/channels/${slug}.png`;
+    if (suffix) suffixEl.textContent = suffix; else suffixEl.remove();
+  } else {
+    img.src = '/img/channels/vtv.png'; img.classList.add('is-placeholder'); suffixEl.remove();
+  }
+  return el;
 }
 
 function mdHeaderText(t) {
@@ -41,13 +48,272 @@ function mdHeaderText(t) {
   if (!m) return t || '';
   return `${m[1]}, ${Number(m[2])}/${Number(m[3])}/${m[4]}, ${m[5].padStart(5, '0')}`; // bỏ "- Lượt N"
 }
-const SOCCER_BALL_SVG = `<vds-icon name="Football__Goal" aria-label="Bàn thắng" class="vne-md-ball-svg"></vds-icon>`;
-const YELLOW_CARD_SVG = `<vds-icon name="Football__CardYellow" aria-label="Thẻ vàng"></vds-icon>`;
-const RED_CARD_SVG = `<vds-icon name="Football__CardRed" aria-label="Thẻ đỏ"></vds-icon>`;
-const SUB_SVG = `<vds-icon name="Football__Substitution" aria-label="Thay người"></vds-icon>`;
+// Dựng DOM từ <template> trong match-detail.html (thay cho nối chuỗi HTML)
+function mdTpl(id) { return document.getElementById(id).content.firstElementChild.cloneNode(true); }
+function mdTplFrag(id) { return document.getElementById(id).content.cloneNode(true); }
+function mdSlot(el, name, text) {
+  const s = el.querySelector(`[data-slot="${name}"]`);
+  if (s) s.textContent = text == null ? '' : text;
+  return s;
+}
+function mdNewsCardEl(n) {
+  const el = mdTpl('tpl-md-news-card');
+  el.href = typeof getArticleUrl === 'function' ? getArticleUrl(n.link) : mdArticleUrl(n.link);
+  const img = el.querySelector('img');
+  img.src = n.thumbnail == null ? '' : n.thumbnail;
+  img.alt = n.title == null ? '' : n.title;
+  mdSlot(el, 'title', n.title);
+  mdSlot(el, 'lead', n.description || '');
+  mdSlot(el, 'time', n.timeAgo);
+  mdSlot(el, 'cat', n.category);
+  return el;
+}
+function mdFilterItemEl(href, logo, name, sub, active, fallback) {
+  const el = mdTpl('tpl-md-filter-item');
+  const a = el.firstElementChild;
+  a.href = href;
+  a.classList.toggle('active', !!active);
+  const img = a.querySelector('img');
+  img.src = logo; img.alt = name; img.setAttribute('data-fallback', fallback);
+  const nm = mdSlot(a, 'name', name); nm.title = name;
+  mdSlot(a, 'sub', sub);
+  return el;
+}
+function mdStandingRowEl(s, idx, defaultForme) {
+  const rank = s.rank || idx + 1;
+  const hl = !!(s.isHome || s.isAway);
+  const el = mdTpl('tpl-md-st-row');
+  el.classList.toggle('vne-md-inline-row-highlight', hl);
+  const rk = mdSlot(el, 'rank', rank);
+  rk.classList.add(rank <= 8 ? 'rank-blue-main' : 'rank-blue-sub');
+  const img = el.querySelector('img');
+  img.src = s.logo; img.alt = s.team_name;
+  const a = mdSlot(el, 'team', s.team_name);
+  a.href = '/doi-bong/' + toTeamSlug(s.team_name, s.team_id);
+  a.classList.toggle('fw-bold', hl);
+  ['played', 'win', 'draw', 'lose', 'gf', 'ga', 'gd', 'points'].forEach(k => mdSlot(el, k, s[k]));
+  // Phong độ: W/T → T (xanh), D/H → H (xám), còn lại → B (đỏ)
+  const group = el.querySelector('.vne-md-form-group');
+  String(s.forme || defaultForme).split('').slice(-5).forEach(ch => {
+    const b = document.createElement('span');
+    const k = (ch === 'W' || ch === 'T') ? ['win', 'T'] : (ch === 'D' || ch === 'H') ? ['draw', 'H'] : ['loss', 'B'];
+    b.className = 'vne-md-form-badge ' + k[0]; b.textContent = k[1];
+    group.appendChild(b);
+  });
+  return el;
+}
+function mdScorerEl(side, s) {
+  const el = mdTpl(side === 'home' ? 'tpl-md-scorer-home' : 'tpl-md-scorer-away');
+  mdSlot(el, 'name', s.player);
+  mdSlot(el, 'min', String(s.minute).replace(/[()]/g, ''));
+  return el;
+}
+function mdStatRowEl(row) {
+  // Tỉ lệ 2 màu cho thanh so sánh (mobile)
+  const hNum = parseFloat(String(row.home).replace('%', '')) || 0;
+  const aNum = parseFloat(String(row.away).replace('%', '')) || 0;
+  const total = hNum + aNum;
+  const homePct = total > 0 ? Math.round((hNum / total) * 100) : 0;
+  const awayPct = total > 0 ? 100 - homePct : 0;
+  const el = mdTpl('tpl-md-stat-row');
+  el.classList.add(hNum === aNum ? 'tie' : (hNum > aNum ? 'lead-home' : 'lead-away'));
+  mdSlot(el, 'home', row.home); mdSlot(el, 'label', row.label); mdSlot(el, 'away', row.away);
+  el.querySelector('.vne-md-stat-bar-fill.home').style.width = (homePct / 2) + '%';
+  el.querySelector('.vne-md-stat-bar-fill.away').style.width = (awayPct / 2) + '%';
+  return el;
+}
+function mdEmptyEl(text) { const el = mdTpl('tpl-md-rel-empty'); el.textContent = text; return el; }
+function mdRowsGroupEl(rows) { const g = mdTpl('tpl-md-rows-group'); g.firstElementChild.replaceChildren(...rows); return g; }
+function mdRosterEl(side, p) {
+  const el = mdTpl('tpl-md-roster-' + side);
+  mdSlot(el, 'num', p.number); mdSlot(el, 'name', p.name); mdSlot(el, 'pos', p.pos);
+  return el;
+}
+function mdPitchRowEl(players, side) {
+  const row = mdTpl('tpl-md-pitch-row');
+  row.replaceChildren(...players.map(p => {
+    const n = mdTpl('tpl-md-pitch-node');
+    n.classList.add(side); n.firstElementChild.classList.add(side);
+    mdSlot(n, 'num', p.number); mdSlot(n, 'name', p.name);
+    return n;
+  }));
+  return row;
+}
+function mdFormBadgeEl(cls, ch, title) {
+  const el = mdTpl('tpl-md-form-badge');
+  el.classList.add(cls); el.textContent = ch;
+  if (title) el.title = title;
+  return el;
+}
+// Dòng trận sắp diễn ra theo mẫu thẻ trận của trang Lịch thi đấu (tab Trận liên quan, khối tóm tắt Tin tức)
+function mdUpcomingMatchEl(mt) {
+  const el = mdTpl('tpl-md-match-upcoming');
+  const h = mt.home_team, a = mt.away_team;
+  el.href = `/tran-dau/${toSeoSlug(h.team_name)}-vs-${toSeoSlug(a.team_name)}-${mt.fixture_id}`;
+  const lg = (mt.league_meta && (mt.league_meta.vnName || mt.league_meta.name)) || '';
+  if (lg) {
+    const s = document.createElement('span');
+    s.className = 'vne-match-status-label'; s.textContent = lg;
+    el.querySelector('.vne-match-time-status').append(s);
+  }
+  const dm = (mt.event_date || '').split('T')[0].split('-');
+  const [hn, an] = [mdSlot(el, 'home', h.team_name), mdSlot(el, 'away', a.team_name)];
+  hn.title = h.team_name; an.title = a.team_name;
+  const [hl, al] = el.querySelectorAll('img');
+  hl.src = h.logo; al.src = a.logo;
+  const t = mdSlot(el, 'time', mdKickoffText(mt.event_date));
+  t.dateTime = mt.event_date;
+  mdSlot(el, 'date', dm.length === 3 ? `${Number(dm[2])}/${Number(dm[1])}` : '');
+  return el;
+}
+// Dòng trận đã kết thúc theo mẫu trang Lịch thi đấu (tab Phong độ)
+function mdRecentMatchEl(item) {
+  const el = mdTpl('tpl-md-match-finished');
+  const h = item.home_team, a = item.away_team;
+  el.href = `/tran-dau/${toSeoSlug(h.team_name)}-vs-${toSeoSlug(a.team_name)}-${item.fixture_id || 5001}`;
+  const parts = String(item.score || '').split(/\s*[-–:]\s*/);
+  const hs = parseInt(parts[0], 10), as = parseInt(parts[1], 10);
+  const ok = !isNaN(hs) && !isNaN(as);
+  const decided = ok && hs !== as;
+  const [homeSide, awaySide] = el.querySelectorAll('.vne-team-side');
+  if (decided) {
+    homeSide.classList.add(hs > as ? 'is-win' : 'is-lose');
+    awaySide.classList.add(as > hs ? 'is-win' : 'is-lose');
+  }
+  const hn = mdSlot(el, 'home', h.team_name), an = mdSlot(el, 'away', a.team_name);
+  hn.title = h.team_name; an.title = a.team_name;
+  const [hl, al] = el.querySelectorAll('img');
+  hl.src = h.logo; hl.alt = h.team_name; al.src = a.logo; al.alt = a.team_name;
+  const hsEl = mdSlot(el, 'hs', ok ? hs : ''), asEl = mdSlot(el, 'as', ok ? as : '');
+  if (decided) {
+    hsEl.classList.add(hs > as ? 'is-lead' : 'is-trail');
+    asEl.classList.add(as > hs ? 'is-lead' : 'is-trail');
+  }
+  return el;
+}
+// Hàng "Trận liên quan" bản desktop (thẻ ngày giờ dạng chữ)
+function mdRelItemEl(m) {
+  const el = mdTpl('tpl-md-rel-item');
+  const h = m.home_team, a = m.away_team;
+  const url = `/tran-dau/${toSeoSlug(h.team_name)}-vs-${toSeoSlug(a.team_name)}-${m.fixture_id}`;
+  const lg = (m.league_meta && (m.league_meta.vnName || m.league_meta.name)) || '';
+  mdSlot(el, 'date', mdKickoffDate(m.event_date));
+  const lgEl = mdSlot(el, 'lg', lg);
+  if (!lg) { lgEl.previousElementSibling.remove(); lgEl.remove(); }
+  const go = el.querySelector('.vne-md-rel-go');
+  go.href = url; go.setAttribute('aria-label', `Xem chi tiết trận ${h.team_name} vs ${a.team_name}`);
+  el.querySelector('.vne-md-recent-card').href = url;
+  const [hl, al] = el.querySelectorAll('img');
+  hl.src = h.logo; hl.alt = h.team_name; al.src = a.logo; al.alt = a.team_name;
+  mdSlot(el, 'home', h.team_name); mdSlot(el, 'away', a.team_name);
+  mdSlot(el, 'ko', mdKickoffText(m.event_date));
+  return el;
+}
+function mdSidebarRowEl(s) {
+  const el = mdTpl('tpl-md-sb-row');
+  const isMatchTeam = s.isHome || s.isAway;
+  if (isMatchTeam) el.className = 'vne-sidebar-row-match-highlight';
+  const rank = mdSlot(el, 'rank', s.rank);
+  if (s.rank <= 4) rank.classList.add('top-rank');
+  const img = el.querySelector('img'); img.src = s.logo; img.alt = s.team_name;
+  const link = mdSlot(el, 'team', s.team_name);
+  link.href = `/doi-bong/${toTeamSlug(s.team_name, s.team_id)}`;
+  link.title = `Xem chi tiết ${s.team_name}`;
+  if (isMatchTeam) link.classList.add('match-team-bold');
+  mdSlot(el, 'played', s.played);
+  mdSlot(el, 'gd', s.gd > 0 ? `+${s.gd}` : s.gd);
+  mdSlot(el, 'points', s.points);
+  return el;
+}
+// Diễn biến: icon sự kiện + tên cầu thủ; đội khách đảo chiều (icon trước tên)
+const MD_TL_ICON = {
+  goal: ['Football__Goal', 'Bàn thắng', 'vne-md-ball-svg'],
+  yellow_card: ['Football__CardYellow', 'Thẻ vàng'],
+  red_card: ['Football__CardRed', 'Thẻ đỏ']
+};
+function mdTlOrder(wrap, side) {
+  if (side !== 'away') return;
+  const icon = wrap.querySelector('vds-icon'), span = wrap.querySelector('span');
+  wrap.replaceChildren(icon, document.createTextNode(' '), span);
+}
+function mdTlDetailEl(e, side) {
+  if (MD_TL_ICON[e.type]) {
+    const el = mdTpl('tpl-md-tl-line');
+    const [name, label, cls] = MD_TL_ICON[e.type];
+    const icon = el.querySelector('vds-icon');
+    icon.setAttribute('name', name); icon.setAttribute('aria-label', label);
+    if (cls) icon.className = cls;
+    mdSlot(el, 'player', e.player);
+    mdTlOrder(el, side);
+    return el;
+  }
+  if (e.type === 'sub') {
+    const el = mdTpl('tpl-md-tl-sub');
+    el.classList.add(side);
+    mdSlot(el, 'in', e.playerIn); mdSlot(el, 'out', e.playerOut);
+    mdTlOrder(el.querySelector('.vne-tl-sub-in'), side);
+    return el;
+  }
+  return null;
+}
+function mdTlRowEl(ev, isFirst, isLast) {
+  if (ev.type === 'whistle' || ev.type === 'penalty_shootout') {
+    const el = mdTpl('tpl-md-tl-milestone');
+    mdSlot(el, 'min', `${ev.minute}'`);
+    mdSlot(el, 'text', ev.player || ev.text || 'Kết thúc trận đấu');
+    return el;
+  }
+  const row = mdTpl('tpl-md-tl-row');
+  const isHome = ev.side === 'home';
+  const min = mdSlot(row, 'min', ev.minute);
+  min.classList.toggle('first', isFirst); min.classList.toggle('last', isLast);
+  const detail = mdTlDetailEl(ev, isHome ? 'home' : 'away');
+  if (detail) row.querySelector(isHome ? '.vne-md-tl-side.home' : '.vne-md-tl-side.away').append(detail);
+  return row;
+}
+function mdShootoutEl(match) {
+  const penH = match.penalty_home ?? (match.penaltyScore ? match.penaltyScore.split('-')[0].trim() : 4);
+  const penA = match.penalty_away ?? (match.penaltyScore ? match.penaltyScore.split('-')[1].trim() : 2);
+  const card = mdTpl('tpl-md-shootout');
+  mdSlot(card, 'score', `${penH} – ${penA}`);
+  mdSlot(card, 'score2', `${penH} - ${penA}`);
+  mdSlot(card, 'winner', Number(penH) > Number(penA) ? match.home_team.team_name : match.away_team.team_name);
+  card.querySelector('.vne-md-shootout-list').replaceChildren(...match.penalties.map(p => {
+    const isHome = p.team === 'home';
+    const row = mdTpl('tpl-md-shootout-row');
+    row.classList.add(p.team);
+    const res = p.scored ? 'scored' : 'missed';
+    const pl = mdTpl('tpl-md-shootout-player');
+    mdSlot(pl, 'name', p.player);
+    const tag = mdSlot(pl, 'tag', p.scored ? 'VÀO' : 'HỎNG');
+    tag.classList.add(res);
+    if (!isHome) pl.prepend(tag);
+    row.querySelector(isHome ? '.vne-md-shootout-side.home' : '.vne-md-shootout-side.away').append(pl);
+    mdSlot(row, 'dot', p.scored ? '✓' : '✕').classList.add(res);
+    mdSlot(row, 'order', `#${p.order}`);
+    return row;
+  }));
+  return card;
+}
 
-function escapeHtml(str) {
-  return String(str == null ? '' : str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// Tỷ số trong khung tỷ số: 3 kiểu (thường, có loạt luân lưu, giờ đá, hoãn/hủy)
+function mdScorePlainFrag(h, a, spaced) {
+  const f = mdTplFrag('tpl-md-score-plain');
+  mdSlot(f, 'h', h); mdSlot(f, 'a', a);
+  if (spaced) { const dash = f.querySelector('.vne-md-score-dash'); dash.before(' '); dash.after(' '); } // tỷ số kết thúc: có khoảng trắng giữa số và gạch (thanh dính đọc lại chữ "1 – 9")
+  return f;
+}
+function mdScoreFill(pill, id, slots) {
+  const f = mdTplFrag(id);
+  Object.entries(slots).forEach(([k, v]) => mdSlot(f, k, v));
+  pill.replaceChildren(f);
+}
+// Nút "Xem thêm / Thu gọn" + mũi tên
+function mdSetLabel(btn, text, icon, cls) {
+  const i = document.createElement('vds-icon');
+  i.setAttribute('name', icon); i.setAttribute('size', '16');
+  if (cls) i.className = cls;
+  btn.replaceChildren(text, i);
 }
 
 function toSeoSlug(str) {
@@ -136,20 +402,12 @@ function mdArticleUrl(link) {
 async function loadMatchNews() {
   const box = document.getElementById('md-news-list');
   if (!box) return;
-  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   try {
     const res = await fetch('/api/news?page=1&limit=10');
     const data = await res.json();
     const items = data.items || [];
-    box.innerHTML = items.map(n => `
-      <a href="${typeof getArticleUrl === 'function' ? getArticleUrl(n.link) : mdArticleUrl(n.link)}" class="vne-news-card">
-        <div class="vne-news-thumb-col"><img src="${esc(n.thumbnail)}" class="vne-news-thumb" alt="${esc(n.title)}" loading="lazy" onerror="this.style.visibility='hidden'"></div>
-        <div class="vne-news-text-col">
-          <div><h3 class="vne-news-heading">${n.title}</h3><p class="vne-news-lead">${n.description || ''}</p></div>
-          <div class="vne-news-meta"><span>${esc(n.timeAgo)}</span><span>•</span><span class="vne-news-category-pill">${esc(n.category)}</span></div>
-        </div>
-      </a>`).join('');
-  } catch (e) { box.innerHTML = ''; }
+    box.replaceChildren(...items.map(mdNewsCardEl));
+  } catch (e) { box.replaceChildren(); }
 }
 
 if (document.readyState === 'loading') {
@@ -214,6 +472,9 @@ function updateTabLinks() {
   if (btnNews) btnNews.href = `${base}/tin-tuc`;
   ['tuong-thuat', 'tong-thuat', 'thong-tin'].forEach(t => { const b = document.getElementById(`md-tab-btn-${t}`); if (b) b.href = `${base}/${t}`; });
 }
+
+// Ảnh tin lỗi: ẩn ảnh nhưng giữ chỗ (trước đây onerror gán style.visibility)
+function mdHideBrokenImg(img) { img.classList.add('is-broken'); }
 
 function switchMatchTab(tab, evt = null, pushUrl = true) {
   if (evt) evt.preventDefault();
@@ -301,27 +562,15 @@ function renderLeftSidebar() {
   if (leagueBadgeEl) leagueBadgeEl.innerText = `${visibleLeagues.length}/${filteredLeagues.length}`;
 
   if (leagueListEl) {
-    leagueListEl.innerHTML = visibleLeagues.map(l => {
-      const isActive = l.id === currentLeagueId;
-      return `
-        <li>
-          <button class="vne-filter-item-btn ${isActive ? 'active' : ''}" onclick="window.location.href='/giai-dau/${l.slug}'">
-            <img src="${l.logo}" class="vne-filter-icon" alt="${l.vnName}" onerror="this.src='https://is.vnecdn.net/objects/leagues/39.png?v=1'">
-            <div class="vne-filter-name-col">
-              <span class="vne-filter-name" title="${l.vnName}">${l.vnName}</span>
-              <span class="vne-filter-sub">${l.country}</span>
-            </div>
-          </button>
-        </li>
-      `;
-    }).join('');
+    leagueListEl.replaceChildren(...visibleLeagues.map(l =>
+      mdFilterItemEl(`/giai-dau/${l.slug}`, l.logo, l.vnName, l.country, l.id === currentLeagueId, 'https://is.vnecdn.net/objects/leagues/39.png?v=1')));
   }
 
   if (moreLeaguesBtn && moreLeaguesTxt) {
     if (search || filteredLeagues.length <= 10) {
-      moreLeaguesBtn.style.display = 'none';
+      moreLeaguesBtn.hidden = true;
     } else {
-      moreLeaguesBtn.style.display = 'flex';
+      moreLeaguesBtn.hidden = false;
       moreLeaguesTxt.innerText = mdState.showAllLeagues
         ? '∧ Thu gọn'
         : `∨ Xem thêm (${filteredLeagues.length - 10} giải khác)`;
@@ -345,27 +594,15 @@ function renderLeftSidebar() {
   const awayId = mdState.data?.match?.away_team?.team_id;
 
   if (teamListEl) {
-    teamListEl.innerHTML = visibleTeams.map(t => {
-      const isActive = t.id === homeId || t.id === awayId;
-      return `
-        <li>
-          <button class="vne-filter-item-btn ${isActive ? 'active' : ''}" onclick="window.location.href='/lich-thi-dau?team_id=${t.id}'">
-            <img src="${t.logo}" class="vne-filter-icon" alt="${t.name}" onerror="this.src='https://is.vnecdn.net/objects/teams/42.png?v=1'">
-            <div class="vne-filter-name-col">
-              <span class="vne-filter-name" title="${t.name}">${t.name}</span>
-              <span class="vne-filter-sub">${t.country}</span>
-            </div>
-          </button>
-        </li>
-      `;
-    }).join('');
+    teamListEl.replaceChildren(...visibleTeams.map(t =>
+      mdFilterItemEl(`/lich-thi-dau?team_id=${t.id}`, t.logo, t.name, t.country, t.id === homeId || t.id === awayId, 'https://is.vnecdn.net/objects/teams/42.png?v=1')));
   }
 
   if (moreTeamsBtn && moreTeamsTxt) {
     if (search || filteredTeams.length <= 6) {
-      moreTeamsBtn.style.display = 'none';
+      moreTeamsBtn.hidden = true;
     } else {
-      moreTeamsBtn.style.display = 'flex';
+      moreTeamsBtn.hidden = false;
       moreTeamsTxt.innerText = mdState.showAllTeams
         ? '∧ Thu gọn'
         : `∨ Xem thêm (${filteredTeams.length - 6} đội khác)`;
@@ -463,7 +700,7 @@ function renderMatchHeader(match) {
   // Thanh trên chỉ còn ngày giờ; cụm "Xem + logo kênh" chuyển xuống dưới giờ đá/đếm ngược
   if (topbar) topbar.innerText = mdHeaderText(match.headerDateText || 'Thứ tư 21/10/2026, 02:00 - Lượt 3');
   const chRow0 = document.getElementById('md-channel-row');
-  if (chRow0) chRow0.innerHTML = (!isFinished && broadcastChannel) ? mdChannelPill(broadcastChannel) : '';
+  if (chRow0) chRow0.replaceChildren(...((!isFinished && broadcastChannel) ? [mdChannelPillEl(broadcastChannel)] : []));
 
   const wmHome = document.getElementById('md-watermark-home');
   const wmAway = document.getElementById('md-watermark-away');
@@ -492,21 +729,13 @@ function renderMatchHeader(match) {
       const penH = match.penalty_home ?? (match.penaltyScore ? match.penaltyScore.split('-')[0].trim() : 4);
       const penA = match.penalty_away ?? (match.penaltyScore ? match.penaltyScore.split('-')[1].trim() : 2);
       scorePill.classList.add('has-pen');
-      scorePill.innerHTML = `
-        <div class="vne-md-score-main">
-          <span id="md-home-score">${match.homeScore ?? 0}</span>
-          <span class="vne-md-score-dash">–</span>
-          <span id="md-away-score">${match.awayScore ?? 0}</span>
-        </div>
-        <div class="vne-md-penalty-sub">Pen ${penH}–${penA}</div>
-      `;
+      const f = mdTplFrag('tpl-md-score-pen');
+      f.querySelector('.vne-md-score-main').append(mdScorePlainFrag(match.homeScore ?? 0, match.awayScore ?? 0, true));
+      mdSlot(f, 'pen', `Pen ${penH}–${penA}`);
+      scorePill.replaceChildren(f);
     } else {
       scorePill.classList.remove('has-pen');
-      scorePill.innerHTML = `
-        <span id="md-home-score">${match.homeScore ?? 0}</span>
-        <span class="vne-md-score-dash">–</span>
-        <span id="md-away-score">${match.awayScore ?? 0}</span>
-      `;
+      scorePill.replaceChildren(mdScorePlainFrag(match.homeScore ?? 0, match.awayScore ?? 0, true));
     }
   }
 
@@ -517,21 +746,11 @@ function renderMatchHeader(match) {
   const awayScorersEl = document.getElementById('md-away-scorers');
 
   if (homeScorersEl) {
-    homeScorersEl.innerHTML = (match.homeScorers || []).map(s => `
-      <div class="vne-md-scorer-item home">
-        <span class="vne-md-scorer-txt"><b>${s.player}</b><em>${String(s.minute).replace(/[()]/g,'')}</em></span>
-        ${SOCCER_BALL_SVG}
-      </div>
-    `).join('');
+    homeScorersEl.replaceChildren(...(match.homeScorers || []).map(s => mdScorerEl('home', s)));
   }
 
   if (awayScorersEl) {
-    awayScorersEl.innerHTML = (match.awayScorers || []).map(s => `
-      <div class="vne-md-scorer-item away">
-        ${SOCCER_BALL_SVG}
-        <span class="vne-md-scorer-txt"><b>${s.player}</b><em>${String(s.minute).replace(/[()]/g,'')}</em></span>
-      </div>
-    `).join('');
+    awayScorersEl.replaceChildren(...(match.awayScorers || []).map(s => mdScorerEl('away', s)));
   }
 }
 
@@ -556,126 +775,9 @@ function renderTimelineTab(match, events) {
 
   const eventMinute = event => String(event.minute ?? 0).split('+').reduce((total, part) => total + (Number.parseFloat(part) || 0), 0);
   const list = [...(events || [])].sort((first, second) => eventMinute(first) - eventMinute(second));
-  const eventsHtml = list.map((ev, idx) => {
-    const isFirst = idx === 0;
-    const isLast = idx === list.length - 1;
-    const isHome = ev.side === 'home';
-
-    if (ev.type === 'whistle' || ev.type === 'penalty_shootout') {
-      return `
-        <div class="vne-md-tl-milestone-row">
-          <div class="vne-md-tl-milestone-badge">
-            <span class="vne-md-tl-milestone-min">${ev.minute}'</span>
-            <span class="vne-md-tl-milestone-text">${ev.player || ev.text || 'Kết thúc trận đấu'}</span>
-          </div>
-        </div>
-      `;
-    }
-
-    const renderEventDetail = (e, side) => {
-      if (e.type === 'goal') {
-        return side === 'home'
-          ? `<div class="vne-tl-event-line"><span>${e.player}</span> ${SOCCER_BALL_SVG}</div>`
-          : `<div class="vne-tl-event-line">${SOCCER_BALL_SVG} <span>${e.player}</span></div>`;
-      }
-      if (e.type === 'yellow_card') {
-        return side === 'home'
-          ? `<div class="vne-tl-event-line"><span>${e.player}</span> ${YELLOW_CARD_SVG}</div>`
-          : `<div class="vne-tl-event-line">${YELLOW_CARD_SVG} <span>${e.player}</span></div>`;
-      }
-      if (e.type === 'red_card') {
-        return side === 'home'
-          ? `<div class="vne-tl-event-line"><span>${e.player}</span> ${RED_CARD_SVG}</div>`
-          : `<div class="vne-tl-event-line">${RED_CARD_SVG} <span>${e.player}</span></div>`;
-      }
-      if (e.type === 'sub') {
-        if (side === 'home') {
-          return `
-            <div class="vne-tl-sub-block home">
-              <div class="vne-tl-sub-in"><span>${e.playerIn}</span> ${SUB_SVG}</div>
-              <div class="vne-tl-sub-out"><span>${e.playerOut}</span></div>
-            </div>
-          `;
-        } else {
-          return `
-            <div class="vne-tl-sub-block away">
-              <div class="vne-tl-sub-in">${SUB_SVG} <span>${e.playerIn}</span></div>
-              <div class="vne-tl-sub-out"><span>${e.playerOut}</span></div>
-            </div>
-          `;
-        }
-      }
-      return '';
-    };
-
-    return `
-      <div class="vne-md-tl-row">
-        <div class="vne-md-tl-side home">
-          ${isHome ? renderEventDetail(ev, 'home') : ''}
-        </div>
-        <div class="vne-md-tl-minute ${isFirst ? 'first' : ''} ${isLast ? 'last' : ''}">
-          ${ev.minute}
-        </div>
-        <div class="vne-md-tl-side away">
-          ${!isHome ? renderEventDetail(ev, 'away') : ''}
-        </div>
-      </div>
-    `;
-  }).join('');
-
-  let shootoutHtml = '';
-  if (match.penalties && match.penalties.length > 0) {
-    const penH = match.penalty_home ?? (match.penaltyScore ? match.penaltyScore.split('-')[0].trim() : 4);
-    const penA = match.penalty_away ?? (match.penaltyScore ? match.penaltyScore.split('-')[1].trim() : 2);
-    const winnerName = Number(penH) > Number(penA) ? match.home_team.team_name : match.away_team.team_name;
-
-    shootoutHtml = `
-      <div class="vne-md-shootout-card">
-        <div class="vne-md-shootout-header">
-          <div class="vne-md-shootout-title">LOẠT SÚT LUÂN LƯU 11M</div>
-          <div class="vne-md-shootout-score">Tỷ số Pen: <strong>${penH} – ${penA}</strong></div>
-        </div>
-        <div class="vne-md-shootout-list">
-          ${match.penalties.map(p => {
-            const isHome = p.team === 'home';
-            return `
-              <div class="vne-md-shootout-row ${p.team}">
-                <div class="vne-md-shootout-side home">
-                  ${isHome ? `
-                    <div class="vne-md-shootout-player">
-                      <span class="vne-md-shootout-name">${p.player}</span>
-                      <span class="vne-md-shootout-tag ${p.scored ? 'scored' : 'missed'}">
-                        ${p.scored ? 'VÀO' : 'HỎNG'}
-                      </span>
-                    </div>
-                  ` : ''}
-                </div>
-                <div class="vne-md-shootout-order">
-                  <span class="vne-shootout-dot ${p.scored ? 'scored' : 'missed'}">${p.scored ? '✓' : '✕'}</span>
-                  <span>#${p.order}</span>
-                </div>
-                <div class="vne-md-shootout-side away">
-                  ${!isHome ? `
-                    <div class="vne-md-shootout-player">
-                      <span class="vne-md-shootout-tag ${p.scored ? 'scored' : 'missed'}">
-                        ${p.scored ? 'VÀO' : 'HỎNG'}
-                      </span>
-                      <span class="vne-md-shootout-name">${p.player}</span>
-                    </div>
-                  ` : ''}
-                </div>
-              </div>
-            `;
-          }).join('')}
-        </div>
-        <div class="vne-md-shootout-summary">
-          <span>🏆 <strong>${winnerName}</strong> giành chiến thắng <strong>${penH} - ${penA}</strong> ở loạt sút luân lưu 11m</span>
-        </div>
-      </div>
-    `;
-  }
-
-  container.innerHTML = eventsHtml + shootoutHtml;
+  const rows = list.map((ev, idx) => mdTlRowEl(ev, idx === 0, idx === list.length - 1));
+  const shootout = match.penalties && match.penalties.length > 0 ? [mdShootoutEl(match)] : [];
+  container.replaceChildren(...rows, ...shootout);
 }
 
 // =========================================================================
@@ -696,28 +798,7 @@ function renderStatsTab(match, stats, standings, groupTitle) {
 
   const statsContainer = document.getElementById('md-stats-rows-container');
   if (statsContainer) {
-    statsContainer.innerHTML = (stats || []).map(row => {
-      // Calculate dual-color comparative percentage for mobile visual bar
-      const hNum = parseFloat(String(row.home).replace('%', '')) || 0;
-      const aNum = parseFloat(String(row.away).replace('%', '')) || 0;
-      const total = hNum + aNum;
-      const homePct = total > 0 ? Math.round((hNum / total) * 100) : 0;
-      const awayPct = total > 0 ? 100 - homePct : 0;
-
-      return `
-        <div class="vne-md-stat-row ${hNum === aNum ? 'tie' : (hNum > aNum ? 'lead-home' : 'lead-away')}">
-          <div class="vne-md-stat-val home">${row.home}</div>
-          <div class="vne-md-stat-label-wrap">
-            <span class="vne-md-stat-label">${row.label}</span>
-            <div class="vne-md-stat-bar-track">
-              <div class="vne-md-stat-bar-fill home" style="width: ${homePct / 2}%;"></div>
-              <div class="vne-md-stat-bar-fill away" style="width: ${awayPct / 2}%;"></div>
-            </div>
-          </div>
-          <div class="vne-md-stat-val away">${row.away}</div>
-        </div>
-      `;
-    }).join('');
+    statsContainer.replaceChildren(...(stats || []).map(mdStatRowEl));
     initStatsReveal(statsContainer);
   }
 
@@ -729,42 +810,7 @@ function renderStatsTab(match, stats, standings, groupTitle) {
   if (!tbody) return;
 
   const rows = standings || [];
-  tbody.innerHTML = rows.map((s, idx) => {
-    const rank = s.rank || idx + 1;
-    const rankBgClass = rank <= 8 ? 'rank-blue-main' : 'rank-blue-sub';
-    const isHighlighted = s.isHome || s.isAway;
-
-    // Form badges: W -> T (green), D -> H (grey), L -> B (red)
-    const formeChars = String(s.forme || 'WWW').split('').slice(-5);
-    const formeHtml = formeChars.map(ch => {
-      if (ch === 'W' || ch === 'T') return '<span class="vne-md-form-badge win">T</span>';
-      if (ch === 'D' || ch === 'H') return '<span class="vne-md-form-badge draw">H</span>';
-      return '<span class="vne-md-form-badge loss">B</span>';
-    }).join('');
-
-    return `
-      <tr class="${isHighlighted ? 'vne-md-inline-row-highlight' : ''}">
-        <td class="td-rank-colored ${rankBgClass}">${rank}</td>
-        <td class="td-team-cell">
-          <div class="vne-md-inline-team">
-            <img src="${s.logo}" alt="${s.team_name}" onerror="this.src='https://is.vnecdn.net/objects/teams/42.png?v=1'">
-            <a href="/doi-bong/${toTeamSlug(s.team_name, s.team_id)}" class="${isHighlighted ? 'fw-bold' : ''} vne-team-link" style="color:inherit; text-decoration:none;">${s.team_name}</a>
-          </div>
-        </td>
-        <td>${s.played}</td>
-        <td>${s.win}</td>
-        <td>${s.draw}</td>
-        <td>${s.lose}</td>
-        <td>${s.gf}</td>
-        <td>${s.ga}</td>
-        <td>${s.gd}</td>
-        <td class="td-pts-bold">${s.points}</td>
-        <td>
-          <div class="vne-md-form-group">${formeHtml}</div>
-        </td>
-      </tr>
-    `;
-  }).join('');
+  tbody.replaceChildren(...rows.map((s, idx) => mdStandingRowEl(s, idx, 'WWW')));
   initStandingsCollapse(tbody, rows.length);
 }
 
@@ -791,29 +837,14 @@ async function renderRelatedTab(match) {
       relTotal += list.length;
       (mdState.relNext = mdState.relNext || {})[side] = list[0] || null;
       // Desktop giữ bản cũ (thẻ ngày giờ dạng chữ); mobile dùng mẫu thẻ trận chung — CSS chọn bản hiển thị theo màn hình
-      const relDesk = m => {
-        const slug = `${toSeoSlug(m.home_team.team_name)}-vs-${toSeoSlug(m.away_team.team_name)}-${m.fixture_id}`;
-        const lg = (m.league_meta && (m.league_meta.vnName || m.league_meta.name)) || '';
-        return `
-          <div class="vne-md-rel-item">
-            <div class="vne-md-rel-meta"><span>${mdKickoffDate(m.event_date)}</span>${lg ? `<i></i><span>${lg}</span>` : ''}<a class="vne-md-rel-go" href="/tran-dau/${slug}" aria-label="Xem chi tiết trận ${m.home_team.team_name} vs ${m.away_team.team_name}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg></a></div>
-            <div class="vne-md-recent-card" onclick="window.location.href='/tran-dau/${slug}'">
-              <div class="vne-md-recent-team left">
-                <img src="${m.home_team.logo}" alt="${m.home_team.team_name}" onerror="this.src='https://is.vnecdn.net/objects/teams/42.png?v=1'">
-                <span>${m.home_team.team_name}</span>
-              </div>
-              <div class="vne-md-recent-score-pill">${mdKickoffText(m.event_date)}</div>
-              <div class="vne-md-recent-team right">
-                <span>${m.away_team.team_name}</span>
-                <img src="${m.away_team.logo}" alt="${m.away_team.team_name}" onerror="this.src='https://is.vnecdn.net/objects/teams/42.png?v=1'">
-              </div>
-            </div>
-          </div>`;
-      };
-      col.innerHTML = list.length
-        ? `<div class="vne-md-rel-desk">${list.map(relDesk).join('')}</div><div class="vne-md-rel-mob"><div class="vne-league-group vne-md-recent-group"><div>${list.map(mdUpcomingMatchRow).join('')}</div></div></div>`
-        : '<div class="vne-md-rel-empty">Chưa có lịch thi đấu sắp tới</div>';
-    } catch (e) { col.innerHTML = '<div class="vne-md-rel-empty">Không tải được dữ liệu</div>'; }
+      if (list.length) {
+        const desk = document.createElement('div'); desk.className = 'vne-md-rel-desk';
+        desk.replaceChildren(...list.map(mdRelItemEl));
+        const mob = document.createElement('div'); mob.className = 'vne-md-rel-mob';
+        mob.append(mdRowsGroupEl(list.map(mdUpcomingMatchEl)));
+        col.replaceChildren(desk, mob);
+      } else col.replaceChildren(mdEmptyEl('Chưa có lịch thi đấu sắp tới'));
+    } catch (e) { col.replaceChildren(mdEmptyEl('Không tải được dữ liệu')); }
   }));
   // Không đội nào có trận sắp tới → tắt hẳn tab/phần "Trận liên quan"
   mdState.relEmpty = relTotal === 0;
@@ -824,7 +855,7 @@ async function renderRelatedTab(match) {
 function mdApplyRelVisibility() {
   const btn = document.getElementById('md-tab-btn-tran-lien-quan');
   if (!mdState.relEmpty) return;
-  if (btn) btn.style.display = 'none';
+  if (btn) btn.hidden = true;
   mdState.hiddenTabs = mdState.hiddenTabs || [];
   if (!mdState.hiddenTabs.includes('tran-lien-quan')) mdState.hiddenTabs.push('tran-lien-quan');
   if (mdState.activeTab === 'tran-lien-quan') switchMatchTab(mdState.defaultTab || 'tin-tuc', null, false);
@@ -838,20 +869,7 @@ function renderStandingsTab(standings, groupTitle) {
   if (!tbody) return;
   const titleEl = document.getElementById('md-bxh-title');
   if (titleEl) titleEl.innerText = groupTitle || 'Bảng xếp hạng';
-  tbody.innerHTML = (standings || []).map((s, idx) => {
-    const rank = s.rank || idx + 1;
-    const hl = s.isHome || s.isAway;
-    const formeHtml = String(s.forme || '').split('').slice(-5).map(ch => {
-      if (ch === 'W' || ch === 'T') return '<span class="vne-md-form-badge win">T</span>';
-      if (ch === 'D' || ch === 'H') return '<span class="vne-md-form-badge draw">H</span>';
-      return '<span class="vne-md-form-badge loss">B</span>';
-    }).join('');
-    return `<tr class="${hl ? 'vne-md-inline-row-highlight' : ''}">
-      <td class="td-rank-colored ${rank <= 8 ? 'rank-blue-main' : 'rank-blue-sub'}">${rank}</td>
-      <td class="td-team-cell"><div class="vne-md-inline-team"><img src="${s.logo}" alt="${s.team_name}" onerror="this.src='https://is.vnecdn.net/objects/teams/42.png?v=1'"><a href="/doi-bong/${toTeamSlug(s.team_name, s.team_id)}" class="${hl ? 'fw-bold' : ''} vne-team-link" style="color:inherit; text-decoration:none;">${s.team_name}</a></div></td>
-      <td>${s.played}</td><td>${s.win}</td><td>${s.draw}</td><td>${s.lose}</td><td>${s.gf}</td><td>${s.ga}</td><td>${s.gd}</td><td class="td-pts-bold">${s.points}</td>
-      <td><div class="vne-md-form-group">${formeHtml}</div></td></tr>`;
-  }).join('');
+  tbody.replaceChildren(...(standings || []).map((s, idx) => mdStandingRowEl(s, idx, '')));
 }
 
 const STANDINGS_LIMIT = 5;
@@ -866,14 +884,13 @@ function initStandingsCollapse(tbody, n) {
   [...tbody.rows].forEach((tr, i) => tr.classList.toggle('st-extra', i >= STANDINGS_LIMIT && !tr.classList.contains('vne-md-inline-row-highlight')));
   const hiddenCount = tbody.querySelectorAll('tr.st-extra').length;
   if (!hiddenCount) { wrap.classList.remove('is-collapsible'); return; }
-  const lbl = (open) => (open ? 'Thu gọn' : `Xem thêm ${hiddenCount} đội`) +
-    `<vds-icon name="Chevron__${open ? 'Up' : 'Down'}__Regular__16" size="16"></vds-icon>`;
+  const lbl = (b, open) => mdSetLabel(b, open ? 'Thu gọn' : `Xem thêm ${hiddenCount} đội`, `Chevron__${open ? 'Up' : 'Down'}__Regular__16`);
   const btn = document.createElement('button');
-  btn.type = 'button'; btn.className = 'vne-md-st-more'; btn.innerHTML = lbl(false);
+  btn.type = 'button'; btn.className = 'vne-md-st-more'; lbl(btn, false);
   btn.setAttribute('aria-expanded', 'false');
   btn.addEventListener('click', () => {
     const open = wrap.classList.toggle('is-expanded');
-    btn.innerHTML = lbl(open); btn.setAttribute('aria-expanded', String(open));
+    lbl(btn, open); btn.setAttribute('aria-expanded', String(open));
   });
   wrap.appendChild(btn);
 }
@@ -929,55 +946,23 @@ function renderLineupsTab(match, lineups) {
   // Left Column: Home Starters & Subs ([number] [name] ... [pos])
   const homeStartersEl = document.getElementById('lu-home-starters');
   if (homeStartersEl) {
-    homeStartersEl.innerHTML = (home.starters || []).map(p => `
-      <div class="vne-md-roster-row home">
-        <div class="vne-md-roster-left">
-          <span class="vne-md-shirt-num">${p.number}</span>
-          <span class="vne-md-player-name">${p.name}</span>
-        </div>
-        <span class="vne-md-player-pos">${p.pos}</span>
-      </div>
-    `).join('');
+    homeStartersEl.replaceChildren(...(home.starters || []).map(p => mdRosterEl('home', p)));
   }
 
   const homeSubsEl = document.getElementById('lu-home-subs');
   if (homeSubsEl) {
-    homeSubsEl.innerHTML = (home.subs || []).map(p => `
-      <div class="vne-md-roster-row home">
-        <div class="vne-md-roster-left">
-          <span class="vne-md-shirt-num">${p.number}</span>
-          <span class="vne-md-player-name">${p.name}</span>
-        </div>
-        <span class="vne-md-player-pos">${p.pos}</span>
-      </div>
-    `).join('');
+    homeSubsEl.replaceChildren(...(home.subs || []).map(p => mdRosterEl('home', p)));
   }
 
   // Right Column: Away Starters & Subs (Mirrored: [pos] ... [name] [number])
   const awayStartersEl = document.getElementById('lu-away-starters');
   if (awayStartersEl) {
-    awayStartersEl.innerHTML = (away.starters || []).map(p => `
-      <div class="vne-md-roster-row away">
-        <span class="vne-md-player-pos">${p.pos}</span>
-        <div class="vne-md-roster-right">
-          <span class="vne-md-player-name">${p.name}</span>
-          <span class="vne-md-shirt-num">${p.number}</span>
-        </div>
-      </div>
-    `).join('');
+    awayStartersEl.replaceChildren(...(away.starters || []).map(p => mdRosterEl('away', p)));
   }
 
   const awaySubsEl = document.getElementById('lu-away-subs');
   if (awaySubsEl) {
-    awaySubsEl.innerHTML = (away.subs || []).map(p => `
-      <div class="vne-md-roster-row away">
-        <span class="vne-md-player-pos">${p.pos}</span>
-        <div class="vne-md-roster-right">
-          <span class="vne-md-player-name">${p.name}</span>
-          <span class="vne-md-shirt-num">${p.number}</span>
-        </div>
-      </div>
-    `).join('');
+    awaySubsEl.replaceChildren(...(away.subs || []).map(p => mdRosterEl('away', p)));
   }
 
   // Center Column: 2D Pitch Formation Nodes
@@ -992,16 +977,7 @@ function renderLineupsTab(match, lineups) {
   const homeHalfEl = document.getElementById('pitch-home-nodes');
   if (homeHalfEl) {
     const sortedLineKeys = Object.keys(homeLines).map(Number).sort((a, b) => a - b);
-    homeHalfEl.innerHTML = sortedLineKeys.map(k => `
-      <div class="pitch-formation-row">
-        ${homeLines[k].map(p => `
-          <div class="pitch-player-node home">
-            <div class="pitch-player-circle home">${p.number}</div>
-            <div class="pitch-player-label">${p.name}</div>
-          </div>
-        `).join('')}
-      </div>
-    `).join('');
+    homeHalfEl.replaceChildren(...sortedLineKeys.map(k => mdPitchRowEl(homeLines[k], 'home')));
   }
 
   // Away Half (Middle to Bottom: highest line FW near center -> ... -> line 0 GK at bottom)
@@ -1015,20 +991,8 @@ function renderLineupsTab(match, lineups) {
   const awayHalfEl = document.getElementById('pitch-away-nodes');
   if (awayHalfEl) {
     const sortedAwayKeys = Object.keys(awayLines).map(Number).sort((a, b) => b - a);
-    awayHalfEl.innerHTML = sortedAwayKeys.map(k => {
-      // Reverse row order for away so left/right flanks mirror properly (e.g. Cancelo #2 on left, Espart #12 on right as in Image 4)
-      const rowPlayers = [...awayLines[k]].reverse();
-      return `
-        <div class="pitch-formation-row">
-          ${rowPlayers.map(p => `
-            <div class="pitch-player-node away">
-              <div class="pitch-player-circle away">${p.number}</div>
-              <div class="pitch-player-label">${p.name}</div>
-            </div>
-          `).join('')}
-        </div>
-      `;
-    }).join('');
+    // Đội khách đảo thứ tự hàng để hai cánh trái/phải đối xứng
+    awayHalfEl.replaceChildren(...sortedAwayKeys.map(k => mdPitchRowEl([...awayLines[k]].reverse(), 'away')));
   }
   mdRosterMore();
 }
@@ -1065,57 +1029,6 @@ function switchMobileRoster(team) {
 // =========================================================================
 // 6. TAB 4: KẾT QUẢ GẦN ĐÂY (Image 5)
 // =========================================================================
-// Dòng trận sắp diễn ra theo mẫu thẻ trận của trang Lịch thi đấu (dùng ở tab Trận sắp tới và khối tóm tắt Tin tức)
-function mdUpcomingMatchRow(mt) {
-  const fb = "this.src='https://is.vnecdn.net/objects/teams/42.png?v=1'";
-    const slug = `${toSeoSlug(mt.home_team.team_name)}-vs-${toSeoSlug(mt.away_team.team_name)}-${mt.fixture_id}`;
-    const lg = (mt.league_meta && (mt.league_meta.vnName || mt.league_meta.name)) || '';
-    const dm = (mt.event_date || '').split('T')[0].split('-');
-    const dateTxt = dm.length === 3 ? `${Number(dm[2])}/${Number(dm[1])}` : '';
-    return `<div class="vne-match-row" style="cursor: pointer;" data-status="upcoming" onclick="window.location.href='/tran-dau/${slug}'">
-      <div class="vne-match-time-status">${lg ? `<span class="vne-match-status-label">${escapeHtml(lg)}</span>` : ''}</div>
-      <div class="vne-match-teams-score">
-        <div class="vne-team-side home"><span class="vne-team-name" title="${escapeHtml(mt.home_team.team_name)}">${escapeHtml(mt.home_team.team_name)}</span><img src="${escapeHtml(mt.home_team.logo)}" class="vne-team-logo" alt="" onerror="${fb}"></div>
-        <div class="vne-score-box upcoming has-date"><time datetime="${escapeHtml(mt.event_date)}">${escapeHtml(mdKickoffText(mt.event_date))}</time><span class="vne-score-date">${dateTxt}</span></div>
-        <div class="vne-team-side away"><img src="${escapeHtml(mt.away_team.logo)}" class="vne-team-logo" alt="" onerror="${fb}"><span class="vne-team-name" title="${escapeHtml(mt.away_team.team_name)}">${escapeHtml(mt.away_team.team_name)}</span></div>
-      </div>
-      <div class="vne-match-action-col"><button type="button" class="vne-btn-highlight vne-match-detail-arrow" aria-label="Xem chi tiết trận đấu"><vds-icon name="Chevron__Right__Regular__16" size="16"></vds-icon></button></div>
-    </div>`;
-}
-
-// Dòng trận đã kết thúc theo mẫu trang Lịch thi đấu (dùng ở tab Phong độ và khối tóm tắt Tin tức)
-function mdRecentMatchRow(item) {
-    const slug = `${toSeoSlug(item.home_team.team_name)}-vs-${toSeoSlug(item.away_team.team_name)}-${item.fixture_id || 5001}`;
-    const parts = String(item.score || '').split(/\s*[-–:]\s*/);
-    const hs = parseInt(parts[0], 10), as = parseInt(parts[1], 10);
-    const ok = !isNaN(hs) && !isNaN(as);
-    const homeCls = !ok || hs === as ? '' : hs > as ? ' is-win' : ' is-lose';
-    const awayCls = !ok || hs === as ? '' : as > hs ? ' is-win' : ' is-lose';
-    const hLead = !ok || hs === as ? '' : hs > as ? ' is-lead' : ' is-trail';
-    const aLead = !ok || hs === as ? '' : as > hs ? ' is-lead' : ' is-trail';
-    const fb = "this.src='https://is.vnecdn.net/objects/teams/42.png?v=1'";
-    const h = item.home_team, a = item.away_team;
-    return `
-      <div class="vne-match-row" style="cursor: pointer;" data-status="finished" onclick="window.location.href='/tran-dau/${slug}'">
-        <div class="vne-match-time-status"><span class="vne-match-status-label">KT</span></div>
-        <div class="vne-match-teams-score">
-          <div class="vne-team-side home${homeCls}">
-            <span class="vne-team-name" title="${escapeHtml(h.team_name)}">${h.team_name}</span>
-            <img src="${h.logo}" class="vne-team-logo" alt="${escapeHtml(h.team_name)}" onerror="${fb}">
-          </div>
-          <div class="vne-score-box"><span class="vne-score-num${hLead}">${ok ? hs : ''}</span><span class="vne-score-dash">–</span><span class="vne-score-num${aLead}">${ok ? as : ''}</span></div>
-          <div class="vne-team-side away${awayCls}">
-            <img src="${a.logo}" class="vne-team-logo" alt="${escapeHtml(a.team_name)}" onerror="${fb}">
-            <span class="vne-team-name" title="${escapeHtml(a.team_name)}">${a.team_name}</span>
-          </div>
-        </div>
-        <div class="vne-match-action-col">
-          <button type="button" class="vne-btn-highlight vne-match-detail-arrow" aria-label="Xem chi tiết trận đấu"><vds-icon name="Chevron__Right__Regular__16" size="16"></vds-icon></button>
-        </div>
-      </div>
-    `;
-}
-
 // Kết quả của 1 đội trong trận: 'win' | 'draw' | 'loss' | null
 function mdFormResult(item, team) {
   const parts = String(item.score || '').split(/\s*[-–:]\s*/);
@@ -1153,7 +1066,7 @@ function renderRecentFormTab(recentForm) {
   const formBadges = (list, team) => (list || []).map(item => {
     const parts = String(item.score || '').split(/\s*[-–:]\s*/);
     const hs = parseInt(parts[0], 10), as = parseInt(parts[1], 10);
-    if (isNaN(hs) || isNaN(as)) return '';
+    if (isNaN(hs) || isNaN(as)) return null;
     const sameId = a => a != null && team && team.team_id != null && Number(a) === Number(team.team_id);
     let mine, other;
     if (sameId(item.home_team && item.home_team.team_id)) { mine = hs; other = as; }
@@ -1161,18 +1074,16 @@ function renderRecentFormTab(recentForm) {
     else if (team && item.home_team && item.home_team.team_name === team.team_name) { mine = hs; other = as; }
     else { mine = as; other = hs; }
     const [cls, ch, word] = mine > other ? ['win', 'T', 'Thắng'] : mine < other ? ['loss', 'B', 'Bại'] : ['draw', 'H', 'Hòa'];
-    return `<span class="vne-md-form-badge ${cls}" title="${word} ${hs}–${as}">${ch}</span>`;
-  }).join('');
+    return mdFormBadgeEl(cls, ch, `${word} ${hs}–${as}`);
+  }).filter(Boolean);
   const hForm = document.getElementById('recent-home-form');
   const aForm = document.getElementById('recent-away-form');
-  if (hForm) hForm.innerHTML = formBadges(recentForm.home, match && match.home_team);
-  if (aForm) aForm.innerHTML = formBadges(recentForm.away, match && match.away_team);
+  if (hForm) hForm.replaceChildren(...formBadges(recentForm.home, match && match.home_team));
+  if (aForm) aForm.replaceChildren(...formBadges(recentForm.away, match && match.away_team));
 
-  const renderCard = mdRecentMatchRow;
-
-  const wrapRows = list => (list || []).length ? `<div class="vne-league-group vne-md-recent-group"><div>${list.map(renderCard).join('')}</div></div>` : '';
-  if (homeCol) homeCol.innerHTML = wrapRows(recentForm.home);
-  if (awayCol) awayCol.innerHTML = wrapRows(recentForm.away);
+  const fillRows = (col, list) => col && col.replaceChildren(...((list || []).length ? [mdRowsGroupEl(list.map(mdRecentMatchEl))] : []));
+  fillRows(homeCol, recentForm.home);
+  fillRows(awayCol, recentForm.away);
 }
 
 // =========================================================================
@@ -1202,60 +1113,15 @@ function renderRightSidebarStandings(league, standings, match) {
   }
   displayRows.sort((a, b) => (a.rank || 0) - (b.rank || 0));
 
-  container.innerHTML = `
-    <div class="vne-standings-card">
-      <div class="vne-standings-header" style="cursor: pointer;" onclick="window.location.href='/giai-dau/${leagueSlug}/bang-xep-hang'">
-        <div class="vne-standings-league-title">
-          <span style="display:inline-block; width:4px; height:12px; background:var(--vne-red);border-radius: var(--vds-radii-sm);"></span>
-          <span>${leagueName}</span>
-        </div>
-        <span class="vne-standings-season">2026/27</span>
-      </div>
-
-      <div class="vne-md-sidebar-highlight-note">
-        <span class="vne-md-highlight-dot"></span>
-        <span>Vị trí của <strong>${match?.home_team?.team_name || 'Đội nhà'}</strong> & <strong>${match?.away_team?.team_name || 'Đội khách'}</strong></span>
-      </div>
-
-      <table class="vne-table-mini">
-        <thead>
-          <tr>
-            <th style="width: 22px;">#</th>
-            <th>CLB</th>
-            <th style="width: 24px;">Tr</th>
-            <th style="width: 28px;">HS</th>
-            <th style="width: 28px;">Đ</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${displayRows.map(s => {
-            const isMatchTeam = s.isHome || s.isAway;
-            const gdFormatted = s.gd > 0 ? `+${s.gd}` : s.gd;
-            return `
-              <tr class="${isMatchTeam ? 'vne-sidebar-row-match-highlight' : ''}">
-                <td class="vne-rank-num ${s.rank <= 4 ? 'top-rank' : ''}">${s.rank}</td>
-                <td>
-                  <div class="vne-standings-clb-col">
-                    <img src="${s.logo}" class="vne-standings-logo" alt="${s.team_name}" onerror="this.src='https://is.vnecdn.net/objects/teams/42.png?v=1'">
-                    <a href="/doi-bong/${toTeamSlug(s.team_name, s.team_id)}" class="vne-standings-name ${isMatchTeam ? 'match-team-bold' : ''} vne-team-link" title="Xem chi tiết ${s.team_name}" style="color:inherit; text-decoration:none;">${s.team_name}</a>
-                  </div>
-                </td>
-                <td>${s.played}</td>
-                <td>${gdFormatted}</td>
-                <td class="vne-standings-pts">${s.points}</td>
-              </tr>
-            `;
-          }).join('')}
-        </tbody>
-      </table>
-
-      <div class="vne-standings-footer">
-        <a class="vne-standings-more-link" href="/giai-dau/${leagueSlug}/bang-xep-hang">
-          <span>Xem chi tiết</span> &gt;
-        </a>
-      </div>
-    </div>
-  `;
+  const card = mdTpl('tpl-md-sb-standings');
+  const listUrl = `/giai-dau/${leagueSlug}/bang-xep-hang`;
+  card.querySelector('.vne-standings-header').href = listUrl;
+  card.querySelector('.vne-standings-more-link').href = listUrl;
+  mdSlot(card, 'league', leagueName);
+  mdSlot(card, 'home', match?.home_team?.team_name || 'Đội nhà');
+  mdSlot(card, 'away', match?.away_team?.team_name || 'Đội khách');
+  card.querySelector('tbody').replaceChildren(...displayRows.map(mdSidebarRowEl));
+  container.replaceChildren(card);
 }
 
 
@@ -1275,7 +1141,10 @@ function goToTeamDetail(name, id, evt = null) {
 function bindTeamNameElement(el, teamObj) {
   if (!el || !teamObj) return;
   const tUrl = '/doi-bong/' + toTeamSlug(teamObj.team_name, teamObj.team_id);
-  el.innerHTML = `<a href="${tUrl}" class="vne-team-link" style="color:inherit; text-decoration:none;" title="Xem chi tiết đội ${teamObj.team_name}">${teamObj.team_name}</a>`;
+  const a = document.createElement('a');
+  a.setAttribute('href', tUrl); a.className = 'vne-team-link';
+  a.title = `Xem chi tiết đội ${teamObj.team_name}`; a.textContent = teamObj.team_name;
+  el.replaceChildren(a);
 }
 
 
@@ -1344,7 +1213,8 @@ function mdSetTabs(visible, labels, order, defaultTab) {
   Object.keys(MD_TAB_LABELS).forEach(t => {
     const b = document.getElementById(`md-tab-btn-${t}`);
     if (!b) return;
-    b.style.display = visible.includes(t) ? '' : 'none';
+    b.hidden = !visible.includes(t);
+    if (mdState.matchSlug) b.href = `/tran-dau/${mdState.matchSlug}/${t}`;
     b.textContent = (labels && labels[t]) || MD_TAB_LABELS[t];
   });
   const relH = document.querySelector('#md-pane-tran-lien-quan .vne-md-recent-heading');
@@ -1384,6 +1254,8 @@ function mdApplyState(data, kind, fx) {
   const sh = fx ? fx.status_short : null;
   mdState.kind = kind;
   document.body.dataset.mdState = kind;
+  const pageH1 = document.getElementById('md-page-title');
+  if (pageH1 && match) pageH1.textContent = `${match.home_team.team_name} vs ${match.away_team.team_name}`;
   mdState.curEvents = data.events || [];
   setTimeout(mdRenderNewsSummary, 0);
   if (kind === 'live' || kind === 'finished') mdEnrichGoals(data, kind, fx);
@@ -1396,19 +1268,19 @@ function mdApplyState(data, kind, fx) {
   // Trận hoãn/hủy: không hiện giờ đá dự kiến trên thanh ngày
   if (topbar) topbar.textContent = kind === 'off' ? mdHeaderText(match.headerDateText || '').replace(/,\s*\d{1,2}:\d{2}.*$/, '') : mdHeaderText(match.headerDateText || '');
   const chRow = document.getElementById('md-channel-row');
-  if (chRow) chRow.innerHTML = channel ? mdChannelPill(channel) : '';
+  if (chRow) chRow.replaceChildren(...(channel ? [mdChannelPillEl(channel)] : []));
 
   const pill = document.getElementById('md-status-pill');
   const score = document.getElementById('md-score-pill');
   const ht = document.getElementById('md-halftime-text');
   const grid = document.getElementById('md-scorers-grid');
-  if (grid) grid.style.display = kind === 'live' ? '' : 'none';
+  if (grid) grid.hidden = !(kind === 'live');
 
   if (kind === 'upcoming') {
     if (pill) { pill.textContent = 'Chưa diễn ra'; pill.classList.remove('live'); pill.classList.add('upcoming'); }
-    if (score) { score.classList.remove('has-pen'); score.classList.add('is-kickoff'); score.innerHTML = `<span class="vne-md-kickoff">${mdKickoffText(fx.event_date) || '--:--'}</span><span class="vne-md-kickoff-date">${mdKickoffDate(fx.event_date)}</span>`; }
+    if (score) { score.classList.remove('has-pen'); score.classList.add('is-kickoff'); mdScoreFill(score, 'tpl-md-score-kickoff', { time: mdKickoffText(fx.event_date) || '--:--', date: mdKickoffDate(fx.event_date) }); }
     if (ht) {
-      const tick = () => { const c = mdCountdown(fx.event_date); ht.textContent = c; ht.style.display = c ? '' : 'none'; };
+      const tick = () => { const c = mdCountdown(fx.event_date); ht.textContent = c; ht.hidden = !c; };
       tick();
       clearInterval(window.__mdCdTimer);
       window.__mdCdTimer = setInterval(tick, 30000);
@@ -1418,18 +1290,18 @@ function mdApplyState(data, kind, fx) {
     if (pill) { pill.textContent = sh === 'HT' ? 'Nghỉ giữa hiệp' : `Trực tiếp ${el}`.trim(); pill.classList.add('live'); }
     if (score) {
       score.classList.remove('has-pen');
-      score.innerHTML = `<span id="md-home-score">${fx.goals_home_team ?? 0}</span><span class="vne-md-score-dash">–</span><span id="md-away-score">${fx.goals_away_team ?? 0}</span>`;
+      score.replaceChildren(mdScorePlainFrag(fx.goals_home_team ?? 0, fx.goals_away_team ?? 0));
     }
     if (ht) {
       const g1 = (mdState.curEvents || []).filter(e => e.type === 'goal' && e.minute <= 45);
       const h1 = g1.filter(e => e.side === 'home').length, a1 = g1.length - h1;
       ht.textContent = `Hiệp một: ${h1} - ${a1}`;
-      ht.style.display = (fx.elapsed || 0) > 45 || sh === 'HT' ? '' : 'none';
+      ht.hidden = !((fx.elapsed || 0) > 45 || sh === 'HT');
     }
   } else {
     if (pill) { pill.textContent = MD_OFF[sh]; pill.classList.remove('live'); pill.classList.add('upcoming'); }
-    if (score) { score.classList.add('is-kickoff'); score.innerHTML = `<span class="vne-md-off-label">${MD_OFF[sh]}</span>`; } // trạng thái nằm giữa, thay dấu –
-    if (ht) ht.style.display = 'none';
+    if (score) { score.classList.add('is-kickoff'); mdScoreFill(score, 'tpl-md-score-off', { label: MD_OFF[sh] }); } // trạng thái nằm giữa, thay dấu –
+    if (ht) ht.hidden = true;
   }
 
   // Tab: bỏ Diễn biến + Thống kê (chưa có dữ liệu thật); Phong độ lên đầu, đội hình là "dự kiến"
@@ -1452,10 +1324,10 @@ function mdApplyFinished(match) {
 
   const goals = (match.homeScore || 0) + (match.awayScore || 0);
   const ht = document.getElementById('md-halftime-text');
-  if (ht) ht.style.display = goals === 0 ? 'none' : '';
+  if (ht) ht.hidden = goals === 0;
   const grid = document.getElementById('md-scorers-grid');
   if (grid) {
-    grid.style.display = '';
+    grid.hidden = false;
     let nb = document.getElementById('md-no-goals');
     if (goals === 0) {
       if (!nb) { nb = document.createElement('div'); nb.id = 'md-no-goals'; nb.className = 'vne-md-no-goals'; nb.textContent = 'Không có bàn thắng'; grid.after(nb); }
@@ -1477,9 +1349,8 @@ function mdTimelineTidy(live) {
     if (r.querySelector('.vne-md-ball-svg')) r.classList.add('is-goal');
   });
   const mark = (txt, before) => {
-    const d = document.createElement('div');
-    d.className = 'vne-md-tl-milestone-row vne-md-tl-mark';
-    d.innerHTML = `<div class="vne-md-tl-milestone-badge"><span class="vne-md-tl-milestone-text">${txt}</span></div>`;
+    const d = mdTpl('tpl-md-tl-mark');
+    mdSlot(d, 'text', txt);
     before ? before.before(d) : box.appendChild(d);
   };
   if (!box.querySelector('.vne-md-tl-mark')) {
@@ -1506,7 +1377,7 @@ function mdOrderAndCollapse(box) {
   rowsOnly.forEach(r => r.querySelector('.vne-md-tl-minute')?.classList.remove('first', 'last'));
   rowsOnly[0]?.querySelector('.vne-md-tl-minute')?.classList.add('first');
   rowsOnly[rowsOnly.length - 1]?.querySelector('.vne-md-tl-minute')?.classList.add('last');
-  box.innerHTML = '';
+  box.replaceChildren();
   box.classList.remove('md-tl-open', 'md-tl-fade');
   box.style.maxHeight = '';
   extra.forEach(e => box.appendChild(e));
@@ -1521,8 +1392,7 @@ function mdOrderAndCollapse(box) {
   hidden.forEach(el => el.classList.add('md-tl-hidden'));
   const btn = document.createElement('button');
   btn.type = 'button'; btn.id = 'md-tl-more'; btn.className = 'vne-md-tl-more';
-  const arrow = '<vds-icon name="Chevron__Down__Regular__16" size="16" class="vne-md-tl-arrow"></vds-icon>';
-  const setLabel = open => { btn.innerHTML = (open ? 'Thu gọn' : 'Chi tiết') + arrow; btn.classList.toggle('is-open', open); btn.setAttribute('aria-expanded', open ? 'true' : 'false'); };
+  const setLabel = open => { mdSetLabel(btn, open ? 'Thu gọn' : 'Chi tiết', 'Chevron__Down__Regular__16', 'vne-md-tl-arrow'); btn.classList.toggle('is-open', open); btn.setAttribute('aria-expanded', open ? 'true' : 'false'); };
   setLabel(false);
   btn.addEventListener('click', () => {
     const open = box.classList.toggle('md-tl-open');
@@ -1540,7 +1410,7 @@ function mdOrderAndCollapse(box) {
     const r = orig(tab, evt, pushUrl);
     document.body.dataset.mdTab = tab;
     mdInfoLayout(tab === 'thong-tin');
-    const bn = document.querySelector('.vne-md-news'); if (bn) bn.style.display = tab === 'tin-tuc' ? 'none' : '';
+    const bn = document.querySelector('.vne-md-news'); if (bn) bn.hidden = tab === 'tin-tuc';
     // Bấm tab khi thanh sticky đang dính → tự cuộn về đầu nội dung của tab đó (ngay dưới thanh sticky)
     if (evt) requestAnimationFrame(() => {
       const wrap = document.querySelector('.vne-md-dock-wrap.is-stuck'), body = document.querySelector('.vne-md-tab-body');
@@ -1567,7 +1437,7 @@ function mdOrderAndCollapse(box) {
   if (!col || !hero || !realBar) return;
   const wrap = document.createElement('div');
   wrap.className = 'vne-md-dock-wrap';
-  wrap.innerHTML = '<div class="vne-md-dock"><div class="vne-md-dock-score"><div class="vne-md-dock-team is-home"><span id="md-dock-home-name"></span><img id="md-dock-home-logo" alt=""></div><div class="vne-md-dock-mid" id="md-dock-score"></div><div class="vne-md-dock-team is-away"><img id="md-dock-away-logo" alt=""><span id="md-dock-away-name"></span></div></div><nav class="vne-md-dock-tabs" id="md-dock-tabs"></nav></div>';
+  wrap.append(mdTpl('tpl-md-dock'));
   col.insertBefore(wrap, col.firstChild);
   const hdr = () => parseInt(getComputedStyle(document.documentElement).getPropertyValue('--vne-header-h')) || 64;
   let raf = 0, sig = '';
@@ -1581,18 +1451,20 @@ function mdOrderAndCollapse(box) {
     const tb = ($('md-header-date-bar') || {}).textContent || '';
     const km = tb.match(/(\d{1,2})\/(\d{1,2})\/\d{4},?\s*(\d{1,2}:\d{2})/);
     const mid = $('md-dock-score');
-    if ((st === 'upcoming' || st === 'off') && km) mid.innerHTML = `<span>${km[1]}/${km[2]}</span><i class="vne-md-dock-sep"></i><span>${km[3]}</span>`;
-    else if (sp) mid.innerHTML = `<span>${sp.textContent.replace(/\s+/g, ' ').trim()}</span>`;
+    const span = t => { const e = document.createElement('span'); e.textContent = t; return e; };
+    if ((st === 'upcoming' || st === 'off') && km) {
+      const sep = document.createElement('i'); sep.className = 'vne-md-dock-sep';
+      mid.replaceChildren(span(`${km[1]}/${km[2]}`), sep, span(km[3]));
+    } else if (sp) mid.replaceChildren(span(sp.textContent.replace(/\s+/g, ' ').trim()));
     const nm = (a, b) => { const x = $(a), y = $(b); if (x && y) y.textContent = x.textContent.trim(); };
     nm('md-home-name', 'md-dock-home-name'); nm('md-away-name', 'md-dock-away-name');
     const l = (a, b) => { const x = $(a), y = $(b); if (x && y && y.src !== x.src) y.src = x.src; };
     l('md-home-logo', 'md-dock-home-logo'); l('md-away-logo', 'md-dock-away-logo');
-    const btns = [...realBar.querySelectorAll('.vne-md-tab-btn')].filter(b => b.style.display !== 'none');
+    const btns = [...realBar.querySelectorAll('.vne-md-tab-btn')].filter(b => !b.hidden);
     const nsig = btns.map(b => b.textContent.trim() + (b.classList.contains('active') ? '*' : '')).join('|');
     if (nsig !== sig) {
       sig = nsig;
-      const box = $('md-dock-tabs'); box.innerHTML = '';
-      btns.forEach(b => { const c = b.cloneNode(true); c.removeAttribute('id'); box.appendChild(c); });
+      $('md-dock-tabs').replaceChildren(...btns.map(b => { const c = b.cloneNode(true); c.removeAttribute('id'); return c; }));
     }
   }
   const on = () => { if (!raf) raf = requestAnimationFrame(sync); };
@@ -1609,7 +1481,7 @@ function mdOrderAndCollapse(box) {
   const grid = document.getElementById('md-scorers-grid');
   if (!grid) return;
   let busy = false;
-  const labelHtml = open => `${open ? 'Thu gọn' : 'Xem thêm'}<vds-icon name="Chevron__${open ? 'Up' : 'Down'}__Regular__16" size="16"></vds-icon>`;
+  const setLabel = (b, open) => mdSetLabel(b, open ? 'Thu gọn' : 'Xem thêm', `Chevron__${open ? 'Up' : 'Down'}__Regular__16`);
   function collapse() {
     if (busy) return; busy = true;
     try {
@@ -1617,10 +1489,10 @@ function mdOrderAndCollapse(box) {
       let needMore = false;
       cols.forEach(col => {
         const items = [...col.querySelectorAll('.vne-md-scorer-item')];
-        if (!items.length || col.dataset.scOrdered === String(items.length)) { if (items.length > LIMIT) needMore = true; return; }
+        // Đã xử lý rồi (mọi phần tử có data-sc-done) thì bỏ qua; danh sách được dựng lại → xử lý lại
+        if (!items.length || items.every(it => it.dataset.scDone)) { if (items.length > LIMIT) needMore = true; return; }
         items.reverse().forEach(it => col.appendChild(it));        // mới nhất lên đầu
-        items.forEach((it, i) => it.classList.toggle('md-sc-hidden', i >= LIMIT));
-        col.dataset.scOrdered = String(items.length);
+        items.forEach((it, i) => { it.classList.toggle('md-sc-hidden', i >= LIMIT); it.dataset.scDone = '1'; });
         if (items.length > LIMIT) needMore = true;
       });
       let btn = document.getElementById('md-sc-more');
@@ -1628,10 +1500,10 @@ function mdOrderAndCollapse(box) {
       if (!btn) {
         btn = document.createElement('button');
         btn.type = 'button'; btn.id = 'md-sc-more'; btn.className = 'vne-md-sc-more';
-        btn.innerHTML = labelHtml(false);
+        setLabel(btn, false);
         btn.addEventListener('click', () => {
           const open = grid.classList.toggle('md-sc-open');
-          btn.innerHTML = labelHtml(open);
+          setLabel(btn, open);
           btn.setAttribute('aria-expanded', String(open));
         });
         grid.after(btn);
@@ -1805,7 +1677,7 @@ function mdDemoSync() {
     b.classList.toggle('is-active', b.dataset.kind === cur);
     b.setAttribute('aria-checked', b.dataset.kind === cur ? 'true' : 'false');
     const tag = b.querySelector('.vne-demo-real');
-    if (tag) tag.style.display = (!mdState.demoOn && b.dataset.kind === real) || (mdState.demoOn && b.dataset.kind === real && real !== null) ? '' : 'none';
+    if (tag) tag.hidden = !((!mdState.demoOn && b.dataset.kind === real) || (mdState.demoOn && b.dataset.kind === real && real !== null));
   });
   const o = MD_DEMO_OPTS.find(x => x.kind === cur);
   const lab = root.querySelector('.vne-demo-cur');
@@ -1814,18 +1686,15 @@ function mdDemoSync() {
 
 function mdDemoInit() {
   if (document.getElementById('md-demo-sw')) return;
-  const root = document.createElement('div');
+  const root = mdTpl('tpl-md-demo');
   root.id = 'md-demo-sw';
-  root.className = 'vne-demo-sw';
-  root.innerHTML = `
-    <button type="button" class="vne-demo-btn" aria-haspopup="true" aria-expanded="false" title="Demo trạng thái trận">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-      <span class="vne-demo-cur">Trạng thái</span>
-    </button>
-    <div class="vne-demo-menu" role="radiogroup" aria-label="Demo trạng thái trận">
-      <div class="vne-demo-title">Demo trạng thái trận</div>
-      ${MD_DEMO_OPTS.map(o => `<button type="button" class="vne-demo-opt" role="radio" aria-checked="false" data-kind="${o.kind}"><i class="vne-demo-dot ${o.kind}"></i><span class="vne-demo-txt"><b>${o.label}</b><em>${o.hint}</em></span><span class="vne-demo-real" style="display:none">Thực tế</span></button>`).join('')}
-    </div>`;
+  root.querySelector('.vne-demo-menu').append(...MD_DEMO_OPTS.map(o => {
+    const b = mdTpl('tpl-md-demo-opt');
+    b.dataset.kind = o.kind;
+    b.querySelector('.vne-demo-dot').classList.add(o.kind);
+    mdSlot(b, 'label', o.label); mdSlot(b, 'hint', o.hint);
+    return b;
+  }));
   document.body.appendChild(root);
   const btn = root.querySelector('.vne-demo-btn');
   const setOpen = o => { root.classList.toggle('is-open', o); btn.setAttribute('aria-expanded', o ? 'true' : 'false'); };
@@ -1850,7 +1719,6 @@ async function renderNewsTab(match, league) {
   const pane = document.getElementById('md-pane-tin-tuc');
   const card = document.querySelector('.vne-match-detail-card');
   if (pane && card && pane.parentElement !== card.parentElement) card.after(pane);
-  const esc = x => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const norm = x => String(x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
   const keys = [match.home_team.team_name, match.home_team.team_name_full, match.away_team.team_name, match.away_team.team_name_full, league && (league.name || league.league_name)]
     .filter(Boolean).map(norm).filter((v, i, a) => v.length > 2 && a.indexOf(v) === i);
@@ -1862,18 +1730,10 @@ async function renderNewsTab(match, league) {
     if (general) items = all;
     const sub = document.getElementById('md-news-tab-sub');
     if (sub) sub.textContent = general ? 'Chưa có tin riêng về trận này — hiển thị tin bóng đá mới nhất' : `${items.length} tin liên quan đến ${match.home_team.team_name} và ${match.away_team.team_name}`;
-    const html = items.map(n => `
-      <a href="${typeof getArticleUrl === 'function' ? getArticleUrl(n.link) : mdArticleUrl(n.link)}" class="vne-news-card">
-        <div class="vne-news-thumb-col"><img src="${esc(n.thumbnail)}" class="vne-news-thumb" alt="${esc(n.title)}" loading="lazy" onerror="this.style.visibility='hidden'"></div>
-        <div class="vne-news-text-col">
-          <div><h3 class="vne-news-heading">${n.title}</h3><p class="vne-news-lead">${n.description || ''}</p></div>
-          <div class="vne-news-meta"><span>${esc(n.timeAgo)}</span><span>•</span><span class="vne-news-category-pill">${esc(n.category)}</span></div>
-        </div>
-      </a>`).join('');
-    box.innerHTML = html;
-    const ib = document.getElementById('md-info-news-list'); if (ib) ib.innerHTML = html;
+    box.replaceChildren(...items.map(mdNewsCardEl));
+    const ib = document.getElementById('md-info-news-list'); if (ib) ib.replaceChildren(...items.map(mdNewsCardEl));
     mdRenderNewsSummary();
-  } catch (e) { box.innerHTML = ''; }
+  } catch (e) { box.replaceChildren(); }
 }
 
 // ---- Tab Tin tức (trận đang diễn ra / đã kết thúc): sau tin thứ 3 chèn tóm tắt Diễn biến / Bảng xếp hạng / Đội hình / Trận sắp tới + nút xem chi tiết ----
@@ -1899,11 +1759,22 @@ function mdRenderNewsSummary() {
   const preMatch = mdState.kind === 'upcoming' || mdState.kind === 'off';
   const cards = box.querySelectorAll(':scope > .vne-news-card');
   if (!cards.length) return; // chờ danh sách tin tải xong
-  const esc = x => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const H = m.home_team, A = m.away_team, base = `/tran-dau/${mdState.matchSlug}`;
-  const logo = (t, cls = '') => `<img class="vne-md-sum-logo ${cls}" src="${esc(t.logo)}" alt="" onerror="this.src='https://is.vnecdn.net/objects/teams/42.png?v=1'">`;
-  const btn = (tab, label) => `<vds-button variant="uncontained" size="md" full-width icon-right="Chevron__Right__Regular" href="${base}/${tab}" onclick="switchMatchTab('${tab}', event)">${label}</vds-button>`;
-  const section = (title, body, tab, label) => `<section class="vne-md-sum-card"><h3 class="vne-md-sum-title">${title}</h3>${body}<div class="vne-md-sum-act">${btn(tab, label)}</div></section>`;
+  const logo = (t, cls = '') => {
+    const img = mdTpl('tpl-md-sum-logo');
+    img.src = t.logo == null ? '' : t.logo;
+    if (cls) img.classList.add(cls);
+    return img;
+  };
+  const empty = text => { const p = mdTpl('tpl-md-sum-empty'); p.textContent = text; return p; };
+  const section = (title, body, tab, label) => {
+    const card = mdTpl('tpl-md-sum-card');
+    mdSlot(card, 'title', title);
+    const btn = card.querySelector('vds-button');
+    btn.setAttribute('href', `${base}/${tab}`); btn.setAttribute('data-arg', tab); btn.textContent = label;
+    card.querySelector('.vne-md-sum-act').before(...body);
+    return card;
+  };
 
   // 1. Diễn biến: bàn thắng + thẻ đỏ, có nhãn loại sự kiện và tỉ số sau mỗi bàn
   const allEv = [...(mdState.curEvents || d.events || [])].filter(e => /goal/.test(e.type || '') || e.type === 'red_card')
@@ -1911,82 +1782,131 @@ function mdRenderNewsSummary() {
   let sh = 0, sa = 0;
   const evRows = allEv.map(e => {
     const isGoal = /goal/.test(e.type || ''), own = /own/.test(e.type || ''), pen = /pen/.test(e.type || '');
-    let scoreHtml = '';
+    const row = mdTpl('tpl-md-sum-ev');
+    const scoreEl = mdSlot(row, 'score', '');
     if (isGoal) {
       const forHome = (e.side === 'home') !== own;
       if (forHome) sh++; else sa++;
-      scoreHtml = `<span class="vne-md-sum-ev-score">${sh} – ${sa}</span>`;
-    }
-    const label = e.type === 'red_card' ? 'Thẻ đỏ' : own ? 'Phản lưới nhà' : pen ? 'Bàn thắng (phạt đền)' : 'Bàn thắng';
+      scoreEl.textContent = `${sh} – ${sa}`;
+    } else scoreEl.remove();
     const team = e.side === 'home' ? H : A;
-    return `<div class="vne-md-sum-ev"><span class="vne-md-sum-min">${esc(e.minute)}'</span>${e.type === 'red_card' ? RED_CARD_SVG : SOCCER_BALL_SVG}<span class="vne-md-sum-ev-main"><span class="vne-md-sum-ev-name">${esc(e.player || '')}</span><span class="vne-md-sum-ev-label">${label}</span></span>${scoreHtml}<span class="vne-md-sum-ev-team">${logo(team)}<span class="vne-md-sum-ev-teamname">${esc(team.team_name)}</span></span></div>`;
+    const [iconName, iconLabel, iconCls] = MD_TL_ICON[e.type === 'red_card' ? 'red_card' : 'goal'];
+    const icon = row.querySelector('vds-icon');
+    icon.setAttribute('name', iconName); icon.setAttribute('aria-label', iconLabel);
+    if (iconCls) icon.className = iconCls;
+    mdSlot(row, 'min', `${e.minute}'`);
+    mdSlot(row, 'name', e.player || '');
+    mdSlot(row, 'label', e.type === 'red_card' ? 'Thẻ đỏ' : own ? 'Phản lưới nhà' : pen ? 'Bàn thắng (phạt đền)' : 'Bàn thắng');
+    mdSlot(row, 'teamname', team.team_name);
+    row.querySelector('.vne-md-sum-ev-team').prepend(logo(team));
+    return row;
   });
-  const evBody = evRows.length ? `<div class="vne-md-sum-events">${evRows.slice(0, 8).join('')}</div>` : '<p class="vne-md-sum-empty">Trận đấu không có bàn thắng.</p>';
+  let evBody;
+  if (evRows.length) { const box = mdTpl('tpl-md-sum-events'); box.append(...evRows.slice(0, 8)); evBody = [box]; }
+  else evBody = [empty('Trận đấu không có bàn thắng.')];
 
   // 0. Thống kê chính (kiểu Google): 4 chỉ số, bên hơn được tô nổi
   const allStats = d.stats || [];
   const wanted = ['Số lần dứt điểm', 'Dứt điểm hướng mục tiêu', 'Tỉ lệ kiểm soát bóng', 'Số đường chuyền'];
   let pick = wanted.map(l => allStats.find(r => r.label === l)).filter(Boolean);
   if (pick.length < 4) pick = allStats.slice(0, 4);
-  const statBody = pick.length ? `<div class="vne-md-sum-stats">
-      <div class="vne-md-sum-stats-head"><span class="vne-md-sum-team">${logo(H, 'big')}<b>${esc(H.team_name)}</b></span><span class="vne-md-sum-team"><b>${esc(A.team_name)}</b>${logo(A, 'big')}</span></div>
-      ${pick.map(r => {
-        const hn = parseFloat(String(r.home).replace('%', '')) || 0, an = parseFloat(String(r.away).replace('%', '')) || 0;
-        const tot = hn + an, hp = tot > 0 ? Math.round(hn / tot * 100) : 50;
-        return `<div class="vne-md-sum-stat"><span class="vne-md-sum-stat-val home${hn > an ? ' lead' : ''}">${esc(r.home)}</span><span class="vne-md-sum-stat-mid"><span class="vne-md-sum-stat-label">${esc(r.label)}</span><span class="vne-md-sum-stat-bar"><i class="h${hn > an ? ' lead' : ''}" style="width:${hp}%"></i><i class="a${an > hn ? ' lead' : ''}" style="width:${100 - hp}%"></i></span></span><span class="vne-md-sum-stat-val away${an > hn ? ' lead' : ''}">${esc(r.away)}</span></div>`;
-      }).join('')}
-    </div>` : '<p class="vne-md-sum-empty">Chưa có số liệu thống kê.</p>';
+  let statBody;
+  if (pick.length) {
+    const box = mdTpl('tpl-md-sum-stats');
+    const [homeTeam, awayTeam] = box.querySelectorAll('.vne-md-sum-team');
+    mdSlot(box, 'home', H.team_name); mdSlot(box, 'away', A.team_name);
+    homeTeam.prepend(logo(H, 'big')); awayTeam.append(logo(A, 'big'));
+    box.append(...pick.map(r => {
+      const hn = parseFloat(String(r.home).replace('%', '')) || 0, an = parseFloat(String(r.away).replace('%', '')) || 0;
+      const tot = hn + an, hp = tot > 0 ? Math.round(hn / tot * 100) : 50;
+      const row = mdTpl('tpl-md-sum-stat');
+      mdSlot(row, 'home', r.home).classList.toggle('lead', hn > an);
+      mdSlot(row, 'away', r.away).classList.toggle('lead', an > hn);
+      mdSlot(row, 'label', r.label);
+      const bh = row.querySelector('i.h'), ba = row.querySelector('i.a');
+      bh.classList.toggle('lead', hn > an); bh.style.width = `${hp}%`;
+      ba.classList.toggle('lead', an > hn); ba.style.width = `${100 - hp}%`;
+      return row;
+    }));
+    statBody = [box];
+  } else statBody = [empty('Chưa có số liệu thống kê.')];
 
-  // 1b. Kết quả gần đây (kiểu Google): 5 biểu tượng thắng/hòa/bại mỗi đội, bấm mũi tên để xem 5 trận
+  // 1b. Kết quả gần đây (kiểu Google): 5 biểu tượng thắng/hòa/bại mỗi đội
   const rf = d.recentForm || {};
   const iconOf = { win: 'CheckmarkCircle__Filled__16', draw: 'SubtractCircle__Filled__16', loss: 'DismissCircle__Filled__16' };
   const word = { win: 'Thắng', draw: 'Hòa', loss: 'Thua' };
   const formTeam = (team, list) => {
     const items = (list || []).slice(0, 5);
-    if (!items.length) return '';
+    if (!items.length) return null;
     const res = items.map(it => ({ it, r: mdFormResult(it, team) })).reverse(); // cũ → mới, trận mới nhất nằm bên phải
-    const icons = res.map(({ it, r }, i) => r ? `<span class="vne-md-sum-res ${r}${i === res.length - 1 ? ' latest' : ''}" title="${word[r]} ${esc(it.score || '')}"><vds-icon name="${iconOf[r]}" size="16" aria-hidden="true"></vds-icon></span>` : '').join('');
-    return `<div class="vne-md-sum-form-team">
-      <div class="vne-md-sum-form-head" role="group" aria-label="Phong độ 5 trận gần nhất của ${esc(team.team_name)}">
-        <span class="vne-md-sum-team">${logo(team)}<span class="vne-md-sum-form-name">${esc(team.team_name)}</span></span>
-        <span class="vne-md-sum-form-icons">${icons}</span>
-      </div>
-    </div>`;
+    const el = mdTpl('tpl-md-sum-form-team');
+    el.querySelector('.vne-md-sum-form-head').setAttribute('aria-label', `Phong độ 5 trận gần nhất của ${team.team_name}`);
+    el.querySelector('.vne-md-sum-team').prepend(logo(team));
+    mdSlot(el, 'name', team.team_name);
+    el.querySelector('.vne-md-sum-form-icons').replaceChildren(...res.map(({ it, r }, i) => {
+      if (!r) return null;
+      const span = mdTpl('tpl-md-sum-res');
+      span.classList.add(r);
+      if (i === res.length - 1) span.classList.add('latest');
+      span.title = `${word[r]} ${it.score || ''}`;
+      span.firstElementChild.setAttribute('name', iconOf[r]);
+      return span;
+    }).filter(Boolean));
+    return el;
   };
-  const formHtmlBlocks = formTeam(H, rf.home) + formTeam(A, rf.away);
-  const formBody = formHtmlBlocks ? `<p class="vne-md-sum-sub">5 trận gần nhất</p><div class="vne-md-sum-form-grid">${formHtmlBlocks}</div>` : '<p class="vne-md-sum-empty">Chưa có dữ liệu phong độ.</p>';
+  const formTeams = [formTeam(H, rf.home), formTeam(A, rf.away)].filter(Boolean);
+  let formBody;
+  if (formTeams.length) { const grid = mdTpl('tpl-md-sum-form-grid'); grid.append(...formTeams); formBody = [mdTpl('tpl-md-sum-sub'), grid]; }
+  else formBody = [empty('Chưa có dữ liệu phong độ.')];
 
   // 2. Bảng xếp hạng: hàng của 2 đội — desktop đủ cột, mobile gọn (Trận, +/-, Điểm)
-  const formHtml = f => String(f || '').split('').slice(-5).map(ch => ch === 'W' || ch === 'T' ? '<span class="vne-md-form-badge win">T</span>' : ch === 'D' || ch === 'H' ? '<span class="vne-md-form-badge draw">H</span>' : '<span class="vne-md-form-badge loss">B</span>').join('');
+  const formBadges = f => String(f || '').split('').slice(-5).map(ch => ch === 'W' || ch === 'T' ? mdFormBadgeEl('win', 'T') : ch === 'D' || ch === 'H' ? mdFormBadgeEl('draw', 'H') : mdFormBadgeEl('loss', 'B'));
   const rows = (d.standings || []).filter(r => r.isHome || r.isAway);
-  const stBody = rows.length ? `<div class="vne-md-sum-tablewrap"><table class="vne-md-sum-table"><thead><tr><th></th><th>Đội</th><th>Trận</th><th class="opt">Thắng</th><th class="opt">Hòa</th><th class="opt">Bại</th><th class="opt">BT</th><th class="opt">BB</th><th>+/-</th><th>Điểm</th><th class="opt">Kết quả gần đây</th></tr></thead><tbody>${rows.map(r =>
-    `<tr><td>${r.rank}</td><td><span class="vne-md-sum-team">${logo(r)}${esc(r.team_name)}</span></td><td>${r.played}</td><td class="opt">${r.win}</td><td class="opt">${r.draw}</td><td class="opt">${r.lose}</td><td class="opt">${r.gf}</td><td class="opt">${r.ga}</td><td>${r.gd}</td><td><b>${r.points}</b></td><td class="opt"><div class="vne-md-form-group">${formHtml(r.forme)}</div></td></tr>`).join('')}</tbody></table></div>` : '<p class="vne-md-sum-empty">Chưa có bảng xếp hạng.</p>';
+  let stBody;
+  if (rows.length) {
+    const table = mdTpl('tpl-md-sum-table');
+    table.querySelector('tbody').replaceChildren(...rows.map(r => {
+      const tr = mdTpl('tpl-md-sum-st-row');
+      ['rank', 'played', 'win', 'draw', 'lose', 'gf', 'ga', 'gd', 'points'].forEach(k => mdSlot(tr, k, r[k]));
+      tr.querySelector('.vne-md-sum-team').append(logo(r), r.team_name);
+      tr.querySelector('.vne-md-form-group').replaceChildren(...formBadges(r.forme));
+      return tr;
+    }));
+    stBody = [table];
+  } else stBody = [empty('Chưa có bảng xếp hạng.')];
 
   // 3. Trận sắp tới của mỗi đội (1 trận) — dùng chung mẫu dòng trận của trang Lịch thi đấu (desktop và mobile)
   const next = mdState.relNext || {};
-  const fb = "this.src='https://is.vnecdn.net/objects/teams/42.png?v=1'";
-  const nextRow = mdUpcomingMatchRow;
   const nextList = [next.home, next.away].filter(Boolean).filter((m, i, a) => a.findIndex(x => x.fixture_id === m.fixture_id) === i);
-  const nxBody = nextList.length ? `<div class="vne-league-group vne-md-sum-rows"><div>${nextList.map(nextRow).join('')}</div></div>` : '<p class="vne-md-sum-empty">Chưa có lịch thi đấu sắp tới.</p>';
+  let nxBody;
+  if (nextList.length) { const g = mdTpl('tpl-md-sum-rows'); g.firstElementChild.replaceChildren(...nextList.map(mdUpcomingMatchEl)); nxBody = [g]; }
+  else nxBody = [empty('Chưa có lịch thi đấu sắp tới.')];
 
   // Đội hình (chỉ khi có dữ liệu): sơ đồ chiến thuật 2 đội
   const lu = d.lineups || {};
   const hasLineup = !!((lu.home && (lu.home.formation || (lu.home.starters || []).length)) || (lu.away && (lu.away.formation || (lu.away.starters || []).length)));
-  const luBody = `<div class="vne-md-sum-lineups">${[[H, lu.home], [A, lu.away]].map(([t, l]) =>
-    `<div class="vne-md-sum-lu">${logo(t)}<span class="vne-md-sum-lu-name">${esc(t.team_name)}</span><span class="vne-md-sum-lu-form">${esc((l && l.formation) || '—')}</span></div>`).join('')}</div>`;
+  const luBox = mdTpl('tpl-md-sum-lineups');
+  luBox.append(...[[H, lu.home], [A, lu.away]].map(([t, l]) => {
+    const el = mdTpl('tpl-md-sum-lu');
+    mdSlot(el, 'name', t.team_name); mdSlot(el, 'form', (l && l.formation) || '—');
+    el.prepend(logo(t));
+    return el;
+  }));
 
-  const html = preMatch ? `<div class="vne-md-sum-stack">
-    ${MD_SUM_SHOW.form ? section('Kết quả gần đây', formBody, 'ket-qua-gan-day', 'Xem phong độ chi tiết') : ''}
-    ${hasLineup ? section('Đội hình dự kiến', luBody, 'doi-hinh-ra-san', 'Xem đội hình dự kiến') : ''}
-    ${section('Bảng xếp hạng', stBody, 'bang-xep-hang', 'Xem bảng xếp hạng')}
-  </div>` : `<div class="vne-md-sum-stack">
-    ${MD_SUM_SHOW.stats ? section('Thống kê trận đấu', statBody, 'thong-ke', 'Xem thống kê đầy đủ') : ''}
-    ${MD_SUM_SHOW.form ? section('Kết quả gần đây', formBody, 'ket-qua-gan-day', 'Xem phong độ chi tiết') : ''}
-    ${MD_SUM_SHOW.events ? section('Diễn biến chính', evBody, 'dien-bien', 'Xem chi tiết diễn biến') : ''}
-    ${section('Bảng xếp hạng', stBody, 'bang-xep-hang', 'Xem bảng xếp hạng')}
-    ${section('Trận sắp tới', nxBody, 'tran-lien-quan', 'Xem các trận sắp tới')}
-  </div>`;
-  cards[Math.min(2, cards.length - 1)].insertAdjacentHTML('afterend', html);
+  const sections = preMatch ? [
+    MD_SUM_SHOW.form && section('Kết quả gần đây', formBody, 'ket-qua-gan-day', 'Xem phong độ chi tiết'),
+    hasLineup && section('Đội hình dự kiến', [luBox], 'doi-hinh-ra-san', 'Xem đội hình dự kiến'),
+    section('Bảng xếp hạng', stBody, 'bang-xep-hang', 'Xem bảng xếp hạng')
+  ] : [
+    MD_SUM_SHOW.stats && section('Thống kê trận đấu', statBody, 'thong-ke', 'Xem thống kê đầy đủ'),
+    MD_SUM_SHOW.form && section('Kết quả gần đây', formBody, 'ket-qua-gan-day', 'Xem phong độ chi tiết'),
+    MD_SUM_SHOW.events && section('Diễn biến chính', evBody, 'dien-bien', 'Xem chi tiết diễn biến'),
+    section('Bảng xếp hạng', stBody, 'bang-xep-hang', 'Xem bảng xếp hạng'),
+    section('Trận sắp tới', nxBody, 'tran-lien-quan', 'Xem các trận sắp tới')
+  ];
+  const stack = mdTpl('tpl-md-sum-stack');
+  stack.append(...sections.filter(Boolean));
+  cards[Math.min(2, cards.length - 1)].after(stack);
 }
 
 // Tab "Thông tin" (trận đang/đã diễn ra): Thống kê → Trận tiếp theo của 2 đội → Phong độ → Tin tức
@@ -2021,7 +1941,6 @@ function mdRenderCmRecap(match, kind, fx) {
   const cm = document.getElementById('md-commentary');
   const rc = document.getElementById('md-recap');
   if (!cm || !rc || !match) return;
-  const esc = x => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const H = match.home_team.team_name, A = match.away_team.team_name;
   const evs = (mdState.curEvents || []).filter(e => e.type !== 'whistle' && e.type !== 'penalty_shootout').slice().sort((a, b) => a.minute - b.minute);
   const tn = e => e.side === 'home' ? H : A;
@@ -2043,8 +1962,18 @@ function mdRenderCmRecap(match, kind, fx) {
   if (elapsed > 45) lines.push({ m: 45, k: 'whistle', t: 'Hết hiệp 1. Hai đội về phòng thay đồ nghỉ giải lao.' });
   if (kind === 'finished') lines.push({ m: 90, k: 'whistle', t: `Hết giờ. ${finalH === finalA ? 'Hai đội chia điểm' : (finalH > finalA ? H : A) + ' giành chiến thắng'} với tỷ số ${finalH} - ${finalA}.` });
   lines.sort((a, b) => a.m - b.m || (a.k === 'whistle' ? -1 : 0));
-  cm.innerHTML = lines.slice().reverse().map(l => `<div class="vne-md-cm-row is-${l.k}"><span class="vne-md-cm-min">${l.m ? l.m + "'" : '0\''}</span><p>${esc(l.t)}</p></div>`).join('');
-  if (kind === 'live') cm.insertAdjacentHTML('afterbegin', `<div class="vne-md-cm-live"><i></i>Đang cập nhật trực tiếp · phút ${elapsed}'</div>`);
+  cm.replaceChildren(...lines.slice().reverse().map(l => {
+    const row = mdTpl('tpl-md-cm-row');
+    row.classList.add(`is-${l.k}`);
+    mdSlot(row, 'min', l.m ? l.m + "'" : '0\'');
+    mdSlot(row, 'text', l.t);
+    return row;
+  }));
+  if (kind === 'live') {
+    const live = mdTpl('tpl-md-cm-live');
+    live.append(`Đang cập nhật trực tiếp · phút ${elapsed}'`);
+    cm.prepend(live);
+  }
 
   // Tổng thuật
   const goals = evs.filter(e => e.type === 'goal');
@@ -2059,7 +1988,9 @@ function mdRenderCmRecap(match, kind, fx) {
   if (elapsed > 45) paras.push(g2.length ? `Sang hiệp hai, ${g2.length} bàn thắng nữa được ghi: ${list(g2)}.` : 'Hiệp hai tiếp tục căng thẳng nhưng chưa có thêm bàn thắng.');
   if (cards.length) paras.push(`Trọng tài rút ${cards.length} thẻ trong trận: ${cards.map(e => `${e.player} (${tn(e)}, ${e.minute}')`).join(', ')}.`);
   paras.push(kind === 'finished' ? 'Kết quả này giúp hai đội cập nhật vị trí trên bảng xếp hạng. Xem thêm diễn biến và thống kê chi tiết ở các tab bên cạnh.' : 'Tổng thuật sẽ được hoàn thiện khi trận đấu kết thúc. Theo dõi diễn biến từng phút ở tab Tường thuật.');
-  rc.innerHTML = `<h3 class="vne-md-recap-title">${esc(H)} ${finalH} - ${finalA} ${esc(A)}: ${kind === 'finished' ? 'Tổng thuật trận đấu' : 'Tổng thuật tạm thời'}</h3>` + paras.map(t => `<p>${esc(t)}</p>`).join('');
+  const recapTitle = mdTpl('tpl-md-recap-title');
+  recapTitle.textContent = `${H} ${finalH} - ${finalA} ${A}: ${kind === 'finished' ? 'Tổng thuật trận đấu' : 'Tổng thuật tạm thời'}`;
+  rc.replaceChildren(recapTitle, ...paras.map(t => { const p = document.createElement('p'); p.textContent = t; return p; }));
 }
 
 
@@ -2102,9 +2033,7 @@ function mdEnrichGoals(data, kind, fx) {
   const goals = ev.filter(e => e.type === 'goal');
   const fill = (id, side) => {
     const el = document.getElementById(id); if (!el) return;
-    el.innerHTML = goals.filter(g => g.side === side).map(g => side === 'home'
-      ? `<div class="vne-md-scorer-item home"><span class="vne-md-scorer-txt"><b>${g.player}</b><em>${g.minute}'</em></span>${SOCCER_BALL_SVG}</div>`
-      : `<div class="vne-md-scorer-item away">${SOCCER_BALL_SVG}<span class="vne-md-scorer-txt"><b>${g.player}</b><em>${g.minute}'</em></span></div>`).join('');
+    el.replaceChildren(...goals.filter(g => g.side === side).map(g => mdScorerEl(side, { player: g.player, minute: g.minute + "'" })));
   };
   fill('md-home-scorers', 'home'); fill('md-away-scorers', 'away');
   if (kind === 'finished') {
@@ -2113,4 +2042,12 @@ function mdEnrichGoals(data, kind, fx) {
     const ht = document.getElementById('md-halftime-text');
     if (ht && (m.halftimeText === undefined || /0 - 0/.test(m.halftimeText))) ht.textContent = `Hiệp một: ${h1} - ${g1.length - h1}`;
   }
+}
+
+
+// Nút "Xem thêm / Thu gọn" của bảng xếp hạng (trước đây là mã inline trong onclick)
+function toggleBxhMore(btn) {
+  const wrap = btn.closest('.vne-md-bxh-wrap');
+  const open = wrap.classList.toggle('is-expanded');
+  btn.textContent = open ? 'Thu gọn' : 'Xem thêm';
 }

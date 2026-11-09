@@ -1,0 +1,34 @@
+/* =========================================================================
+   match-detail.css — CSS riêng trang Chi tiết trận đấu (cấu trúc HTML chuẩn, xem docs/chuan-cau-truc-html.md)
+   Nạp SAU style.css + vds-adaptations.css. Thay cho style="" / onclick / onerror nội tuyến; giá trị giữ nguyên.
+   ========================================================================= */
+.skip-link { position: absolute; left: var(--vds-spacing-sm); top: calc(-1 * var(--vds-spacing-lg) * 2); z-index: 1000; padding: var(--vds-spacing-2xs) var(--vds-spacing-sm); background: var(--vds-surface-000); color: var(--vds-text-link-regular); border-radius: var(--vds-radii-md); }
+.skip-link:focus { top: var(--vds-spacing-2xs); }
+
+/* Thanh tab: tab ẩn bằng thuộc tính hidden (trước đây style="display:none") */
+.vne-md-tabs-bar .vne-md-tab-btn[hidden] { display: none; }
+
+/* Sidebar */
+.vne-sidebar-title.md-sidebar-title--teams { margin-top: var(--vds-spacing-xs); }
+h2.vne-md-news-title { margin: 0; }
+
+/* Dòng trận / thẻ trận / tiêu đề BXH là link thật: giữ màu chữ, không gạch chân, con trỏ như cũ */
+a.vne-match-row, a.vne-match-row:hover, a.vne-match-row:visited,
+a.vne-md-recent-card, a.vne-md-recent-card:hover, a.vne-md-recent-card:visited,
+a.vne-standings-header, a.vne-standings-header:hover, a.vne-standings-header:visited { color: inherit; text-decoration: none; cursor: pointer; }
+a.vne-filter-item-btn, a.vne-filter-item-btn:hover { color: inherit; text-decoration: none; }
+a.vne-standings-header { color: var(--vds-text-on-color-regular); }
+
+/* Bảng xếp hạng mini */
+.md-title-bar { display: inline-block; width: 4px; height: 12px; background: var(--vne-red); border-radius: var(--vds-radii-sm); }
+.vne-table-mini th.md-th-22 { width: 22px; }
+.vne-table-mini th.md-th-24 { width: 24px; }
+.vne-table-mini th.md-th-28 { width: 28px; }
+/* Link tên đội trong bảng: giữ màu chữ, không gạch chân (trước đây style nội tuyến) */
+.vne-team-link { color: inherit; text-decoration: none; }
+
+/* Ảnh tin lỗi: ẩn nhưng giữ chỗ */
+img.is-broken { visibility: hidden; }
+
+/* Nhãn "Thực tế" của bộ chuyển trạng thái demo */
+.vne-demo-real[hidden] { display: none; }

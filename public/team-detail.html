@@ -9,8 +9,9 @@
   <link rel="stylesheet" href="/vds-0.5.0/fonts/vds-fonts.css">
   <link rel="stylesheet" href="/vds-0.5.0/tokens/vds.css">
   <link rel="stylesheet" href="/vds-0.5.0/components/vds-components.css">
-  <link rel="stylesheet" href="/css/style.css?v=34">
-  <link rel="stylesheet" href="/css/vds-adaptations.css?v=279">
+  <link rel="stylesheet" href="/css/style.css?v=35">
+  <link rel="stylesheet" href="/css/vds-adaptations.css?v=281">
+  <link rel="stylesheet" href="/css/pages/team-detail.css?v=3">
   <script src="/vds-0.5.0/components/vds-components.js" defer></script>
   <script src="/vds/vds-helper.js?v=3"></script>
   <!-- Lucide icons fallback -->
@@ -52,307 +53,24 @@
   }
   </script>
 
-  <style>
-    /* Team Detail Specific Styles & Squad Tab (100% VnExpress Design System aligned) */
-    .vne-team-banner-meta {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-    .vne-team-meta-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 12px;
-      border-radius: 999px;
-      background: var(--vne-bg-subtle, #f8fafc);
-      border: 1px solid var(--vne-border, #e2e8f0);
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--vne-text-main, #1e293b);
-      text-decoration: none;
-    }
-    .vne-team-meta-pill img {
-      width: 16px;
-      height: 16px;
-      object-fit: contain;
-    }
-    a.vne-team-meta-pill:hover {
-      border-color: var(--vne-red, #9f224e);
-      color: var(--vne-red, #9f224e);
-    }
-
-    /* Clickable Team Links across Standings & Detail Pages */
-    .vne-team-link {
-      color: inherit;
-      text-decoration: none;
-      cursor: pointer;
-      transition: color 0.15s ease;
-    }
-    .vne-team-link:hover {
-      color: var(--vne-red, #9f224e) !important;
-      text-decoration: underline !important;
-    }
-
-    /* Highlight Current Team Row in Standings */
-    tr.vne-current-team-row {
-      background: rgba(159, 34, 78, 0.08) !important;
-      font-weight: 700;
-    }
-    tr.vne-current-team-row td:first-child {
-      box-shadow: inset 3px 0 0 var(--vne-red, #9f224e);
-    }
-    .vne-current-team-tag {
-      display: inline-block;
-      margin-left: 6px;
-      padding: 1px 6px;
-      border-radius: 4px;
-      font-size: 10px;
-      font-weight: 700;
-      color: var(--vne-red, #9f224e);
-      background: rgba(159, 34, 78, 0.12);
-      vertical-align: middle;
-    }
-
-    /* Tab 5: Đội hình (Squad) */
-    .vne-squad-summary-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-    .vne-squad-stat-box {
-      background: var(--vne-card-bg, #fff);
-      border: 1px solid var(--vne-border, #e2e8f0);
-      border-radius: 10px;
-      padding: 14px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .vne-squad-stat-label {
-      font-size: 11.5px;
-      color: var(--vne-text-muted, #64748b);
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.02em;
-    }
-    .vne-squad-stat-val {
-      font-size: 18px;
-      font-weight: 800;
-      color: var(--vne-text-main, #0f172a);
-    }
-    .vne-squad-stat-sub {
-      font-size: 11.5px;
-      color: var(--vne-red, #9f224e);
-      font-weight: 600;
-    }
-
-    .vne-squad-group-card {
-      background: var(--vne-card-bg, #fff);
-      border: 1px solid var(--vne-border, #e2e8f0);
-      border-radius: 10px;
-      margin-bottom: 18px;
-      overflow: hidden;
-    }
-    .vne-squad-group-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 16px;
-      background: var(--vne-bg-subtle, #f8fafc);
-      border-bottom: 1px solid var(--vne-border, #e2e8f0);
-    }
-    .vne-squad-group-title {
-      font-size: 14.5px;
-      font-weight: 800;
-      color: var(--vne-text-main, #0f172a);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin: 0;
-    }
-    .vne-pos-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      display: inline-block;
-    }
-    .vne-pos-dot.gk { background: #f59e0b; }
-    .vne-pos-dot.df { background: #2563eb; }
-    .vne-pos-dot.mf { background: #10b981; }
-    .vne-pos-dot.fw { background: #e11d48; }
-
-    .vne-jersey-circle {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      color: #fff;
-      font-weight: 800;
-      font-size: 11.5px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      background: var(--vne-red, #9f224e);
-    }
-    .vne-jersey-circle.gk { background: #d97706; }
-    .vne-jersey-circle.df { background: #1d4ed8; }
-    .vne-jersey-circle.mf { background: #059669; }
-    .vne-jersey-circle.fw { background: #be123c; }
-
-    .vne-starter-badge {
-      display: inline-block;
-      margin-left: 6px;
-      padding: 1px 6px;
-      font-size: 10px;
-      font-weight: 700;
-      border-radius: 4px;
-      background: rgba(16, 185, 129, 0.12);
-      color: #059669;
-    }
-    .vne-rating-badge {
-      display: inline-block;
-      padding: 2px 7px;
-      border-radius: 5px;
-      font-weight: 800;
-      font-size: 12px;
-      background: #f0fdf4;
-      color: #15803d;
-      border: 1px solid #bbf7d0;
-    }
-    .vne-rating-badge.high {
-      background: #fef2f2;
-      color: #9f224e;
-      border-color: #fecdd3;
-    }
-
-    /* Visual 2D Pitch in Squad Sidebar */
-    .vne-squad-pitch {
-      background: linear-gradient(180deg, #1b7340 0%, #145a32 50%, #1b7340 100%);
-      border-radius: 10px;
-      padding: 14px 10px;
-      color: #fff;
-      box-shadow: inset 0 0 0 2px rgba(255,255,255,0.2);
-    }
-    .vne-squad-pitch-inner {
-      border: 1.5px solid rgba(255,255,255,0.35);
-      border-radius: 6px;
-      padding: 14px 4px;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-    .vne-squad-pitch-row {
-      display: flex;
-      justify-content: space-around;
-      align-items: center;
-    }
-    .vne-squad-pitch-node {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      width: 64px;
-      text-align: center;
-    }
-    .vne-squad-pitch-num {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      background: #9f224e;
-      border: 2px solid #fff;
-      color: #fff;
-      font-weight: 800;
-      font-size: 11.5px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.35);
-    }
-    .vne-squad-pitch-num.gk {
-      background: #f59e0b;
-    }
-    .vne-squad-pitch-name {
-      font-size: 10.5px;
-      font-weight: 700;
-      color: #fff;
-      background: rgba(0,0,0,0.5);
-      padding: 1px 5px;
-      border-radius: 4px;
-      max-width: 72px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .vne-squad-pitch-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 10px;
-      padding-top: 8px;
-      border-top: 1px solid rgba(255,255,255,0.22);
-      font-size: 11.5px;
-    }
-
-    /* Mobile Responsive Optimizations */
-    @media (max-width: 992px) {
-      .vne-squad-summary-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-    }
-    @media (max-width: 768px) {
-      .vne-league-banner-inner {
-        flex-direction: column;
-        align-items: flex-start !important;
-        gap: 10px;
-      }
-      .vne-league-subnav-inner {
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-        white-space: nowrap;
-        flex-wrap: nowrap !important;
-        scrollbar-width: none;
-      }
-      .vne-league-subnav-inner::-webkit-scrollbar {
-        display: none;
-      }
-      .vne-subnav-item {
-        flex-shrink: 0;
-      }
-      .vne-squad-summary-grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 8px;
-      }
-      .vne-squad-stat-box {
-        padding: 10px 12px;
-      }
-      .vne-squad-stat-val {
-        font-size: 15px;
-      }
-      .hide-on-mobile {
-        display: none !important;
-      }
-    }
-  </style>
 </head>
-<body>
+<body class="page page--doi-bong">
+  <a class="skip-link" href="#main">Bỏ qua tới nội dung chính</a>
 
   <!-- Pinned / Sticky Header (Shared across site) -->
   <header class="vne-header-wrapper">
     <div class="vne-container">
       <div class="vne-topbar">
         <div class="vne-header-left">
-          <div class="vne-breadcrumbs">
+          <nav class="vne-breadcrumbs" aria-label="Đường dẫn">
             <a href="/" class="vds-logo-link" title="Báo điện tử VnExpress">
               <vds-logo name="Logo__VnExpress__Standard" aria-label="VnExpress" class="vds-header-logo"></vds-logo>
             </a>
-            <span class="vne-breadcrumb-slash">/</span>
+            <span class="vne-breadcrumb-slash" aria-hidden="true">/</span>
             <a href="/">Thể thao</a>
-            <span class="vne-breadcrumb-slash">/</span>
-            <a href="/" style="color: var(--vds-text-regular); font-weight: 700;">Bóng đá</a>
-          </div>
+            <span class="vne-breadcrumb-slash" aria-hidden="true">/</span>
+            <a class="tm-link-bold" href="/">Bóng đá</a>
+          </nav>
 
           <div class="vne-nav-tabs" role="tablist" aria-label="Điều hướng dữ liệu bóng đá">
             <a href="/lich-thi-dau" class="vne-tab-btn" id="tab-future" role="tab" aria-selected="false">
@@ -397,27 +115,27 @@
   </section>
 
   <!-- Sub-Navigation Bar: 4 Sub-pages / Tabs with SEO slugs -->
-  <nav class="vne-league-subnav">
+  <nav class="vne-league-subnav" aria-label="Các mục của trang">
     <div class="vne-container">
       <div class="vne-league-subnav-inner">
-        <button type="button" id="subnav-tong-quan" class="vne-subnav-item active" onclick="switchLeagueTab('tong-quan', event)">
-          <i data-lucide="newspaper" style="width: 15px; height: 15px;"></i>
+        <button type="button" id="subnav-tong-quan" class="vne-subnav-item active" data-action="switchLeagueTab" data-arg="tong-quan" data-pass-event>
+          <vds-icon name="News__Regular__16" size="16" aria-hidden="true"></vds-icon>
           <span>Tổng quan & Tin tức</span>
         </button>
-        <button type="button" id="subnav-lich-thi-dau" class="vne-subnav-item" onclick="switchLeagueTab('lich-thi-dau', event)">
-          <i data-lucide="calendar" style="width: 15px; height: 15px;"></i>
+        <button type="button" id="subnav-lich-thi-dau" class="vne-subnav-item" data-action="switchLeagueTab" data-arg="lich-thi-dau" data-pass-event>
+          <vds-icon name="Calendar__Regular__16" size="16" aria-hidden="true"></vds-icon>
           <span>Lịch thi đấu</span>
         </button>
-        <button type="button" id="subnav-ket-qua" class="vne-subnav-item" onclick="switchLeagueTab('ket-qua', event)">
-          <i data-lucide="check-circle" style="width: 15px; height: 15px;"></i>
+        <button type="button" id="subnav-ket-qua" class="vne-subnav-item" data-action="switchLeagueTab" data-arg="ket-qua" data-pass-event>
+          <vds-icon name="CheckmarkCircle__Regular__16" size="16" aria-hidden="true"></vds-icon>
           <span>Kết quả</span>
         </button>
-        <button type="button" id="subnav-bang-xep-hang" class="vne-subnav-item" onclick="switchLeagueTab('bang-xep-hang', event)">
-          <i data-lucide="bar-chart-2" style="width: 15px; height: 15px;"></i>
+        <button type="button" id="subnav-bang-xep-hang" class="vne-subnav-item" data-action="switchLeagueTab" data-arg="bang-xep-hang" data-pass-event>
+          <vds-icon name="DataBarVertical__Regular__16" size="16" aria-hidden="true"></vds-icon>
           <span>Bảng xếp hạng</span>
         </button>
-        <button type="button" id="subnav-doi-hinh" class="vne-subnav-item" onclick="switchLeagueTab('doi-hinh', event)">
-          <i data-lucide="users" style="width: 15px; height: 15px;"></i>
+        <button type="button" id="subnav-doi-hinh" class="vne-subnav-item" data-action="switchLeagueTab" data-arg="doi-hinh" data-pass-event>
+          <vds-icon name="People__Regular__16" size="16" aria-hidden="true"></vds-icon>
           <span>Đội hình</span>
         </button>
       </div>
@@ -425,26 +143,26 @@
   </nav>
 
   <!-- Main Container: Max Width 1130px -->
-  <main class="vne-container">
+  <main class="vne-container" id="main">
 
     <!-- =========================================================================
          SUB-PAGE 1: TỔNG QUAN & TIN TỨC (DEFAULT TAB)
          ========================================================================= -->
-    <div id="tab-pane-tong-quan" class="vne-tab-pane active">
+    <div id="tab-pane-tong-quan" class="vne-tab-pane active" role="tabpanel" aria-labelledby="subnav-tong-quan">
       <!-- 1. Top Widget: Tóm tắt lịch thi đấu của giải đó trên đầu (chi-tiet-giai.jpg) -->
       <section class="vne-top-schedule-widget">
-        <button class="vne-top-widget-arrow left" onclick="slideTopMatches(-1)" title="Trận trước">
-          <i data-lucide="chevron-left" style="width: 16px; height: 16px;"></i>
+        <button class="vne-top-widget-arrow left" data-action="slideTopMatches" data-arg="-1" title="Trận trước">
+          <vds-icon name="Chevron__Left__Regular__16" size="16" aria-hidden="true"></vds-icon>
         </button>
 
         <div class="vne-top-widget-track" id="top-widget-matches-container">
-          <div style="padding: var(--vds-spacing-sm);color: var(--vds-text-subdued);font-size: var(--vds-typography-font-size-100); text-align: center; width: 100%;">
+          <div class="tm-empty-note">
             Đang tải tóm tắt lịch thi đấu...
           </div>
         </div>
 
-        <button class="vne-top-widget-arrow right" onclick="slideTopMatches(1)" title="Trận tiếp theo">
-          <i data-lucide="chevron-right" style="width: 16px; height: 16px;"></i>
+        <button class="vne-top-widget-arrow right" data-action="slideTopMatches" data-arg="1" title="Trận tiếp theo">
+          <vds-icon name="Chevron__Right__Regular__16" size="16" aria-hidden="true"></vds-icon>
         </button>
       </section>
 
@@ -460,7 +178,7 @@
           <div class="vne-league-news-list" id="league-news-list-container"></div>
 
           <!-- News Pagination (20 tin một trang) -->
-          <div class="vne-pagination" style="margin-top: var(--vds-spacing-md);">
+          <div class="vne-pagination tm-pagination">
             <span id="league-news-range-info">Hiển thị 1 - 20 trên 40 bài viết</span>
             <div class="vne-pagination-btns" id="league-news-pagination"></div>
           </div>
@@ -477,27 +195,27 @@
           <!-- Box 3: Danh sách Top cầu thủ ghi bàn (Top Scorers) -->
           <div class="vne-sidebar-scorers-card">
             <div class="vne-sidebar-card-header">
-              <div style="display: flex; align-items: center;gap: var(--vds-spacing-3xs);">
-                <i data-lucide="award" style="width: 16px; height: 16px;color: var(--vds-text-warning-regular);"></i>
+              <div class="tm-row-gap">
+                <vds-icon class="tm-icon-warning" name="Premium__Regular__16" size="16" aria-hidden="true"></vds-icon>
                 <span class="vne-sidebar-card-title">TOP GHI BÀN</span>
               </div>
-              <span style="font-size: var(--vds-typography-font-size-100); color: var(--vne-text-muted);">Vua phá lưới</span>
+              <span class="tm-text-muted-sm">Vua phá lưới</span>
             </div>
 
             <table class="vne-table-mini">
               <thead>
                 <tr>
-                  <th style="width: 24px;">#</th>
+                  <th class="tm-col-24">#</th>
                   <th>Cầu thủ</th>
                   <th>CLB</th>
-                  <th style="text-align: center; width: 38px;">Bàn</th>
+                  <th class="tm-col-38-center">Bàn</th>
                 </tr>
               </thead>
               <tbody id="detail-scorers-tbody"></tbody>
             </table>
           </div>
         
-        <aside class="vne-news-ad" aria-label="Khu vực quảng cáo"><span>ADS (300×600)</span></aside>
+        <aside class="vne-news-ad ad-slot" aria-label="Quảng cáo"><span>ADS (300×600)</span></aside>
 </aside>
 
       </div>
@@ -506,11 +224,11 @@
     <!-- =========================================================================
          SUB-PAGE 2: LỊCH THI ĐẤU (FULL TỪ HÔM NAY ĐI VỀ TƯƠNG LAI)
          ========================================================================= -->
-    <div id="tab-pane-lich-thi-dau" class="vne-tab-pane">
+    <div id="tab-pane-lich-thi-dau" class="vne-tab-pane" role="tabpanel" aria-labelledby="subnav-lich-thi-dau">
       
       <!-- HEADER: TIÊU ĐỀ TRANG LỊCH THI ĐẤU -->
-      <section class="vne-results-hero-section" aria-labelledby="fixtures-main-title" style="margin-bottom: var(--vds-spacing-sm);">
-        <h1 class="vne-results-main-h1" id="fixtures-main-title">Lịch thi đấu bóng đá Ngoại hạng Anh 2026/2027</h1>
+      <section class="vne-results-hero-section tm-hero-spaced" aria-labelledby="fixtures-main-title">
+        <h2 class="vne-results-main-h1" id="fixtures-main-title">Lịch thi đấu bóng đá Ngoại hạng Anh 2026/2027</h2>
       </section>
 
       <!-- BỘ CHUYỂN ĐỔI CHẾ ĐỘ XEM: XEM THEO NGÀY (MẶC ĐỊNH) / XEM THEO VÒNG / XEM THEO ĐỘI BÓNG -->
@@ -521,13 +239,8 @@
                   id="btn-fixtures-mode-date" 
                   role="tab" 
                   aria-selected="true" 
-                  onclick="switchFixturesViewMode('date')">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-              <line x1="16" y1="2" x2="16" y2="6"></line>
-              <line x1="8" y1="2" x2="8" y2="6"></line>
-              <line x1="3" y1="10" x2="21" y2="10"></line>
-            </svg>
+                  data-action="switchFixturesViewMode" data-arg="date">
+            <vds-icon size="16" name="Calendar__Regular__16" aria-hidden="true"></vds-icon>
             <span>Xem theo ngày</span>
           </button>
           <button type="button" 
@@ -535,38 +248,29 @@
                   id="btn-fixtures-mode-round" 
                   role="tab" 
                   aria-selected="false" 
-                  onclick="switchFixturesViewMode('round')">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
-            </svg>
+                  data-action="switchFixturesViewMode" data-arg="round">
+            <vds-icon size="16" name="ArrowSync__Regular__16" aria-hidden="true"></vds-icon>
             <span>Xem theo vòng</span>
           </button>
         </div>
 
         <!-- Nút Xem theo Đội bóng -->
-        <button type="button" class="vne-btn-team-filter" id="btn-fixtures-team-filter" style="display: none;" onclick="openTeamFilterModal('fixtures')">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-          </svg>
+        <button type="button" class="vne-btn-team-filter" id="btn-fixtures-team-filter" data-action="openTeamFilterModal" data-arg="fixtures" hidden>
+          <vds-icon size="16" name="ShieldCheckmark__Regular__16" aria-hidden="true"></vds-icon>
           <span>Xem theo Đội bóng</span>
-          <span class="vne-team-filter-badge" id="fixtures-team-badge" style="display: none;">0</span>
+          <span class="vne-team-filter-badge" id="fixtures-team-badge" hidden>0</span>
         </button>
       </div>
 
       <!-- Banner hiển thị các đội đang được lọc -->
-      <div class="vne-active-teams-banner" id="fixtures-active-teams-banner" style="display: none;">
+      <div class="vne-active-teams-banner" id="fixtures-active-teams-banner" hidden>
         <!-- Rendered dynamically -->
       </div>
 
       <!-- THANH MENU BỘ LỌC (ĐỘNG: DANH SÁCH NGÀY HOẶC DANH SÁCH VÒNG ĐẤU) -->
       <nav class="vne-rounds-filter-nav" aria-label="Bộ lọc lịch thi đấu">
         <div class="vne-rounds-nav-label" id="fixtures-filter-nav-label">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--vne-red, var(--vds-text-accent-regular));">
-            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-            <line x1="16" y1="2" x2="16" y2="6"></line>
-            <line x1="8" y1="2" x2="8" y2="6"></line>
-            <line x1="3" y1="10" x2="21" y2="10"></line>
-          </svg>
+          <vds-icon size="16" name="Calendar__Regular__16" class="tm-icon-accent" aria-hidden="true"></vds-icon>
           <span id="fixtures-nav-label-text">Ngày thi đấu:</span>
         </div>
         <div class="vne-rounds-pills-scroll" id="fixtures-rounds-pills-container">
@@ -577,7 +281,7 @@
       <!-- BỐ CỤC 2 CỘT: NỘI DUNG LỊCH THI ĐẤU + SIDEBAR WIDGETS -->
       <div class="vne-hub-grid-layout">
         <!-- Cột Nội Dung Chính (8 phần) -->
-        <main class="vne-hub-main-content">
+        <div class="vne-hub-main-content">
           <!-- Container lịch thi đấu (Rendered dynamically: Gom nhóm theo ngày hoặc Gom nhóm theo vòng) -->
           <div id="fixtures-matches-container">
             <!-- Rendered dynamically -->
@@ -587,13 +291,8 @@
           <section class="vne-results-news-section" id="fixtures-results-news-section" aria-label="Tin tức mới nhất giải đấu">
             <div class="vne-results-news-header">
               <div class="vne-news-header-title">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--vne-red, var(--vds-text-accent-regular));">
-                  <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"></path>
-                  <path d="M18 14h-8"></path>
-                  <path d="M15 18h-5"></path>
-                  <path d="M10 6h8v4h-8V6Z"></path>
-                </svg>
-                <span>Tin tức <span id="fixtures-news-league-name" style="color: var(--vne-red, var(--vds-text-accent-regular));"></span> mới nhất</span>
+                <vds-icon size="20" name="News__Regular__20" class="tm-icon-accent" aria-hidden="true"></vds-icon>
+                <span>Tin tức <span class="tm-icon-accent" id="fixtures-news-league-name"></span> mới nhất</span>
               </div>
               <span class="vne-news-header-badge">20 bài viết mới</span>
             </div>
@@ -601,7 +300,7 @@
               <!-- Rendered dynamically: 20 cards -->
             </div>
           </section>
-        </main>
+        </div>
 
         <!-- Sidebar Widgets (4 phần trên Desktop) -->
         <aside class="vne-hub-sidebar" aria-label="Vua phá lưới">
@@ -610,7 +309,7 @@
           <div class="vne-sidebar-widget-card" id="widget-fixtures-mini-topscorers">
             <div class="vne-widget-header">
               <div class="vne-widget-title">
-                <i data-lucide="trophy" style="width: 16px; height: 16px;color: var(--vds-text-warning-regular);"></i>
+                <vds-icon class="tm-icon-warning" name="Crown__Regular__16" size="16" aria-hidden="true"></vds-icon>
                 <span>Vua phá lưới</span>
               </div>
               <span class="vne-widget-badge">Mùa 2026/2027</span>
@@ -620,7 +319,7 @@
             </div>
           </div>
         
-        <aside class="vne-news-ad" aria-label="Khu vực quảng cáo"><span>ADS (300×600)</span></aside>
+        <aside class="vne-news-ad ad-slot" aria-label="Quảng cáo"><span>ADS (300×600)</span></aside>
 </aside>
       </div>
 
@@ -630,11 +329,11 @@
          SUB-PAGE 3: KẾT QUẢ - TRUNG TÂM THÔNG TIN TƯƠNG TÁC SAU TRẬN ĐẤU (POST-MATCH INTELLIGENCE HUB)
          Tối ưu hóa SEO / AEO, Google OneBox & trải nghiệm người dùng Mobile-First
          ========================================================================= -->
-    <div id="tab-pane-ket-qua" class="vne-tab-pane">
+    <div id="tab-pane-ket-qua" class="vne-tab-pane" role="tabpanel" aria-labelledby="subnav-ket-qua">
       
       <!-- HEADER: TIÊU ĐỀ TRANG KẾT QUẢ -->
-      <section class="vne-results-hero-section" aria-labelledby="hub-main-title" style="margin-bottom: var(--vds-spacing-sm);">
-        <h1 class="vne-results-main-h1" id="hub-main-title">Kết quả bóng đá Ngoại hạng Anh 2026/2027</h1>
+      <section class="vne-results-hero-section tm-hero-spaced" aria-labelledby="hub-main-title">
+        <h2 class="vne-results-main-h1" id="hub-main-title">Kết quả bóng đá Ngoại hạng Anh 2026/2027</h2>
       </section>
 
       <!-- BỘ CHUYỂN ĐỔI CHẾ ĐỘ XEM: XEM THEO NGÀY (MẶC ĐỊNH) / XEM THEO VÒNG / XEM THEO ĐỘI BÓNG -->
@@ -645,13 +344,8 @@
                   id="btn-mode-date" 
                   role="tab" 
                   aria-selected="true" 
-                  onclick="switchResultsViewMode('date')">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-              <line x1="16" y1="2" x2="16" y2="6"></line>
-              <line x1="8" y1="2" x2="8" y2="6"></line>
-              <line x1="3" y1="10" x2="21" y2="10"></line>
-            </svg>
+                  data-action="switchResultsViewMode" data-arg="date">
+            <vds-icon size="16" name="Calendar__Regular__16" aria-hidden="true"></vds-icon>
             <span>Xem theo ngày</span>
           </button>
           <button type="button" 
@@ -659,38 +353,29 @@
                   id="btn-mode-round" 
                   role="tab" 
                   aria-selected="false" 
-                  onclick="switchResultsViewMode('round')">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
-            </svg>
+                  data-action="switchResultsViewMode" data-arg="round">
+            <vds-icon size="16" name="ArrowSync__Regular__16" aria-hidden="true"></vds-icon>
             <span>Xem theo vòng</span>
           </button>
         </div>
 
         <!-- Nút Xem theo Đội bóng -->
-        <button type="button" class="vne-btn-team-filter" id="btn-results-team-filter" style="display: none;" onclick="openTeamFilterModal('results')">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-          </svg>
+        <button type="button" class="vne-btn-team-filter" id="btn-results-team-filter" data-action="openTeamFilterModal" data-arg="results" hidden>
+          <vds-icon size="16" name="ShieldCheckmark__Regular__16" aria-hidden="true"></vds-icon>
           <span>Xem theo Đội bóng</span>
-          <span class="vne-team-filter-badge" id="results-team-badge" style="display: none;">0</span>
+          <span class="vne-team-filter-badge" id="results-team-badge" hidden>0</span>
         </button>
       </div>
 
       <!-- Banner hiển thị các đội đang được lọc -->
-      <div class="vne-active-teams-banner" id="results-active-teams-banner" style="display: none;">
+      <div class="vne-active-teams-banner" id="results-active-teams-banner" hidden>
         <!-- Rendered dynamically -->
       </div>
 
       <!-- THANH MENU BỘ LỌC (ĐỘNG: DANH SÁCH NGÀY HOẶC DANH SÁCH VÒNG ĐẤU) -->
       <nav class="vne-rounds-filter-nav" aria-label="Bộ lọc kết quả">
         <div class="vne-rounds-nav-label" id="hub-filter-nav-label">
-          <svg id="hub-filter-nav-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--vne-red, var(--vds-text-accent-regular));">
-            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-            <line x1="16" y1="2" x2="16" y2="6"></line>
-            <line x1="8" y1="2" x2="8" y2="6"></line>
-            <line x1="3" y1="10" x2="21" y2="10"></line>
-          </svg>
+          <vds-icon size="16" name="Calendar__Regular__16" class="tm-icon-accent" id="hub-filter-nav-icon" aria-hidden="true"></vds-icon>
           <span id="hub-nav-label-text">Ngày thi đấu:</span>
         </div>
         <div class="vne-rounds-pills-scroll" id="hub-rounds-pills-container">
@@ -701,7 +386,7 @@
       <!-- BỐ CỤC 2 CỘT: NỘI DUNG KẾT QUẢ + SIDEBAR WIDGETS -->
       <div class="vne-hub-grid-layout">
         <!-- Cột Nội Dung Chính (8 phần) -->
-        <main class="vne-hub-main-content">
+        <div class="vne-hub-main-content">
           <!-- Container kết quả (Rendered dynamically: Gom nhóm theo ngày hoặc Gom nhóm theo vòng) -->
           <div id="hub-matches-container">
             <!-- Rendered dynamically -->
@@ -711,13 +396,8 @@
           <section class="vne-results-news-section" id="hub-results-news-section" aria-label="Tin tức mới nhất giải đấu">
             <div class="vne-results-news-header">
               <div class="vne-news-header-title">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--vne-red, var(--vds-text-accent-regular));">
-                  <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"></path>
-                  <path d="M18 14h-8"></path>
-                  <path d="M15 18h-5"></path>
-                  <path d="M10 6h8v4h-8V6Z"></path>
-                </svg>
-                <span>Tin tức <span id="results-news-league-name" style="color: var(--vne-red, var(--vds-text-accent-regular));"></span> mới nhất</span>
+                <vds-icon size="20" name="News__Regular__20" class="tm-icon-accent" aria-hidden="true"></vds-icon>
+                <span>Tin tức <span class="tm-icon-accent" id="results-news-league-name"></span> mới nhất</span>
               </div>
               <span class="vne-news-header-badge">20 bài viết mới</span>
             </div>
@@ -725,7 +405,7 @@
               <!-- Rendered dynamically: 20 cards -->
             </div>
           </section>
-        </main>
+        </div>
 
         <!-- Sidebar Widgets (4 phần trên Desktop) -->
         <aside class="vne-hub-sidebar" aria-label="Vua phá lưới">
@@ -734,7 +414,7 @@
           <div class="vne-sidebar-widget-card" id="widget-mini-topscorers">
             <div class="vne-widget-header">
               <div class="vne-widget-title">
-                <i data-lucide="trophy" style="width: 16px; height: 16px;color: var(--vds-text-warning-regular);"></i>
+                <vds-icon class="tm-icon-warning" name="Crown__Regular__16" size="16" aria-hidden="true"></vds-icon>
                 <span>Vua phá lưới</span>
               </div>
               <span class="vne-widget-badge">Mùa 2026/2027</span>
@@ -744,7 +424,7 @@
             </div>
           </div>
         
-        <aside class="vne-news-ad" aria-label="Khu vực quảng cáo"><span>ADS (300×600)</span></aside>
+        <aside class="vne-news-ad ad-slot" aria-label="Quảng cáo"><span>ADS (300×600)</span></aside>
 </aside>
       </div>
 
@@ -753,14 +433,14 @@
     <!-- =========================================================================
          SUB-PAGE 4: BẢNG XẾP HẠNG CHI TIẾT (FULL STATS VÀ NHIỀU CỘT)
          ========================================================================= -->
-    <div id="tab-pane-bang-xep-hang" class="vne-tab-pane">
+    <div id="tab-pane-bang-xep-hang" class="vne-tab-pane" role="tabpanel" aria-labelledby="subnav-bang-xep-hang">
       <div class="vne-subpage-header-bar">
         <div class="vne-subpage-title">
-          <i data-lucide="bar-chart-2" style="width: 20px; height: 20px; color: var(--vne-red);"></i>
-          <span>Bảng xếp hạng chi tiết <span id="standings-league-name" style="color: var(--vne-red);"></span></span>
+          <vds-icon class="tm-icon-red" name="DataBarVertical__Regular__20" size="20" aria-hidden="true"></vds-icon>
+          <span>Bảng xếp hạng chi tiết <span class="tm-text-red" id="standings-league-name"></span></span>
         </div>
         <div class="vne-subpage-controls">
-          <span style="font-size: var(--vds-typography-font-size-200); color: var(--vne-text-muted); font-weight: 600;">Mùa giải 2026/2027</span>
+          <span class="tm-label-muted">Mùa giải 2026/2027</span>
         </div>
       </div>
 
@@ -770,17 +450,17 @@
           <table class="vne-table-full">
             <thead>
               <tr>
-                <th style="width: 44px;">#</th>
+                <th class="tm-col-44">#</th>
                 <th class="th-left">CLB</th>
-                <th style="width: 48px;">Tr</th>
-                <th style="width: 48px;">T</th>
-                <th style="width: 48px;">H</th>
-                <th style="width: 48px;">B</th>
-                <th style="width: 52px;">BT</th>
-                <th style="width: 52px;">BB</th>
-                <th style="width: 52px;">HS</th>
-                <th style="width: 58px;">Điểm</th>
-                <th style="width: 140px;">5 trận gần nhất</th>
+                <th class="tm-col-48">Tr</th>
+                <th class="tm-col-48">T</th>
+                <th class="tm-col-48">H</th>
+                <th class="tm-col-48">B</th>
+                <th class="tm-col-52">BT</th>
+                <th class="tm-col-52">BB</th>
+                <th class="tm-col-52">HS</th>
+                <th class="tm-col-58">Điểm</th>
+                <th class="tm-col-140">5 trận gần nhất</th>
               </tr>
             </thead>
             <tbody id="full-standings-tbody">
@@ -791,24 +471,24 @@
 
         <div class="vne-standings-legend" id="standings-legend-container">
           <div class="vne-legend-item">
-            <span class="vne-legend-color" style="background: var(--vds-icon-fill-info-regular);"></span>
+            <span class="vne-legend-color tm-legend-c1"></span>
             <span>Vòng bảng Champions League / Top đầu</span>
           </div>
           <div class="vne-legend-item">
-            <span class="vne-legend-color" style="background: var(--vds-surface-warning);"></span>
+            <span class="vne-legend-color tm-legend-el"></span>
             <span>Dự Europa League / Play-off</span>
           </div>
           <div class="vne-legend-item">
-            <span class="vne-legend-color" style="background: var(--vds-surface-input-negative-selected);"></span>
+            <span class="vne-legend-color tm-legend-rel"></span>
             <span>Nhóm cuối bảng / Xuống hạng</span>
           </div>
         </div>
       </div>
 
       <!-- Top Scorers Full Leaderboard -->
-      <div class="vne-subpage-header-bar" style="margin-top: var(--vds-spacing-md);">
+      <div class="vne-subpage-header-bar tm-pagination">
         <div class="vne-subpage-title">
-          <i data-lucide="award" style="width: 20px; height: 20px;color: var(--vds-text-warning-regular);"></i>
+          <vds-icon class="tm-icon-warning" name="Premium__Regular__20" size="20" aria-hidden="true"></vds-icon>
           <span>Danh Sách Cầu Thủ Ghi Bàn Hàng Đầu</span>
         </div>
       </div>
@@ -818,14 +498,14 @@
           <table class="vne-table-full">
             <thead>
               <tr>
-                <th style="width: 44px;">#</th>
+                <th class="tm-col-44">#</th>
                 <th class="th-left">Cầu thủ</th>
                 <th class="th-left">CLB</th>
-                <th style="width: 80px;">Quốc tịch</th>
-                <th style="width: 80px;">Vị trí</th>
-                <th style="width: 70px;">Số trận</th>
-                <th style="width: 70px;">Kiến tạo</th>
-                <th style="width: 80px; text-align: center;">Bàn thắng</th>
+                <th class="tm-col-80">Quốc tịch</th>
+                <th class="tm-col-80">Vị trí</th>
+                <th class="tm-col-70">Số trận</th>
+                <th class="tm-col-70">Kiến tạo</th>
+                <th class="tm-col-80-center">Bàn thắng</th>
               </tr>
             </thead>
             <tbody id="full-topscorers-tbody">
@@ -839,9 +519,9 @@
     <!-- =========================================================================
          SUB-PAGE 5: ĐỘI HÌNH & DANH SÁCH CẦU THỦ (SQUAD & TACTICAL FORMATION)
          ========================================================================= -->
-    <div id="tab-pane-doi-hinh" class="vne-tab-pane">
-      <section class="vne-results-hero-section" aria-labelledby="squad-main-title" style="margin-bottom: var(--vds-spacing-sm);">
-        <h1 class="vne-results-main-h1" id="squad-main-title">Đội hình & Danh sách cầu thủ Arsenal 2025/2026</h1>
+    <div id="tab-pane-doi-hinh" class="vne-tab-pane" role="tabpanel" aria-labelledby="subnav-doi-hinh">
+      <section class="vne-results-hero-section tm-hero-spaced" aria-labelledby="squad-main-title">
+        <h2 class="vne-results-main-h1" id="squad-main-title">Đội hình & Danh sách cầu thủ Arsenal 2025/2026</h2>
       </section>
 
       <!-- 4 Quick Summary Stat Cards -->
@@ -850,37 +530,37 @@
       </div>
 
       <!-- Position Filter Bar -->
-      <nav class="vne-rounds-filter-nav" aria-label="Lọc vị trí cầu thủ" style="margin-bottom: var(--vds-spacing-sm);">
+      <nav class="vne-rounds-filter-nav tm-hero-spaced" aria-label="Lọc vị trí cầu thủ">
         <div class="vne-rounds-nav-label">
-          <i data-lucide="users" style="width: 15px; height: 15px;color: var(--vne-red, var(--vds-text-accent-regular));"></i>
+          <vds-icon class="tm-icon-accent-alt" name="People__Regular__16" size="16" aria-hidden="true"></vds-icon>
           <span>Vị trí:</span>
         </div>
         <div class="vne-rounds-pills-scroll" id="squad-pos-pills-container">
-          <button type="button" class="vne-round-pill active" data-pos="ALL" onclick="filterSquadByPosition('ALL')">Tất cả</button>
-          <button type="button" class="vne-round-pill" data-pos="GK" onclick="filterSquadByPosition('GK')">Thủ môn</button>
-          <button type="button" class="vne-round-pill" data-pos="DF" onclick="filterSquadByPosition('DF')">Hậu vệ</button>
-          <button type="button" class="vne-round-pill" data-pos="MF" onclick="filterSquadByPosition('MF')">Tiền vệ</button>
-          <button type="button" class="vne-round-pill" data-pos="FW" onclick="filterSquadByPosition('FW')">Tiền đạo</button>
+          <button type="button" class="vne-round-pill active" data-pos="ALL" data-action="filterSquadByPosition" data-arg="ALL">Tất cả</button>
+          <button type="button" class="vne-round-pill" data-pos="GK" data-action="filterSquadByPosition" data-arg="GK">Thủ môn</button>
+          <button type="button" class="vne-round-pill" data-pos="DF" data-action="filterSquadByPosition" data-arg="DF">Hậu vệ</button>
+          <button type="button" class="vne-round-pill" data-pos="MF" data-action="filterSquadByPosition" data-arg="MF">Tiền vệ</button>
+          <button type="button" class="vne-round-pill" data-pos="FW" data-action="filterSquadByPosition" data-arg="FW">Tiền đạo</button>
         </div>
       </nav>
 
       <!-- 2-Column Layout: Player Position Tables (Left 8) + Pitch & Leaders (Right 4) -->
       <div class="vne-hub-grid-layout">
-        <main class="vne-hub-main-content" id="squad-groups-container">
+        <div class="vne-hub-main-content" id="squad-groups-container">
           <!-- Rendered dynamically -->
-        </main>
+        </div>
 
         <aside class="vne-hub-sidebar">
           <!-- Widget 1: Sơ đồ chiến thuật tiêu biểu -->
           <div class="vne-sidebar-widget-card">
             <div class="vne-widget-header">
               <div class="vne-widget-title">
-                <i data-lucide="shield" style="width: 16px; height: 16px; color: var(--vne-red);"></i>
+                <vds-icon class="tm-icon-red" name="ShieldCheckmark__Regular__16" size="16" aria-hidden="true"></vds-icon>
                 <span>Sơ đồ chiến thuật</span>
               </div>
               <span class="vne-widget-badge" id="squad-formation-badge">4-3-3</span>
             </div>
-            <div class="vne-widget-body" style="padding: var(--vds-spacing-xs);" id="squad-visual-pitch-box">
+            <div class="vne-widget-body tm-widget-body-pad" id="squad-visual-pitch-box">
               <!-- Rendered dynamically -->
             </div>
           </div>
@@ -889,137 +569,178 @@
           <div class="vne-sidebar-widget-card">
             <div class="vne-widget-header">
               <div class="vne-widget-title">
-                <i data-lucide="award" style="width: 16px; height: 16px;color: var(--vds-text-warning-regular);"></i>
+                <vds-icon class="tm-icon-warning" name="Premium__Regular__16" size="16" aria-hidden="true"></vds-icon>
                 <span>Nhân sự nổi bật</span>
               </div>
               <span class="vne-widget-badge">Mùa 2025/2026</span>
             </div>
-            <div class="vne-widget-body" style="padding: var(--vds-spacing-2xs) var(--vds-spacing-xs);" id="squad-key-leaders-box">
+            <div class="vne-widget-body tm-widget-body-pad-slim" id="squad-key-leaders-box">
               <!-- Rendered dynamically -->
             </div>
           </div>
         
-        <aside class="vne-news-ad" aria-label="Khu vực quảng cáo"><span>ADS (300×600)</span></aside>
+        <aside class="vne-news-ad ad-slot" aria-label="Quảng cáo"><span>ADS (300×600)</span></aside>
 </aside>
       </div>
     </div>
 
   </main>
 
-  <!-- Prediction Modal -->
-  <div class="vne-modal-backdrop" id="modal-predict" onclick="closeModalOnBackdrop(event, 'modal-predict')">
-    <div class="vne-modal-content" style="max-width: 440px;">
-      <div class="vne-modal-header">
-        <div class="vne-modal-title" style="color: var(--vne-red);">DỰ ĐOÁN TỶ SỐ TRẬN ĐẤU</div>
-        <button class="vne-modal-close-btn" onclick="closeModal('modal-predict')">&times;</button>
-      </div>
-      <div class="vne-modal-body" style="padding: var(--vds-spacing-sm); text-align: center;">
-        <div id="predict-match-heading" style="font-weight: 700;font-size: var(--vds-typography-font-size-400);margin-bottom: var(--vds-spacing-2xs);"></div>
-        <div id="predict-match-time" style="font-size: var(--vds-typography-font-size-100); color: var(--vne-text-muted);margin-bottom: var(--vds-spacing-sm);"></div>
-        
-        <div style="display: flex; align-items: center; justify-content: center;gap: var(--vds-spacing-xs);margin-bottom: var(--vds-spacing-sm);">
-          <div style="text-align: center;">
-            <div id="predict-home-name" style="font-weight: 600;font-size: var(--vds-typography-font-size-200);margin-bottom: var(--vds-spacing-3xs);"></div>
-            <input type="number" id="predict-home-score" min="0" max="20" value="1" style="width: 50px; height: 40px; text-align: center;font-size: var(--vds-typography-font-size-700); font-weight: 700; border: 1px solid var(--vne-border);border-radius: var(--vds-radii-lg);">
-          </div>
-          <div style="font-weight: 800;font-size: var(--vds-typography-font-size-700); color: var(--vne-text-muted);">-</div>
-          <div style="text-align: center;">
-            <div id="predict-away-name" style="font-weight: 600;font-size: var(--vds-typography-font-size-200);margin-bottom: var(--vds-spacing-3xs);"></div>
-            <input type="number" id="predict-away-score" min="0" max="20" value="0" style="width: 50px; height: 40px; text-align: center;font-size: var(--vds-typography-font-size-700); font-weight: 700; border: 1px solid var(--vne-border);border-radius: var(--vds-radii-lg);">
-          </div>
-        </div>
-
-        <button onclick="submitPrediction()" style="background: var(--vne-red);color: var(--vds-text-on-color-regular); border: none;padding: var(--vds-spacing-2xs) var(--vds-spacing-md);border-radius: var(--vds-radii-lg);font-size: var(--vds-typography-font-size-200); font-weight: 700; cursor: pointer;">
-          Gửi dự đoán ngay
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Video Highlight Modal -->
-  <div class="vne-modal-backdrop" id="modal-highlight" onclick="closeModalOnBackdrop(event, 'modal-highlight')">
-    <div class="vne-modal-content" style="max-width: 680px;">
-      <div class="vne-modal-header">
-        <div class="vne-modal-title" id="modal-highlight-title">VIDEO HIGHLIGHT TRẬN ĐẤU</div>
-        <button class="vne-modal-close-btn" onclick="closeModal('modal-highlight')">&times;</button>
-      </div>
-      <div class="vne-modal-body" style="padding: 0;">
-        <div style="position: relative; padding-bottom: 56.25%; height: 0;background-color: var(--vds-surface-dark-000); display: flex; align-items: center; justify-content: center;">
-          <div style="position: absolute; top:0; left:0; width:100%; height:100%; display: flex; flex-direction: column; align-items: center; justify-content: center;color: var(--vds-text-on-color-regular);">
-            <div style="width: 60px; height: 60px;background: var(--vds-icon-background-contrast);border-radius: var(--vds-radii-circle); display: flex; align-items: center; justify-content: center; cursor: pointer;box-shadow: none;">
-              <i data-lucide="play" style="width: 28px; height: 28px;margin-left: var(--vds-spacing-3xs);"></i>
-            </div>
-            <div id="highlight-match-banner" style="margin-top: var(--vds-spacing-sm); font-weight: 700;font-size: var(--vds-typography-font-size-500);"></div>
-            <div style="font-size: var(--vds-typography-font-size-100);color: var(--vds-text-subdued-lighter);margin-top: var(--vds-spacing-3xs);">Bản quyền video thuộc VnExpress Thể Thao</div>
-          </div>
-        </div>
-        <div style="padding: var(--vds-spacing-xs) var(--vds-spacing-sm);" id="highlight-meta-info"></div>
-      </div>
-    </div>
-  </div>
-
   <!-- Footer -->
-  <footer class="vne-footer">
-    <div class="vne-container">
-      <div class="vne-footer-links">
-        <a href="/giai-dau/ngoai-hang-anh">Ngoại hạng Anh</a>
-        <a href="/giai-dau/champions-league">Champions League</a>
-        <a href="/giai-dau/la-liga">La Liga</a>
-        <a href="/giai-dau/bundesliga">Bundesliga</a>
-        <a href="/giai-dau/serie-a">Serie A</a>
-        <a href="/giai-dau/ligue-1">Ligue 1</a>
-        <a href="/giai-dau/v-league">V-League</a>
-        <a href="/giai-dau/nations-league">Nations League</a>
-        <a href="/giai-dau/saudi-pro-league">Saudi Pro League</a>
-        <a href="/giai-dau/mls">MLS</a>
-      </div>
+  <footer class="vne-footer site-footer"></footer>
 
-      <div class="vne-footer-info">
-        <div style="font-weight: 700; color: var(--vne-text-main);">Báo điện tử VnExpress</div>
-        <div>Báo tiếng Việt nhiều người xem nhất. Thuộc Bộ Khoa học và Công nghệ.</div>
-        <div>Số giấy phép: 548/GP-BTTTT do Bộ Thông tin và Truyền thông cấp ngày 24/08/2021.</div>
-        <div style="margin-top: var(--vds-spacing-3xs);">&copy; 1997-2026. Toàn bộ bản quyền thuộc VnExpress.</div>
-      </div>
-    </div>
-  </footer>
+  <!-- Mẫu markup lặp lại — JS nhân bản bằng tmTpl(id), điền chữ bằng tmSlot (data-slot) -->
+  <template id="tpl-tm-meta-league">
+    <a class="vne-team-meta-pill"><img alt=""><span data-slot="name"></span></a>
+  </template>
+  <template id="tpl-tm-meta-text">
+    <span class="vne-team-meta-pill"></span>
+  </template>
+  <template id="tpl-tm-widget-match">
+    <div class="vne-widget-match-item tm-clickable" data-action="goToMatchDetail" role="link" tabindex="0"><div class="vne-widget-match-time"><span data-slot="date"></span></div><div class="vne-widget-team-row"><div class="vne-widget-team-info"><img class="vne-widget-team-logo" alt="" data-fallback="https://is.vnecdn.net/objects/teams/42.png?v=1"><span class="vne-widget-team-name vne-team-link" data-action="goToTeamDetail" data-pass-event role="link" tabindex="0" data-slot="home"></span></div></div><div class="vne-widget-team-row"><div class="vne-widget-team-info"><img class="vne-widget-team-logo" alt="" data-fallback="https://is.vnecdn.net/objects/teams/42.png?v=1"><span class="vne-widget-team-name vne-team-link" data-action="goToTeamDetail" data-pass-event role="link" tabindex="0" data-slot="away"></span></div></div></div>
+  </template>
+  <template id="tpl-tm-widget-score">
+    <span class="vne-widget-match-score"></span>
+  </template>
+  <template id="tpl-tm-news-hero">
+    <article class="vne-league-hero-card"><div class="vne-league-hero-thumb-wrapper"><a><img class="vne-league-hero-thumb" alt="" data-fallback="https://s1.vnecdn.net/vnexpress/restruct/i/v9525/v2_2019/pc/graphics/placeholder.png"></a></div><div class="vne-league-hero-body"><h2 class="vne-league-hero-title"><a data-slot="title"></a></h2><p class="vne-league-hero-lead" data-slot="lead"></p><div class="vne-league-hero-footer"><span class="vne-news-time" data-slot="time"></span><span class="vne-news-comments" data-slot="comments"></span></div></div></article>
+  </template>
+  <template id="tpl-tm-news-item">
+    <article class="vne-league-news-item"><div class="vne-league-news-thumb-col"><a><img class="vne-league-news-thumb" alt="" data-fallback="https://s1.vnecdn.net/vnexpress/restruct/i/v9525/v2_2019/pc/graphics/placeholder.png"></a></div><div class="vne-league-news-body-col"><h3 class="vne-league-news-heading"><a data-slot="title"></a></h3><p class="vne-league-news-lead" data-slot="lead"></p><div class="vne-league-news-footer"><span class="vne-news-time" data-slot="time"></span><span class="vne-news-comments" data-slot="comments"></span></div></div></article>
+  </template>
+  <template id="tpl-tm-page-btn">
+    <button class="vne-page-btn"></button>
+  </template>
+  <template id="tpl-tm-predict">
+    <div class="vne-prediction-item tm-clickable" data-action="goToMatchDetail" role="link" tabindex="0"><div class="vne-prediction-kickoff" data-slot="kickoff"></div><div class="vne-prediction-teams-row"><span class="vne-prediction-team-name vne-team-link" data-action="goToTeamDetail" data-pass-event role="link" tabindex="0" data-slot="home"></span><img class="vne-prediction-logo" alt="" data-fallback="https://is.vnecdn.net/objects/teams/42.png?v=1"><span class="vne-prediction-vs">VS</span><img class="vne-prediction-logo" alt="" data-fallback="https://is.vnecdn.net/objects/teams/42.png?v=1"><span class="vne-prediction-team-name vne-team-link" data-action="goToTeamDetail" data-pass-event role="link" tabindex="0" data-slot="away"></span></div><button class="vne-btn-predict" data-action="goToMatchDetail" data-pass-event>Chi tiết</button></div>
+  </template>
+  <template id="tpl-tm-empty-row">
+    <tr><td></td></tr>
+  </template>
+  <template id="tpl-tm-mini-scorer-row">
+    <tr><td><span class="vne-rank-num" data-slot="rank"></span></td><td><div class="tm-scorer-name" data-slot="name"></div><div class="tm-scorer-sub" data-slot="sub"></div></td><td><div class="vne-table-team-cell"><img class="vne-table-team-logo" alt="" data-fallback="https://is.vnecdn.net/objects/teams/50.png?v=1"> <a class="vne-table-team-title vne-team-link tm-scorer-team" data-slot="team"></a></div></td><td class="tm-scorer-goals" data-slot="goals"></td></tr>
+  </template>
+  <template id="tpl-tm-modal-team">
+    <div class="vne-team-select-card" data-action="toggleModalTeam" role="button" tabindex="0"><div class="vne-team-checkbox"></div><img class="vne-team-select-logo" alt="" data-fallback="https://is.vnecdn.net/objects/teams/42.png?v=1"><span class="vne-team-select-name" data-slot="name"></span></div>
+  </template>
+  <template id="tpl-tm-check">
+    <vds-icon size="16" name="Checkmark__Regular__16" aria-hidden="true"></vds-icon>
+  </template>
+  <template id="tpl-tm-banner">
+    <span class="vne-active-teams-label" data-slot="label"></span><button type="button" class="vne-btn-clear-teams" data-action="clearAllSelectedTeams">Xóa lọc</button>
+  </template>
+  <template id="tpl-tm-team-tag">
+    <span class="vne-selected-team-tag"><img class="vne-selected-team-tag-logo" alt=""><span data-slot="name"></span><button type="button" class="vne-remove-tag-btn" data-action="removeSelectedTeam" data-arg2="">✕</button></span>
+  </template>
+  <template id="tpl-tm-pill">
+    <button type="button" class="vne-round-pill"></button>
+  </template>
+  <template id="tpl-tm-day-group">
+    <section class="vne-day-group-section"><div class="vne-day-group-header"><div class="vne-day-group-title"><vds-icon size="16" name="Calendar__Regular__16" class="tm-icon-accent" aria-hidden="true"></vds-icon><h3 data-slot="title"></h3></div></div><div class="vne-day-matches-list"></div></section>
+  </template>
+  <template id="tpl-tm-round-group">
+    <div class="vne-current-round-header"><div class="vne-round-title-wrap"><vds-icon size="16" name="Clock__Regular__16" class="tm-icon-accent" aria-hidden="true"></vds-icon><h2 class="vne-current-round-heading" data-slot="title"></h2></div></div>
+  </template>
+  <template id="tpl-tm-round-list">
+    <div class="vne-round-match-list"></div>
+  </template>
+  <template id="tpl-tm-mc-upcoming">
+    <a class="vne-match-card-link"><div class="vne-mc-time-col"><span class="vne-mc-status-badge upcoming" data-slot="status"></span><time class="vne-mc-time-str" data-slot="time"></time></div><div class="vne-mc-team home"><span class="vne-mc-team-name vne-team-link" data-action="goToTeamDetail" data-pass-event role="link" tabindex="0" data-slot="home"></span><img class="vne-mc-team-logo" alt="" data-fallback="https://is.vnecdn.net/objects/teams/42.png?v=1"></div><div class="vne-mc-score-pill vs"><div class="vne-mc-score-ft"><span class="vne-score-vs">VS</span></div><div class="vne-mc-sub-scores"><span class="vne-mc-ht-score" data-slot="time2"></span></div></div><div class="vne-mc-team away"><img class="vne-mc-team-logo" alt="" data-fallback="https://is.vnecdn.net/objects/teams/40.png?v=1"><span class="vne-mc-team-name vne-team-link" data-action="goToTeamDetail" data-pass-event role="link" tabindex="0" data-slot="away"></span></div><div class="vne-mc-right-col"><div class="vne-mc-arrow-wrap"><vds-icon size="16" name="Chevron__Right__Regular__16" class="vne-mc-arrow" aria-hidden="true"></vds-icon></div></div></a>
+  </template>
+  <template id="tpl-tm-mc-date">
+    <time class="vne-mc-date-str"></time>
+  </template>
+  <template id="tpl-tm-mc-channel">
+    <span class="vne-match-channel-badge"><vds-icon size="16" name="Video__Regular__16" class="vne-tv-icon" aria-hidden="true"></vds-icon><span data-slot="name"></span></span>
+  </template>
+  <template id="tpl-tm-mc-finished">
+    <a class="vne-match-card-link"><div class="vne-mc-time-col"><span class="vne-mc-status-badge ft" data-slot="status"></span><time class="vne-mc-time-str" data-slot="time"></time></div><div class="vne-mc-team home"><span class="vne-mc-team-name vne-team-link" data-action="goToTeamDetail" data-pass-event role="link" tabindex="0" data-slot="home"></span><img class="vne-mc-team-logo" alt="" data-fallback="https://is.vnecdn.net/objects/teams/42.png?v=1"></div><div class="vne-mc-score-pill"><div class="vne-mc-score-ft"><span class="vne-score-num" data-slot="hs"></span> <span class="vne-score-dash">–</span> <span class="vne-score-num" data-slot="as"></span></div><div class="vne-mc-sub-scores"><span class="vne-mc-ht-score" title="Tỷ số hiệp một" data-slot="ht"></span></div></div><div class="vne-mc-team away"><img class="vne-mc-team-logo" alt="" data-fallback="https://is.vnecdn.net/objects/teams/40.png?v=1"><span class="vne-mc-team-name vne-team-link" data-action="goToTeamDetail" data-pass-event role="link" tabindex="0" data-slot="away"></span></div><div class="vne-mc-right-col"><div class="vne-mc-arrow-wrap"><vds-icon size="16" name="Chevron__Right__Regular__16" class="vne-mc-arrow" aria-hidden="true"></vds-icon></div></div></a>
+  </template>
+  <template id="tpl-tm-mc-redcard">
+    <span class="vne-card-red"></span>
+  </template>
+  <template id="tpl-tm-mc-report">
+    <span class="vne-btn-tuong-thuat" title="Xem bài tường thuật trực tiếp trận đấu"><vds-icon size="16" name="Document__Regular__16" aria-hidden="true"></vds-icon><span>Tường thuật</span></span>
+  </template>
+  <template id="tpl-tm-rnews">
+    <article class="vne-results-news-card"><a class="vne-news-thumb-wrap"><img class="vne-news-thumb" alt="" loading="lazy" data-fallback="https://s1.vnecdn.net/vnexpress/restruct/i/v9525/v2_2019/pc/graphics/placeholder.png"></a><div class="vne-news-card-content"><div class="vne-news-card-meta"><span class="vne-news-cat" data-slot="cat"></span><span>•</span><span class="vne-news-time" data-slot="time"></span></div><h3 class="vne-news-card-title"><a data-slot="title"></a></h3><p class="vne-news-card-desc" data-slot="desc"></p></div></article>
+  </template>
+  <template id="tpl-tm-sb-scorers">
+    <table class="vne-table-mini"><thead><tr><th class="tm-col-28">#</th><th>Cầu thủ</th><th>CLB</th><th class="tm-col-38-center">Bàn</th></tr></thead><tbody></tbody></table>
+  </template>
+  <template id="tpl-tm-sb-scorer-row">
+    <tr><td class="col-rank"><span class="vne-scorer-rank" data-slot="rank"></span></td><td class="col-player"><div class="vne-player-cell"><span class="vne-player-name" data-slot="name"></span></div></td><td class="col-team"><div class="vne-team-cell"><img class="vne-team-logo" alt="" data-fallback="https://is.vnecdn.net/objects/teams/42.png?v=1"> <a class="vne-team-name vne-team-link tm-link-plain" data-slot="team"></a></div></td><td class="col-goals" data-slot="goals"></td></tr>
+  </template>
+  <template id="tpl-tm-full-st-row">
+    <tr><td><span class="rank-box" data-slot="rank"></span></td><td class="td-left"><div class="vne-full-team-cell"><img class="vne-full-team-logo" alt="" data-fallback="https://is.vnecdn.net/objects/teams/42.png?v=1"> <a class="vne-full-team-name vne-team-link tm-link-plain" data-slot="team"></a></div></td><td data-slot="played"></td><td data-slot="win"></td><td data-slot="draw"></td><td data-slot="lose"></td><td data-slot="gf"></td><td data-slot="ga"></td><td class="tm-gd" data-slot="gd"></td><td><span class="vne-pts-badge" data-slot="pts"></span></td><td><div class="forme-list"></div></td></tr>
+  </template>
+  <template id="tpl-tm-cur-tag">
+    <span class="vne-current-team-tag">Đội đang xem</span>
+  </template>
+  <template id="tpl-tm-forme-badge">
+    <span class="forme-badge"></span>
+  </template>
+  <template id="tpl-tm-forme-empty">
+    <span class="tm-forme-empty">-</span>
+  </template>
+  <template id="tpl-tm-full-sc-row">
+    <tr><td><span class="rank-box" data-slot="rank"></span></td><td class="td-left"><div class="tm-fullscorer-name" data-slot="name"></div></td><td class="td-left"><div class="vne-full-team-cell"><img class="vne-full-team-logo" alt="" data-fallback="https://is.vnecdn.net/objects/teams/42.png?v=1"> <a class="vne-full-team-name vne-team-link tm-fullscorer-team" data-slot="team"></a></div></td><td data-slot="nat"></td><td data-slot="pos"></td><td data-slot="apps"></td><td data-slot="assists"></td><td><span class="tm-fullscorer-goals" data-slot="goals"></span></td></tr>
+  </template>
+  <template id="tpl-tm-squad-stat">
+    <div class="vne-squad-stat-box"><span class="vne-squad-stat-label" data-slot="label"></span><span class="vne-squad-stat-val" data-slot="val"></span><span class="vne-squad-stat-sub" data-slot="sub"></span></div>
+  </template>
+  <template id="tpl-tm-squad-group">
+    <div class="vne-squad-group-card"><div class="vne-squad-group-header"><h3 class="vne-squad-group-title"><span class="vne-pos-dot"></span><span data-slot="title"></span></h3><span class="tm-squad-count" data-slot="count"></span></div><div class="vne-table-responsive"><table class="vne-table-full"><thead><tr><th class="tm-col-52">Số áo</th><th class="th-left">Cầu thủ &amp; Vai trò</th><th class="th-left">Quốc tịch</th><th class="tm-col-56">Tuổi</th><th class="hide-on-mobile tm-col-76">Chiều cao</th><th class="hide-on-mobile tm-col-72">Chân thuận</th><th class="tm-col-56">Trận</th><th class="tm-col-56">Bàn</th><th class="hide-on-mobile tm-col-56">KT</th><th class="tm-col-68">Điểm</th></tr></thead><tbody></tbody></table></div></div>
+  </template>
+  <template id="tpl-tm-squad-row">
+    <tr><td><span class="vne-jersey-circle" data-slot="num"></span></td><td class="td-left"><div class="tm-sq-name"><a class="vne-player-link tm-link-plain" data-slot="name"></a></div><div class="tm-sq-role" data-slot="role"></div></td><td class="td-left tm-fw600" data-slot="nat"></td><td data-slot="age"></td><td class="hide-on-mobile" data-slot="height"></td><td class="hide-on-mobile" data-slot="foot"></td><td class="tm-fw700" data-slot="apps"></td><td class="tm-fw800" data-slot="goals"></td><td class="hide-on-mobile" data-slot="assists"></td><td><span class="vne-rating-badge" data-slot="rating"></span></td></tr>
+  </template>
+  <template id="tpl-tm-starter-badge">
+    <span class="vne-starter-badge">Đá chính</span>
+  </template>
+  <template id="tpl-tm-pitch">
+    <div class="vne-squad-pitch"><div class="vne-squad-pitch-inner"></div><div class="vne-squad-pitch-footer"><span>HLV: <strong data-slot="coach"></strong></span><span>Sơ đồ: <strong data-slot="formation"></strong></span></div></div>
+  </template>
+  <template id="tpl-tm-pitch-row">
+    <div class="vne-squad-pitch-row"></div>
+  </template>
+  <template id="tpl-tm-pitch-node">
+    <a class="vne-squad-pitch-node tm-nodeco"><div class="vne-squad-pitch-num" data-slot="num"></div><span class="vne-squad-pitch-name" data-slot="name"></span></a>
+  </template>
+  <template id="tpl-tm-leader">
+    <div class="tm-leader"><div><div class="tm-leader-label" data-slot="label"></div><div class="tm-leader-name"><a class="vne-player-link tm-link-plain" data-slot="player"></a></div><div class="tm-note-muted" data-slot="meta"></div></div><div class="tm-leader-value"><span data-slot="val"></span><div class="tm-leader-unit" data-slot="unit"></div></div></div>
+  </template>
 
-  <script src="/js/footer.js?v=1"></script>
-  <script src="/js/team-detail.js?v=2"></script>
+  <script src="/js/core/actions.js?v=1"></script>
+  <script src="/js/footer.js?v=2"></script>
+  <script src="/js/team-detail.js?v=9"></script>
 
   <!-- =========================================================================
        MODAL POP-UP: CHỌN ĐỘI BÓNG (DÙNG CHUNG CHO LỊCH THI ĐẤU & KẾT QUẢ)
        ========================================================================= -->
-  <div class="vne-team-modal-overlay" id="vne-team-modal" style="display: none;" onclick="closeTeamModalOnOverlay(event)">
+  <div class="vne-team-modal-overlay" id="vne-team-modal" data-action="closeTeamModalOnOverlay" data-pass-event data-event-first hidden>
     <div class="vne-team-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="vne-modal-title">
       <!-- Header -->
       <div class="vne-team-modal-header">
         <div class="vne-modal-title-wrap">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--vne-red, var(--vds-text-accent-regular));">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-          </svg>
+          <vds-icon size="20" name="ShieldCheckmark__Regular__20" class="tm-icon-accent" aria-hidden="true"></vds-icon>
           <h3 id="vne-modal-title">Chọn đội bóng</h3>
         </div>
-        <button type="button" class="vne-modal-close-btn" onclick="closeTeamFilterModal()" aria-label="Đóng cửa sổ">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
+        <button type="button" class="vne-modal-close-btn" data-action="closeTeamFilterModal" aria-label="Đóng cửa sổ">
+          <vds-icon size="20" name="Dismiss__Regular__20" aria-hidden="true"></vds-icon>
         </button>
       </div>
 
       <!-- Toolbar: Search & Quick Actions -->
       <div class="vne-team-modal-toolbar">
         <div class="vne-modal-search-box">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="11" cy="11" r="8"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          </svg>
-          <input type="text" id="team-modal-search-input" placeholder="Tìm kiếm tên CLB..." oninput="onTeamModalSearch(this.value)">
+          <vds-icon size="16" name="Search__Regular__16" aria-hidden="true"></vds-icon>
+          <input type="text" id="team-modal-search-input" placeholder="Tìm kiếm tên CLB..." data-input-action="onTeamModalSearch" data-input-arg="@value">
         </div>
         <div class="vne-modal-quick-actions">
-          <button type="button" class="vne-btn-text" onclick="selectAllModalTeams()">Chọn tất cả</button>
+          <button type="button" class="vne-btn-text" data-action="selectAllModalTeams">Chọn tất cả</button>
           <span class="vne-sep">•</span>
-          <button type="button" class="vne-btn-text" onclick="deselectAllModalTeams()">Bỏ chọn</button>
+          <button type="button" class="vne-btn-text" data-action="deselectAllModalTeams">Bỏ chọn</button>
           <span class="vne-modal-selected-count" id="modal-selected-count">Đã chọn: 0 đội</span>
         </div>
       </div>
@@ -1031,11 +752,9 @@
 
       <!-- Footer: Actions -->
       <div class="vne-team-modal-footer">
-        <button type="button" class="vne-btn-modal-cancel" onclick="closeTeamFilterModal()">Hủy bỏ</button>
-        <button type="button" class="vne-btn-modal-confirm" onclick="confirmTeamFilterSelection()">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="20 6 9 17 4 12"></polyline>
-          </svg>
+        <button type="button" class="vne-btn-modal-cancel" data-action="closeTeamFilterModal">Hủy bỏ</button>
+        <button type="button" class="vne-btn-modal-confirm" data-action="confirmTeamFilterSelection">
+          <vds-icon size="16" name="Checkmark__Regular__16" aria-hidden="true"></vds-icon>
           <span>Xác nhận</span>
         </button>
       </div>

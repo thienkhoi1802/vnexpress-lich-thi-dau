@@ -80,7 +80,7 @@ Tự kiểm từng mục; mục nào chưa đạt thì sửa trước khi báo x
 
 ## VDS trong dự án này
 
-> **Tiếp tục công việc / bàn giao giữa các AI:** đọc `HANDOFF.md` (ngữ cảnh, ràng buộc, việc dở) trước; prompt khởi động ở `PROMPT_TIEP_TUC.md`. Cuối phiên cập nhật nhật ký trong `HANDOFF.md`.
+> **Tiếp tục công việc / bàn giao giữa các AI:** đọc `HANDOFF.md` (ngữ cảnh, ràng buộc, việc dở) trước; prompt khởi động ở `PROMPT_TIEP_TUC.md`. Quy trình handoff giữa các AI: mục "Handoff giữa các AI" cuối file này (tiến độ chuẩn hoá HTML ở `HANDOFF.md` mục 10).
 
 - Bộ file VDS 0.5.0 tự host tại `public/vds-0.5.0/` (fonts, tokens, components, icons, logos). `public/vds/vds-helper.js` là helper định dạng ngày giờ, số theo Content Rules.
 - Trang nạp: `vds-fonts.css` → `vds.css` → `vds-components.css/js` → `css/style.css` → `css/vds-adaptations.css`. Dựng thẻ `<vds-icon>`, `<vds-logo>` phía trình duyệt (prototype); `js/vds-icons.js` đổi `data-lucide` cũ sang `<vds-icon>`.
@@ -89,29 +89,26 @@ Tự kiểm từng mục; mục nào chưa đạt thì sửa trước khi báo x
 - Component đang dùng: chưa dùng thẻ `vds-button`, `vds-tabs`, `vds-selection-item-chip` (chip, tab, nút vẫn là class `vne-*` dựng bằng JS).
 - Bản sao lưu CSS trước khi chuẩn hoá: `_backup/*.pre-vds`.
 
-<!-- CLAUDE-CODEX-WORKFLOW:START -->
-## Quy trình Claude Code × Codex (Sol)
+## Handoff giữa các AI (Codex, Antigravity)
 
-Khối này nằm ngoài khối VDS. Mọi việc giao diện vẫn phải theo khối VDS ở trên.
+Khối này nằm ngoài khối VDS. Mọi việc giao diện vẫn phải theo khối VDS ở trên. Dự án làm việc trực tiếp trên Codex hoặc Antigravity, không có bước giao việc qua CLI (không `sol-run`, không brief, không worktree phụ).
 
-### Kiểm tra trong dự án này
-- Chưa có test tự động: `npm test` chỉ là placeholder và luôn lỗi, không dùng làm bằng chứng.
-- Với mỗi file JS đã sửa: chạy `node --check <file>` và dán output.
-- Việc giao diện: dùng token `--vds-*`, không gán cứng màu, cỡ chữ, spacing (theo khối VDS).
-- Chạy thử trang: `npm start` (`node server.js`) rồi mở trang đã sửa. Bước này do Claude hoặc người dùng làm.
+### Bắt đầu phiên
+- Đọc `HANDOFF.md` trước (mục "Trạng thái hiện tại" rồi dòng nhật ký mới nhất), sau đó `AGENTS.md`. Prompt khởi động: `PROMPT_TIEP_TUC.md`.
+- Chạy `git status` và `git log --oneline -5` để biết cây làm việc đang ở đâu.
+- Cài hook một lần cho mỗi bản clone: `git config core.hooksPath .githooks`.
 
-### Quy tắc cho agent thực thi (Codex / Sol)
-- Đọc `HANDOFF.md` trước khi bắt đầu. Không sửa `HANDOFF.md`; Claude cập nhật nhật ký sau khi nhận kết quả.
-- Chỉ làm đúng nội dung trong brief, gồm cả mọi mục "Việc cũng phải làm". Không tự thêm tính năng ngoài brief.
-- Nếu brief thiếu hoặc mâu thuẫn: dừng phần đó, ghi vào "Câu hỏi còn mở" ở cuối báo cáo, không tự đoán.
-- Chỉ sửa các file trong "File được phép sửa / tạo". Cần sửa file khác thì ghi vào "Câu hỏi còn mở".
-- Không commit, không push, không đổi branch. Làm trong worktree được giao.
-- Không tự cài dependency mới. Cần thì ghi vào "Câu hỏi còn mở".
-- Trước khi báo xong: chạy các lệnh kiểm tra ở trên và dán nguyên văn output thật. Không tóm tắt thay output. Nếu không chạy được thì nói rõ lý do, không kết luận là đã pass.
-- Báo cáo cuối gồm: file đã đổi, output kiểm tra, việc chưa làm, câu hỏi còn mở.
+### Kết thúc mỗi lô việc (AI nào cũng phải làm)
+1. Chạy kiểm tra: `node --check <file>` cho mỗi file JS đã sửa, dán output thật. `npm test` chỉ là placeholder, không dùng làm bằng chứng. Chạy thử trang bằng `npm start` (`node server.js`) khi sửa giao diện.
+2. Cập nhật `HANDOFF.md`: ghi đè "Trạng thái hiện tại", thêm dòng nhật ký ở mục 9 (đã làm gì, đã kiểm tra gì kèm output, chưa kiểm tra gì, quyết định đã chọn), cập nhật bảng tiến độ mục 10 nếu có.
+3. Commit: tiêu đề tiếng Việt, một lô việc một commit. Hook `.githooks/pre-commit` từ chối commit không sửa `HANDOFF.md`; bỏ qua có chủ đích bằng `HANDOFF_SKIP=1 git commit ...`.
+4. Không `git push`, không deploy Vercel, không đổi branch khi người dùng chưa yêu cầu rõ.
+
+### Giới hạn
+- Chỉ làm đúng điều được yêu cầu. Cần thêm dependency thì hỏi trước.
+- Có nghi vấn hoặc yêu cầu mâu thuẫn thì ghi vào mục "Câu hỏi còn mở" của `HANDOFF.md`, không tự đoán.
 
 ### Review (khi được yêu cầu)
 - Chỉ đọc, không sửa file.
 - Mỗi finding gồm: `file:dòng`, mức độ (cao / trung / thấp), độ tin cậy 0–1, bằng chứng, đề xuất sửa.
-- Ưu tiên: sai logic, edge case, bảo mật, lệch so với brief và khối VDS. Bỏ qua chuyện văn phong nếu không ảnh hưởng đến hành vi.
-<!-- CLAUDE-CODEX-WORKFLOW:END -->
+- Ưu tiên: sai logic, edge case, bảo mật, lệch so với khối VDS. Bỏ qua chuyện văn phong nếu không ảnh hưởng đến hành vi.

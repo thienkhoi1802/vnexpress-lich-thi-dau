@@ -11,9 +11,9 @@
   <link rel="stylesheet" href="/vds-0.5.0/tokens/vds.css">
   <link rel="stylesheet" href="/vds-0.5.0/components/vds-components.css">
   <!-- 2. CSS dự án: nền cũ → ghi đè VDS → CSS riêng trang chủ (cấu trúc mới) -->
-  <link rel="stylesheet" href="/css/style.css?v=34">
-  <link rel="stylesheet" href="/css/vds-adaptations.css?v=279">
-  <link rel="stylesheet" href="/css/pages/home.css?v=1">
+  <link rel="stylesheet" href="/css/style.css?v=35">
+  <link rel="stylesheet" href="/css/vds-adaptations.css?v=281">
+  <link rel="stylesheet" href="/css/pages/home.css?v=2">
 
   <script src="/vds-0.5.0/components/vds-components.js" defer></script>
   <script src="/vds/vds-helper.js?v=3"></script>
@@ -231,27 +231,6 @@
     </div>
   </div>
 
-  <!-- Video highlight -->
-  <div class="vne-modal-backdrop" id="modal-highlight"
-       data-action="closeModalOnBackdrop" data-arg="modal-highlight" data-pass-event data-event-first>
-    <div class="vne-modal-content ltd-highlight" role="dialog" aria-modal="true" aria-labelledby="modal-highlight-title">
-      <div class="vne-modal-header">
-        <h2 class="vne-modal-title" id="modal-highlight-title">VIDEO HIGHLIGHT TRẬN ĐẤU</h2>
-        <button type="button" class="vne-modal-close-btn" aria-label="Đóng" data-action="closeModal" data-arg="modal-highlight">&times;</button>
-      </div>
-      <div class="vne-modal-body ltd-highlight-body">
-        <div class="ltd-highlight-player">
-          <div class="ltd-highlight-overlay">
-            <span class="ltd-highlight-play" aria-hidden="true"><vds-icon name="Play__Filled__28" size="28"></vds-icon></span>
-            <p id="highlight-match-banner" class="ltd-highlight-banner"></p>
-            <p class="ltd-highlight-note">Bản quyền video thuộc VnExpress Thể Thao</p>
-          </div>
-        </div>
-        <div class="ltd-highlight-meta" id="highlight-meta-info"></div>
-      </div>
-    </div>
-  </div>
-
   <!-- =====================================================================
        TEMPLATE — cấu trúc HTML mẫu; app.js chỉ clone + điền dữ liệu (xem matchRowEl, leagueGroupEl)
        ===================================================================== -->
@@ -306,12 +285,54 @@
     </button>
   </template>
 
+  <!-- Mẫu cho bộ lọc, thanh giải đấu, đội theo dõi, lịch chọn ngày, tin tức (app.js clone bằng tpl / tplFrag, điền chữ bằng slot) -->
+  <template id="tpl-filter-league">
+    <li><button class="vne-filter-item-btn" data-action="selectLeague"><img class="vne-filter-icon" alt="" data-fallback="https://is.vnecdn.net/objects/leagues/39.png?v=1"><div class="vne-filter-name-col"><span class="vne-filter-name" data-slot="name"></span><span class="vne-filter-sub" data-slot="sub"></span></div></button></li>
+  </template>
+  <template id="tpl-filter-team">
+    <li><button class="vne-filter-item-btn" data-action="selectTeam"><img class="vne-filter-icon" alt="" data-fallback="https://is.vnecdn.net/objects/teams/42.png?v=1"><span class="vne-filter-name" data-slot="name"></span></button></li>
+  </template>
+  <template id="tpl-mobile-chip">
+    <button class="vne-mobile-chip" data-action="selectLeague"><img alt="" data-fallback="https://is.vnecdn.net/objects/leagues/39.png?v=1"><span data-slot="name"></span></button>
+  </template>
+  <template id="tpl-more-pop-body">
+    <div class="vne-more-titlebar"><h3 class="vne-more-title">Giải đấu khác</h3><button type="button" class="vne-more-close" data-action="toggleLeagueMore" data-arg="false" aria-label="Đóng">×</button></div><div class="vne-more-searchbox"><input id="league-more-search" type="search" autocomplete="off" placeholder="Tìm giải đấu hoặc quốc gia..." aria-label="Tìm giải đấu" data-input-action="renderLeagueMoreList"></div><div class="vne-more-list" id="league-more-list"></div><div class="vne-keyhints" aria-hidden="true"><span><kbd>Esc</kbd> đóng</span><span><kbd>↑</kbd><kbd>↓</kbd> di chuyển</span><span><kbd>Enter</kbd> chọn</span></div>
+  </template>
+  <template id="tpl-more-item">
+    <button type="button" class="vne-more-item" data-action="pickMoreLeague"><img alt="" data-fallback="https://is.vnecdn.net/objects/leagues/39.png?v=1"><span class="n" data-slot="name"></span><span class="c" data-slot="country"></span><span class="k" data-slot="mark"></span></button>
+  </template>
+  <template id="tpl-fav-bar-body">
+    <div class="vne-fav-head"><h3 class="vne-fav-heading">Đội của tôi</h3><button type="button" class="vne-fav-close" data-action="toggleFavPanel" data-arg="false" aria-label="Đóng">×</button></div><div class="vne-fav-searchbox"><input id="fav-search" class="vne-fav-search" type="search" autocomplete="off" placeholder="Tìm đội hoặc giải đấu để thêm..." aria-label="Tìm đội hoặc giải đấu để thêm" data-input-action="renderFavResults"></div><div class="vne-fav-body"><section class="vne-fav-sec" id="fav-sec-follow"><div class="vne-fav-sec-head"><span id="fav-title"></span><button type="button" class="vne-fav-clear" data-action="clearFavTeams">Xóa tất cả</button></div><div class="vne-fav-chips" id="fav-chips"></div></section><section class="vne-fav-sec" id="fav-results"></section></div><div class="vne-fav-foot"><vds-button variant="accent" full-width id="fav-apply" data-action="applyFavDraft">Áp dụng</vds-button></div><div class="vne-keyhints" aria-hidden="true"><span><kbd>Esc</kbd> đóng</span></div>
+  </template>
+  <template id="tpl-fav-chip">
+    <span class="vne-fav-chip"><img alt="" data-fallback="hide"><span data-slot="name"></span><button type="button" data-action="toggleFavDraft">×</button></span>
+  </template>
+  <template id="tpl-fav-row">
+    <button type="button" class="vne-fav-row" data-action="toggleFavDraft"><img alt="" data-fallback="hide"><span class="n" data-slot="name"></span><span class="l" data-slot="league"></span><span class="s" data-slot="star"></span></button>
+  </template>
+  <template id="tpl-fav-sugg-item">
+    <button type="button" class="vne-fav-sugg-item" data-action="toggleFavDraft"><img alt="" data-fallback="hide"><span data-slot="name"></span><b>+</b></button>
+  </template>
+  <template id="tpl-range-chip">
+    <button type="button" class="vne-date-item-btn vne-range-chip" data-action="applyRangePreset"><span data-slot="label"></span></button>
+  </template>
+  <template id="tpl-date-tab">
+    <button class="vne-date-item-btn" data-action="selectDate"><span data-slot="title"></span><span class="date-day-sub" data-slot="sub"></span></button>
+  </template>
+  <template id="tpl-news-card">
+    <a class="vne-news-card"><div class="vne-news-thumb-col"><img class="vne-news-thumb" alt="" loading="lazy" data-fallback="https://s1.vnecdn.net/vnexpress/restruct/i/v9525/v2_2019/pc/graphics/placeholder.png"></div><div class="vne-news-text-col"><div><h3 class="vne-news-heading" data-slot="title"></h3><p class="vne-news-lead" data-slot="lead"></p></div><div class="vne-news-meta"><span data-slot="time"></span> <span>•</span> <span class="vne-news-category-pill" data-slot="cat"></span></div></div></a>
+  </template>
+  <template id="tpl-page-btn">
+    <button class="vne-page-btn" data-action="loadNews"></button>
+  </template>
+
   <!-- =====================================================================
        SCRIPT: hành vi chung → footer → trang chủ
        ===================================================================== -->
   <script src="/js/core/actions.js?v=1"></script>
-  <script src="/js/footer.js?v=1"></script>
-  <script src="/js/app.js?v=79"></script>
+  <script src="/js/core/dom.js?v=1"></script>
+  <script src="/js/footer.js?v=2"></script>
+  <script src="/js/app.js?v=82"></script>
   <!-- Công cụ nội bộ: chỉ nạp ở localhost (file dev-preview-btn.js không deploy, không lên GitHub) -->
   <script>if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { var s = document.createElement('script'); s.src = '/dev-preview-btn.js'; document.head.appendChild(s); }</script>
 </body>

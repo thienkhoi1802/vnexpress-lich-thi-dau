@@ -55,3 +55,10 @@ a.ltd-match, a.ltd-match:hover, a.ltd-match:visited { color: inherit; text-decor
 .ltd-highlight-banner { margin: var(--vds-spacing-sm) 0 0; font-weight: 700; font-size: var(--vds-typography-font-size-500); }
 .ltd-highlight-note { margin: var(--vds-spacing-3xs) 0 0; font-size: var(--vds-typography-font-size-100); color: var(--vds-text-subdued-lighter); }
 .ltd-highlight-meta { padding: var(--vds-spacing-xs) var(--vds-spacing-sm); }
+
+/* Báo đang tải / lỗi (thay style nội tuyến trong app.js) */
+html body .ltd-loading.ltd-loading { text-align: center; padding: var(--vds-spacing-xl); color: var(--vne-text-muted); }
+html body .ltd-loading .live-dot-pulse { margin-bottom: var(--vds-spacing-2xs); }
+html body .ltd-load-error.ltd-load-error { text-align: center; padding: var(--vds-spacing-lg); color: var(--vds-text-negative-regular); }
+html body .ltd-news-loading.ltd-news-loading { text-align: center; padding: var(--vds-spacing-sm); color: var(--vne-text-muted); }
+html body .ltd-news-error.ltd-news-error { padding: var(--vds-spacing-sm); text-align: center; color: var(--vds-text-subdued-lighter); }

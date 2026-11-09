@@ -299,7 +299,7 @@
   transition: background-color 0.15s ease;
 }
 
-.vne-ew-match-row:last-child {
+li:last-child > .vne-ew-match-row {
   border-bottom: none;
 }
 
@@ -756,7 +756,7 @@
   border-bottom: 1px solid #f6f6f6;
 }
 
-.vne-most-viewed-item:last-child {
+li:last-child > .vne-most-viewed-item {
   border-bottom: none;
   padding-bottom: 0;
 }
@@ -771,13 +771,13 @@
   flex-shrink: 0;
 }
 
-.vne-most-viewed-item:nth-child(1) .vne-mv-num {
+li:nth-child(1) > .vne-most-viewed-item .vne-mv-num {
   color: #9f224e;
 }
-.vne-most-viewed-item:nth-child(2) .vne-mv-num {
+li:nth-child(2) > .vne-most-viewed-item .vne-mv-num {
   color: #e5672f;
 }
-.vne-most-viewed-item:nth-child(3) .vne-mv-num {
+li:nth-child(3) > .vne-most-viewed-item .vne-mv-num {
   color: #e5b02f;
 }
 
@@ -814,7 +814,7 @@
   border-bottom: 1px solid #f6f6f6;
 }
 
-.vne-latest-item:last-child {
+li:last-child > .vne-latest-item {
   border-bottom: none;
   padding-bottom: 0;
 }
@@ -992,3 +992,24 @@
     padding: 9px 12px;
   }
 }
+
+/* =========================================================================
+   Cấu trúc HTML chuẩn (chuẩn hoá 08/11/2026) — xem docs/chuan-cau-truc-html.md
+   ========================================================================= */
+.skip-link { position: absolute; left: var(--vds-spacing-sm); top: calc(-1 * var(--vds-spacing-lg) * 2); z-index: 1000; padding: var(--vds-spacing-2xs) var(--vds-spacing-sm); background: var(--vds-surface-000); color: var(--vds-text-link-regular); border-radius: var(--vds-radii-md); }
+.skip-link:focus { top: var(--vds-spacing-2xs); }
+
+/* Breadcrumb header: mục hiện tại in đậm (trước đây là style nội tuyến) */
+.vne-breadcrumbs a.ar-breadcrumb-current { font-weight: 700; }
+
+/* Danh sách (ol/ul) thay cho div: bỏ đánh số, lề mặc định */
+.ar-list { list-style: none; margin: 0; padding: 0; }
+
+/* header/footer của bài là khối thường (lề mặc định đã được reset toàn cục bằng `* { margin: 0 }`) */
+.ar-story-header, .ar-story-footer { display: block; }
+
+/* Thông báo lỗi tải bài (trước đây style nội tuyến) */
+.ar-content-error { color: var(--vds-text-negative-regular); }
+
+/* Khối chủ đề: ẩn bằng thuộc tính hidden khi không có thẻ */
+.vne-article-tags-wrap[hidden] { display: none; }
