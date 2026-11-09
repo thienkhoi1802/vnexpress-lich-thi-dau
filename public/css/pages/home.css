@@ -12,6 +12,27 @@
 /* 2. Header --------------------------------------------------------------- */
 .vne-breadcrumbs a.site-breadcrumb-current { color: var(--vds-text-regular); font-weight: 700; }
 
+.ltd-controls { display: contents; min-width: 0; background: var(--vds-surface-000); }
+.ltd-controls.is-schedule-controls {
+  display: block;
+  position: sticky;
+  top: var(--vne-header-h);
+  z-index: 60;
+  padding-bottom: var(--vds-spacing-2xs);
+  border-bottom: var(--vds-component-divider-thickness-regular) solid var(--vds-component-divider-fill-subdued);
+}
+.ltd-controls > .vne-schedule-heading { margin-bottom: var(--vds-spacing-sm); }
+@media (max-width: 640px) {
+  .ltd-controls > .vne-schedule-heading { position: relative; margin-bottom: 0; gap: 0; }
+  .ltd-controls .vne-schedule-search {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: var(--vds-component-button-height-md);
+    margin: 0;
+  }
+}
+
 /* 3. Danh sách trận ------------------------------------------------------- */
 /* Tiêu đề nhóm giải là h2 nằm trong link: bỏ lề mặc định của h2 */
 .ltd-league-group .vne-league-name { margin: 0; }

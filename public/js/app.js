@@ -176,6 +176,8 @@ let scheduleSections = [];
 let scheduleScrollFrame = 0;
 let scheduleScrollTarget = null;
 let scheduleRenderId = 0;
+let scheduleControlsScrollY = 0;
+let scheduleControlsUserScroll = false;
 
 // Initialize
 async function initApp() {
@@ -279,21 +281,41 @@ function setupEventListeners() {
     }
     else updateDateNavigation();
   });
-  window.addEventListener('scroll', queueScheduleScrollSync, { passive: true });
-  window.addEventListener('scrollend', () => {
+  window.addEventListener('scroll', () => {
+    syncScheduleControls();
+    queueScheduleScrollSync();
+  }, { passive: true });
+  window.addEventListener('scrollend', event => {
+    if (event.target !== document) return;
     scheduleScrollTarget = null;
     queueScheduleScrollSync();
   });
   const interruptScheduleScroll = () => {
     if (!scheduleScrollTarget) return;
     scheduleScrollTarget = null;
+    window.scrollTo({ top: window.scrollY, behavior: 'instant' });
     queueScheduleScrollSync();
   };
   window.addEventListener('wheel', interruptScheduleScroll, { passive: true });
   window.addEventListener('touchstart', interruptScheduleScroll, { passive: true });
   window.addEventListener('pointerdown', interruptScheduleScroll, { passive: true });
+  window.addEventListener('wheel', event => {
+    if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+    scheduleControlsUserScroll = true;
+    if (state.currentMode === 'future' && !document.body.classList.contains('is-scroll-locked')) {
+      setScheduleControls(window.scrollY <= 0 && event.deltaY < 0 ? 'full' : event.deltaY > 0 ? 'timeline' : 'filters');
+    }
+  }, { passive: true });
+  window.addEventListener('touchmove', () => { scheduleControlsUserScroll = true; }, { passive: true });
+  window.addEventListener('pointerdown', event => {
+    if (event.clientX >= document.documentElement.clientWidth) scheduleControlsUserScroll = true;
+  }, { passive: true });
   document.addEventListener('keydown', event => {
-    if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) interruptScheduleScroll();
+    if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key) &&
+        !event.target.closest('input, textarea, select, [contenteditable="true"]')) {
+      scheduleControlsUserScroll = true;
+      interruptScheduleScroll();
+    }
   });
   window.matchMedia('(max-width: 640px)').addEventListener('change', updateFeaturedVisibility);
 
@@ -971,6 +993,8 @@ function selectTeam(teamId) {
 }
 
 function clearFilters() {
+  resetScheduleControls();
+  if (state.currentMode === 'future') state.schedule.focusDate = TODAY_DATE;
   state.favMode = false;
   resetRange();
   state.selectedLeague = null;
@@ -1581,6 +1605,8 @@ function calWeekListBody() {
 }
 
 function resetCalView() {
+  resetScheduleControls();
+  if (state.currentMode === 'future') state.schedule.focusDate = TODAY_DATE;
   const wasRound = state.rangeType === 'round';
   closeCalendar(false);
   resetRange();
@@ -1962,7 +1988,37 @@ function scheduleViewKey() {
   return [state.rangeType, state.rangeOffset, state.rangeRound || '', scheduleFilterKey()].join('|');
 }
 
+function setScheduleControls(view) {
+  const controls = document.getElementById('ltd-controls');
+  if (controls.dataset.view === view) return;
+  const anchor = document.getElementById('matches-main-container');
+  const before = anchor.getBoundingClientRect().top + window.scrollY;
+  controls.dataset.view = view;
+  controls.querySelector('.vne-schedule-heading').hidden = view !== 'full';
+  document.getElementById('league-tabs').hidden = view === 'timeline';
+  const shift = anchor.getBoundingClientRect().top + window.scrollY - before;
+  if (window.scrollY > 0 && shift) window.scrollBy({ top: shift, behavior: 'instant' });
+  scheduleControlsScrollY = window.scrollY;
+}
+
+function resetScheduleControls() {
+  scheduleControlsUserScroll = false;
+  setScheduleControls('full');
+}
+
+function syncScheduleControls() {
+  const delta = window.scrollY - scheduleControlsScrollY;
+  scheduleControlsScrollY = window.scrollY;
+  if (state.currentMode !== 'future' || !scheduleControlsUserScroll || scheduleScrollTarget || Math.abs(delta) < 2) return;
+  setScheduleControls(window.scrollY <= 0 ? 'full' : delta > 0 ? 'timeline' : 'filters');
+}
+
 function scheduleScrollOffset() {
+  const controls = document.getElementById('ltd-controls');
+  if (controls.classList.contains('is-schedule-controls')) {
+    const gap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--vds-spacing-xs'));
+    return parseFloat(getComputedStyle(controls).top) + controls.offsetHeight + gap;
+  }
   const bar = document.querySelector('.vne-date-nav-bar');
   const header = document.querySelector('.vne-header-wrapper');
   const gap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--vds-spacing-xs'));
@@ -2012,6 +2068,7 @@ function syncScheduleScroll() {
 function scrollToScheduleDate(date, behavior = 'smooth', target = null) {
   const section = scheduleSections.find(element => element.dataset.scheduleDay === date && element.isConnected);
   if (!section) return;
+  scheduleControlsUserScroll = false;
   setScheduleActiveDate(date);
   const element = target || section;
   scheduleScrollTarget = { element, started: performance.now() };
@@ -2073,6 +2130,8 @@ function switchMode(mode, updateUrl = true, evt = null) {
 
 // Update UI and URL according to current mode
 function updateModeUI(mode, updateUrl = true) {
+  document.getElementById('ltd-controls').classList.toggle('is-schedule-controls', mode === 'future');
+  resetScheduleControls();
   window.history.scrollRestoration = mode === 'future' ? 'manual' : 'auto';
   const matchesContainer = document.getElementById('matches-main-container');
   if (matchesContainer) {
@@ -2377,8 +2436,15 @@ function renderScheduleMatches(focusDate = null) {
   renderFeaturedMatches();
   requestAnimationFrame(() => {
     if (renderId !== scheduleRenderId || state.currentMode !== 'future' || state.rangeType !== 'day') return;
-    if (focusDate) scrollToScheduleDate(focusDate, 'instant');
-    else if (position?.beforeList) {
+    scheduleControlsUserScroll = false;
+    if (focusDate) {
+      scrollToScheduleDate(focusDate, 'instant');
+      document.fonts.ready.then(() => {
+        if (renderId === scheduleRenderId && state.currentMode === 'future' && state.rangeType === 'day' &&
+            state.selectedDate === focusDate && document.getElementById('ltd-controls').dataset.view === 'full' &&
+            !scheduleControlsUserScroll) scrollToScheduleDate(focusDate, 'instant');
+      });
+    } else if (position?.beforeList) {
       window.scrollTo({ top: position.scrollY, behavior: 'instant' });
       queueScheduleScrollSync();
     } else if (position && sameView && position.date === selectedDate) {

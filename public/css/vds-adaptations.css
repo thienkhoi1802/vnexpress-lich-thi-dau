@@ -6714,3 +6714,12 @@ body .vne-site-footer-apps .vne-site-footer-mobile-app { display: none; }
 @media (max-width: 640px) {
   body .vne-site-footer-apps .vne-site-footer-mobile-app { display: flex; }
 }
+
+/* Lịch thi đấu: ghim chung tiêu đề, timeline và bộ lọc; trạng thái theo hướng cuộn. */
+body .ltd-controls.is-schedule-controls .vne-date-nav-bar {
+  position: static !important;
+  top: auto !important;
+}
+body .ltd-controls.is-schedule-controls #league-tabs { margin-bottom: 0 !important; }
+body .ltd-controls .vne-schedule-heading[hidden],
+body .ltd-controls #league-tabs[hidden] { display: none !important; }

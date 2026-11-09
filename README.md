@@ -6,6 +6,7 @@ Hệ thống giao diện Lịch thi đấu, Kết quả trực tiếp (LIVE) và
 
 ### 1. Trang chủ: Lịch thi đấu & Kết quả (`/`)
 - **Menu ngày trực quan**: Trang Lịch thi đấu hiển thị liên tục đầy đủ trận của 15 ngày theo GMT+7: 7 ngày trước, hôm nay và 7 ngày tiếp theo. Thanh ngày ghim dưới header, tự active theo nhóm ngày đang cuộn tới; bấm ngày để cuộn đến nhóm tương ứng, không tải lại danh sách.
+- **Cụm điều khiển theo hướng cuộn**: Khi vào/F5/reset lịch hoặc bộ lọc, hiện đủ tiêu đề/tìm kiếm + timeline + bộ lọc trên desktop/mobile. Cuộn xuống chỉ ghim timeline; cuộn lên hiện timeline và bộ lọc bên dưới. Khoảng cuộn tới ngày tự tính theo chiều cao cụm đang hiện; khối Trận đáng chú ý nằm ngay sau cụm điều khiển.
 - **Rule hiển thị thông minh**:
   - Trang *Lịch thi đấu*: Ngày trước hiển thị kết quả; hôm nay chỉ hiển thị trận đang/sắp diễn ra cùng trạng thái hoãn/hủy, bỏ nhóm **Đã kết thúc** và các trận hôm nay đã kết thúc; ngày sau hiển thị lịch theo giờ. Rule này áp dụng cả chế độ Ngày/Tuần/Vòng. Không gập bớt trận theo giải; trận chưa đá dù quá giờ dự kiến vẫn được giữ.
   - Vào trang/F5 hoặc chuyển sang Lịch thi đấu **luôn active Hôm nay** theo GMT+7 trên desktop/mobile và cuộn tới nội dung hôm nay. Hôm nay trống/đã hết trận vẫn giữ active Hôm nay và hiện thông báo; không tự chuyển sang ngày kế tiếp. Chọn ngày hay cuộn tay thì timeline active đúng nhóm ngày tương ứng, nội dung đặt ngay dưới thanh ngày. Bộ lọc giữ ngày đang xem; làm mới dữ liệu giữ vị trí trận, không đặt lại về hôm nay.
