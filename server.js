@@ -128,6 +128,13 @@ const HOT_TEAMS = [
   { id: 4212, name: 'Thể Công - Viettel', country: 'Việt Nam', logo: 'https://is.vnecdn.net/objects/teams/4212.png?v=1', leagueId: 340 }
 ];
 
+const FEATURED_TEAMS = {
+  primary: [33, 40, 42, 49, 50, 541, 529],
+  secondary: [157, 85, 496, 505, 489, 3670, 16400, 3681, 3673, 3674],
+  vietnam: [1542],
+  aliases: { 7471: 16400, 4210: 3670, 4212: 3681 }
+};
+
 // In-memory cache
 const cache = {
   fixtures: {}, // league_id -> { data, timestamp }
@@ -160,6 +167,13 @@ const syncState = {
   lastError: null
 };
 
+function verifiedFixtureList(json, leagueId) {
+  const entry = json?.data?.[String(leagueId)];
+  if (Number(json?.code) !== 200 || !entry || typeof entry !== 'object' || Array.isArray(entry) ||
+      (entry.data != null && !Array.isArray(entry.data))) throw new Error('Dữ liệu lịch thi đấu không hợp lệ');
+  return entry.data || [];
+}
+
 async function crawlAllLeaguesRealtime() {
   const syncStartTime = new Date();
   console.log(`[${syncStartTime.toISOString()}] [2H CRAWLER] Bắt đầu thu thập dữ liệu realtime toàn bộ ${LEAGUES.length} giải đấu...`);
@@ -179,9 +193,9 @@ async function crawlAllLeaguesRealtime() {
         const res = await fetch(url);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const json = await res.json();
-        const list = json?.data?.[String(l.id)]?.data || [];
+        const list = verifiedFixtureList(json, l.id);
 
-        cache.fixtures[l.id] = { data: list, timestamp: Date.now() };
+        cache.fixtures[l.id] = { data: list, timestamp: Date.now(), verified: true };
 
         const finished = list.filter(m => ['FT', 'AET', 'PEN', 'Match Finished'].includes(m.status_short)).length;
         const upcoming = list.length - finished;
@@ -235,25 +249,28 @@ async function crawlAllLeaguesRealtime() {
 if (!process.env.VERCEL) setInterval(crawlAllLeaguesRealtime, REALTIME_SYNC_INTERVAL_MS);
 
 // Fetch fixtures for a league with cache
-async function getLeagueFixtures(leagueId) {
+async function getLeagueFixtures(leagueId, strict = false) {
   const idNum = parseInt(leagueId);
   const now = Date.now();
 
   // If in cache and fresh within REALTIME_SYNC_INTERVAL_MS (2 hours)
-  if (cache.fixtures[idNum] && (now - cache.fixtures[idNum].timestamp < REALTIME_SYNC_INTERVAL_MS)) {
+  if (cache.fixtures[idNum] && (!strict || cache.fixtures[idNum].verified) && (now - cache.fixtures[idNum].timestamp < (strict ? 60000 : REALTIME_SYNC_INTERVAL_MS))) {
     return cache.fixtures[idNum].data;
   }
 
   // Fallback fetch directly if not yet cached
   try {
-    const res = await fetch(`https://gw.vnexpress.net/football/fixture?league_id=${idNum}`);
+    const res = await fetch(`https://gw.vnexpress.net/football/fixture?league_id=${idNum}`, strict ? { signal: AbortSignal.timeout(15000) } : undefined);
     if (res.ok) {
       const json = await res.json();
-      const list = json?.data?.[String(idNum)]?.data || [];
-      cache.fixtures[idNum] = { data: list, timestamp: now };
+      const source = json?.data?.[String(idNum)]?.data;
+      const list = strict ? verifiedFixtureList(json, idNum) : source || [];
+      cache.fixtures[idNum] = { data: list, timestamp: now, verified: strict || Number(json?.code) === 200 && Array.isArray(source) };
       return list;
     }
+    if (strict) throw new Error(`HTTP ${res.status}`);
   } catch (err) {
+    if (strict) throw err;
     console.error(`Lỗi tải giải ${idNum}:`, err.message);
   }
 
@@ -501,6 +518,7 @@ app.get('/api/config', (req, res) => {
     todayDate: todayDate,
     leagues: LEAGUES,
     hotTeams: HOT_TEAMS,
+    featuredTeams: FEATURED_TEAMS,
     syncState
   });
 });
@@ -1052,7 +1070,66 @@ app.get('/api/article', async (req, res) => {
 // - league_id: filter by specific league
 // - team_id: filter by team
 // - search: search term
+function scheduleDay(match) {
+  const timestamp = Number(match.event_timestamp) || Date.parse(match.event_date) / 1000;
+  return Number.isFinite(timestamp) ? new Date(timestamp * 1000 + 7 * 3600000).toISOString().slice(0, 10) : '';
+}
+
+function scheduleKind(match) {
+  const status = match.status_short || match.status;
+  if (['FT', 'AET', 'PEN', 'AWD', 'WO', 'Match Finished'].includes(status) || match.status === 'Match Finished') return 'finished';
+  if (['1H', '2H', 'HT', 'LIVE', 'ET', 'BT', 'P', 'INT'].includes(status)) return 'live';
+  if (['NS', 'Not Started', 'TBD'].includes(status)) return 'upcoming';
+  return 'off';
+}
+
+async function sendScheduleFixtures(req, res) {
+  const { from, to, league_id } = req.query;
+  const validDate = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+    Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
+  if (!validDate(from) || !validDate(to) || from > to || (Date.parse(to) - Date.parse(from)) / 86400000 > 61) {
+    return res.status(400).json({ error: 'Khoảng ngày không hợp lệ (tối đa 62 ngày).' });
+  }
+  const today = getTodayYmd();
+  const leagues = league_id ? LEAGUES.filter(league => league.id === Number(league_id)) : LEAGUES;
+  try {
+    const lists = await Promise.all(leagues.map(async league => {
+      const fixtures = await getLeagueFixtures(league.id, true);
+      return fixtures.map(match => {
+        const kind = scheduleKind(match);
+        const day = scheduleDay(match);
+        return {
+          ...match,
+          league_id: league.id,
+          league_meta: league,
+          schedule_kind: kind,
+          schedule_day: kind === 'live' && day && day <= today ? today : day
+        };
+      });
+    }));
+    const seen = new Set();
+    const matches = lists.flat().filter(match => {
+      const day = match.schedule_day;
+      if (!day || day < from || day > to) return false;
+      if (day < today && match.schedule_kind !== 'finished') return false;
+      const key = match.fixture_id ?? `${match.league_id}|${match.event_date}|${match.home_team?.team_id}|${match.away_team?.team_id}`;
+      if (seen.has(String(key))) return false;
+      seen.add(String(key));
+      return true;
+    }).sort((first, second) =>
+      (Number(first.event_timestamp) || Date.parse(first.event_date) / 1000) -
+      (Number(second.event_timestamp) || Date.parse(second.event_date) / 1000));
+    const days = {};
+    matches.forEach(match => { days[match.schedule_day] = (days[match.schedule_day] || 0) + 1; });
+    return res.json({ from, to, complete: true, totalMatches: matches.length, days, matches });
+  } catch (err) {
+    console.error('Không tải đủ dữ liệu lịch thi đấu:', err.message);
+    return res.status(503).json({ error: 'Chưa tải được đầy đủ lịch thi đấu. Vui lòng thử lại.' });
+  }
+}
+
 app.get('/api/fixtures', async (req, res) => {
+  if (req.query.view === 'schedule') return sendScheduleFixtures(req, res);
   const { mode = 'future', date, league_id, team_id, search } = req.query;
   const today = getTodayYmd();
 

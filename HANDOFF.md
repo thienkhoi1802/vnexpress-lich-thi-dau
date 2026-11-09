@@ -8,10 +8,11 @@
 ## Trạng thái hiện tại (ghi đè mỗi lần kết thúc lô việc)
 
 - **Cách làm việc:** chỉ Codex hoặc Antigravity, không dùng CLI giao việc (đã xoá `scripts/sol-run`, `briefs/`). Quy trình handoff nằm ở `AGENTS.md` mục "Handoff giữa các AI"; hook `.githooks/pre-commit` bắt buộc commit phải kèm `HANDOFF.md` (cài bằng `git config core.hooksPath .githooks`).
-- **Git đã xác minh 09/11/2026:** nhánh `fix/sol-run-bo-qua-briefs`; HEAD đầu phiên `4531e07`. Cây làm việc chính sạch khi bắt đầu. Toàn bộ lô chuẩn hoá đã có trong commit `2cf3164`; cập nhật quy tắc HTML/JS và xoá cấu hình model ở `4531e07`. Gợi ý cũ "commit cây làm việc theo nhóm" đã hết hiệu lực; không tách lại lịch sử đã commit.
+- **Git đã xác minh 09/11/2026:** nhánh `fix/sol-run-bo-qua-briefs`; HEAD đầu phiên `2137cb4`, cây làm việc sạch. Lô hiện tại cập nhật rule Lịch thi đấu ở `server.js`, `public/index.html`, `public/js/app.js`, `public/css/pages/home.css`, cùng README/HANDOFF; commit tiếng Việt kèm HANDOFF, xem commit mới nhất bằng `git log -1`.
 - **Production:** nhật ký trước ghi đã deploy 09/11/2026. Source chuẩn hoá nay đã có trong Git tại `2cf3164`; phiên này không push/deploy và chưa xác minh lại production/remote GitHub.
-- **Chuẩn hoá HTML:** xong phạm vi đã chốt ở trang chủ, Cầu thủ, Trận đấu, Đội bóng, Giải đấu (bảng ở mục 10.2). Phiên này xác minh lại cú pháp 8 file JS và cấu trúc tĩnh 5 trang; chưa chạy lại trình duyệt. Bài viết ngoài phạm vi. Không dùng dark mode.
-- **Việc còn lại:** các lỗi cũ ở mục 6 chưa được yêu cầu sửa cụ thể; cần người dùng chọn phạm vi kế tiếp. Worktree `.worktrees/sol-chuan-html-bai-viet` và branch `sol/chuan-html-bai-viet` vẫn là bản dở bị bỏ, có thay đổi chưa commit ở 3 file bài viết; chưa merge/xoá, chỉ xử lý khi người dùng đồng ý.
+- **Đã xong rule Lịch thi đấu:** dải 15 ngày GMT+7 (-7…+7), lịch hôm nay theo trạng thái thật, kết quả hôm nay gập trong "Đã kết thúc", tự chọn ngày có trận chỉ lúc vào trang, thông báo rỗng gọn, khối "Trận đáng chú ý" 5 dòng desktop/3 dòng mobile. API riêng qua `view=schedule` trả đầy đủ khoảng ngày, không bị cắt 150 trận; lỗi nguồn không bị hiểu là không có trận. Quy tắc chi tiết ở mục 4.
+- **Kiểm tra:** cú pháp JS/diff đạt; desktop 1440 và mobile 375px qua dữ liệu thật lẫn dữ liệu điều khiển, có đo computed style, thử bộ lọc/tuần/vòng, lỗi mạng/thử lại, đổi trạng thái, đổi ngày GMT+7 và độc giả ở múi giờ Mỹ. `/ket-qua` giữ logic cũ và đã kiểm tra hồi quy. Bài viết ngoài phạm vi. Không dùng dark mode.
+- **Việc còn lại:** các lỗi cũ ở mục 6 chưa được yêu cầu sửa; chưa push/deploy hay kiểm tra production trong phiên này. Khối đáng chú ý tự ẩn khi nguồn không có trận của các đội được chọn (dữ liệu thật lúc kiểm tra 09/11 có 317 trận toàn khoảng nhưng không có trận đáng chú ý sắp tới). Worktree bài viết cũ giữ nguyên, không merge/xoá.
 
 ## 0. Cách đọc & cách làm việc (dành cho AI)
 
@@ -66,12 +67,13 @@ Các file `.xlsx`, `.pptx`, `HTML-PC/`, `lich-thi-dau-html/`, `_removed/` là t�
 
 ### API chính
 `/api/config`, `/api/fixtures?mode=live|future|past|all&date=&league_id=&team_id=` (tối đa ~150 trận/lần), `/api/match-detail?slug=`, `/api/league-detail`, `/api/team-detail`, `/api/player-detail`, `/api/standings`, `/api/topscorers`, `/api/news`, `/api/article`, `/api/live-matches`, `/api/sync-realtime`, `/api/simulation/toggle`.
+Trang Lịch thi đấu dùng `/api/fixtures?view=schedule&from=YYYY-MM-DD&to=YYYY-MM-DD`: `complete: true`, `matches` đầy đủ, `days` đếm theo GMT+7, khoảng tối đa 62 ngày. Có `schedule_kind`/`schedule_day` chuẩn hoá, trận live qua nửa đêm thuộc hôm nay nhưng vẫn giữ ngày/giờ bóng lăn. HTTP 503 khi chưa lấy đủ nguồn; payload nguồn `code:200,data:{leagueId:{}}` là giải chưa có lịch hợp lệ, không phải lỗi. `/api/config.featuredTeams` cấu hình danh sách biên tập và alias mã đội Việt Nam.
 Trên Vercel không chạy `setInterval`/`preload` (`process.env.VERCEL`).
 
 ## 3. Quy ước CSS (QUAN TRỌNG)
 
 - `vds-adaptations.css` **chỉ nối thêm ở cuối file**, mỗi khối có comment tiếng Việt mô tả. Quy tắc sau thắng quy tắc trước (cùng specificity) hoặc dùng `body …` / `!important`. Nhiều khối cũ còn tồn tại → khi một style "không ăn", tìm rule cũ cùng selector (`grep -n`) rồi nối rule mới đủ specificity (đã gặp nhiều lần: `.home/.away` ghi đè rule chung).
-- Token hay dùng: spacing `--vds-spacing-4xs=2px, 3xs=4, 2xs=8, xs=12, sm=16, md=24, lg=32`; cỡ chữ `--vds-typography-font-size-100..` (12,13,14,15,16,17,18…); radius `--vds-radii-md=4px, lg=8px, xl, circle`; divider `--vds-component-divider-fill-subdued/regular/strong`; accent `--vne-red`, `--vds-surface-accent`; font UI `--vds-typography-font-sans-serif-100` (Merriweather Sans), đoạn dài Arial.
+- Token hay dùng: spacing `--vds-spacing-4xs=2px, 3xs=4, 2xs=8, xs=12, sm=16, md=24, lg=32`; cỡ chữ `--vds-typography-font-size-100..` (12,13,14,15,16,17,18…); radius `--vds-radii-md=4px, lg=8px, xl, circle`; divider `--vds-component-divider-fill-subdued/regular/strong`; accent `--vne-red`, `--vds-surface-accent`; font UI `--vds-typography-font-sans-serif-300` (Merriweather Sans), đoạn dài `-100` (Arial). Ưu tiên class chữ theo vai trò của VDS.
 - Dark mode: dự án KHÔNG dùng dark mode (người dùng xác nhận 09/11/2026); không cần kiểm hay báo "chưa kiểm dark mode".
 - Footer chung: `public/js/footer.js` dựng lại footer trên cả 6 trang HTML; menu nhiều cột desktop, nhóm hai cột mobile, ứng dụng/liên hệ/chính sách/thông tin tòa soạn theo trang chủ VnExpress. CSS nằm cuối `vds-adaptations.css` (từ khối "Footer dùng chung theo VnExpress"), bản CSS hiện `v=279`.
 - Chiều rộng bố cục: container 1130; cột chính 798 (`760 + divider + 300` ở trang giải đấu); header 64px desktop / 48px mobile. Breakpoint chính ≤640px (mobile).
@@ -80,10 +82,13 @@ Trên Vercel không chạy `setInterval`/`preload` (`process.env.VERCEL`).
 ## 4. Logic nghiệp vụ đã chốt với người dùng (đừng đổi tuỳ tiện)
 
 **Trang chủ – múi giờ GMT+7 (`vnNow()` trong `app.js`)**
-- Tab **Lịch thi đấu** (`todayWindow('future')`): trước 12:00 → `[hôm nay 0:00, mai 0:00)`; từ 12:00 → `[hôm nay 12:00, mai 06:00)`. Hôm nay luôn giữ **mọi** trận NS (chưa đá) và PST (hoãn) trước, rồi mới lấy thêm trận kế tiếp. Có `showLivePreview` cho trận đang diễn ra.
+- Tab **Lịch thi đấu** (rule mới 09/11/2026, thay khung 12:00/06:00 cũ): dải **7 ngày trước + hôm nay + 7 ngày sau** theo GMT+7. Ngày trước chỉ kết quả đã kết thúc; hôm nay hiển thị trận live/chưa đá, nhóm **Đã kết thúc (N trận)** gập/mở; ngày sau hiển thị lịch theo giờ trong từng giải. Dựa vào trạng thái thật (FT/AET/PEN/AWD/WO; live gồm BT/INT), không suy ra kết thúc từ giờ bóng lăn. NS quá giờ vẫn hiện; hoãn/hủy có nhãn riêng, không dùng để tìm ngày sắp có trận.
+- Lúc mới vào Lịch thi đấu: có live/NS hôm nay thì chọn hôm nay; nếu không thì chọn ngày gần nhất có live/NS trong +7 ngày. Thông báo "Hôm nay không có trận. Đang xem lịch ngày …" hoặc "Các trận hôm nay đã kết thúc. Đang xem lịch ngày …" + **Xem kết quả hôm nay** (về hôm nay và mở nhóm kết quả). Không có lịch trong +7 ngày thì báo gọn, không card rỗng lớn. Người dùng tự chọn ngày trống hoặc đổi bộ lọc sau đó: giữ nguyên ngày, gợi ý ngày tiếp theo theo đúng bộ lọc. Lỗi tải có **Thử lại**, không tự nhảy ngày. Làm mới khoảng mỗi phút khi tab đang mở; qua nửa đêm cập nhật dải GMT+7.
+- **Trận đáng chú ý** dưới tiêu đề, trước thanh ngày: live/NS từ hôm nay đến hết +7, chỉ đội theo dõi hoặc đội trong cấu hình biên tập. Xếp live → hôm nay → ngày tương lai gần nhất; trong cùng nhóm ngày: đội theo dõi → Việt Nam → hai đội biên tập gặp nhau → một đội nhóm chính → một đội nhóm bổ sung → giờ đá. Không trùng fixture; mặc định 5 dòng desktop/3 dòng mobile, có Xem thêm/Thu gọn; ghi rõ ngày giờ. Ẩn khi lọc giải/đội/tìm kiếm/Đội của tôi, xem quá khứ, xem Tuần/Vòng hoặc hết dữ liệu. Trận vẫn có trong danh sách theo ngày.
+- Nhóm chính: Man Utd, Liverpool, Arsenal, Chelsea, Man City, Real Madrid, Barcelona. Nhóm bổ sung: Bayern, PSG, Juventus, Inter, Milan, Hà Nội FC, CAHN, Thể Công, HAGL, Nam Định. Đây là lựa chọn biên tập, không phải bảng xếp hạng độ phổ biến. Nguồn có Việt Nam mã `1542`; chưa thêm U23 khi chưa xác nhận dữ liệu. Mã CLB Việt Nam trong nguồn khác danh sách cũ: alias `7471→16400`, `4210→3670`, `4212→3681` dùng riêng trong bộ lọc/ưu tiên Lịch thi đấu.
 - Tab **Kết quả** (`todayWindow('past')`): trước 12:00 → `[hôm qua 18:00, hôm nay 12:00)`; 12–18h → `[0:00, 18:00)`; từ 18:00 → `[0:00, mai 0:00)`. Gồm trận kết thúc + đang live.
 - Trận kết thúc hiển thị `KT` + giờ bóng lăn bên dưới (`.vne-match-status-sub.vne-match-kickoff`). Bỏ nhãn "SẮP DIỄN RA", `FT`→`KT`.
-- "Tuỳ chọn xem" (popover lịch): xem theo ngày / tuần / vòng. Khi lọc theo **tuần** không thay đổi timeline ngày. Tab **Vòng**: nếu đã chọn giải thì tự active giải đó; chưa chọn thì liệt kê giải nổi bật; ô giải là combo vừa tìm vừa chọn (`.cal-combo-input`, `#cal-league-search`, `#cal-league-list`). Có nút reset. Timeline ngày hiển thị ~30 ngày.
+- "Tuỳ chọn xem" (popover lịch): xem theo ngày / tuần / vòng. Tab **Vòng**: nếu đã chọn giải thì tự active giải đó; chưa chọn thì liệt kê giải nổi bật; ô giải là combo vừa tìm vừa chọn (`.cal-combo-input`, `#cal-league-search`, `#cal-league-list`). Có nút reset. Dải ngày Lịch thi đấu luôn 15 ngày, có thể chọn ngày quá khứ trong -7 ngày; tuỳ chọn tuần hiện có vẫn tải khoảng đã chọn ngoài dải mặc định, số trận tuần lấy đầy đủ tới hết tuần +5. Vòng ở Lịch thi đấu lấy các trận trong khoảng -7…+7. Timeline Kết quả giữ khoảng 30 ngày trước.
 - Mốc ngày: "Hôm nay", "Ngày mai" gần nhau; padding trái/phải 12px; bấm "Hôm nay" thì cuộn về.
 - Định dạng ngày giờ: `21/10/2026`, `09:00`; không `21/10/26`, `9h` (Content Rules VDS).
 
@@ -119,6 +124,7 @@ Trên Vercel không chạy `setInterval`/`preload` (`process.env.VERCEL`).
 7. Source chuẩn hoá đã được commit tại `2cf3164`; quy tắc HTML/JS tại `4531e07`. Nhật ký ghi đã deploy ngày 09/11/2026; phiên xác minh bàn giao chưa kiểm tra production/remote và không push/deploy thêm.
 8. Đã sửa trạng thái active của tab "Đội của tôi" khi mở bảng chọn dù chưa theo dõi đội; đóng bảng khôi phục tab lọc trước đó, áp dụng danh sách đội giữ active. Đã kiểm tra computed style trên desktop 1453px và mobile 375px, cả light/dark.
 9. Đã cập nhật footer desktop/mobile theo VnExpress, dùng chung cho trang chủ/giải/đội/trận/cầu thủ/bài viết; đã kiểm tra desktop 1453px, tablet 768px, mobile 375px, light/dark và icon/logo. Chưa deploy/push.
+10. Đã áp dụng rule Lịch thi đấu mới 09/11/2026 (mục 4), kiểm desktop/mobile và API đầy đủ >150 trận; không còn dùng khung giờ Lịch thi đấu cũ hay card rỗng lớn. Kết quả giữ rule cũ. Chưa push/deploy; dữ liệu thật hiện không có trận của đội biên tập trong +7 nên khối đáng chú ý ẩn đúng rule, đã kiểm khối bằng dữ liệu điều khiển.
 
 ## 7. Quy trình deploy (chỉ khi người dùng yêu cầu)
 
@@ -135,6 +141,38 @@ Trên Vercel không chạy `setInterval`/`preload` (`process.env.VERCEL`).
 - Ưu tiên desktop **và** mobile đều đẹp; hay bắt lỗi padding/đường kẻ/khoảng cách.
 
 ## 9. Nhật ký phiên (thêm mục mới ở đầu danh sách)
+
+- **09/11/2026 — Codex áp dụng RULE Lịch thi đấu đã được người dùng đồng ý.** Đầu phiên cây sạch tại `2137cb4`, nhánh giữ nguyên. Sửa `server.js`, `public/index.html`, `public/js/app.js`, `public/css/pages/home.css`, README/HANDOFF. API opt-in `view=schedule` trả đầy đủ khoảng GMT+7, phân loại trạng thái, chống trùng; cache xác minh nguồn một phút, không dùng fallback trận demo. Xử lý cả bản ghi giải rỗng hợp lệ và lỗi nguồn. Trang chủ thêm 2 template (tổng 18), thẻ VDS cho nút ngày/hành động mới, dựng DOM bằng template/vnH; không `innerHTML`, style/handler nội tuyến hay token tự đặt. Lịch 15 ngày, tự chọn ngày có trận chỉ lúc vào, thông báo gọn, kết quả hôm nay gập/mở, ưu tiên đội và khối đáng chú ý theo mục 4. Alias mã đội Việt Nam chỉ dùng trong Lịch thi đấu. Không sửa CSS append-only, trang khác, dependency hay worktree bài viết cũ.
+
+  Kiểm tra cú pháp/diff thực tế:
+
+  ```text
+  $ node --check server.js
+  (không stdout/stderr), exit code: 0
+  $ node --check public/js/app.js
+  (không stdout/stderr), exit code: 0
+  $ git diff --check
+  (không stdout/stderr), exit code: 0
+  ```
+
+  Kiểm tra API điều khiển (`/tmp/ltd-api-rules-check.cjs`, ngoài repo; dùng Node assert + VM, không thêm framework):
+
+  ```text
+  PASS: full range >150, counts, deduplication, GMT+7 boundaries, overnight live, delayed NS, postponed/cancelled, historical results
+  PASS: rejects missing, invalid, reversed and oversized date ranges
+  PASS: provider empty-league record is valid; errors/missing/malformed payloads are rejected
+  PASS: upstream failure returns 503, never an empty successful schedule
+  ```
+
+  Lỗi nguồn giả lập in `Không tải đủ dữ liệu lịch thi đấu: Controlled upstream failure` là kết quả mong đợi của ca HTTP 503. API thật `from=2026-11-02&to=2026-11-16`: HTTP 200, `complete:true`, **317 trận**, 14 ngày có trận, ngày 12/11 trống; hôm nay 8 trận đã kết thúc nên mặc định chọn 10/11.
+
+  Playwright tại local (`npm start`) kiểm 1440×1000/375×812, gồm dữ liệu điều khiển: đủ 15 ngày; thứ tự live/đội theo dõi/Việt Nam; 5/3 dòng và Xem thêm; live qua nửa đêm/BT; NS quá giờ; hoãn/hủy; nhóm kết thúc gập/mở; không trùng id; chọn ngày trống giữ active; gợi ý ngày tiếp đúng bộ lọc; tự chọn ngày chỉ ban đầu; lỗi tải/thử lại; alias đội Việt Nam; lịch ngày -7/+7; số trận tuần đầy đủ; chọn Tuần/Vòng; làm mới NS→FT và qua nửa đêm GMT+7. Tất cả PASS, không có `pageerror`. Computed mobile: font đội `"Merriweather Sans"`, số `"Roboto Mono"`, divider `1px`, màu chữ `rgb(32,32,32)`, không tràn ngang. Đã sửa lỗi phát hiện khi resize desktop→mobile: giữ tab ngày active trong viewport.
+
+  Kiểm dữ liệu thật bằng browser context riêng đặt múi giờ `America/Los_Angeles`: cả desktop/mobile vẫn tính hôm nay 09/11, chọn 10/11; active nền `rgb(177,52,96)`, font `"Merriweather Sans"`, thông báo cao **48px desktop / 69px mobile**, không tràn ngang, không `pageerror`; chọn 08/11 có 46 trận kết thúc. Trang `/ket-qua` trên cả 2 kích thước vẫn 30 nút ngày + preset Hôm nay, khối mới ẩn; desktop toolbar 64px như mốc trước. Ảnh kiểm tra ở `/tmp/ltd-final-real-{1440,375}.png`, `/tmp/ltd-featured-{desktop,mobile}.png`, `/tmp/ltd-results-{before,after}.png` (dữ liệu nổi bật trong ảnh featured là giả lập, không phải lịch thật).
+
+  Kiểm tra cấu trúc: `index: main=1, h1=1, templates=18, inline-attributes=0, duplicate-ids=0`. README chuyển CRLF→LF khi cập nhật nội dung để `git diff --check` đạt. Đã sửa ghi chú font UI cũ trong mục 3 theo token thực tế (`-300` Merriweather Sans, `-100` Arial).
+
+  Giới hạn: chưa kiểm production hoặc thiết bị vật lý; không dùng `npm test` placeholder, không thêm test/dependency vào repo, không sửa lỗi cũ mục 6. Chưa push/deploy. Theo AGENTS, commit một lô tiếng Việt kèm HANDOFF, không bỏ qua hook; hai file preview nội bộ vẫn bị ignore và không track.
 
 - **09/11/2026 — Codex tiếp tục theo "Trạng thái hiện tại", xác minh và cập nhật bàn giao.** Đã đọc HANDOFF → AGENTS → README và chuẩn HTML; `git status --short --branch` đầu phiên chỉ có `## fix/sol-run-bo-qua-briefs` (cây sạch), HEAD `4531e07`. Đối chiếu `git show`: lô chuẩn hoá đã được commit trong `2cf3164`, nên không còn diff ứng dụng để commit theo nhóm; không viết lại/tách lịch sử. Chỉ sửa `HANDOFF.md`: trạng thái hiện tại, thông tin Git/triển khai cũ, mục 6.7 và bảng 10.2. Hook `.githooks` đã được cấu hình, không bỏ qua hook. Worktree bài viết vẫn có 3 file sửa (`public/article.html`, `public/css/article.css`, `public/js/article.js`), giữ nguyên. Hai file preview nội bộ vẫn được ignore và không được track. Không sửa code/UI, không cài dependency, không chạy CLI giao việc, không push/deploy/đổi branch.
 
@@ -245,7 +283,7 @@ Trên Vercel không chạy `setInterval`/`preload` (`process.env.VERCEL`).
 ### 10.2 Bảng tiến độ (cập nhật mỗi khi xong/dở một trang)
 | Trang | File HTML / JS | Brief | Trạng thái | Commit | Ghi chú |
 |---|---|---|---|---|---|
-| Trang chủ | `index.html`, `app.js` | — | **Xong** (phạm vi đã chốt) | `f805272`, `2cf3164` | 16 template; kiểm tra tĩnh 09/11 xác nhận 1 main/1 h1, skip-link, 0 style/handler nội tuyến trong HTML; JS không còn `innerHTML`/`insertAdjacentHTML`/`style.display`. Modal còn là `div`; chưa chạy lại trình duyệt phiên xác minh. |
+| Trang chủ | `index.html`, `app.js` | — | **Xong** (cấu trúc và rule Lịch thi đấu mới) | `f805272`, `2cf3164`, commit rule mới xem `git log` | 18 template; 1 main/1 h1, skip-link, 0 style/handler nội tuyến trong HTML; JS không có `innerHTML`/`insertAdjacentHTML`/`style.display`. Rule mới đã kiểm desktop 1440/mobile 375 bằng dữ liệu thật và điều khiển; computed style và hồi quy Kết quả đạt. Modal còn là `div`. |
 | Bài viết | `article.html`, `article.js`, `css/article.css` | — | **Ngoài phạm vi** (giữ nguyên) | `2cf3164` | Bản có sẵn đã được commit chung trong lô trước. KHÔNG làm thêm/sửa trang này. Worktree Sol cũ là bản riêng dở dang, không merge. |
 | Cầu thủ | `player-detail.html`, `player-detail.js`, `css/pages/player-detail.css` | — | **Xong** (phạm vi đã chốt) | `2cf3164` | 11 template; kiểm tra tĩnh 09/11 đạt. `<style>` 590 dòng đã chuyển nguyên văn; icon nhóm chỉ số vẫn `<i data-lucide>` do API trả tên; `#64748b` giữ nguyên; hero ngoài main; không dùng dark mode. Chưa chạy lại trình duyệt phiên xác minh. |
 | Trận đấu | `match-detail.html`, `match-detail.js`, `css/pages/match-detail.css` | — | **Xong** (phạm vi đã chốt) | `2cf3164` | 54 template; kiểm tra tĩnh 09/11 đạt: 1 main/1 h1, skip-link, 0 style/handler nội tuyến HTML và 0 `innerHTML`/`insertAdjacentHTML`/`style.display` trong JS. Còn `style.width` động của thống kê, pane là `div`; chưa chạy lại trình duyệt phiên xác minh. |
