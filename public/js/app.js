@@ -127,7 +127,7 @@ const state = {
   matchDaysKey: '',
   config: null,
   allFixtures: [],
-  schedule: { matches: null, loadedAt: 0, day: TODAY_DATE, initial: true, notice: null, loading: false, error: false, featuredOpen: false, finishedOpen: false },
+  schedule: { matches: null, loadedAt: 0, day: TODAY_DATE, initial: true, notice: null, loading: false, error: false, featuredOpen: false, renderKey: '', focusDate: null },
   standingsMap: {},
   liveMatches: []
 };
@@ -171,6 +171,10 @@ function selectFavMode() {
 let filterPickerTrigger = null;
 let filterPickerBodyOverflow = '';
 let fixturesRequestId = 0;
+let scheduleSections = [];
+let scheduleScrollFrame = 0;
+let scheduleScrollTarget = null;
+let scheduleRenderId = 0;
 
 // Initialize
 async function initApp() {
@@ -267,8 +271,27 @@ function setupEventListeners() {
   const dateSlider = document.getElementById('date-slider-container');
   dateSlider.addEventListener('scroll', updateDateNavigation, { passive: true });
   window.addEventListener('resize', () => {
-    if (state.currentMode === 'future') requestAnimationFrame(scrollScheduleDateIntoView);
+    if (state.currentMode === 'future') {
+      requestAnimationFrame(scrollScheduleDateIntoView);
+      queueScheduleScrollSync();
+    }
     else updateDateNavigation();
+  });
+  window.addEventListener('scroll', queueScheduleScrollSync, { passive: true });
+  window.addEventListener('scrollend', () => {
+    scheduleScrollTarget = null;
+    queueScheduleScrollSync();
+  });
+  const interruptScheduleScroll = () => {
+    if (!scheduleScrollTarget) return;
+    scheduleScrollTarget = null;
+    queueScheduleScrollSync();
+  };
+  window.addEventListener('wheel', interruptScheduleScroll, { passive: true });
+  window.addEventListener('touchstart', interruptScheduleScroll, { passive: true });
+  window.addEventListener('pointerdown', interruptScheduleScroll, { passive: true });
+  document.addEventListener('keydown', event => {
+    if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) interruptScheduleScroll();
   });
   window.matchMedia('(max-width: 640px)').addEventListener('change', updateFeaturedVisibility);
 
@@ -1772,7 +1795,7 @@ function generateDateTabs() {
   });
 }
 
-function scrollScheduleDateIntoView() {
+function scrollScheduleDateIntoView(onlyOutside = false) {
   const slider = document.getElementById('date-slider-container');
   const active = slider?.querySelector('.active, .in-week');
   const bar = document.querySelector('.vne-date-nav-bar');
@@ -1781,7 +1804,11 @@ function scrollScheduleDateIntoView() {
   const other = mobile ? slider : bar;
   other?.scrollTo({ left: 0, behavior: 'instant' });
   if (active && scrollBox) {
-    const left = active.getBoundingClientRect().left - scrollBox.getBoundingClientRect().left + scrollBox.scrollLeft;
+    const rect = active.getBoundingClientRect();
+    const bounds = scrollBox.getBoundingClientRect();
+    const calendarWidth = mobile ? document.querySelector('.vne-cal-wrap').offsetWidth : 0;
+    if (onlyOutside === true && rect.left >= bounds.left && rect.right <= bounds.right - calendarWidth) return;
+    const left = rect.left - bounds.left + scrollBox.scrollLeft;
     scrollBox.scrollTo({ left: Math.max(0, left - scrollBox.clientWidth / 2 + active.offsetWidth / 2), behavior: 'instant' });
   }
   updateDateNavigation();
@@ -1856,15 +1883,15 @@ function generateDateTabsCore() {
 
   const weekRange = span;
   container.replaceChildren(...tabs.map((tab, index) => {
+    if (state.currentMode === 'future') return scheduleDateTab(tab.dateStr, weekRange);
     const isActive = state.rangeType === 'day' && state.selectedDate === tab.dateStr;
     const inWeek = weekRange && tab.dateStr >= weekRange.from && tab.dateStr <= weekRange.to;
     const dow = dowOf(tab.dateStr);
     const weekend = dow === 0 || dow === 6;
     const newWeek = index > 0 && mondayOf(tab.dateStr) !== mondayOf(tabs[index - 1].dateStr);
-    const el = tpl(state.currentMode === 'future' ? 'tpl-schedule-date-tab' : 'tpl-date-tab');
+    const el = tpl('tpl-date-tab');
     el.classList.toggle('active', isActive);
     el.setAttribute('aria-pressed', String(isActive));
-    if (state.currentMode === 'future' && isActive) el.setAttribute('selected', 'a');
     if (tab.title === 'Ngày mai') el.classList.add('is-tomorrow');
     if (inWeek) el.classList.add('in-week');
     if (weekend) el.classList.add('is-weekend');
@@ -1891,13 +1918,125 @@ function selectDate(dateStr) {
     if (dateStr < addDaysIso(TODAY_DATE, -7) || dateStr > addDaysIso(TODAY_DATE, 7)) return;
     state.schedule.initial = false;
     state.schedule.notice = null;
-    state.schedule.finishedOpen = false;
+    const continuous = state.rangeType === 'day' && state.schedule.renderKey === scheduleViewKey();
+    state.rangeType = 'day';
+    state.selectedDate = dateStr;
+    if (continuous && scheduleSections.some(section => section.isConnected && section.dataset.scheduleDay === dateStr)) {
+      renderScheduleNotice();
+      scrollToScheduleDate(dateStr);
+      return;
+    }
+    state.schedule.focusDate = dateStr;
   }
   state.rangeType = 'day';
   state.selectedDate = dateStr;
   generateDateTabs();
-  scrollToScheduleTop();
+  if (state.currentMode !== 'future') scrollToScheduleTop();
   loadFixtures();
+}
+
+function scheduleDateTab(date, span = null) {
+  const button = tpl('tpl-schedule-date-tab');
+  const label = formatDayLabel(date);
+  const active = state.rangeType === 'day' && state.selectedDate === date;
+  button.dataset.arg = date;
+  button.classList.toggle('active', active);
+  button.classList.toggle('is-tomorrow', date === addDaysIso(TODAY_DATE, 1));
+  button.classList.toggle('is-weekend', [0, 6].includes(dowOf(date)));
+  button.classList.toggle('week-start', date > addDaysIso(TODAY_DATE, -7) && dowOf(date) === 1);
+  button.classList.toggle('in-week', !!span && date >= span.from && date <= span.to);
+  button.setAttribute('aria-pressed', String(active));
+  if (state.rangeType === 'day') button.setAttribute('aria-controls', `ltd-day-${date}`);
+  button.setAttribute('aria-label', `${label.title}, ${fmtDM(date)}/${date.slice(0, 4)}`);
+  if (active) {
+    button.setAttribute('selected', 'a');
+    button.setAttribute('aria-current', 'date');
+  }
+  slot(button, 'title', label.title);
+  slot(button, 'sub', label.sub);
+  return button;
+}
+
+function scheduleViewKey() {
+  return [state.rangeType, state.rangeOffset, state.rangeRound || '', scheduleFilterKey()].join('|');
+}
+
+function scheduleScrollOffset() {
+  const bar = document.querySelector('.vne-date-nav-bar');
+  const header = document.querySelector('.vne-header-wrapper');
+  const gap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--vds-spacing-xs'));
+  return Math.max(header.getBoundingClientRect().bottom, parseFloat(getComputedStyle(bar).top) + bar.offsetHeight) + gap;
+}
+
+function setScheduleActiveDate(date) {
+  state.selectedDate = date;
+  const slider = document.getElementById('date-slider-container');
+  const focusedDate = document.activeElement?.closest('.ltd-date-tab')?.dataset.arg;
+  let changed = false;
+  slider.querySelectorAll('.ltd-date-tab').forEach(button => {
+    if (button.classList.contains('active') === (button.dataset.arg === date)) return;
+    button.replaceWith(scheduleDateTab(button.dataset.arg));
+    changed = true;
+  });
+  if (!changed) return;
+  window.VDS.renderTags(slider);
+  if (focusedDate) slider.querySelector(`[data-arg="${focusedDate}"]`)?.focus({ preventScroll: true });
+  scrollScheduleDateIntoView(true);
+}
+
+function queueScheduleScrollSync() {
+  if (scheduleScrollFrame || state.currentMode !== 'future' || state.rangeType !== 'day') return;
+  scheduleScrollFrame = requestAnimationFrame(() => {
+    scheduleScrollFrame = 0;
+    syncScheduleScroll();
+  });
+}
+
+function syncScheduleScroll() {
+  if (state.currentMode !== 'future' || state.rangeType !== 'day' || !scheduleSections[0]?.isConnected) return;
+  if (scheduleScrollTarget) {
+    const top = scheduleScrollTarget.element.getBoundingClientRect().top + window.scrollY - scheduleScrollOffset();
+    if (Math.abs(window.scrollY - Math.max(0, top)) > 1 && performance.now() - scheduleScrollTarget.started < 1800) return;
+    scheduleScrollTarget = null;
+  }
+  const boundary = scheduleScrollOffset() + 1;
+  let active = scheduleSections[0];
+  for (const section of scheduleSections) {
+    if (section.getBoundingClientRect().top > boundary) break;
+    active = section;
+  }
+  if (state.selectedDate !== active.dataset.scheduleDay) setScheduleActiveDate(active.dataset.scheduleDay);
+}
+
+function scrollToScheduleDate(date, behavior = 'smooth', target = null) {
+  const section = scheduleSections.find(element => element.dataset.scheduleDay === date && element.isConnected);
+  if (!section) return;
+  setScheduleActiveDate(date);
+  const element = target || section;
+  scheduleScrollTarget = { element, started: performance.now() };
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.scrollTo({ top: Math.max(0, element.getBoundingClientRect().top + window.scrollY - scheduleScrollOffset()), behavior: reduced ? 'instant' : behavior });
+  queueScheduleScrollSync();
+  setTimeout(queueScheduleScrollSync, 1850);
+}
+
+function captureSchedulePosition() {
+  if (state.currentMode !== 'future' || state.rangeType !== 'day' || !scheduleSections[0]?.isConnected) return null;
+  const boundary = scheduleScrollOffset();
+  let section = scheduleSections[0];
+  for (const candidate of scheduleSections) {
+    if (candidate.getBoundingClientRect().top > boundary + 1) break;
+    section = candidate;
+  }
+  const row = [...section.querySelectorAll('.ltd-match')].find(element => element.getBoundingClientRect().bottom > boundary);
+  return {
+    date: section.dataset.scheduleDay,
+    top: section.getBoundingClientRect().top,
+    href: row?.getAttribute('href'),
+    rowTop: row?.getBoundingClientRect().top,
+    beforeList: scheduleSections[0].getBoundingClientRect().top > boundary,
+    scrollY: window.scrollY
+  };
 }
 
 function onCustomDateSelect(dateVal) {
@@ -1918,6 +2057,10 @@ function switchMode(mode, updateUrl = true, evt = null) {
   state.schedule.initial = mode === 'future';
   state.schedule.notice = null;
   state.schedule.error = false;
+  state.schedule.renderKey = '';
+  state.schedule.focusDate = null;
+  scheduleSections = [];
+  scheduleScrollTarget = null;
   document.getElementById('ltd-featured').hidden = true;
   document.getElementById('ltd-schedule-notice').hidden = true;
   state.selectedDate = TODAY_DATE; // Khi đổi tab Lịch thi đấu hoặc Kết quả, luôn active ngay 'Hôm nay'
@@ -1933,6 +2076,7 @@ function updateModeUI(mode, updateUrl = true) {
   const matchesContainer = document.getElementById('matches-main-container');
   if (matchesContainer) {
     matchesContainer.classList.remove('hide-broadcast-channels');
+    if (mode !== 'future') matchesContainer.setAttribute('aria-busy', 'false');
   }
 
   // Update tabs active state
@@ -2082,11 +2226,15 @@ async function loadScheduleFixtures(requestId) {
     state.cal.rounds = {};
   }
   const container = document.getElementById('matches-main-container');
+  const keepContent = state.schedule.renderKey === scheduleViewKey() && scheduleSections[0]?.isConnected;
   state.schedule.loading = true;
   state.schedule.error = false;
-  document.getElementById('ltd-featured').hidden = true;
-  document.getElementById('ltd-schedule-notice').hidden = true;
-  container.replaceChildren(loadingEl('Đang tải lịch thi đấu...'));
+  container.setAttribute('aria-busy', 'true');
+  if (!keepContent && !scheduleSections[0]?.isConnected) {
+    document.getElementById('ltd-featured').hidden = true;
+    document.getElementById('ltd-schedule-notice').hidden = true;
+    container.replaceChildren(loadingEl('Đang tải lịch thi đấu...'));
+  }
   try {
     let all = await scheduleWindowMatches();
     if (state.rangeType === 'week' || state.rangeType === 'weekend') {
@@ -2095,6 +2243,7 @@ async function loadScheduleFixtures(requestId) {
     }
     if (requestId !== fixturesRequestId) return;
     const matches = filterScheduleMatches(all);
+    const initial = state.schedule.initial;
     if (state.schedule.initial && state.rangeType === 'day') {
       const today = matches.filter(match => match.schedule_day === TODAY_DATE);
       if (!today.some(schedulePending)) {
@@ -2121,16 +2270,29 @@ async function loadScheduleFixtures(requestId) {
     state.allFixtures = matches;
     state.liveMatches = matches.filter(match => match.schedule_kind === 'live');
     state.schedule.loading = false;
+    container.setAttribute('aria-busy', 'false');
     generateDateTabs();
-    renderScheduleMatches();
+    renderScheduleMatches(initial ? state.selectedDate : state.schedule.focusDate);
+    state.schedule.focusDate = null;
     checkLiveMatches();
   } catch (err) {
     if (requestId !== fixturesRequestId) return;
     state.schedule.loading = false;
     state.schedule.error = true;
-    container.replaceChildren(H('div', { class: 'ltd-schedule-empty' },
-      H('p', { class: 'vds-text-article-paragraph-standard-regular-xs', role: 'alert' }, 'Chưa tải được lịch thi đấu. Vui lòng thử lại.'),
-      H('vds-button', { variant: 'ghost', size: 'sm', 'data-action': 'retrySchedule' }, 'Thử lại')));
+    container.setAttribute('aria-busy', 'false');
+    const error = H('div', { class: 'ltd-schedule-empty' },
+      H('p', { class: 'vds-text-article-paragraph-standard-regular-xs', role: 'alert' },
+        keepContent ? 'Chưa cập nhật được lịch thi đấu. Đang hiển thị dữ liệu trước đó.' : 'Chưa tải được lịch thi đấu. Vui lòng thử lại.'),
+      H('vds-button', { variant: 'ghost', size: 'sm', 'data-action': 'retrySchedule' }, 'Thử lại'));
+    if (keepContent) {
+      const notice = scheduleSections.find(section => section.dataset.scheduleDay === state.selectedDate)?.querySelector('.ltd-schedule-day-notice') ||
+        document.getElementById('ltd-schedule-notice');
+      notice.replaceChildren(error);
+      notice.hidden = false;
+    } else {
+      scheduleSections = [];
+      container.replaceChildren(error);
+    }
   }
 }
 
@@ -2150,8 +2312,9 @@ function scheduleLeagueList(matches, prefix) {
   renderTimelineView(grouped, list);
   list.querySelectorAll('.ltd-league-group').forEach(section => {
     const heading = section.querySelector('.vne-league-name');
-    heading.id = `${prefix}-${heading.id}`;
-    section.setAttribute('aria-labelledby', heading.id);
+    const id = `${prefix}-${heading.id}`;
+    heading.replaceWith(H('h3', { id, class: heading.className }, heading.textContent));
+    section.setAttribute('aria-labelledby', id);
   });
   return list;
 }
@@ -2162,57 +2325,80 @@ function scheduleDayContent(matches, day) {
   const main = matches.filter(match => !finishedToday.includes(match));
   if (main.length) content.append(scheduleLeagueList(main, `schedule-${day}`));
   if (finishedToday.length) {
-    const details = H('details', { class: 'ltd-finished', open: state.schedule.finishedOpen, 'data-schedule-finished': day },
-      H('summary', { class: 'vds-text-microcopy-label-bold-sm' }, `Đã kết thúc (${finishedToday.length} trận)`),
-      scheduleLeagueList(finishedToday, `finished-${day}`));
-    details.addEventListener('toggle', () => { state.schedule.finishedOpen = details.open; });
-    content.append(details);
+    content.append(H('div', { class: 'ltd-finished', 'data-schedule-finished': day },
+      H('h3', { class: 'vds-text-microcopy-label-bold-sm' }, `Đã kết thúc (${finishedToday.length} trận)`),
+      scheduleLeagueList(finishedToday, `finished-${day}`)));
   }
   return content;
 }
 
 function showScheduleTodayResults() {
   selectDate(TODAY_DATE);
-  state.schedule.finishedOpen = true;
+  const finished = document.querySelector(`[data-schedule-finished="${TODAY_DATE}"]`);
+  if (finished) scrollToScheduleDate(TODAY_DATE, 'smooth', finished);
 }
 
-function renderScheduleMatches() {
-  if (!state.schedule.matches) return;
-  const container = document.getElementById('matches-main-container');
+function renderScheduleNotice() {
   const notice = document.getElementById('ltd-schedule-notice');
   notice.hidden = true;
-  const day = state.selectedDate || TODAY_DATE;
+  document.querySelectorAll('.ltd-schedule-day-notice').forEach(element => { element.hidden = true; });
+  if (state.rangeType !== 'day') return;
   const automatic = state.schedule.notice;
-  if (automatic && automatic.date === day && automatic.key === scheduleFilterKey() && state.rangeType === 'day') {
+  if (automatic && automatic.key === scheduleFilterKey()) {
     const lead = hasMatchFilter() || state.searchQuery ? 'Hôm nay không có trận phù hợp.' :
       automatic.finished ? 'Các trận hôm nay đã kết thúc.' : automatic.unavailable ? 'Hôm nay không còn trận sắp diễn ra.' : 'Hôm nay không có trận.';
-    notice.replaceChildren(H('p', { class: 'vds-text-article-paragraph-standard-regular-xs' },
-      `${lead} Đang xem lịch ngày ${fmtDM(day)}. `,
+    const target = scheduleSections.find(section => section.dataset.scheduleDay === automatic.date)?.querySelector('.ltd-schedule-day-notice');
+    target?.replaceChildren(H('p', { class: 'vds-text-article-paragraph-standard-regular-xs' },
+      `${lead} Đang xem lịch ngày ${fmtDM(automatic.date)}. `,
       automatic.finished ? H('vds-button', { variant: 'link', size: 'sm', 'data-action': 'showScheduleTodayResults' }, 'Xem kết quả hôm nay') : null));
-    notice.hidden = false;
+    if (target) target.hidden = false;
+  } else if (!state.allFixtures.some(match => match.schedule_day >= TODAY_DATE && schedulePending(match))) {
+    const today = state.allFixtures.filter(match => match.schedule_day === TODAY_DATE);
+    if (!today.length) return;
+    const lead = today.every(match => match.schedule_kind === 'finished') ? 'Các trận hôm nay đã kết thúc.' : 'Hôm nay không còn trận sắp diễn ra.';
+    const target = scheduleSections.find(section => section.dataset.scheduleDay === TODAY_DATE)?.querySelector('.ltd-schedule-day-notice');
+    target?.replaceChildren(H('p', { class: 'vds-text-article-paragraph-standard-regular-xs' }, `${lead} Chưa có lịch thi đấu trong 7 ngày tới.`));
+    if (target) target.hidden = false;
   }
+}
+
+function scheduleEmptyDay(matches, day) {
+  const next = matches.find(match => match.schedule_day > day && schedulePending(match));
+  const noUpcoming = day === TODAY_DATE && !hasMatchFilter() && !state.searchQuery && !next;
+  return H('div', { class: 'ltd-schedule-empty' },
+    H('p', { class: 'vds-text-article-paragraph-standard-regular-xs' }, noUpcoming
+      ? 'Hôm nay không có trận. Chưa có lịch thi đấu trong 7 ngày tới.'
+      : hasMatchFilter() || state.searchQuery ? 'Không có trận phù hợp trong ngày này.' : 'Không có trận đấu trong ngày này.'),
+    next ? H('vds-button', { variant: 'link', size: 'sm', 'data-action': 'selectDate', 'data-arg': next.schedule_day }, `Xem lịch ${fmtDM(next.schedule_day)}`) : null);
+}
+
+function renderScheduleMatches(focusDate = null) {
+  if (!state.schedule.matches) return;
+  const container = document.getElementById('matches-main-container');
+  const position = captureSchedulePosition();
+  const sameView = state.schedule.renderKey === scheduleViewKey();
+  const renderId = ++scheduleRenderId;
+  scheduleScrollTarget = null;
   container.replaceChildren();
   const matches = state.allFixtures;
   if (state.rangeType === 'day') {
-    const daily = matches.filter(match => match.schedule_day === day);
-    if (daily.length) container.append(scheduleDayContent(daily, day));
-    else {
-      const next = matches.filter(match => match.schedule_day > day && schedulePending(match))
-        .sort((first, second) => first.schedule_day.localeCompare(second.schedule_day))[0];
-      const noUpcoming = day === TODAY_DATE && !hasMatchFilter() && !state.searchQuery && !next;
-      container.append(H('div', { class: 'ltd-schedule-empty' },
-        H('p', { class: 'vds-text-article-paragraph-standard-regular-xs' }, noUpcoming
-          ? 'Hôm nay không có trận. Chưa có lịch thi đấu trong 7 ngày tới.'
-          : 'Không có trận phù hợp trong ngày này.'),
-        next ? H('vds-button', { variant: 'link', size: 'sm', 'data-action': 'selectDate', 'data-arg': next.schedule_day }, `Xem lịch ${fmtDM(next.schedule_day)}`) : null));
+    scheduleSections = [];
+    for (let offset = -7; offset <= 7; offset++) {
+      const day = addDaysIso(TODAY_DATE, offset);
+      const daily = matches.filter(match => match.schedule_day === day);
+      const section = tpl('tpl-schedule-day');
+      section.id = `ltd-day-${day}`;
+      section.dataset.scheduleDay = day;
+      const heading = slot(section, 'day-title', `${formatDayLabel(day).title}, ${fmtDM(day)}/${day.slice(0, 4)}`);
+      heading.id = `ltd-day-title-${day}`;
+      section.setAttribute('aria-labelledby', heading.id);
+      slot(section, 'day-count', `${daily.length} trận`);
+      section.querySelector('[data-slot="day-matches"]').append(daily.length ? scheduleDayContent(daily, day) : scheduleEmptyDay(matches, day));
+      scheduleSections.push(section);
     }
-    if (day === TODAY_DATE && daily.length &&
-        !matches.some(match => match.schedule_day >= day && schedulePending(match))) {
-      const lead = daily.every(match => match.schedule_kind === 'finished') ? 'Các trận hôm nay đã kết thúc.' : 'Hôm nay không còn trận sắp diễn ra.';
-      notice.replaceChildren(H('p', { class: 'vds-text-article-paragraph-standard-regular-xs' }, `${lead} Chưa có lịch thi đấu trong 7 ngày tới.`));
-      notice.hidden = false;
-    }
+    container.append(...scheduleSections);
   } else {
+    scheduleSections = [];
     const span = activeSpan();
     const ranged = matches.filter(match => (!span || match.schedule_day >= span.from && match.schedule_day <= span.to) &&
       (state.rangeType !== 'round' || match.round === state.rangeRound));
@@ -2222,7 +2408,24 @@ function renderScheduleMatches() {
       scheduleDayContent(ranged.filter(match => match.schedule_day === date), date))));
     if (!days.length) container.append(H('p', { class: 'ltd-schedule-empty vds-text-article-paragraph-standard-regular-xs' }, 'Không có trận phù hợp trong khoảng thời gian này.'));
   }
+  state.schedule.renderKey = scheduleViewKey();
+  renderScheduleNotice();
   renderFeaturedMatches();
+  requestAnimationFrame(() => {
+    if (renderId !== scheduleRenderId || state.currentMode !== 'future' || state.rangeType !== 'day') return;
+    if (focusDate) scrollToScheduleDate(focusDate, 'instant');
+    else if (position?.beforeList) {
+      window.scrollTo({ top: position.scrollY, behavior: 'instant' });
+      queueScheduleScrollSync();
+    } else if (position && sameView && position.date === state.selectedDate) {
+      const section = scheduleSections.find(element => element.dataset.scheduleDay === position.date);
+      const row = [...(section?.querySelectorAll('.ltd-match') || [])].find(element => element.getAttribute('href') === position.href);
+      const anchor = row || section;
+      if (anchor) window.scrollTo({ top: Math.max(0, anchor.getBoundingClientRect().top + window.scrollY - (row ? position.rowTop : position.top)), behavior: 'instant' });
+      queueScheduleScrollSync();
+    } else if (position) scrollToScheduleDate(state.selectedDate, 'instant');
+    else queueScheduleScrollSync();
+  });
 }
 
 function featuredTeamPriority(match) {
@@ -2240,7 +2443,7 @@ function featuredTeamPriority(match) {
 
 function renderFeaturedMatches() {
   const section = document.getElementById('ltd-featured');
-  if (state.currentMode !== 'future' || state.rangeType !== 'day' || hasMatchFilter() || state.searchQuery || state.selectedDate < TODAY_DATE) {
+  if (state.currentMode !== 'future' || state.rangeType !== 'day' || hasMatchFilter() || state.searchQuery) {
     section.hidden = true;
     return;
   }
@@ -2538,7 +2741,7 @@ function channelLogoFallback(img) {
 const GROUP_ROWS_LIMIT = 5, GROUP_ROWS_SHOWN = 5;
 const expandedGroups = new Set();
 function renderTimelineView(grouped, container = document.getElementById('matches-main-container')) {
-  const viewDate = state.rangeType === 'day' && state.currentMode !== 'live' ? (state.selectedDate || TODAY_DATE) : null;
+  const viewDate = state.rangeType === 'day' && state.currentMode !== 'live' && state.currentMode !== 'future' ? (state.selectedDate || TODAY_DATE) : null;
   const dateTagOf = m => {
     const d = state.currentMode === 'future' ? new Date(matchTs(m) * 1000 + 7 * 3600000).toISOString().slice(0, 10) : (m.event_date || '').split('T')[0];
     return viewDate && d && d !== viewDate ? fmtDM(d) : '';
@@ -2705,6 +2908,7 @@ function leagueGroupEl({ league, leagueSlug, roundText, rows, group }) {
 // Danh sách dài: hiện GROUP_ROWS_SHOWN trận đầu (và mọi trận đang diễn ra), phần còn lại ẩn sau nút "Xem thêm N trận".
 // Trả về nút (hoặc null); các <li> bị gập được gắn hidden + data-more và dồn xuống cuối danh sách.
 function groupRowsSplit(rows, group) {
+  if (state.currentMode === 'future') return null;
   if (rows.length <= GROUP_ROWS_LIMIT) return null;
   const key = `${group.league.id}|${String(group.matches[0]?.event_date || '').slice(0, 10)}`;
   const open = expandedGroups.has(key);

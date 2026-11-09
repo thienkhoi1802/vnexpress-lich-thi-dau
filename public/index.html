@@ -13,7 +13,7 @@
   <!-- 2. CSS dự án: nền cũ → ghi đè VDS → CSS riêng trang chủ (cấu trúc mới) -->
   <link rel="stylesheet" href="/css/style.css?v=35">
   <link rel="stylesheet" href="/css/vds-adaptations.css?v=281">
-  <link rel="stylesheet" href="/css/pages/home.css?v=3">
+  <link rel="stylesheet" href="/css/pages/home.css?v=4">
 
   <script src="/vds-0.5.0/components/vds-components.js" defer></script>
   <script src="/vds/vds-helper.js?v=3"></script>
@@ -334,6 +334,16 @@
       <span class="ltd-date-label"><span data-slot="title"></span><span class="date-day-sub" data-slot="sub"></span></span>
     </vds-button>
   </template>
+  <template id="tpl-schedule-day">
+    <section class="ltd-schedule-day" aria-labelledby="">
+      <div class="ltd-schedule-day-notice ltd-schedule-notice" role="status" hidden></div>
+      <header class="ltd-schedule-day-header">
+        <h2 class="vds-text-heading-xs" data-slot="day-title"></h2>
+        <span class="vds-text-microcopy-label-regular-xsm" data-slot="day-count"></span>
+      </header>
+      <div data-slot="day-matches"></div>
+    </section>
+  </template>
   <template id="tpl-featured-match">
     <li class="ltd-featured-item">
       <a class="ltd-featured-match" href="">
@@ -360,7 +370,7 @@
   <script src="/js/core/actions.js?v=1"></script>
   <script src="/js/core/dom.js?v=1"></script>
   <script src="/js/footer.js?v=2"></script>
-  <script src="/js/app.js?v=83"></script>
+  <script src="/js/app.js?v=84"></script>
   <!-- Công cụ nội bộ: chỉ nạp ở localhost (file dev-preview-btn.js không deploy, không lên GitHub) -->
   <script>if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { var s = document.createElement('script'); s.src = '/dev-preview-btn.js'; document.head.appendChild(s); }</script>
 </body>

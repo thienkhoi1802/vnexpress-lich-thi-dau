@@ -5,11 +5,11 @@ Hệ thống giao diện Lịch thi đấu, Kết quả trực tiếp (LIVE) và
 ## ✨ Tính năng nổi bật
 
 ### 1. Trang chủ: Lịch thi đấu & Kết quả (`/`)
-- **Menu ngày trực quan**: Trang Lịch thi đấu có 15 ngày theo GMT+7: 7 ngày trước, hôm nay và 7 ngày tiếp theo.
+- **Menu ngày trực quan**: Trang Lịch thi đấu hiển thị liên tục đầy đủ trận của 15 ngày theo GMT+7: 7 ngày trước, hôm nay và 7 ngày tiếp theo. Thanh ngày ghim dưới header, tự active theo nhóm ngày đang cuộn tới; bấm ngày để cuộn đến nhóm tương ứng, không tải lại danh sách.
 - **Rule hiển thị thông minh**:
-  - Trang *Lịch thi đấu*: Ngày trước hiển thị kết quả; hôm nay ưu tiên trận đang/sắp diễn ra, kết quả nằm trong nhóm **Đã kết thúc** có thể mở; ngày sau hiển thị lịch theo giờ. Trận chưa đá dù quá giờ dự kiến vẫn được giữ, trận hoãn/hủy có trạng thái riêng.
-  - Lần đầu vào trang, nếu hôm nay không còn trận đang/sắp diễn ra thì tự chọn ngày gần nhất có trận trong 7 ngày tới, kèm thông báo ngắn và lối xem kết quả hôm nay khi có. Khi người dùng tự chọn ngày trống, giữ nguyên ngày đã chọn.
-  - **Trận đáng chú ý**: Trận đang/sắp diễn ra của đội theo dõi và danh sách đội do biên tập lựa chọn, trong hôm nay đến hết ngày +7. Mặc định 5 dòng desktop / 3 dòng mobile, có **Xem thêm**; ẩn khi lọc đội/giải, xem ngày quá khứ hoặc không có trận phù hợp.
+  - Trang *Lịch thi đấu*: Ngày trước hiển thị kết quả; hôm nay ưu tiên trận đang/sắp diễn ra, kết quả nằm trong nhóm **Đã kết thúc** luôn hiển thị; ngày sau hiển thị lịch theo giờ. Không gập bớt trận theo giải. Trận chưa đá dù quá giờ dự kiến vẫn được giữ, trận hoãn/hủy có trạng thái riêng.
+  - Lần đầu vào trang cuộn đến hôm nay; nếu hôm nay không còn trận đang/sắp diễn ra thì cuộn đến ngày gần nhất có trận trong 7 ngày tới, kèm thông báo ngắn ngay tại nhóm ngày đó và lối xem kết quả hôm nay khi có. Ngày trống có thông báo gọn và lối đến ngày tiếp theo có trận. Bộ lọc áp dụng toàn bộ danh sách; làm mới dữ liệu giữ vị trí trận đang xem.
+  - **Trận đáng chú ý**: Trận đang/sắp diễn ra của đội theo dõi và danh sách đội do biên tập lựa chọn, trong hôm nay đến hết ngày +7. Mặc định 5 dòng desktop / 3 dòng mobile, có **Xem thêm**; ẩn khi lọc đội/giải, xem Tuần/Vòng hoặc không có trận phù hợp. Khối giữ ở đầu trang, không ẩn/hiện theo thao tác cuộn giữa các ngày.
   - Trang *Kết quả* (tab Hôm nay): Hiển thị kết quả các trận đã đá trong ngày + lịch thi đấu các trận trong 12 tiếng tới.
 - **Dữ liệu lịch đầy đủ**: `/api/fixtures?view=schedule&from=YYYY-MM-DD&to=YYYY-MM-DD` trả đầy đủ trận và số trận theo ngày (tối đa 62 ngày mỗi khoảng), không áp dụng giới hạn 150 trận của API cũ. Lỗi nguồn trả lỗi tải, không giả làm ngày trống. Các tuỳ chọn Tuần/Vòng vẫn dùng được; giới hạn 15 ngày áp dụng dải ngày mặc định.
 - **Header cố định (Sticky/Pinned Header)**: Ghim cố định ở đầu trang trên cả PC và Mobile khi cuộn trang.
