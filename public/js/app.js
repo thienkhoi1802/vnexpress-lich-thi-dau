@@ -2335,12 +2335,6 @@ function scheduleDayContent(matches, day) {
   return content;
 }
 
-function showScheduleTodayResults() {
-  selectDate(TODAY_DATE);
-  const finished = document.querySelector(`[data-schedule-finished="${TODAY_DATE}"]`);
-  if (finished) scrollToScheduleDate(TODAY_DATE, 'smooth', finished);
-}
-
 function scheduleTodayNotice(message, { todayTitle = false, action = null } = {}) {
   const element = tpl('tpl-schedule-today-notice');
   slot(element, 'today-title', `Hôm nay, ${fmtDM(TODAY_DATE)}/${TODAY_DATE.slice(0, 4)}`);
@@ -2361,8 +2355,7 @@ function renderScheduleNotice() {
       automatic.finished ? 'Các trận hôm nay đã kết thúc.' : automatic.unavailable ? 'Hôm nay không còn trận sắp diễn ra.' : 'Hôm nay không có trận.';
     const target = scheduleSections.find(section => section.dataset.scheduleDay === automatic.date)?.querySelector('.ltd-schedule-day-notice');
     target?.replaceChildren(scheduleTodayNotice(`${lead} Lịch tiếp theo vào ${fmtDM(automatic.date)}.`, {
-      todayTitle: true,
-      action: automatic.finished ? H('vds-button', { variant: 'link', size: 'sm', 'data-action': 'showScheduleTodayResults' }, 'Xem kết quả hôm nay') : null
+      todayTitle: true
     }));
     if (target) target.hidden = false;
   } else if (!state.allFixtures.some(match => match.schedule_day >= TODAY_DATE && schedulePending(match))) {
