@@ -8,6 +8,7 @@
 /* 1. Khung trang ---------------------------------------------------------- */
 .skip-link { position: absolute; left: var(--vds-spacing-sm); top: calc(-1 * var(--vds-spacing-lg) * 2); z-index: 1000; padding: var(--vds-spacing-2xs) var(--vds-spacing-sm); background: var(--vds-surface-000); color: var(--vds-text-link-regular); border-radius: var(--vds-radii-md); }
 .skip-link:focus { top: var(--vds-spacing-2xs); }
+.page--lich-thi-dau .vne-main-layout { margin-top: 0; }
 
 /* 2. Header --------------------------------------------------------------- */
 :root { --vne-header-h: var(--vds-spacing-2xl); }
@@ -74,7 +75,7 @@
 .ltd-controls.is-schedule-controls {
   display: block;
   position: sticky;
-  top: var(--vne-header-h);
+  top: calc(var(--vne-header-h) + var(--vds-border-weight-md));
   z-index: 60;
   padding-bottom: var(--vds-spacing-2xs);
 }
