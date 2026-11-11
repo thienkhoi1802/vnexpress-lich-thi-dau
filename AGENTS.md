@@ -103,6 +103,8 @@ Tự kiểm từng mục; mục nào chưa đạt thì sửa trước khi báo x
 
 Lý do: file ứng dụng rất lớn (`vds-adaptations.css` ~375 KB/7200 dòng, `server.js` ~146 KB, `match-detail.js` ~111 KB, `league-detail.js` ~110 KB, `app.js` ~2700 dòng). Đọc cả file làm đầy ngữ cảnh, bị nén liên tục và chậm.
 
+**Quy tắc cứng:** ngưỡng tự nén ngữ cảnh đã đặt rất cao (95%), nên một lần đọc cả file lớn có thể làm tràn ngữ cảnh và buộc nén cưỡng bức. Với mọi file > 30 KB: luôn `grep -n` trước, chỉ đọc ~100 dòng quanh kết quả; không dùng lệnh in nguyên file (`cat`, `Path.read_text()`, `sed -n '1,$p'`). Không đọc lại file đã đọc trong cùng session nếu chưa có thay đổi.
+
 **Khi tiếp nhận (một lần, tối đa 3 bước):**
 1. Đọc `HANDOFF.md` (ngắn). 2. `git status --short` và `git log --oneline -3`. 3. Đọc yêu cầu của người dùng rồi mở **đúng** file/đoạn liên quan. Không đọc `README.md`, `docs/handoff-archive.md`, `_backup/`, `HTML-PC/`, `_removed/`, `public/vds-0.5.0/` (trừ khi cần tra token/icon cụ thể).
 

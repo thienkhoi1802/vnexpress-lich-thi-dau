@@ -19,6 +19,7 @@
   - Lịch đội: mẫu hàng giải `tmScheduleRowEl`, bỏ VS/kênh cũ; tiêu đề/thanh ngày bên trái, ad đầu phải. 7 ngày có trận + Xem thêm/Thu gọn, click cuộn/scrollspy; GMT+7, bỏ trận kết thúc. Filter chỉ **Ngày/Vòng**, chưa đủ như giải.
 - **Đã kiểm:** cú pháp app.js/match-detail.js/team-detail.js + diff whitespace. UI đội Man City: 5 tab desktop/mobile; Pamplona lịch: hàng trận, mở filter/chuyển Vòng, Xem thêm 7→9 ngày, mobile không tràn; không lỗi console lượt kiểm.
 - **Chưa kiểm UI:** toast, popup tìm chung, sửa Phong độ/header trận/overlay. Hai sửa cuối lịch đội (scrollspy và GMT+7/lọc trạng thái) mới kiểm cú pháp. Chưa điện thoại thật/Safari; chưa deploy.
+- **Cấu hình AI (ngoài repo):** `~/.codex/config.toml` đặt `model_async_compact_threshold_percent = 95` (trước là 13, gây nén ngữ cảnh liên tục; bản sao lưu `config.toml.bak-before-compact-50`). Vì ngưỡng cao, `AGENTS.md` có "Quy tắc cứng": file > 30 KB luôn grep trước, không in nguyên file.
 - **Cache:** home.css `134`, app.js `186`, header.css `11`, header.js `4`, league-detail.css `68`, league-detail.js `44`, match-detail.css `76`, match-detail.js `99`, team-detail.css `5`, team-detail.js `12`; style/vds-adaptations giữ nguyên.
 
 ## 2. Việc đang chờ / câu hỏi mở
