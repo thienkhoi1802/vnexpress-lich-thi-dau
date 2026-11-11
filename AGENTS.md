@@ -92,7 +92,7 @@ Tự kiểm từng mục; mục nào chưa đạt thì sửa trước khi báo x
 
 ### Ràng buộc triển khai đã chốt
 
-- `public/css/vds-adaptations.css` chỉ nối thêm ở cuối. CSS riêng trang được sửa tại `public/css/pages/`; khi rule không ăn, tìm selector cũ và kiểm specificity trước khi bổ sung.
+- `public/css/vds-adaptations.css` giờ chỉ là mục lục `@import` (không viết rule ở đây); rule thật ở `public/css/adaptations/NN-*.css` (11 file, nạp theo thứ tự cũ, mục lục có bản đồ). Rule mới nối **cuối** `adaptations/11-footer-and-late-fixes.css`. CSS riêng trang được sửa tại `public/css/pages/`; khi rule không ăn, tìm selector cũ và kiểm specificity trước khi bổ sung.
 - “Chỉ Mobile” giới hạn thay đổi trong breakpoint mobile hiện có của trang (chi tiết trận hiện dùng ≤768px). Không lấy chiều rộng ảnh làm breakpoint, không sửa desktop theo annotation cũ khi yêu cầu cuối giới hạn mobile.
 - Ngoại lệ đã được người dùng yêu cầu: giờ giao diện bỏ số 0 đầu giờ (`09:30` → `9:30`, phút vẫn hai chữ số); Arial ở các vùng chi tiết trận được chỉ định; Font Awesome ở hàng filter và icon TV. Giữ đúng phạm vi code hiện tại, không tự lan ngoại lệ sang mọi chữ/icon hoặc thay cả khối VDS.
 - `public/mobile-preview.html` và `public/dev-preview-btn.js` là công cụ nội bộ, phải được Git/Vercel bỏ qua. Không sửa chúng để chữa lỗi ứng dụng nếu chưa xác định nguyên nhân.
@@ -101,17 +101,17 @@ Tự kiểm từng mục; mục nào chưa đạt thì sửa trước khi báo x
 
 ## Làm việc nhanh, tiết kiệm ngữ cảnh (đặc biệt cho ChatGPT/Codex)
 
-Lý do: file ứng dụng rất lớn (`vds-adaptations.css` ~375 KB/7200 dòng, `server.js` ~146 KB, `match-detail.js` ~111 KB, `league-detail.js` ~110 KB, `app.js` ~2700 dòng). Đọc cả file làm đầy ngữ cảnh, bị nén liên tục và chậm.
+Lý do: file ứng dụng rất lớn (`css/adaptations/*.css` tổng ~375 KB chia 11 file, `server.js` ~146 KB, `match-detail.js` ~111 KB, `league-detail.js` ~110 KB, `app.js` ~2700 dòng). Đọc cả file làm đầy ngữ cảnh, bị nén liên tục và chậm.
 
-**Quy tắc cứng:** ngưỡng tự nén ngữ cảnh đã đặt rất cao (95%), nên một lần đọc cả file lớn có thể làm tràn ngữ cảnh và buộc nén cưỡng bức. Với mọi file > 30 KB: luôn `grep -n` trước, chỉ đọc ~100 dòng quanh kết quả; không dùng lệnh in nguyên file (`cat`, `Path.read_text()`, `sed -n '1,$p'`). Không đọc lại file đã đọc trong cùng session nếu chưa có thay đổi.
+**Quy tắc cứng:** ngưỡng tự nén ngữ cảnh đã đặt cao (70%), nên một lần đọc cả file lớn có thể làm tràn ngữ cảnh và buộc nén cưỡng bức. Với mọi file > 30 KB: luôn `grep -n` trước, chỉ đọc ~100 dòng quanh kết quả; không dùng lệnh in nguyên file (`cat`, `Path.read_text()`, `sed -n '1,$p'`). Không đọc lại file đã đọc trong cùng session nếu chưa có thay đổi.
 
 **Khi tiếp nhận (một lần, tối đa 3 bước):**
 1. Đọc `HANDOFF.md` (ngắn). 2. `git status --short` và `git log --oneline -3`. 3. Đọc yêu cầu của người dùng rồi mở **đúng** file/đoạn liên quan. Không đọc `README.md`, `docs/handoff-archive.md`, `_backup/`, `HTML-PC/`, `_removed/`, `public/vds-0.5.0/` (trừ khi cần tra token/icon cụ thể).
 
 **Quy tắc đọc/sửa file lớn:**
 - Không `Read` nguyên file > 30 KB. Tìm trước: `grep -n "từ khoá|selector|tên hàm" <file>` rồi đọc khoảng dòng quanh kết quả (`sed -n '120,200p'` hoặc Read với offset/limit ~80–150 dòng).
-- Xác định file theo bản đồ ở `HANDOFF.md` mục 4 (trang → HTML/JS/CSS riêng). Sửa CSS của trang ở `public/css/pages/<trang>.css` trước; chỉ nối `vds-adaptations.css` khi đó là rule dùng chung/ghi đè (nối ở **cuối file**, `tail -n 30` để xem, không chèn giữa).
-- Trước khi thêm rule CSS: `grep -n "selector" public/css/*.css public/css/pages/*.css` để biết rule nào đang thắng (specificity/thứ tự nạp), tránh thêm rule thừa hoặc xung đột.
+- Xác định file theo bản đồ ở `HANDOFF.md` mục 4 (trang → HTML/JS/CSS riêng). Sửa CSS của trang ở `public/css/pages/<trang>.css` trước; chỉ nối vào `css/adaptations/11-footer-and-late-fixes.css` khi đó là rule dùng chung/ghi đè (nối ở **cuối file**, `tail -n 30` để xem, không chèn giữa). Tăng `?v=` của dòng `@import` file đó trong `vds-adaptations.css`.
+- Trước khi thêm rule CSS: `grep -rn "selector" public/css/ --include=*.css` để biết rule nào đang thắng (specificity/thứ tự nạp), tránh thêm rule thừa hoặc xung đột.
 - Dùng Edit/patch nhỏ cho đúng đoạn; không viết lại cả file; không format lại code không liên quan.
 - Tìm token VDS: `grep -rn "vds-spacing\|vds-typography" public/vds-0.5.0/*.css | head` thay vì mở cả file token; không tự đặt tên token.
 

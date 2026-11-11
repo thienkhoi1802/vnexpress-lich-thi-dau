@@ -8,7 +8,8 @@
 
 ## 1. Trạng thái hiện tại
 
-- **Git:** nhánh `fix/sol-run-bo-qua-briefs`, mốc bàn giao “Bàn giao giao diện lịch đấu, bảng xếp hạng và chi tiết trận”. Mốc trước `0ccd980`.
+- **Git:** nhánh `fix/sol-run-bo-qua-briefs`, chưa push. Mốc này: tách `vds-adaptations.css` thành 11 file (`public/css/adaptations/`, nạp bằng `@import`, thứ tự cascade giữ nguyên; kiểm trình duyệt 1771 rule khớp bản gốc, chưa kiểm bằng mắt/player-detail). Mốc trước `e3cbee5`.
+- **Cấu hình AI (ngoài repo):** `~/.codex/config.toml`: nén ngữ cảnh `model_async_compact_threshold_percent = 70` (trước 13), `multi_agent = false`; bản sao lưu `config.toml.bak-*`. Cần khởi động lại app Codex.
 - **Production:** deployment đã ghi nhận `dpl_EoJoHenNtn7SG4HcfxSgryPYNnow` từ `16e5730` tại https://vnexpress-lich-thi-dau.vercel.app/. Phiên này chưa push/deploy. Local `npm start` → localhost:3000, kiểm cổng trước.
 - **Source đã sửa:**
   - **Trang chủ:** thanh lọc mobile padding 4px, logo đội 24px, tỷ số đậm, mũi tên hướng vạch dọc. Link tên đội tách khỏi link trận; chạm giờ vẫn xem kênh. Bộ lọc đồng bộ chip/nút ×, Xoá toàn bộ có Hoàn tác, logo lỗi dùng icon VDS. Lịch chọn ngày vô hiệu ngày trống.
@@ -17,7 +18,7 @@
   - **Trang trận:** tiêu đề đội hình đồng bộ hai luồng. Mobile bỏ viền nút Xem thêm; Phong độ hiện DD/MM hoặc KT khi thiếu ngày. `event_date` là giờ bóng lăn. Chuông căn giữa, breadcrumb Lịch thi đấu, thống kê Tin tức theo tab Thống kê. BXH La Liga đủ 20 đội có vạch màu hạng 1–4, 5, 6, 18–20 theo mốc tham chiếu, có thể đổi theo mùa. Live/đã xong dùng cùng BXH đầy đủ trong Thống kê. Chú thích hai cột desktop, xếp dọc mobile.
 - **Đã kiểm:** cú pháp JS/server, whitespace và logic mô phỏng ngày/tuần GMT+7, live qua nửa đêm, yêu thích, logo dự phòng, mốc La Liga, chuyển bảng và link.
 - **Chưa kiểm UI:** end-to-end, lọc Vòng, Safari/điện thoại thật và production mới.
-- **Cache:** home.css `144`, app.js `190`, league-detail.css/js `78/44`, match-detail.css/js `85/105`, team-detail.css/js `11/17`; header.css/js `11/4`.
+- **Cache:** home.css `144`, app.js `190`, league-detail.css/js `78/44`, match-detail.css/js `85/105`, team-detail.css/js `11/17`; header.css/js `11/4`; vds-adaptations.css `311` (mục lục + 11 file con đều `?v=311`).
 
 ## 2. Việc đang chờ / câu hỏi mở
 
@@ -33,7 +34,7 @@
 - `public/mobile-preview.html` và `public/dev-preview-btn.js`: công cụ nội bộ, **không được lên Git/Vercel** (đã trong `.gitignore`/`.vercelignore`). Sau deploy `/mobile-preview.html` phải 404. Không sửa chúng để chữa lỗi app.
 - **Không có dark mode**; **trang bài viết (`article.html`) ngoài phạm vi** — đừng đưa vào việc còn lại, đừng kiểm.
 - Chỉ token VDS `var(--vds-*)`, không gán cứng hex/px. Alias `--vne-*` ở `css/style.css`. Không sửa khối VDS trong `AGENTS.md`.
-- `public/css/vds-adaptations.css` **chỉ nối thêm ở cuối** (7186 dòng; dùng `tail -n 40` để xem cuối). Rule CSS riêng trang sửa ở `public/css/pages/<trang>.css`. Khi rule "không ăn": `grep -n "selector" css/*.css css/pages/*.css` tìm rule cũ rồi nối rule đủ specificity (`body …` hoặc `!important`).
+- `public/css/vds-adaptations.css` là **mục lục `@import`** (không viết rule); rule thật ở `public/css/adaptations/01…11-*.css` (đúng thứ tự cascade cũ, bản đồ trong chú thích đầu mục lục). Rule mới nối **cuối** `11-footer-and-late-fixes.css`; tăng `?v=` ở dòng `@import` tương ứng. Rule CSS riêng trang sửa ở `public/css/pages/<trang>.css`. Khi rule "không ăn": `grep -rn "selector" css/ --include=*.css` tìm rule cũ rồi nối rule đủ specificity (`body …` hoặc `!important`).
 - Ngoại lệ người dùng đã yêu cầu (đừng lan rộng): giờ bỏ số 0 đầu (`9:30`, phút 2 chữ số); Arial ở vùng chi tiết trận chỉ định, ở tiêu đề `#fixtures-main-title`, nút "Đổi giải" (14px, không đậm); Font Awesome ở hàng filter và icon TV.
 - Popup dạng sheet trên mobile phải **luôn có title + nút X**. Bộ chọn giải: desktop = droplist dưới nút, mobile = bottom sheet.
 - Ngày giờ viết `21/10/2026`, `09:00` (trừ ngoại lệ trên).
