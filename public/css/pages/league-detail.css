@@ -619,6 +619,110 @@ body.page--giai-dau .vne-league-banner > .vne-container { height: 100%; }
 body.page--giai-dau > .ltd-site-header { position: relative !important; }
 body.page--giai-dau .vne-league-banner { top: 0; }
 
+/* Màu nhận diện giải đấu: dùng bảng màu VDS tương ứng, tránh màu hex riêng trong CSS. */
+body.page--giai-dau .vne-league-banner[data-league-theme="premier-league"] {
+  background: linear-gradient(135deg, var(--vds-color-purple-shade), var(--vds-color-magenta-shade));
+}
+body.page--giai-dau .vne-league-banner[data-league-theme="la-liga"],
+body.page--giai-dau .vne-league-banner[data-league-theme="copa-del-rey"] {
+  background: linear-gradient(135deg, var(--vds-color-red-700), var(--vds-color-red-900));
+}
+body.page--giai-dau .vne-league-banner[data-league-theme="bundesliga"],
+body.page--giai-dau .vne-league-banner[data-league-theme="dfb-pokal"] {
+  background: linear-gradient(135deg, var(--vds-color-red-700), var(--vds-color-dark-900));
+}
+body.page--giai-dau .vne-league-banner[data-league-theme="serie-a"],
+body.page--giai-dau .vne-league-banner[data-league-theme="coppa-italia"] {
+  background: linear-gradient(135deg, var(--vds-color-blue-900), var(--vds-color-support-800));
+}
+body.page--giai-dau .vne-league-banner[data-league-theme="ligue-1"],
+body.page--giai-dau .vne-league-banner[data-league-theme="coupe-de-france"] {
+  background: linear-gradient(135deg, var(--vds-color-support-900), var(--vds-color-blue-800));
+}
+body.page--giai-dau .vne-league-banner[data-league-theme="champions-league"] {
+  background: linear-gradient(135deg, var(--vds-color-dark-900), var(--vds-color-support-900));
+}
+body.page--giai-dau .vne-league-banner[data-league-theme="europa-league"] {
+  background: linear-gradient(135deg, var(--vds-color-orange-700), var(--vds-color-dark-900));
+}
+body.page--giai-dau .vne-league-banner[data-league-theme="conference-league"] {
+  background: linear-gradient(135deg, var(--vds-color-green-700), var(--vds-color-dark-900));
+}
+body.page--giai-dau .vne-league-banner[data-league-theme="world-cup"] {
+  background: linear-gradient(135deg, var(--vds-color-gold-800), var(--vds-color-support-900));
+}
+body.page--giai-dau .vne-league-banner[data-league-theme="euro"],
+body.page--giai-dau .vne-league-banner[data-league-theme="primera-division"] {
+  background: linear-gradient(135deg, var(--vds-color-support-700), var(--vds-color-blue-900));
+}
+body.page--giai-dau .vne-league-banner[data-league-theme="eredivisie"],
+body.page--giai-dau .vne-league-banner[data-league-theme="super-lig"] {
+  background: linear-gradient(135deg, var(--vds-color-red-700), var(--vds-color-red-900));
+}
+body.page--giai-dau .vne-league-banner[data-league-theme="liga-portugal"],
+body.page--giai-dau .vne-league-banner[data-league-theme="brasileirao"],
+body.page--giai-dau .vne-league-banner[data-league-theme="afcon"] {
+  background: linear-gradient(135deg, var(--vds-color-green-800), var(--vds-color-gold-800));
+}
+body.page--giai-dau .vne-league-banner[data-league-theme="scottish-premiership"],
+body.page--giai-dau .vne-league-banner[data-league-theme="championship"],
+body.page--giai-dau .vne-league-banner[data-league-theme="mls"] {
+  background: linear-gradient(135deg, var(--vds-color-support-900), var(--vds-color-blue-900));
+}
+body.page--giai-dau .vne-league-banner[data-league-theme="v-league"],
+body.page--giai-dau .vne-league-banner[data-league-theme="thai-league"],
+body.page--giai-dau .vne-league-banner[data-league-theme="copa-america"] {
+  background: linear-gradient(135deg, var(--vds-color-red-800), var(--vds-color-gold-800));
+}
+body.page--giai-dau .vne-league-banner[data-league-theme="j1-league"] {
+  background: linear-gradient(135deg, var(--vds-color-dark-900), var(--vds-color-neutral-800));
+}
+body.page--giai-dau .vne-league-banner[data-league-theme="k-league"],
+body.page--giai-dau .vne-league-banner[data-league-theme="liga-mx"],
+body.page--giai-dau .vne-league-banner[data-league-theme="concacaf-champions-cup"] {
+  background: linear-gradient(135deg, var(--vds-color-green-800), var(--vds-color-support-900));
+}
+body.page--giai-dau .vne-league-banner[data-league-theme="saudi-pro-league"] {
+  background: linear-gradient(135deg, var(--vds-color-gold-800), var(--vds-color-green-800));
+}
+body.page--giai-dau .vne-league-banner[data-league-theme="asian-cup"],
+body.page--giai-dau .vne-league-banner[data-league-theme="afc-champions-league-elite"],
+body.page--giai-dau .vne-league-banner[data-league-theme="copa-libertadores"] {
+  background: linear-gradient(135deg, var(--vds-color-red-900), var(--vds-color-gold-800));
+}
+body.page--giai-dau .vne-league-banner[data-league-theme="fa-cup"],
+body.page--giai-dau .vne-league-banner[data-league-theme="cups-red"] {
+  background: linear-gradient(135deg, var(--vds-color-red-800), var(--vds-color-dark-900));
+}
+body.page--giai-dau .vne-league-banner[data-league-theme="carabao-cup"] {
+  background: linear-gradient(135deg, var(--vds-color-green-800), var(--vds-color-dark-900));
+}
+
+body.page--giai-dau .vne-league-banner[data-league-theme] .vne-league-banner-name,
+body.page--giai-dau .vne-league-banner[data-league-theme] .vne-subnav-item,
+body.page--giai-dau .vne-league-banner[data-league-theme] .lg-label-muted-sm {
+  color: var(--vds-text-on-color-regular);
+}
+body.page--giai-dau .vne-league-banner[data-league-theme] .vne-subnav-item:hover,
+body.page--giai-dau .vne-league-banner[data-league-theme] .vne-subnav-item.active {
+  color: var(--vds-text-on-color-strong);
+}
+body.page--giai-dau .vne-league-banner[data-league-theme] .vne-subnav-item.active {
+  border-bottom-color: var(--vds-border-on-color-regular);
+}
+body.page--giai-dau .vne-league-banner[data-league-theme] .vne-league-banner-left::after,
+body.page--giai-dau .vne-league-banner[data-league-theme] .vne-league-banner-right::before {
+  background: var(--vds-border-on-color-regular);
+}
+body.page--giai-dau .vne-league-banner[data-league-theme] .vne-league-dropdown {
+  color: var(--vds-text-on-color-regular);
+  background: var(--vds-color-white-alpha-010);
+  border-color: var(--vds-border-on-color-regular);
+}
+body.page--giai-dau .vne-league-banner[data-league-theme] .lg-league-picker-arrow {
+  color: var(--vds-icon-fill-on-color-regular);
+}
+
 /* Quảng cáo 300×600 đầu cột phải tab Lịch thi đấu / Kết quả: cách widget bên dưới, không dính đè lên widget */
 body.page--giai-dau .vne-hub-sidebar > .vne-news-ad:first-child {
   position: static;

@@ -39,7 +39,7 @@ function getClientTodayYmd() {
   return vnNow().toISOString().slice(0, 10);
 }
 let TODAY_DATE = getClientTodayYmd();
-if (detectInitialMode() === 'future') window.history.scrollRestoration = 'manual';
+window.history.scrollRestoration = 'manual';
 
 // Standard VDS Date & Time Formatters (Follows https://vnexpress-design-system.vne-designops.workers.dev/content/time/)
 function formatTemplateDateTime(eventDateStr) {
@@ -2736,7 +2736,11 @@ function setScheduleControls(view) {
 
 function resetScheduleControls() {
   scheduleControlsUserScroll = false;
+  const controls = document.getElementById('ltd-controls');
+  controls?.classList.remove('is-filters-hidden');
+  document.getElementById('league-tabs')?.removeAttribute('hidden');
   setScheduleControls('full');
+  updateStickyTop();
 }
 
 function syncScheduleHeader(delta) {
@@ -2784,7 +2788,8 @@ function syncScheduleControls() {
   // Ẩn/hiện hàng lọc giải bằng class (transform/opacity, không đổi layout) - cả mobile và desktop
   const controls = document.getElementById('ltd-controls');
   if (controls) {
-    const hide = window.scrollY > 0 && (passed ? effective > 0 : controls.classList.contains('is-filters-hidden'));
+    const hide = scheduleControlsUserScroll && window.scrollY > 0 &&
+      (passed ? effective > 0 : controls.classList.contains('is-filters-hidden'));
     if (controls.classList.contains('is-filters-hidden') !== hide) {
       controls.classList.toggle('is-filters-hidden', hide);
       updateStickyTop();

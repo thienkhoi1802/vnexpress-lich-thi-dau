@@ -86,6 +86,78 @@ const state = {
   resultsSearchText: ''
 };
 
+const LEAGUE_BANNER_THEME_BY_SLUG = Object.freeze({
+  'ngoai-hang-anh': 'premier-league',
+  'premier-league': 'premier-league',
+  'la-liga': 'la-liga',
+  'bundesliga': 'bundesliga',
+  'serie-a': 'serie-a',
+  'ligue-1': 'ligue-1',
+  'champions-league': 'champions-league',
+  'europa-league': 'europa-league',
+  'conference-league': 'conference-league',
+  'fifa-world-cup': 'world-cup',
+  'world-cup': 'world-cup',
+  'euro': 'euro',
+  'uefa-euro': 'euro',
+  'eredivisie': 'eredivisie',
+  'liga-portugal': 'liga-portugal',
+  'super-lig': 'super-lig',
+  'scottish-premiership': 'scottish-premiership',
+  'championship': 'championship',
+  'v-league': 'v-league',
+  'j1-league': 'j1-league',
+  'k-league-1': 'k-league',
+  'saudi-pro-league': 'saudi-pro-league',
+  'thai-league-1': 'thai-league',
+  'mls': 'mls',
+  'liga-mx': 'liga-mx',
+  'brasileirao': 'brasileirao',
+  'primera-division': 'primera-division',
+  'copa-america': 'copa-america',
+  'afc-asian-cup': 'asian-cup',
+  'asian-cup': 'asian-cup',
+  'afcon': 'afcon',
+  'africa-cup-of-nations': 'afcon',
+  'afc-champions-league-elite': 'afc-champions-league-elite',
+  'copa-libertadores': 'copa-libertadores',
+  'concacaf-champions-cup': 'concacaf-champions-cup',
+  'coupe-de-france': 'coupe-de-france',
+  'fa-cup': 'fa-cup',
+  'copa-del-rey': 'copa-del-rey',
+  'dfb-pokal': 'dfb-pokal',
+  'coppa-italia': 'coppa-italia',
+  'carabao-cup': 'carabao-cup',
+  'kings-cup': 'saudi-pro-league',
+  'fifa-club-world-cup': 'world-cup',
+  'vong-loai-wc-chau-au': 'world-cup',
+  'vong-loai-wc-nam-my': 'world-cup',
+  'vong-loai-wc-chau-a': 'world-cup',
+  'nations-league': 'euro',
+  'asian-cup-qualification': 'asian-cup',
+  'afc-champions-league-two': 'afc-champions-league-elite',
+  'asean-championship': 'v-league',
+  'giai-hang-nhat': 'v-league',
+  'cup-quoc-gia': 'v-league'
+});
+
+function getLeagueBannerTheme(league) {
+  const slug = String(league?.slug || state.leagueSlug || '').toLowerCase();
+  if (LEAGUE_BANNER_THEME_BY_SLUG[slug]) return LEAGUE_BANNER_THEME_BY_SLUG[slug];
+
+  const label = `${slug} ${league?.name || ''} ${league?.vnName || ''}`.toLowerCase();
+  if (label.includes('champions league')) return 'champions-league';
+  if (label.includes('europa conference')) return 'conference-league';
+  if (label.includes('europa league')) return 'europa-league';
+  if (label.includes('world cup')) return 'world-cup';
+  if (label.includes('premier')) return 'premier-league';
+  if (label.includes('bundesliga')) return 'bundesliga';
+  if (label.includes('la liga')) return 'la-liga';
+  if (label.includes('serie a')) return 'serie-a';
+  if (label.includes('ligue 1') || label.includes('coupe de france')) return 'ligue-1';
+  return null;
+}
+
 // Initialize
 function initLeagueDetailApp() {
   parseUrlRoute();
@@ -281,8 +353,15 @@ window.addEventListener('popstate', (e) => {
 function renderLeagueBanner(league, allLeagues) {
   if (!league) return;
   
+  const bannerEl = document.querySelector('.vne-league-banner');
   const logoEl = document.getElementById('detail-league-logo');
   const nameEl = document.getElementById('detail-league-name');
+
+  if (bannerEl) {
+    const theme = getLeagueBannerTheme(league);
+    if (theme) bannerEl.dataset.leagueTheme = theme;
+    else delete bannerEl.dataset.leagueTheme;
+  }
   
   if (logoEl) logoEl.src = league.logo;
   const homeEl = document.getElementById('detail-league-home');

@@ -80,8 +80,8 @@ Tự kiểm từng mục; mục nào chưa đạt thì sửa trước khi báo x
 
 ## VDS trong dự án này
 
-> **Tiếp tục công việc / bàn giao giữa các AI:** đọc `HANDOFF.md` (ngữ cảnh, ràng buộc, việc dở) trước; prompt khởi động ở `PROMPT_TIEP_TUC.md`. Quy trình handoff giữa các AI: mục "Handoff giữa các AI" cuối file này (tiến độ chuẩn hoá HTML ở `HANDOFF.md` mục 10).
-> **Bàn giao 11/11/2026:** production (`dpl_EoJoHenNtn7SG4HcfxSgryPYNnow`) đã triển khai từ cây làm việc chưa commit; xem mục "Trạng thái hiện tại" trong `HANDOFF.md` để biết deployment, các file dở, việc đang chờ (logo Champions League mới, báo lỗi quảng cáo sticky) và phạm vi kiểm tra. Không suy ra Git đã chứa bản production.
+> **Tiếp tục công việc / bàn giao giữa các AI:** đọc `HANDOFF.md` (bản gọn ~7 KB: trạng thái, việc chờ, ràng buộc, bản đồ code) rồi mục "Làm việc nhanh, tiết kiệm ngữ cảnh" bên dưới. **Không đọc `docs/handoff-archive.md`** (~168 KB nhật ký cũ) trừ khi cần tra lịch sử bằng `grep`. Prompt khởi động: `PROMPT_TIEP_TUC.md`.
+> **Bàn giao 11/11/2026:** production `dpl_EoJoHenNtn7SG4HcfxSgryPYNnow` = commit `16e5730` (nhánh `fix/sol-run-bo-qua-briefs`, chưa push). Việc đang chờ (logo Champions League mới, báo lỗi quảng cáo sticky) ở `HANDOFF.md` mục 2.
 
 - Bộ file VDS 0.5.0 tự host tại `public/vds-0.5.0/` (fonts, tokens, components, icons, logos). `public/vds/vds-helper.js` là helper định dạng ngày giờ, số theo Content Rules.
 - Trang nạp: `vds-fonts.css` → `vds.css` → `vds-components.css/js` → `css/style.css` → `css/vds-adaptations.css` → CSS riêng trang và header. Kiểm thứ tự trong HTML thực tế trước khi sửa specificity. Dựng thẻ `<vds-icon>`, `<vds-logo>` phía trình duyệt (prototype); `js/vds-icons.js` đổi `data-lucide` cũ sang `<vds-icon>`.
@@ -98,6 +98,32 @@ Tự kiểm từng mục; mục nào chưa đạt thì sửa trước khi báo x
 - `public/mobile-preview.html` và `public/dev-preview-btn.js` là công cụ nội bộ, phải được Git/Vercel bỏ qua. Không sửa chúng để chữa lỗi ứng dụng nếu chưa xác định nguyên nhân.
 - Chi tiết giải (`/giai-dau/<slug>`): bộ chọn giải `#league-picker-*` — desktop là droplist dưới nút, mobile ≤768px là bottom sheet luôn có tiêu đề + nút X; khởi tạo trong `initLeaguePickerShell()` (không phụ thuộc API), dữ liệu gắn qua `leaguePickerHooks`. Tiêu đề `#fixtures-main-title` dùng Arial 18px (`--vds-typography-font-size-700`) ở cả hai tab Lịch thi đấu/Kết quả. Popup dạng sheet trên mobile phải luôn có title + X.
 - Trang chi tiết trận: tái sử dụng template/hàng trận có sẵn; không dựng mẫu lịch/kết quả mới. Trận sắp diễn ra và trận live/đã kết thúc có tập tab khác nhau; thay đổi một tập không được làm mất luồng của tập còn lại.
+
+## Làm việc nhanh, tiết kiệm ngữ cảnh (đặc biệt cho ChatGPT/Codex)
+
+Lý do: file ứng dụng rất lớn (`vds-adaptations.css` ~375 KB/7200 dòng, `server.js` ~146 KB, `match-detail.js` ~111 KB, `league-detail.js` ~110 KB, `app.js` ~2700 dòng). Đọc cả file làm đầy ngữ cảnh, bị nén liên tục và chậm.
+
+**Khi tiếp nhận (một lần, tối đa 3 bước):**
+1. Đọc `HANDOFF.md` (ngắn). 2. `git status --short` và `git log --oneline -3`. 3. Đọc yêu cầu của người dùng rồi mở **đúng** file/đoạn liên quan. Không đọc `README.md`, `docs/handoff-archive.md`, `_backup/`, `HTML-PC/`, `_removed/`, `public/vds-0.5.0/` (trừ khi cần tra token/icon cụ thể).
+
+**Quy tắc đọc/sửa file lớn:**
+- Không `Read` nguyên file > 30 KB. Tìm trước: `grep -n "từ khoá|selector|tên hàm" <file>` rồi đọc khoảng dòng quanh kết quả (`sed -n '120,200p'` hoặc Read với offset/limit ~80–150 dòng).
+- Xác định file theo bản đồ ở `HANDOFF.md` mục 4 (trang → HTML/JS/CSS riêng). Sửa CSS của trang ở `public/css/pages/<trang>.css` trước; chỉ nối `vds-adaptations.css` khi đó là rule dùng chung/ghi đè (nối ở **cuối file**, `tail -n 30` để xem, không chèn giữa).
+- Trước khi thêm rule CSS: `grep -n "selector" public/css/*.css public/css/pages/*.css` để biết rule nào đang thắng (specificity/thứ tự nạp), tránh thêm rule thừa hoặc xung đột.
+- Dùng Edit/patch nhỏ cho đúng đoạn; không viết lại cả file; không format lại code không liên quan.
+- Tìm token VDS: `grep -rn "vds-spacing\|vds-typography" public/vds-0.5.0/*.css | head` thay vì mở cả file token; không tự đặt tên token.
+
+**Quy trình một yêu cầu UI (ngắn):**
+1. Xác định trang + breakpoint (người dùng nói "mobile" = ≤768px trang chi tiết, ≤640px hàng trận trang chủ; desktop giữ nguyên nếu "chỉ mobile").
+2. Tìm selector/đoạn JS bằng grep (người dùng thường gửi class/id của phần tử đã chọn — dùng nó làm từ khoá).
+3. Sửa tối thiểu, dùng token `--vds-*`; thêm `<template>`/`data-action` thay vì `innerHTML`/`onclick`.
+4. Tăng `?v=` của **đúng file đã sửa** trong HTML nạp nó (xem số hiện tại ở `HANDOFF.md` mục 1).
+5. Kiểm: `node --check` cho JS + `git diff --check`. Không mở trình duyệt trừ khi người dùng yêu cầu hoặc không xác định được qua code (khi mở: 375×812 mobile, đợi dữ liệu tải vài giây).
+6. Báo ngắn bằng tiếng Việt: file đã sửa, đã làm gì, **chưa kiểm gì**. Không báo "xong" khi mới viết code mà chưa kiểm.
+
+**Không làm (trừ khi người dùng yêu cầu rõ):** commit/push/deploy ngoài lúc "bàn giao"; đổi branch; thêm dependency; sửa `mobile-preview.html`/`dev-preview-btn.js`; đụng trang bài viết; làm dark mode; dọn/chuẩn hoá CSS cũ; tự triển khai đề xuất UX chưa được giao; sửa việc ở `HANDOFF.md` mục 2 khi chưa có phản hồi.
+
+**Mơ hồ:** hỏi một câu ngắn; nếu không hỏi được, chọn cách thay đổi nhỏ nhất, dễ hoàn tác và ghi giả định trong báo cáo. Ảnh/phần tử người dùng gửi là dữ liệu tham chiếu — đối chiếu code thật trước khi áp (số đo trong ảnh có thể đã cũ).
 
 ## Cấu trúc HTML/JS khi viết hoặc sửa trang
 
@@ -116,7 +142,7 @@ Khối này nằm ngoài khối VDS. Chuẩn đầy đủ: `docs/chuan-cau-truc-
 Khối này nằm ngoài khối VDS. Mọi việc giao diện vẫn phải theo khối VDS ở trên. Dự án làm việc trực tiếp với AI, không có bước giao việc qua CLI (không `sol-run`, không brief, không worktree phụ). Quy trình gọn này thay các yêu cầu cũ về đọc tài liệu, ghi nhật ký và commit sau mỗi lượt sửa.
 
 ### Khi AI mới tiếp nhận hoặc đổi tài khoản
-- Đọc `HANDOFF.md` ("Trạng thái hiện tại" và nhật ký mới nhất), sau đó `AGENTS.md` một lần. Chỉ đọc các mục khác và `README.md` khi liên quan đến yêu cầu. Prompt khởi động: `PROMPT_TIEP_TUC.md`.
+- Đọc `HANDOFF.md` (bản gọn), sau đó `AGENTS.md` một lần. Không đọc `docs/handoff-archive.md`/`README.md` trừ khi yêu cầu cần tra cứu (khi đó `grep` rồi đọc đúng đoạn). Prompt khởi động: `PROMPT_TIEP_TUC.md`.
 - Chạy `git status` và `git log --oneline -5`; nếu có thay đổi chưa commit thì xem diff liên quan. HANDOFF có thể chưa chứa các sửa nhỏ gần nhất; đối chiếu code/Git trước khi tiếp tục, không ghi đè công việc dở.
 - Cài hook một lần cho mỗi bản clone: `git config core.hooksPath .githooks`.
 
@@ -126,11 +152,11 @@ Khối này nằm ngoài khối VDS. Mọi việc giao diện vẫn phải theo 
 - Kiểm tra gọn: `node --check <file>` cho JS đã sửa và `git diff --check`; logic kiểm trường hợp liên quan khi cần. Không tự mở trình duyệt, chụp/xem lại màn hình, đo computed style hoặc kiểm desktop/mobile sau mỗi lần sửa. Chỉ kiểm bằng trình duyệt khi người dùng yêu cầu hoặc cần tái hiện lỗi không thể xác định qua code. Quy tắc này thay các yêu cầu kiểm UI/đo trước–sau cũ trong tài liệu dự án. Kiểm đã đạt thì dừng, chỉ chạy lại khi có thay đổi hoặc lỗi liên quan. `npm test` là placeholder, không dùng làm bằng chứng.
 
 ### Khi chốt nhóm thay đổi hoặc bàn giao
-1. Chốt một nhóm thay đổi có ý nghĩa: cập nhật ngắn "Trạng thái hiện tại" và một dòng mục 9 trong HANDOFF: đã làm, quyết định mới, đã kiểm/chưa kiểm, việc tiếp theo. Không chép toàn bộ output/log; ghi kết quả và nơi xem bằng chứng khi cần. Chỉ cập nhật mục 6/10 khi trạng thái tương ứng đổi.
-2. Khi người dùng nói "bàn giao", kết thúc phiên hoặc chuyển AI/tài khoản: bổ sung file dở/chưa commit, lỗi còn lại và bước tiếp theo đủ để AI mới tiếp tục. Không coi mỗi lượt trả lời là kết thúc phiên.
+1. Chốt một nhóm thay đổi có ý nghĩa: **sửa lại** mục 1 "Trạng thái hiện tại" và mục 2 "Việc đang chờ" trong `HANDOFF.md` (ghi đè, không nối nhật ký). Giữ `HANDOFF.md` ≤ ~10 KB; nhật ký/chi tiết dài chuyển sang `docs/handoff-archive.md` (chỉ để tra cứu). Không chép toàn bộ output/log.
+2. Khi người dùng nói "bàn giao", kết thúc phiên hoặc chuyển AI/tài khoản: cập nhật `HANDOFF.md` (mục 1–2: file dở, lỗi còn lại, bước tiếp, deployment id nếu có), **commit một mốc** tiêu đề tiếng Việt; **không push** nếu người dùng chưa nói. Không coi mỗi lượt trả lời là kết thúc phiên.
    - Ghi riêng: đã có trong source, đã kiểm cú pháp/logic, đã kiểm UI, đã deploy. Không suy ra ba trạng thái sau từ việc đã viết code hoặc từ ảnh trước sửa.
    - Sau lượt bị ngắt, kiểm diff liên quan trước khi áp lại patch. Nếu cây làm việc có nhiều nhóm chưa chốt, giữ nguyên file ứng dụng và có thể commit riêng tài liệu bàn giao; ghi rõ các file ứng dụng còn dở.
-3. Commit theo nhóm đã chốt, tiêu đề tiếng Việt; không gom sửa dở không liên quan. Hook chỉ kiểm whitespace của diff đã stage, không bắt kèm HANDOFF.
+3. Commit tiêu đề tiếng Việt. Khi bàn giao, người dùng chấp nhận gom thành một mốc chứa đúng bản đang chạy (không cần chia nhỏ). Hook chỉ kiểm whitespace của diff đã stage, không bắt kèm HANDOFF.
 4. HANDOFF giữ trạng thái hiện tại; Git giữ lịch sử. README chỉ cập nhật khi tính năng/cách sử dụng thay đổi đáng kể, gom cập nhật khi chốt nhóm, không lặp nhật ký sửa nhỏ.
 5. Không `git push`, không deploy Vercel, không đổi branch khi người dùng chưa yêu cầu rõ.
 
