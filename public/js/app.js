@@ -187,7 +187,7 @@ function toggleFavTeam(teamId) {
   const removing = isFavTeam(id);
   state.favTeams = removing ? state.favTeams.filter(x => x !== id) : [...state.favTeams, id];
   saveFavTeams(state.favTeams);
-  if (removing && state.teamFilterOpen) showUndoToast(`Đã bỏ theo dõi ${favTeamPool().find(team => Number(team.id) === id)?.name || 'đội'}`, [id]);
+  if (state.teamFilterOpen) showUndoToast(`Đã ${removing ? 'bỏ theo dõi' : 'theo dõi'} ${favTeamPool().find(team => Number(team.id) === id)?.name || 'đội'}`, removing ? [id] : []);
   renderLeagueTabs();
   if (state.teamFilterOpen) renderTeamFilter(teamId, 'star');
   if (document.getElementById('modal-filter-picker').classList.contains('open')) renderFilterPickerOptions();
@@ -910,7 +910,11 @@ function hideUndoToast() {
 function showUndoToast(message, ids) {
   const toast = document.getElementById('ltd-team-filter-toast');
   state.undoFavs = ids;
-  slot(toast, 'msg', message);
+  if (!toast) return;
+  toast.replaceChildren(
+    H('vds-alert-toast', { context: 'positive' }, message),
+    ...(ids.length ? [H('vds-button-inline', { 'data-action': 'undoUnfollow' }, 'Hoàn tác')] : [])
+  );
   toast.hidden = false;
   clearTimeout(undoToastTimer);
   undoToastTimer = setTimeout(hideUndoToast, 6000);

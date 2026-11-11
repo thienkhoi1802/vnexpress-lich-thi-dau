@@ -8,26 +8,26 @@
 
 ## 1. Trạng thái hiện tại
 
-- **Dự án:** giao diện bóng đá VnExpress theo VDS 0.5.0, Node + Express 5, HTML/CSS/JS thuần, không build step.
-- **Git:** nhánh `fix/sol-run-bo-qua-briefs`; `git log -1` là mốc bàn giao source + tài liệu này, không push. Mốc trước: `00fada0` (docs), `16e5730` (app).
-- **Production ghi nhận cũ:** https://vnexpress-lich-thi-dau.vercel.app/ — `dpl_EoJoHenNtn7SG4HcfxSgryPYNnow`, app `16e5730`. **Lượt này không deploy; các sửa local dưới đây chưa xác nhận có trên production.**
-- **Local:** `npm start` → http://localhost:3000; kiểm cổng trước.
-- **Đã có trong source, gom trong mốc bàn giao:**
-  - Chi tiết giải: banner gradient đỏ, bộ chọn giải, listing lịch/kết quả, BXH/bảng ghi bàn; mobile ẩn lead/thời gian tin, sửa padding/viền BXH. Box dự đoán/top ghi bàn có header xám, top tối đa 5 cầu thủ kèm ảnh.
-  - Lịch giải: Đội yêu thích bật/tắt lọc trực tiếp; Quản lý mở bộ lọc chọn đội.
-  - Header chung: phím tắt mở popup tìm đội/giải tại chỗ, không chuyển trang; template ở index/league/match/team/player.
-  - Phong độ trận dùng listing kết thúc có KT + ngày giờ; thiếu ngày chỉ KT. Chỉnh viền BXH/chú thích, desktop chú thích một hàng. Ô T/H/B chú thích **20×20px cả desktop/mobile**, không đổi badge trong bảng.
-  - Trang chủ: filter, quảng cáo, giờ/tỷ số. Xem thêm kết quả có viền xám, chevron chuyển động khi hover/focus; hỗ trợ giảm chuyển động.
-- **Đã kiểm tại bàn giao:** cú pháp bốn JS thay đổi (`app.js`, `header.js`, `league-detail.js`, `match-detail.js`), `git diff --check`. **Chưa kiểm UI lại, điện thoại thật/Safari; chưa deploy.**
-- **Cache-bust:** `home.css?v=133`, `app.js?v=185`, `header.css?v=10`, `header.js?v=4`, `league-detail.css?v=68`, `league-detail.js?v=44`, `match-detail.css?v=69`, `match-detail.js?v=95`. `vds-adaptations.css` giữ nguyên. Sửa file nào tăng `?v=` đúng file đó.
+- **Git:** `fix/sol-run-bo-qua-briefs`; mốc phiên này: “Bàn giao đồng bộ trang đội, phong độ trận và thông báo yêu thích”, chưa push. Trước đó `5ff0bb2`.
+- **Production cũ:** https://vnexpress-lich-thi-dau.vercel.app/ — `dpl_EoJoHenNtn7SG4HcfxSgryPYNnow`, app `16e5730`. **Phiên này không deploy.** Local `npm start` → localhost:3000 (kiểm cổng trước).
+- **Source đã sửa:**
+  - Phong độ trận: `tpl-md-match-finished` dùng `vne-match-row`, bỏ thẻ/ô nền tỷ số; KT/ngày giờ cột trái desktop. Tên đội rõ 17px, số Arial, T/H/B 20×20. Ngày `DD/MM | H:mm`, thiếu thì ẩn, giữ KT. API `event_date` là **giờ bóng lăn, không phải giờ kết thúc**.
+  - Header trận: logo kênh desktop 12px (cả placeholder); nhãn Arial 14px, tên giải 15px đậm. Diễn biến thu gọn có gradient trắng ở đáy.
+  - Trang chủ: `toggleFavTeam`/`showUndoToast` hiện `vds-alert-toast` trên cùng khi chọn/bỏ yêu thích trong bộ lọc; 6 giây, bỏ có Hoàn tác.
+  - Popup tìm chung: giữa desktop, bottom sheet mobile ≤768px, title + X.
+  - Trang đội: banner gộp tab, mobile hai hàng; metadata bên dưới. Tab link thật. Quảng cáo đầu sidebar; dự đoán/header xám, top 5 kèm ảnh. Tin cuối tab dùng mẫu Tổng quan. BXH có cột quảng cáo; sửa tràn mobile.
+  - Lịch đội: mẫu hàng giải `tmScheduleRowEl`, bỏ VS/kênh cũ; tiêu đề/thanh ngày bên trái, ad đầu phải. 7 ngày có trận + Xem thêm/Thu gọn, click cuộn/scrollspy; GMT+7, bỏ trận kết thúc. Filter chỉ **Ngày/Vòng**, chưa đủ như giải.
+- **Đã kiểm:** cú pháp app.js/match-detail.js/team-detail.js + diff whitespace. UI đội Man City: 5 tab desktop/mobile; Pamplona lịch: hàng trận, mở filter/chuyển Vòng, Xem thêm 7→9 ngày, mobile không tràn; không lỗi console lượt kiểm.
+- **Chưa kiểm UI:** toast, popup tìm chung, sửa Phong độ/header trận/overlay. Hai sửa cuối lịch đội (scrollspy và GMT+7/lọc trạng thái) mới kiểm cú pháp. Chưa điện thoại thật/Safari; chưa deploy.
+- **Cache:** home.css `134`, app.js `186`, header.css `11`, header.js `4`, league-detail.css `68`, league-detail.js `44`, match-detail.css `76`, match-detail.js `99`, team-detail.css `5`, team-detail.js `12`; style/vds-adaptations giữ nguyên.
 
 ## 2. Việc đang chờ / câu hỏi mở
 
-1. **Logo Champions League mới:** chờ file/URL; không tự thay.
-2. **Quảng cáo 300×600 sticky (Tổng quan giải):** báo lỗi cũ chưa tái hiện; nghi cột tin trái ngắn giới hạn cuộn. Chờ thông tin cửa sổ/tab lỗi hoặc yêu cầu dính toàn trang; không tự sửa.
-3. **Xem thêm kết quả:** `moreResults()` tăng `pastDays` thêm 7; ban đầu hôm nay + 7 ngày trước. Lọc đội/giải lấy 7 ngày có trận, ẩn nút. API `sendScheduleFixtures()` giới hạn 62 ngày nhưng nút chưa chặn → bấm nhiều lần có thể lỗi; **đã báo, chưa được giao sửa**. API gồm trận kết thúc + live hôm nay.
-4. **Chưa nghiệm thu UI local:** popup/phím tắt, lọc yêu thích, Phong độ, BXH/chú thích và Xem thêm kết quả. Kiểm đúng source/cache-bust khi được yêu cầu.
-5. “18pt” trong các yêu cầu cũ được hiểu là 18px; annotation ghi px rõ thì theo px. Nhóm Thống kê trận (`mdStatsLayout()`) + fallback `SHOWCASE_UCL_STANDINGS` còn tồn đọng chưa nghiệm thu; chỉ xử lý khi được giao.
+1. **Người dùng tự xử lý tiếp.** URL cuối `/doi-bong/pamplona-9854/ket-qua`; chưa giao sửa Kết quả. Tab này vẫn luồng ngày/thẻ `vne-match-card-link` cũ, chỉ hưởng CSS chung; không suy ra đã đồng bộ như Lịch.
+2. Lịch đội chưa có chọn tuần/ngày cụ thể/quản lý yêu thích như giải. Kiểm UI các phần còn thiếu ở mục 1 khi được giao. JS đội còn nhãn mùa hardcode 2025/2026, chưa xử lý.
+3. Logo Champions League mới chờ file/URL. Lỗi sticky quảng cáo Tổng quan giải chưa tái hiện, chờ thông tin; không tự sửa.
+4. Xem thêm kết quả trang chủ tăng 7 ngày nhưng API giới hạn 62 ngày, chưa chặn nút; đã báo, chưa giao sửa.
+5. Thống kê trận `mdStatsLayout()` + fallback `SHOWCASE_UCL_STANDINGS` chưa nghiệm thu. “pt” hiểu là px theo quy ước. Không tự mở rộng phạm vi.
 
 ## 3. Ràng buộc cứng (người dùng đã chốt)
 

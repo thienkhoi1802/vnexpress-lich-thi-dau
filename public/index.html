@@ -14,8 +14,8 @@
   <!-- 2. CSS dự án: nền cũ → ghi đè VDS → CSS riêng trang chủ (cấu trúc mới) -->
   <link rel="stylesheet" href="/css/style.css?v=35">
   <link rel="stylesheet" href="/css/vds-adaptations.css?v=310">
-  <link rel="stylesheet" href="/css/pages/home.css?v=133">
-  <link rel="stylesheet" href="/css/header.css?v=10">
+  <link rel="stylesheet" href="/css/pages/home.css?v=134">
+  <link rel="stylesheet" href="/css/header.css?v=11">
 
   <script src="/vds-0.5.0/components/vds-components.js" defer></script>
   <script src="/vds/vds-helper.js?v=4"></script>
@@ -282,8 +282,6 @@
     <div id="ltd-team-filter-leagues" class="ltd-team-filter-chips" role="group" aria-label="Lọc đội theo giải"></div>
     <div id="ltd-team-filter-list" class="ltd-team-filter-list" aria-busy="false"></div>
     <div id="ltd-team-filter-toast" class="ltd-team-filter-toast" role="status" aria-live="polite" hidden>
-      <span data-slot="msg"></span>
-      <vds-button-inline data-action="undoUnfollow">Hoàn tác</vds-button-inline>
     </div>
     <div id="ltd-team-filter-footer" class="ltd-team-filter-footer" hidden>
       <vds-button id="ltd-team-clear-all" class="ltd-team-clear-all" variant="ghost" size="lg" data-action="clearAllFavorites" hidden>Xoá tất cả</vds-button>
@@ -493,7 +491,7 @@
   <script src="/js/core/actions.js?v=1"></script>
   <script src="/js/core/dom.js?v=1"></script>
   <script src="/js/footer.js?v=2"></script>
-  <script src="/js/app.js?v=185"></script>
+  <script src="/js/app.js?v=186"></script>
   <!-- Công cụ nội bộ: chỉ nạp ở localhost (file dev-preview-btn.js không deploy, không lên GitHub) -->
   <script>if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { var s = document.createElement('script'); s.src = '/dev-preview-btn.js'; document.head.appendChild(s); }</script>
 </body>

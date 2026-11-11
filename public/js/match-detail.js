@@ -211,10 +211,10 @@ function mdRecentMatchEl(item) {
   const hs = parseInt(parts[0], 10), as = parseInt(parts[1], 10);
   const ok = !isNaN(hs) && !isNaN(as);
   const decided = ok && hs !== as;
-  const [homeSide, awaySide] = el.querySelectorAll('.vne-mc-team');
+  const [homeSide, awaySide] = el.querySelectorAll('.vne-team-side');
   if (decided) {
-    homeSide.classList.add(hs > as ? 'winner' : 'loser');
-    awaySide.classList.add(as > hs ? 'winner' : 'loser');
+    homeSide.classList.add(hs > as ? 'is-win' : 'is-lose');
+    awaySide.classList.add(as > hs ? 'is-win' : 'is-lose');
   }
   const hn = mdSlot(el, 'home', h.team_name), an = mdSlot(el, 'away', a.team_name);
   hn.title = h.team_name; an.title = a.team_name;
@@ -224,7 +224,8 @@ function mdRecentMatchEl(item) {
   mdSlot(el, 'as', ok ? as : '');
   const date = item.event_date ? mdKickoffDate(item.event_date) : '';
   const kickoff = date ? new Intl.DateTimeFormat('vi-VN', { hour: 'numeric', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date(item.event_date)) : '';
-  const dateEl = mdSlot(el, 'date', date ? `${date.split(', ').pop()} · ${kickoff}` : '');
+  const day = date ? new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: '2-digit', timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date(item.event_date)) : '';
+  const dateEl = mdSlot(el, 'date', date ? `${day} | ${kickoff.replace(/^0(?=\d:)/, '')}` : '');
   dateEl.hidden = !date;
   if (date) {
     dateEl.title = `${date} · ${kickoff}`;
