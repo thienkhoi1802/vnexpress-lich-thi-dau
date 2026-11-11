@@ -12,8 +12,8 @@
   <link rel="stylesheet" href="/vds-0.5.0/components/vds-components.css">
   <link rel="stylesheet" href="/css/style.css?v=35">
   <link rel="stylesheet" href="/css/vds-adaptations.css?v=310">
-  <link rel="stylesheet" href="/css/pages/league-detail.css?v=41">
-  <link rel="stylesheet" href="/css/header.css?v=8">
+  <link rel="stylesheet" href="/css/pages/league-detail.css?v=68">
+  <link rel="stylesheet" href="/css/header.css?v=10">
   <script src="/vds-0.5.0/components/vds-components.js" defer></script>
   <script src="/vds/vds-helper.js?v=4"></script>
   <!-- Lucide icons fallback -->
@@ -129,7 +129,7 @@
         <div class="vne-league-banner-right">
           <span class="lg-label-muted-sm" id="league-picker-label">Xem giải khác:</span>
           <div class="lg-league-picker">
-            <button type="button" id="league-picker-toggle" class="vne-league-dropdown" aria-haspopup="listbox" aria-expanded="false" aria-controls="league-picker-panel" aria-label="Chọn giải đấu khác"><span class="lg-league-picker-label">Chọn giải</span><span class="lg-league-picker-arrow" aria-hidden="true">▾</span></button>
+            <button type="button" id="league-picker-toggle" class="vne-league-dropdown" aria-haspopup="listbox" aria-expanded="false" aria-controls="league-picker-panel" aria-label="Giải khác"><span class="lg-league-picker-label">Giải khác</span><span class="lg-league-picker-arrow" aria-hidden="true">▾</span></button>
             <div id="league-picker-panel" class="lg-league-picker-panel" hidden>
               <div class="lg-league-picker-head">
                 <span class="lg-league-picker-title" id="league-picker-title">Chọn giải đấu</span>
@@ -193,32 +193,21 @@
           <aside class="vne-news-ad ad-slot" aria-label="Quảng cáo"><span>ADS (300×600)</span></aside>
           <!-- Box 1: Widget Dự đoán tỷ số (chi-tiet-giai.jpg) -->
           <div class="vne-prediction-card">
-            <div class="vne-prediction-title">Dự đoán tỷ số</div>
+            <h2 class="vne-prediction-title vds-text-heading-sm">Dự đoán tỷ số</h2>
             <div class="vne-prediction-list" id="prediction-matches-list"></div>
           </div>
 
           <!-- Box 3: Danh sách Top cầu thủ ghi bàn (Top Scorers) -->
-          <div class="vne-sidebar-scorers-card">
-            <div class="vne-sidebar-card-header">
-              <div class="lg-row-gap">
-                <vds-icon class="lg-icon-warning" name="Premium__Regular__16" size="16" aria-hidden="true"></vds-icon>
-                <span class="vne-sidebar-card-title">TOP GHI BÀN</span>
-              </div>
-              <span class="lg-text-muted-sm">Vua phá lưới</span>
-            </div>
-
-            <table class="vne-table-mini">
-              <thead>
-                <tr>
-                  <th class="lg-col-24">#</th>
-                  <th>Cầu thủ</th>
-                  <th>CLB</th>
-                  <th class="lg-col-38-center">Bàn</th>
-                </tr>
-              </thead>
+          <section class="vne-sidebar-scorers-card lg-topscorers" aria-labelledby="lg-topscorers-title">
+            <header class="lg-topscorers-header">
+              <h2 id="lg-topscorers-title" class="vds-text-heading-sm">Top cầu thủ ghi bàn</h2>
+            </header>
+            <table class="lg-topscorers-table" aria-labelledby="lg-topscorers-title">
+              <thead><tr><th scope="col">#</th><th scope="col">Cầu thủ / CLB</th><th scope="col">Bàn</th></tr></thead>
               <tbody id="detail-scorers-tbody"></tbody>
             </table>
-          </div>
+            <div class="lg-topscorers-footer"><vds-button id="lg-topscorers-more" variant="uncontained" size="sm" icon-right="Chevron__Right__Regular" href="#full-topscorers-tbody">Xem tất cả</vds-button></div>
+          </section>
 </aside>
 
       </div>
@@ -231,8 +220,12 @@
       
       <div class="vne-hub-grid-layout">
         <div class="vne-hub-main-content">
-      <section class="vne-results-hero-section lg-hero-spaced" aria-labelledby="fixtures-main-title">
+      <section class="vne-results-hero-section lg-hero-spaced lg-fixtures-heading" aria-labelledby="fixtures-main-title">
         <h2 class="vne-results-main-h1" id="fixtures-main-title">Lịch thi đấu bóng đá Ngoại hạng Anh 2026/2027</h2>
+        <div class="lg-row-gap">
+          <vds-button id="fixtures-favorites-toggle" variant="ghost" size="sm" icon-left="Star__Regular" aria-pressed="false" data-action="openFixturesFavorites">Đội yêu thích</vds-button>
+          <vds-button id="fixtures-favorites-manage" variant="uncontained" size="sm" data-action="manageFixturesFavorites" aria-haspopup="dialog" aria-controls="fixtures-view-popover">Quản lý</vds-button>
+        </div>
       </section>
       <!-- BỘ CHUYỂN ĐỔI CHẾ ĐỘ XEM: XEM THEO NGÀY (MẶC ĐỊNH) / XEM THEO VÒNG / XEM THEO ĐỘI BÓNG -->
       <div class="lg-schedule-controls" id="fixtures-controls">
@@ -265,13 +258,6 @@
 
           <!-- 20 TIN TỨC MỚI NHẤT CỦA GIẢI ĐẤU (Sau khi kết thúc lịch thi đấu) -->
           <section class="vne-results-news-section" id="fixtures-results-news-section" aria-label="Tin tức mới nhất giải đấu">
-            <div class="vne-results-news-header">
-              <div class="vne-news-header-title">
-                <vds-icon size="20" name="News__Regular__20" class="lg-icon-accent" aria-hidden="true"></vds-icon>
-                <span>Tin tức <span class="lg-icon-accent" id="fixtures-news-league-name"></span> mới nhất</span>
-              </div>
-              <span class="vne-news-header-badge">20 bài viết mới</span>
-            </div>
             <div class="vne-results-news-grid" id="fixtures-league-news-container">
               <!-- Rendered dynamically: 20 cards -->
             </div>
@@ -283,18 +269,16 @@
           <aside class="vne-news-ad ad-slot" aria-label="Quảng cáo"><span>ADS (300×600)</span></aside>
 
           <!-- Widget 2: Vua phá lưới (Top Scorers) -->
-          <div class="vne-sidebar-widget-card" id="widget-fixtures-mini-topscorers">
-            <div class="vne-widget-header">
-              <div class="vne-widget-title">
-                <vds-icon class="lg-icon-warning" name="Crown__Regular__16" size="16" aria-hidden="true"></vds-icon>
-                <span>Vua phá lưới</span>
-              </div>
-              <span class="vne-widget-badge">Mùa 2026/2027</span>
-            </div>
-            <div class="vne-widget-body" id="fixtures-sidebar-scorers-body">
-              <!-- Rendered dynamically -->
-            </div>
-          </div>
+          <section class="vne-sidebar-scorers-card lg-topscorers" aria-labelledby="fixtures-topscorers-title">
+            <header class="lg-topscorers-header">
+              <h2 id="fixtures-topscorers-title" class="vds-text-heading-sm">Top cầu thủ ghi bàn</h2>
+            </header>
+            <table class="lg-topscorers-table" aria-labelledby="fixtures-topscorers-title">
+              <thead><tr><th scope="col">#</th><th scope="col">Cầu thủ / CLB</th><th scope="col">Bàn</th></tr></thead>
+              <tbody id="fixtures-sidebar-scorers-body"></tbody>
+            </table>
+            <div class="lg-topscorers-footer"><vds-button id="fixtures-topscorers-more" variant="uncontained" size="sm" icon-right="Chevron__Right__Regular" href="#full-topscorers-tbody">Xem tất cả</vds-button></div>
+          </section>
         </aside>
       </div>
 
@@ -377,18 +361,19 @@
          SUB-PAGE 4: BẢNG XẾP HẠNG CHI TIẾT (FULL STATS VÀ NHIỀU CỘT)
          ========================================================================= -->
     <div id="tab-pane-bang-xep-hang" class="vne-tab-pane" role="tabpanel" aria-labelledby="subnav-bang-xep-hang">
+      <div class="lg-standings-layout">
+      <div class="lg-standings-main">
       <div class="vne-subpage-header-bar">
-        <div class="vne-subpage-title">
-          <vds-icon class="lg-icon-red" name="DataBarVertical__Regular__20" size="20" aria-hidden="true"></vds-icon>
+        <h2 class="vne-subpage-title vds-text-heading-sm">
           <span>Bảng xếp hạng chi tiết <span class="lg-icon-red" id="standings-league-name"></span></span>
-        </div>
+        </h2>
         <div class="vne-subpage-controls">
           <span class="lg-label-muted">Mùa giải 2026/2027</span>
         </div>
       </div>
 
       <!-- Full Standings Table -->
-      <div class="vne-full-standings-card">
+      <div class="vne-full-standings-card lg-league-standings">
         <div class="vne-table-responsive">
           <table class="vne-table-full">
             <thead>
@@ -430,13 +415,12 @@
 
       <!-- Top Scorers Full Leaderboard -->
       <div class="vne-subpage-header-bar lg-pagination">
-        <div class="vne-subpage-title">
-          <vds-icon class="lg-icon-warning" name="Premium__Regular__20" size="20" aria-hidden="true"></vds-icon>
+        <h2 class="vne-subpage-title vds-text-heading-sm">
           <span>Danh Sách Cầu Thủ Ghi Bàn Hàng Đầu</span>
-        </div>
+        </h2>
       </div>
 
-      <div class="vne-full-standings-card">
+      <div class="vne-full-standings-card lg-full-scorers">
         <div class="vne-table-responsive">
           <table class="vne-table-full">
             <thead>
@@ -456,6 +440,12 @@
             </tbody>
           </table>
         </div>
+      </div>
+      </div>
+      <div class="lg-standings-divider" aria-hidden="true"></div>
+      <aside class="lg-standings-sidebar" aria-label="Quảng cáo">
+        <div class="vne-news-ad ad-slot"><span>ADS (300×600)</span></div>
+      </aside>
       </div>
     </div>
 
@@ -490,7 +480,7 @@
     <tr><td></td></tr>
   </template>
   <template id="tpl-lg-mini-scorer-row">
-    <tr><td><span class="vne-rank-num" data-slot="rank"></span></td><td><div class="lg-scorer-name" data-slot="name"></div><div class="lg-scorer-sub" data-slot="sub"></div></td><td><div class="vne-table-team-cell"><img class="vne-table-team-logo" alt="" data-fallback="https://is.vnecdn.net/objects/teams/50.png?v=1"> <a class="vne-table-team-title vne-team-link lg-scorer-team" data-slot="team"></a></div></td><td class="lg-scorer-goals" data-slot="goals"></td></tr>
+    <tr><td class="lg-topscorers-rank" data-slot="rank"></td><td><div class="lg-topscorers-player"><img class="lg-topscorers-photo" data-slot="photo" alt="" loading="lazy" decoding="async" data-fallback="hide" hidden><div class="lg-topscorers-info"><div class="lg-topscorers-name" data-slot="name"></div><a class="lg-topscorers-team" data-slot="team"></a></div></div></td><td class="lg-topscorers-goals" data-slot="goals"></td></tr>
   </template>
   <template id="tpl-lg-modal-team">
     <div class="vne-team-select-card" data-action="toggleModalTeam" role="button" tabindex="0"><div class="vne-team-checkbox"></div><img class="vne-team-select-logo" alt="" data-fallback="https://is.vnecdn.net/objects/teams/42.png?v=1"><span class="vne-team-select-name" data-slot="name"></span></div>
@@ -551,9 +541,19 @@
   </template>
 
   <script src="/js/core/actions.js?v=1"></script>
-  <script src="/js/header.js?v=2"></script>
+  <template id="tpl-header-search">
+    <dialog class="ltd-search-dialog" aria-labelledby="ltd-search-title">
+      <header class="ltd-search-heading"><h2 id="ltd-search-title" class="vds-text-heading-sm">Tìm đội bóng, giải đấu</h2><vds-button-touch variant="on-color" icon="Dismiss__Regular" aria-label="Đóng" data-action="closeHeaderSearch"></vds-button-touch></header>
+      <div class="ltd-search-input"><vds-input-text-field id="ltd-search-query" type="search" size="lg" label="Tìm đội bóng, giải đấu" label-hidden placeholder="Gõ tên đội bóng hoặc giải đấu..." autocomplete="off"></vds-input-text-field></div>
+      <div class="ltd-search-scroll"><p class="ltd-search-status" role="status"></p><div class="ltd-search-results"></div></div>
+      <footer class="ltd-search-hints" aria-hidden="true"><span><kbd>Esc</kbd> đóng</span><span><kbd>↑</kbd> <kbd>↓</kbd> di chuyển</span><span><kbd>Enter</kbd> chọn</span><span class="ltd-search-hint-shortcut"><kbd data-slot="shortcut">⌘ D</kbd> mở nhanh</span></footer>
+    </dialog>
+  </template>
+  <template id="tpl-header-search-group"><section class="ltd-search-group"><h3 class="ltd-search-group-title"></h3><div class="ltd-search-grid"></div><vds-button-inline class="ltd-search-more" icon-right="Chevron__Down__Regular" data-action="expandHeaderSearch" hidden>Xem tất cả</vds-button-inline></section></template>
+  <template id="tpl-header-search-result"><a class="ltd-search-result"><img class="ltd-search-logo" alt="" loading="lazy"><span><span data-slot="name"></span> <span class="ltd-search-country" data-slot="country"></span></span></a></template>
+  <script src="/js/header.js?v=4"></script>
   <script src="/js/footer.js?v=2"></script>
-  <script src="/js/league-detail.js?v=36"></script>
+  <script src="/js/league-detail.js?v=44"></script>
 
   <!-- =========================================================================
        MODAL POP-UP: CHỌN ĐỘI BÓNG (DÙNG CHUNG CHO LỊCH THI ĐẤU & KẾT QUẢ)

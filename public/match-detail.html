@@ -12,8 +12,8 @@
   <link rel="stylesheet" href="/vds-0.5.0/components/vds-components.css">
   <link rel="stylesheet" href="/css/style.css?v=35">
   <link rel="stylesheet" href="/css/vds-adaptations.css?v=310">
-  <link rel="stylesheet" href="/css/pages/match-detail.css?v=60">
-  <link rel="stylesheet" href="/css/header.css?v=8">
+  <link rel="stylesheet" href="/css/pages/match-detail.css?v=69">
+  <link rel="stylesheet" href="/css/header.css?v=10">
   <script src="/vds-0.5.0/components/vds-components.js" defer></script>
   <script src="/vds/vds-helper.js?v=4"></script>
   <!-- Lucide icons fallback -->
@@ -519,7 +519,7 @@
     <a class="vne-match-row" href="" data-status="upcoming"><div class="vne-match-time-status"></div><div class="vne-match-teams-score"><div class="vne-team-side home"><span class="vne-team-name" data-slot="home"></span><img class="vne-team-logo" alt="" data-fallback="https://is.vnecdn.net/objects/teams/42.png?v=1"></div><div class="vne-score-box upcoming has-date"><time data-slot="time"></time><span class="vne-score-date" data-slot="date"></span></div><div class="vne-team-side away"><img class="vne-team-logo" alt="" data-fallback="https://is.vnecdn.net/objects/teams/42.png?v=1"><span class="vne-team-name" data-slot="away"></span></div></div><div class="vne-match-action-col"><span class="vne-btn-highlight vne-match-detail-arrow" aria-hidden="true"><vds-icon name="Chevron__Right__Regular__16" size="16"></vds-icon></span></div></a>
   </template>
   <template id="tpl-md-match-finished">
-    <a class="vne-match-row" href="" data-status="finished"><span class="md-recent-date" data-slot="date" hidden></span><div class="vne-match-time-status"><span class="vne-match-status-label">KT</span></div><div class="vne-match-teams-score"><div class="vne-team-side home"><span class="vne-team-name" data-slot="home"></span><img class="vne-team-logo" data-fallback="https://is.vnecdn.net/objects/teams/42.png?v=1"></div><div class="vne-score-box"><span class="vne-score-num" data-slot="hs"></span><span class="vne-score-dash">–</span><span class="vne-score-num" data-slot="as"></span></div><div class="vne-team-side away"><img class="vne-team-logo" data-fallback="https://is.vnecdn.net/objects/teams/42.png?v=1"><span class="vne-team-name" data-slot="away"></span></div></div><div class="vne-match-action-col"><span class="vne-btn-highlight vne-match-detail-arrow" aria-hidden="true"><vds-icon name="Chevron__Right__Regular__16" size="16"></vds-icon></span></div></a>
+    <a class="vne-match-card-link md-recent-match" href="" data-status="finished"><div class="vne-mc-time-col"><span class="vne-mc-status-badge ft">KT</span><time class="vne-mc-time-str" data-slot="date" hidden></time></div><div class="vne-mc-team home"><span class="vne-mc-team-name" data-slot="home"></span><img class="vne-mc-team-logo" alt="" data-fallback="https://is.vnecdn.net/objects/teams/42.png?v=1"></div><div class="vne-mc-score-pill"><div class="vne-mc-score-ft"><span class="vne-score-num" data-slot="hs"></span><span class="vne-score-dash">–</span><span class="vne-score-num" data-slot="as"></span></div></div><div class="vne-mc-team away"><img class="vne-mc-team-logo" alt="" data-fallback="https://is.vnecdn.net/objects/teams/40.png?v=1"><span class="vne-mc-team-name" data-slot="away"></span></div><div class="vne-mc-right-col"><div class="vne-mc-arrow-wrap"><vds-icon size="16" name="Chevron__Right__Regular__16" class="vne-mc-arrow" aria-hidden="true"></vds-icon></div></div></a>
   </template>
   <template id="tpl-md-rows-group">
     <div class="vne-league-group vne-md-recent-group"><div></div></div>
@@ -671,9 +671,19 @@
   </template>
 
   <script src="/js/core/actions.js?v=1"></script>
-  <script src="/js/header.js?v=2"></script>
+  <template id="tpl-header-search">
+    <dialog class="ltd-search-dialog" aria-labelledby="ltd-search-title">
+      <header class="ltd-search-heading"><h2 id="ltd-search-title" class="vds-text-heading-sm">Tìm đội bóng, giải đấu</h2><vds-button-touch variant="on-color" icon="Dismiss__Regular" aria-label="Đóng" data-action="closeHeaderSearch"></vds-button-touch></header>
+      <div class="ltd-search-input"><vds-input-text-field id="ltd-search-query" type="search" size="lg" label="Tìm đội bóng, giải đấu" label-hidden placeholder="Gõ tên đội bóng hoặc giải đấu..." autocomplete="off"></vds-input-text-field></div>
+      <div class="ltd-search-scroll"><p class="ltd-search-status" role="status"></p><div class="ltd-search-results"></div></div>
+      <footer class="ltd-search-hints" aria-hidden="true"><span><kbd>Esc</kbd> đóng</span><span><kbd>↑</kbd> <kbd>↓</kbd> di chuyển</span><span><kbd>Enter</kbd> chọn</span><span class="ltd-search-hint-shortcut"><kbd data-slot="shortcut">⌘ D</kbd> mở nhanh</span></footer>
+    </dialog>
+  </template>
+  <template id="tpl-header-search-group"><section class="ltd-search-group"><h3 class="ltd-search-group-title"></h3><div class="ltd-search-grid"></div><vds-button-inline class="ltd-search-more" icon-right="Chevron__Down__Regular" data-action="expandHeaderSearch" hidden>Xem tất cả</vds-button-inline></section></template>
+  <template id="tpl-header-search-result"><a class="ltd-search-result"><img class="ltd-search-logo" alt="" loading="lazy"><span><span data-slot="name"></span> <span class="ltd-search-country" data-slot="country"></span></span></a></template>
+  <script src="/js/header.js?v=4"></script>
   <script src="/js/footer.js?v=2"></script>
-  <script src="/js/match-detail.js?v=91"></script>
+  <script src="/js/match-detail.js?v=95"></script>
   <!-- Công cụ nội bộ: chỉ nạp ở localhost (file dev-preview-btn.js không deploy, không lên GitHub) -->
   <script>if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { var s = document.createElement('script'); s.src = '/dev-preview-btn.js'; document.head.appendChild(s); }</script>
 </body>

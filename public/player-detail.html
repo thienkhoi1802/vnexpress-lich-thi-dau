@@ -17,7 +17,7 @@
   <!-- Lucide icons fallback -->
   <script src="/js/vds-icons.js?v=1"></script>
 
-  <link rel="stylesheet" href="/css/header.css?v=8">
+  <link rel="stylesheet" href="/css/header.css?v=10">
 </head>
 <body class="page page--cau-thu">
   <a class="skip-link" href="#main">Bỏ qua tới nội dung chính</a>
@@ -445,7 +445,17 @@
   </template>
   <!-- Script for Player Detail App -->
   <script src="/js/core/actions.js?v=1"></script>
-  <script src="/js/header.js?v=2"></script>
+  <template id="tpl-header-search">
+    <dialog class="ltd-search-dialog" aria-labelledby="ltd-search-title">
+      <header class="ltd-search-heading"><h2 id="ltd-search-title" class="vds-text-heading-sm">Tìm đội bóng, giải đấu</h2><vds-button-touch variant="on-color" icon="Dismiss__Regular" aria-label="Đóng" data-action="closeHeaderSearch"></vds-button-touch></header>
+      <div class="ltd-search-input"><vds-input-text-field id="ltd-search-query" type="search" size="lg" label="Tìm đội bóng, giải đấu" label-hidden placeholder="Gõ tên đội bóng hoặc giải đấu..." autocomplete="off"></vds-input-text-field></div>
+      <div class="ltd-search-scroll"><p class="ltd-search-status" role="status"></p><div class="ltd-search-results"></div></div>
+      <footer class="ltd-search-hints" aria-hidden="true"><span><kbd>Esc</kbd> đóng</span><span><kbd>↑</kbd> <kbd>↓</kbd> di chuyển</span><span><kbd>Enter</kbd> chọn</span><span class="ltd-search-hint-shortcut"><kbd data-slot="shortcut">⌘ D</kbd> mở nhanh</span></footer>
+    </dialog>
+  </template>
+  <template id="tpl-header-search-group"><section class="ltd-search-group"><h3 class="ltd-search-group-title"></h3><div class="ltd-search-grid"></div><vds-button-inline class="ltd-search-more" icon-right="Chevron__Down__Regular" data-action="expandHeaderSearch" hidden>Xem tất cả</vds-button-inline></section></template>
+  <template id="tpl-header-search-result"><a class="ltd-search-result"><img class="ltd-search-logo" alt="" loading="lazy"><span><span data-slot="name"></span> <span class="ltd-search-country" data-slot="country"></span></span></a></template>
+  <script src="/js/header.js?v=4"></script>
   <script src="/js/footer.js?v=2"></script>
   <script src="/js/player-detail.js?v=4"></script>
   <!-- Công cụ nội bộ: chỉ nạp ở localhost (file dev-preview-btn.js không deploy, không lên GitHub) -->

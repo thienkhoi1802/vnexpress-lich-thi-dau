@@ -104,6 +104,10 @@ body.page--tran-dau #tran-dau .vne-md-form-badge.loss { background: var(--vds-co
   font-size: var(--vds-typography-font-size-200);
   line-height: 1.5;
 }
+body.page--tran-dau #md-pane-bang-xep-hang .md-standings-notes .vne-md-form-badge {
+  width: calc(var(--vds-dimension-200) + var(--vds-dimension-050)) !important;
+  height: calc(var(--vds-dimension-200) + var(--vds-dimension-050)) !important;
+}
 .md-standings-zones:not([hidden]), .md-standings-form-key, .md-standings-abbreviations { display: contents; margin: 0; }
 .md-standings-zones > span, .md-standings-form-key > span, .md-standings-abbreviations > div { display: flex; align-items: center; gap: var(--vds-spacing-2xs); }
 .md-zone-key { flex-shrink: 0; width: var(--vds-dimension-350); height: var(--vds-dimension-350); border-radius: var(--vds-radii-md); }
@@ -117,18 +121,12 @@ body.page--tran-dau #tran-dau .vne-md-form-badge.loss { background: var(--vds-co
     border-bottom: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular);
   }
   .md-standings-notes {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 1fr);
-    align-items: start;
+    display: flex;
+    align-items: center;
   }
   .md-standings-notes :is(.md-standings-zones:not([hidden]), .md-standings-form-key, .md-standings-abbreviations) {
-    display: flex;
-    flex-direction: column;
-    gap: var(--vds-spacing-2xs);
+    display: contents;
   }
-  .md-standings-form-key > span:has(.loss) { order: -1; }
-  .md-standings-form-key > span:has(.win) { order: 1; }
 }
 @media (max-width: 768px) {
   body.page--tran-dau #md-pane-bang-xep-hang .md-standings {
@@ -175,10 +173,6 @@ body.page--tran-dau #tran-dau .vne-md-form-badge.loss { background: var(--vds-co
     flex-wrap: wrap;
     align-items: center;
     gap: var(--vds-spacing-2xs) var(--vds-spacing-sm);
-  }
-  body.page--tran-dau #md-pane-bang-xep-hang .md-standings-notes .vne-md-form-badge {
-    width: var(--vds-dimension-350) !important;
-    height: var(--vds-dimension-350) !important;
   }
 }
 @media (max-width: 640px) {
@@ -277,16 +271,27 @@ body.page--tran-dau #tran-dau .vne-match-row[data-status="upcoming"] .vne-match-
   body #md-pane-ket-qua-gan-day .vne-md-subhead-form .vne-md-form-badge { border-radius: var(--vds-radii-circle); }
   body #md-pane-ket-qua-gan-day .vne-md-recent-group { border: 0; border-radius: 0; margin: 0; }
   body #md-pane-ket-qua-gan-day .vne-md-recent-group .vne-match-row {
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) var(--vds-dimension-300) !important;
-    grid-template-rows: auto auto;
+    grid-template-columns: max-content minmax(0, 1fr) auto minmax(0, 1fr) var(--vds-dimension-300) !important;
+    grid-template-rows: auto;
     gap: var(--vds-spacing-3xs) var(--vds-spacing-xs) !important;
     padding: var(--vds-spacing-xs) var(--vds-spacing-sm) !important;
   }
-  body #md-pane-ket-qua-gan-day .md-recent-date:not([hidden]) { display: block; grid-column: 1 / 4; grid-row: 1; font-size: var(--vds-typography-font-size-300); }
-  body #md-pane-ket-qua-gan-day .vne-md-recent-group .vne-team-side.home { grid-column: 1; grid-row: 2; flex-direction: row; justify-content: flex-end; }
-  body #md-pane-ket-qua-gan-day .vne-md-recent-group .vne-team-side.away { grid-column: 3; grid-row: 2; justify-content: flex-start; }
+  body #md-pane-ket-qua-gan-day .md-recent-date:not([hidden]) {
+    display: block; grid-column: 1; grid-row: 1;
+    font-family: var(--vds-typography-font-sans-serif-100);
+    font-size: var(--vds-typography-font-size-800);
+    white-space: nowrap;
+  }
+  body #md-pane-ket-qua-gan-day .md-recent-kickoff:not([hidden]) {
+    display: block;
+    margin-top: var(--vds-spacing-3xs);
+    font-size: var(--vds-typography-font-size-300);
+    color: var(--vds-text-subdued);
+  }
+  body #md-pane-ket-qua-gan-day .vne-md-recent-group .vne-team-side.home { grid-column: 2; grid-row: 1; flex-direction: row; justify-content: flex-end; }
+  body #md-pane-ket-qua-gan-day .vne-md-recent-group .vne-team-side.away { grid-column: 4; grid-row: 1; justify-content: flex-start; }
   body #md-pane-ket-qua-gan-day .vne-md-recent-group .vne-score-box {
-    grid-column: 2; grid-row: 2; align-self: center; width: auto !important;
+    grid-column: 3; grid-row: 1; align-self: center; width: auto !important;
     flex-direction: row !important; align-items: center !important; justify-content: center !important;
     gap: var(--vds-spacing-4xs); padding: var(--vds-spacing-none) !important;
     background: transparent !important; border-radius: var(--vds-radii-none) !important;
@@ -295,7 +300,7 @@ body.page--tran-dau #tran-dau .vne-match-row[data-status="upcoming"] .vne-match-
   body #md-pane-ket-qua-gan-day .vne-md-recent-group .vne-score-num { height: auto; line-height: normal; }
   body #md-pane-ket-qua-gan-day .vne-md-recent-group .vne-score-num.is-lead::after { content: none; }
   body #md-pane-ket-qua-gan-day .vne-md-recent-group .vne-match-time-status { display: none; }
-  body #md-pane-ket-qua-gan-day .vne-md-recent-group .vne-match-action-col { display: flex !important; grid-column: 4; grid-row: 1 / 3; }
+  body #md-pane-ket-qua-gan-day .vne-md-recent-group .vne-match-action-col { display: flex !important; grid-column: 5; grid-row: 1; }
 }
 
 /* Thanh tab: tab ẩn bằng thuộc tính hidden (trước đây style="display:none") */
@@ -946,14 +951,16 @@ body.page--tran-dau #tran-dau #md-news-tab-list .vne-md-sum-card .vne-md-sum-sub
   }
 }
 
-@media (max-width: 768px) {
-  body.page--tran-dau #md-pane-bang-xep-hang .md-standings-section {
-    border-top: 0;
-  }
+/* Phong độ dùng chung listing trận đã kết thúc của trang đội bóng.
+   Bố cục desktop/mobile được quản lý bởi .vne-match-card-link dùng chung. */
+body.page--tran-dau .vne-md-recent-group .md-recent-match {
+  border: var(--vds-border-weight-md) solid var(--vds-border-subdued);
 }
-
-@media (max-width: 768px) {
-  body.page--tran-dau #md-pane-bang-xep-hang .md-standings-section {
-    border-inline: 0;
-  }
+body.page--tran-dau #tran-dau .vne-md-recent-group .md-recent-match .vne-score-num {
+  height: auto;
+  line-height: inherit;
+  font-family: inherit !important;
+  font-size: inherit;
+  font-weight: inherit !important;
+  color: inherit !important;
 }

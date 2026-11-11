@@ -3375,9 +3375,9 @@ function renderScheduleMatches(focusDate = null) {
     }
     container.append(...scheduleSections);
     if (state.currentMode === 'past' && !hasMatchFilter() && scheduleSections.length) {
-      container.append(H('vds-button', { id: 'ltd-more-results', class: 'ltd-more-results', variant: 'uncontained', size: 'md', 'full-width': true, 'data-action': 'moreResults' }, 'Xem thêm kết quả'));
+      container.append(H('vds-button', { id: 'ltd-more-results', class: 'ltd-more-results', variant: 'contained-bordered', size: 'md', 'icon-right': 'Chevron__Down__Regular', 'full-width': true, 'data-action': 'moreResults' }, 'Xem thêm kết quả'));
     } else if (state.currentMode === 'future' && !hasMatchFilter() && scheduleSections.length) {
-      scheduleSections[0].append(H('vds-button', { id: 'ltd-more-results', class: 'ltd-more-results', variant: 'uncontained', size: 'md', 'full-width': true, 'data-action': 'moreResults' }, 'Xem thêm kết quả'));
+      scheduleSections[0].append(H('vds-button', { id: 'ltd-more-results', class: 'ltd-more-results', variant: 'contained-bordered', size: 'md', 'icon-right': 'Chevron__Down__Regular', 'full-width': true, 'data-action': 'moreResults' }, 'Xem thêm kết quả'));
     }
     applyPastCollapse();
     if (!scheduleSections.length) {

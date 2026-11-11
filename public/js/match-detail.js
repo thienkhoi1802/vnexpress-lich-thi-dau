@@ -211,23 +211,24 @@ function mdRecentMatchEl(item) {
   const hs = parseInt(parts[0], 10), as = parseInt(parts[1], 10);
   const ok = !isNaN(hs) && !isNaN(as);
   const decided = ok && hs !== as;
-  const [homeSide, awaySide] = el.querySelectorAll('.vne-team-side');
+  const [homeSide, awaySide] = el.querySelectorAll('.vne-mc-team');
   if (decided) {
-    homeSide.classList.add(hs > as ? 'is-win' : 'is-lose');
-    awaySide.classList.add(as > hs ? 'is-win' : 'is-lose');
+    homeSide.classList.add(hs > as ? 'winner' : 'loser');
+    awaySide.classList.add(as > hs ? 'winner' : 'loser');
   }
   const hn = mdSlot(el, 'home', h.team_name), an = mdSlot(el, 'away', a.team_name);
   hn.title = h.team_name; an.title = a.team_name;
   const [hl, al] = el.querySelectorAll('img');
   hl.src = h.logo; hl.alt = h.team_name; al.src = a.logo; al.alt = a.team_name;
-  const hsEl = mdSlot(el, 'hs', ok ? hs : ''), asEl = mdSlot(el, 'as', ok ? as : '');
-  if (item.event_date) {
-    const date = mdKickoffDate(item.event_date);
-    if (date) { const dateEl = mdSlot(el, 'date', date); dateEl.hidden = false; }
-  }
-  if (decided) {
-    hsEl.classList.add(hs > as ? 'is-lead' : 'is-trail');
-    asEl.classList.add(as > hs ? 'is-lead' : 'is-trail');
+  mdSlot(el, 'hs', ok ? hs : '');
+  mdSlot(el, 'as', ok ? as : '');
+  const date = item.event_date ? mdKickoffDate(item.event_date) : '';
+  const kickoff = date ? new Intl.DateTimeFormat('vi-VN', { hour: 'numeric', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date(item.event_date)) : '';
+  const dateEl = mdSlot(el, 'date', date ? `${date.split(', ').pop()} · ${kickoff}` : '');
+  dateEl.hidden = !date;
+  if (date) {
+    dateEl.title = `${date} · ${kickoff}`;
+    dateEl.dateTime = item.event_date;
   }
   return el;
 }

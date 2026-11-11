@@ -8,20 +8,26 @@
 
 ## 1. Trạng thái hiện tại
 
-- **Dự án:** giao diện bóng đá VnExpress (Lịch thi đấu, Kết quả, chi tiết giải/đội/trận/cầu thủ) theo VDS 0.5.0. Node + Express 5 (`server.js`), HTML/CSS/JS thuần, không build step.
-- **Git:** nhánh `fix/sol-run-bo-qua-briefs`, commit `16e5730` chứa đúng bản đang chạy production. Chưa push.
-- **Production:** `https://vnexpress-lich-thi-dau.vercel.app/` — deployment `dpl_EoJoHenNtn7SG4HcfxSgryPYNnow` (Ready, 11/11/2026). Đã kiểm HTTP (`/` 200, `/mobile-preview.html` 404).
-- **Local:** `npm install && npm start` → http://localhost:3000 (dev data tải chậm vài giây; kiểm cổng trước khi mở thêm tiến trình).
-- **Đã làm gần nhất (11/11):** cột giờ/KT cố định trên hàng trận trang chủ mobile; vạch xám sticky cách timeline 4px; chi tiết giải mobile (tab Tin tức/Lịch/Kết quả/BXH, header căn lề, bộ chọn giải bottom sheet có title + X, desktop droplist); tiêu đề `#fixtures-main-title` Arial 18px cả desktop/mobile.
-- **Đã kiểm:** `node --check` + `git diff --check`; browser local 375px cho sheet chọn giải. **Chưa kiểm:** điện thoại thật/Safari, sheet khi danh sách giải đã tải đủ, header chung ở các trang ngoài chi tiết giải.
-- **Cache-bust hiện tại:** `vds-adaptations.css?v=310` (index, league/match/team/player-detail; `article.html` giữ 289), `home.css?v=128`, `app.js?v=184`, `league-detail.css?v=41`, `league-detail.js?v=36`. Sửa file nào thì tăng `?v=` của đúng file đó trong HTML nạp nó.
+- **Dự án:** giao diện bóng đá VnExpress theo VDS 0.5.0, Node + Express 5, HTML/CSS/JS thuần, không build step.
+- **Git:** nhánh `fix/sol-run-bo-qua-briefs`; `git log -1` là mốc bàn giao source + tài liệu này, không push. Mốc trước: `00fada0` (docs), `16e5730` (app).
+- **Production ghi nhận cũ:** https://vnexpress-lich-thi-dau.vercel.app/ — `dpl_EoJoHenNtn7SG4HcfxSgryPYNnow`, app `16e5730`. **Lượt này không deploy; các sửa local dưới đây chưa xác nhận có trên production.**
+- **Local:** `npm start` → http://localhost:3000; kiểm cổng trước.
+- **Đã có trong source, gom trong mốc bàn giao:**
+  - Chi tiết giải: banner gradient đỏ, bộ chọn giải, listing lịch/kết quả, BXH/bảng ghi bàn; mobile ẩn lead/thời gian tin, sửa padding/viền BXH. Box dự đoán/top ghi bàn có header xám, top tối đa 5 cầu thủ kèm ảnh.
+  - Lịch giải: Đội yêu thích bật/tắt lọc trực tiếp; Quản lý mở bộ lọc chọn đội.
+  - Header chung: phím tắt mở popup tìm đội/giải tại chỗ, không chuyển trang; template ở index/league/match/team/player.
+  - Phong độ trận dùng listing kết thúc có KT + ngày giờ; thiếu ngày chỉ KT. Chỉnh viền BXH/chú thích, desktop chú thích một hàng. Ô T/H/B chú thích **20×20px cả desktop/mobile**, không đổi badge trong bảng.
+  - Trang chủ: filter, quảng cáo, giờ/tỷ số. Xem thêm kết quả có viền xám, chevron chuyển động khi hover/focus; hỗ trợ giảm chuyển động.
+- **Đã kiểm tại bàn giao:** cú pháp bốn JS thay đổi (`app.js`, `header.js`, `league-detail.js`, `match-detail.js`), `git diff --check`. **Chưa kiểm UI lại, điện thoại thật/Safari; chưa deploy.**
+- **Cache-bust:** `home.css?v=133`, `app.js?v=185`, `header.css?v=10`, `header.js?v=4`, `league-detail.css?v=68`, `league-detail.js?v=44`, `match-detail.css?v=69`, `match-detail.js?v=95`. `vds-adaptations.css` giữ nguyên. Sửa file nào tăng `?v=` đúng file đó.
 
 ## 2. Việc đang chờ / câu hỏi mở
 
-1. **Logo Champions League "nhận diện mới":** chờ người dùng gửi file (SVG/PNG) hoặc URL → đặt vào `public/img`, trỏ giải đó tới file.
-2. **Quảng cáo 300×600 "không sticky khi cuộn" (tab Tổng quan chi tiết giải):** chưa tái hiện (local đúng, `top:80px`, `vds-adaptations.css` ~dòng 4254, chỉ ≥1081px). Nghi: cột tin trái ngắn hơn cột phải nên quảng cáo chỉ trượt trong phạm vi cột. Cần chiều rộng cửa sổ/tab lỗi, hoặc yêu cầu "dính toàn trang" (phải đổi bố cục cột phải). **Không tự sửa khi chưa có phản hồi.**
-3. "18pt" người dùng nói đang được hiểu là **18px** (như "Arial 14pt" trước đó). Nếu họ muốn pt thật thì đổi.
-4. Nhóm Thống kê trận (5 khối, `mdStatsLayout()`) + fallback BXH `SHOWCASE_UCL_STANDINGS` trong `server.js` chưa nghiệm thu; tồn đọng cũ xem archive mục 6. **Chỉ báo, không tự sửa** khi chưa được yêu cầu.
+1. **Logo Champions League mới:** chờ file/URL; không tự thay.
+2. **Quảng cáo 300×600 sticky (Tổng quan giải):** báo lỗi cũ chưa tái hiện; nghi cột tin trái ngắn giới hạn cuộn. Chờ thông tin cửa sổ/tab lỗi hoặc yêu cầu dính toàn trang; không tự sửa.
+3. **Xem thêm kết quả:** `moreResults()` tăng `pastDays` thêm 7; ban đầu hôm nay + 7 ngày trước. Lọc đội/giải lấy 7 ngày có trận, ẩn nút. API `sendScheduleFixtures()` giới hạn 62 ngày nhưng nút chưa chặn → bấm nhiều lần có thể lỗi; **đã báo, chưa được giao sửa**. API gồm trận kết thúc + live hôm nay.
+4. **Chưa nghiệm thu UI local:** popup/phím tắt, lọc yêu thích, Phong độ, BXH/chú thích và Xem thêm kết quả. Kiểm đúng source/cache-bust khi được yêu cầu.
+5. “18pt” trong các yêu cầu cũ được hiểu là 18px; annotation ghi px rõ thì theo px. Nhóm Thống kê trận (`mdStatsLayout()`) + fallback `SHOWCASE_UCL_STANDINGS` còn tồn đọng chưa nghiệm thu; chỉ xử lý khi được giao.
 
 ## 3. Ràng buộc cứng (người dùng đã chốt)
 
