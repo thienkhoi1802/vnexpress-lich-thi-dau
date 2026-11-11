@@ -141,7 +141,7 @@ function initHeaderClock() {
       const dd = now.getDate();
       const mm = now.getMonth() + 1;
       const yyyy = now.getFullYear();
-      const hh = String(now.getHours()).padStart(2, '0');
+      const hh = now.getHours();
       const min = String(now.getMinutes()).padStart(2, '0');
       el.innerText = `${dName}, ${dd}/${mm}/${yyyy}, ${hh}:${min} (GMT+7)`;
     }
@@ -1060,7 +1060,7 @@ function renderFixturesMatchesByRound() {
 // Thẻ trận đấu sắp diễn ra (Căn đều tuyệt đối cột VS 72px)
 function renderUpcomingMatchCardItem(m, showDate) {
   const d = m.event_date ? new Date(m.event_date) : new Date();
-  const kickoffTime = d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+  const kickoffTime = d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }).replace(/^0(?=\d:)/, '');
   const kickoffDate = `${d.getDate()}/${d.getMonth() + 1}`;
 
   const homeName = m.home_team?.team_name || 'Đội nhà';
@@ -1445,7 +1445,7 @@ function renderHubMatchesByRound() {
 // Thẻ trận đấu kết quả đã kết thúc (Căn đều tuyệt đối cột tỷ số 72px)
 function renderMatchCardItem(m, showDate) {
   const d = m.event_date ? new Date(m.event_date) : new Date();
-  const kickoffTime = d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+  const kickoffTime = d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }).replace(/^0(?=\d:)/, '');
   const kickoffDate = `${d.getDate()}/${d.getMonth() + 1}`;
 
   const homeScore = m.goals_home_team ?? 0;
@@ -1679,7 +1679,7 @@ function formatWidgetMatchDate(dateStr, compact) {
   if (!dateStr) return '';
   const days = ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy'];
   const ymd = String(dateStr).slice(0, 10);
-  const hhmm = String(dateStr).slice(11, 16);
+  const hhmm = String(dateStr).slice(11, 16).replace(/^0(?=\d:)/, '');
   const [y, m, d] = ymd.split('-').map(Number);
   const day = (iso, n) => new Date(Date.parse(iso + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10);
   const today = new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10);
@@ -1696,7 +1696,7 @@ function formatPredictionDate(dateStr) {
   const dd = d.getDate();
   const mm = d.getMonth() + 1;
   const yyyy = d.getFullYear();
-  const hh = String(d.getHours()).padStart(2, '0');
+  const hh = d.getHours();
   const min = String(d.getMinutes()).padStart(2, '0');
   return `${hh}:${min}, ${dd}/${mm}/${yyyy}`;
 }
@@ -1711,7 +1711,7 @@ function formatSubpageKickoff(dateStr) {
   const dd = d.getDate();
   const mm = d.getMonth() + 1;
   const yyyy = d.getFullYear();
-  const hh = String(d.getHours()).padStart(2, '0');
+  const hh = d.getHours();
   const min = String(d.getMinutes()).padStart(2, '0');
 
   return {

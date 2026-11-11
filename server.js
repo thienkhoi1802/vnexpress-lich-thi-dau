@@ -603,6 +603,23 @@ app.get('/api/topscorers', async (req, res) => {
 });
 
 // API: League Detail Bundle
+function selectLeagueNews(allNews, league) {
+  const aliases = {
+    2: ['Champions League', 'Cup C1', 'Cúp C1'],
+    39: ['Ngoại hạng Anh', 'Premier League'],
+    45: ['FA Cup', 'Cup FA', 'Cúp FA'],
+    140: ['La Liga', 'LaLiga'],
+    340: ['V-League', 'V.League'],
+    66: ['Coupe de France', 'Cup Quốc gia Pháp', 'Cúp Quốc gia Pháp']
+  };
+  const normalize = value => ` ${String(value || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `;
+  const names = [league.name, league.vnName, ...(aliases[league.id] || [])].filter(Boolean).map(normalize);
+  return allNews.filter(item => {
+    const text = normalize([item.title, item.description, item.category].filter(Boolean).join(' '));
+    return names.some(name => text.includes(name));
+  });
+}
+
 app.get('/api/league-detail', async (req, res) => {
   const { slug, league_id } = req.query;
   let league;
@@ -638,18 +655,10 @@ app.get('/api/league-detail', async (req, res) => {
     }
   }));
 
-  // Top Widget matches: pick sorted matches (recent finished + upcoming)
   const sortedFixtures = [...enrichedFixtures].sort((a, b) => (a.event_timestamp || 0) - (b.event_timestamp || 0));
   
   const nowTs = Math.floor(Date.now() / 1000);
-  const today = getTodayYmd();
-
-  // Find current/next matches for top slider
-  let upcomingIdx = sortedFixtures.findIndex(m => (m.event_timestamp || 0) >= nowTs - 24 * 3600);
-  if (upcomingIdx === -1) upcomingIdx = Math.max(0, sortedFixtures.length - 10);
-  
-  const startIdx = Math.max(0, upcomingIdx - 2);
-  const topMatches = sortedFixtures.slice(startIdx, startIdx + 12);
+  const topMatches = selectLeagueWidgetMatches(sortedFixtures, nowTs);
 
   // 3 matches for Prediction Widget ("Dự đoán tỷ số")
   let predictionMatches = sortedFixtures.filter(m => (m.event_timestamp || 0) >= nowTs - 12 * 3600).slice(0, 3);
@@ -697,32 +706,7 @@ app.get('/api/league-detail', async (req, res) => {
     };
   });
 
-  // Filter or prioritize news for this league
-  let leagueNews = allNews.filter(n => {
-    const text = (n.title + ' ' + n.description + ' ' + n.category).toLowerCase();
-    if (leagueId === 2) {
-      return text.includes('champions league') || text.includes('c1') || text.includes('haaland') || text.includes('barca') || text.includes('real madrid') || text.includes('bayern') || text.includes('dortmund') || text.includes('psg') || text.includes('liverpool') || text.includes('arsenal');
-    }
-    if (leagueId === 39) {
-      return text.includes('ngoại hạng anh') || text.includes('premier league') || text.includes('man utd') || text.includes('arsenal') || text.includes('chelsea') || text.includes('liverpool') || text.includes('man city') || text.includes('tottenham');
-    }
-    if (leagueId === 140) {
-      return text.includes('la liga') || text.includes('real madrid') || text.includes('barca') || text.includes('atletico');
-    }
-    if (leagueId === 340) {
-      return text.includes('v-league') || text.includes('việt nam') || text.includes('cahn') || text.includes('hà nội');
-    }
-    return text.includes(league.name.toLowerCase()) || text.includes(league.vnName.toLowerCase());
-  });
-
-  // Ensure at least 40 news items by filling with general football news
-  const seenIds = new Set(leagueNews.map(n => n.id));
-  for (const n of allNews) {
-    if (!seenIds.has(n.id)) {
-      leagueNews.push(n);
-      seenIds.add(n.id);
-    }
-  }
+  const leagueNews = selectLeagueNews(allNews, league);
 
   res.json({
     league,
@@ -849,7 +833,7 @@ function buildEmbeddedWidgetData(fixturesList, league) {
       timeOrScore = `${m.goals_home_team ?? 0} : ${m.goals_away_team ?? 0}`;
     } else {
       const d = new Date(m.event_date);
-      const hh = String(d.getHours()).padStart(2, '0');
+      const hh = d.getHours();
       const mm = String(d.getMinutes()).padStart(2, '0');
       timeOrScore = `${hh} : ${mm}`;
     }
@@ -1130,6 +1114,25 @@ function scheduleKind(match) {
   return 'off';
 }
 
+function selectLeagueWidgetMatches(fixtures, nowTs) {
+  const nowMs = nowTs * 1000;
+  const vietnamNow = new Date(nowMs + 7 * 3600000);
+  const today = vietnamNow.toISOString().slice(0, 10);
+  const yesterday = new Date(vietnamNow.getTime() - 86400000).toISOString().slice(0, 10);
+  const timestamp = match => (Number(match.event_timestamp) || Date.parse(match.event_date) / 1000) * 1000;
+  const byProximity = (first, second) => Math.abs(timestamp(first) - nowMs) - Math.abs(timestamp(second) - nowMs);
+  const live = fixtures.filter(match => ['1H', '2H', 'HT', 'ET', 'P'].includes(match.status_short)).sort(byProximity);
+  const finished = fixtures.filter(match => ['FT', 'AET', 'PEN'].includes(match.status_short));
+  const recent = finished.filter(match => scheduleDay(match) === today ||
+    (vietnamNow.getUTCHours() < 9 && scheduleDay(match) === yesterday)).sort(byProximity);
+  const upcoming = fixtures.filter(match => ['NS', 'TBD', 'PST'].includes(match.status_short) &&
+    scheduleDay(match) >= today).sort((first, second) => timestamp(first) - timestamp(second)).slice(0, 6).sort(byProximity);
+  const recentIds = new Set(recent.map(match => match.fixture_id));
+  const earlier = finished.filter(match => !recentIds.has(match.fixture_id))
+    .sort((first, second) => timestamp(second) - timestamp(first)).slice(0, 6);
+  return [...live, ...recent, ...upcoming, ...earlier];
+}
+
 async function sendScheduleFixtures(req, res) {
   const { from, to, league_id } = req.query;
   const results = req.query.view === 'results';
@@ -1171,7 +1174,6 @@ async function sendScheduleFixtures(req, res) {
       if (!day || !byMatchDays && (day < from || day > to)) return false;
       if (results && (day > today || !(match.schedule_kind === 'finished' || day === today && match.schedule_kind === 'live'))) return false;
       if (day < today && match.schedule_kind !== 'finished') return false;
-      if (!results && byMatchDays && day === today && match.schedule_kind === 'finished') return false;
       const key = match.fixture_id ?? `${match.league_id}|${match.event_date}|${match.home_team?.team_id}|${match.away_team?.team_id}`;
       if (seen.has(String(key))) return false;
       seen.add(String(key));
@@ -1454,7 +1456,7 @@ function formatVietnameseMatchHeader(dateStr, roundStr) {
   const dd = String(d.getDate()).padStart(2, '0');
   const mm = String(d.getMonth() + 1).padStart(2, '0');
   const yyyy = d.getFullYear();
-  const hh = String(d.getHours()).padStart(2, '0');
+  const hh = d.getHours();
   const min = String(d.getMinutes()).padStart(2, '0');
 
   let cleanRound = roundStr || 'Lượt 3';
@@ -2033,8 +2035,8 @@ app.get('/api/match-detail', async (req, res) => {
     const pld = s.all?.matchs_played ?? 0;
     const win = s.all?.win ?? 0;
     const pts = s.points ?? 0;
-    const draw = Math.max(0, pts - win * 3);
-    const lose = Math.max(0, pld - win - draw);
+    const draw = s.all?.draw ?? (s.all?.lose != null ? Math.max(0, pld - win - s.all.lose) : Math.max(0, pts - win * 3));
+    const lose = s.all?.lose ?? Math.max(0, pld - win - draw);
     const gf = s.all?.goals_for ?? 0;
     const ga = s.all?.goals_against ?? 0;
     const gd = s.goals_diff ?? (gf - ga);
@@ -2053,11 +2055,33 @@ app.get('/api/match-detail', async (req, res) => {
       ga,
       gd,
       points: pts,
-      forme: s.forme || 'WWDWL',
+      forme: s.forme || '',
+      group: s.group,
+      groupId: s.group_id,
       isHome,
       isAway
     };
   });
+
+  const standingsTables = [];
+  const standingsGroups = new Map();
+  for (const row of formattedStandings) {
+    const key = `${row.groupId ?? ''}:${row.group ?? 'league'}`;
+    if (!standingsGroups.has(key)) {
+      const table = { title: row.group || league.vnName || league.name, rows: [] };
+      standingsGroups.set(key, table);
+      standingsTables.push(table);
+    }
+    standingsGroups.get(key).rows.push({ ...row });
+  }
+  for (const table of standingsTables) {
+    table.rows.sort((first, second) => first.rank - second.rank);
+    if (league.id === 39 && standingsTables.length === 1 && table.rows.length === 20) {
+      for (const row of table.rows) {
+        row.zone = row.rank <= 5 ? 'champions' : row.rank === 6 ? 'europa' : row.rank >= 18 ? 'relegation' : '';
+      }
+    }
+  }
 
   if (formattedStandings.length === 0) {
     formattedStandings = SHOWCASE_UCL_STANDINGS.map(s => ({ ...s, isHome: false, isAway: false }));
@@ -2096,6 +2120,8 @@ app.get('/api/match-detail', async (req, res) => {
       fixture_id: m.fixture_id,
       home_team: m.home_team,
       away_team: m.away_team,
+      event_date: m.event_date,
+      round: m.round,
       score: `${m.goals_home_team ?? 1} - ${m.goals_away_team ?? 1}`
     }));
 
@@ -2143,6 +2169,7 @@ app.get('/api/match-detail', async (req, res) => {
     stats,
     standingsGroupTitle: league.id === 2 ? 'Bảng e' : league.vnName || league.name,
     standings: formattedStandings,
+    standingsTables,
     lineups: {
       home: homeSquad,
       away: awaySquad

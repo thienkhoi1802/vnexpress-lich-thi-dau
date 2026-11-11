@@ -1,6 +1,12 @@
 (() => {
   'use strict';
 
+  // Banner ADS mobile: mỗi lần tải lại luôn bắt đầu từ đầu trang để user thấy banner
+  if (document.querySelector('.ltd-top-ad')) {
+    try { window.history.scrollRestoration = 'manual'; } catch (error) { /* bỏ qua */ }
+    if (window.matchMedia('(max-width: 768px)').matches) window.scrollTo(0, 0);
+  }
+
   const header = document.querySelector('.ltd-site-header');
   if (!header || document.body.classList.contains('page--lich-thi-dau')) return;
 

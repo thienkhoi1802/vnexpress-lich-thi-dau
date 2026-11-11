@@ -1,11 +1,44 @@
 # HANDOFF — Bàn giao ngữ cảnh cho AI tiếp theo
 
 > AI mới đọc "Trạng thái hiện tại" + nhật ký mới nhất, rồi `AGENTS.md` một lần. Trong cùng phiên, chỉ đọc lại phần thiếu hoặc đã thay đổi. Cập nhật ngắn khi chốt nhóm thay đổi; bổ sung đầy đủ khi bàn giao.
-> Cập nhật lần cuối: 10/11/2026 (bàn giao sau chỉnh chi tiết trận desktop/mobile; source còn dở, không deploy thêm).
+> Cập nhật lần cuối: 11/11/2026 (đã deploy production dpl_EoJoHenNtn7SG4HcfxSgryPYNnow; source ứng dụng chưa commit).
 
 ---
 
 ## Trạng thái hiện tại (cập nhật khi chốt nhóm thay đổi hoặc bàn giao)
+
+**Bàn giao mới nhất — deploy production 11/11/2026 (phiên mobile/chi tiết giải).** Ưu tiên hơn các ghi chú cũ bên dưới khi khác biệt.
+
+- **Production:** deployment `dpl_EoJoHenNtn7SG4HcfxSgryPYNnow` **Ready**, alias `https://vnexpress-lich-thi-dau.vercel.app/`. Deploy từ cây làm việc chưa commit (nhánh `fix/sol-run-bo-qua-briefs`, HEAD `febe0e3`). Đã kiểm HTTP: `/` 200, `/giai-dau/premier-league` 200 (nạp `league-detail.css?v=41`), `/mobile-preview.html` 404. Chưa commit/push.
+- **Đã làm trong source (phiên này):**
+  - Trang chủ mobile (≤640px): hàng trận có cột 3 cố định 54px, `padding-right` 4px (`vds-adaptations.css`, cuối file, `?v=310`); thanh sticky khi ẩn filter: vạch xám cách timeline 4px (`home.css?v=128`).
+  - Chi tiết giải mobile: tab Tin tức / Lịch thi đấu / Kết quả / BXH gọn, vạch dưới hàng logo, nút “Đổi giải” Arial 14px không đậm; header chung căn lề ngang với nội dung (`.ltd-site-header`, `vds-adaptations.css`).
+  - Bộ chọn giải (`#league-picker-*`): khởi tạo sớm bằng `initLeaguePickerShell()` (không chờ API), dữ liệu gắn qua `leaguePickerHooks`; desktop = droplist dưới nút, mobile ≤768px = bottom sheet luôn có tiêu đề “Chọn giải đấu” + nút X (`#league-picker-close`), khoá cuộn bằng `body.is-scroll-locked`, banner z-index 10000 khi mở.
+  - Tab Lịch thi đấu/Kết quả của giải: `#fixtures-main-title` (`.vne-results-main-h1`) dùng Arial 18px (`--vds-typography-font-size-700`) cả desktop và mobile (`league-detail.css?v=41`).
+- **Đã kiểm:** `node --check` toàn bộ JS đang sửa + `git diff --check` PASS; browser local 375px: sheet có tiêu đề + X, bấm X đóng và mở khoá cuộn; vị trí cột KT (x=292 cố định); logo header = logo banner (x=20). Sau deploy chỉ kiểm HTTP.
+- **Chưa kiểm:** điện thoại thật/Safari; sheet khi danh sách giải đã tải đủ; header chung sau chỉnh lề ở các trang khác ngoài chi tiết giải; tiêu đề Arial 18px bằng mắt.
+- **Việc đang chờ / câu hỏi mở:**
+  1. Logo Champions League “nhận diện mới”: chờ người dùng gửi file (SVG/PNG) hoặc URL; sau đó đặt vào `public/img` và trỏ giải đó tới file.
+  2. Báo lỗi “quảng cáo 300×600 không sticky khi cuộn” ở tab Tổng quan chi tiết giải: chưa tái hiện được (local sticky đúng, `top:80px`, `vds-adaptations.css` ~4254, chỉ ≥1081px). Nghi: cột tin trái ngắn hơn cột phải nên quảng cáo chỉ trượt trong phạm vi cột. Cần chiều rộng cửa sổ/tab lỗi, hoặc yêu cầu dính toàn chiều dài trang (phải đổi bố cục cột phải).
+  3. “18pt” đang được hiểu là 18px (như “Arial 14pt” trước đó); nếu người dùng muốn pt thật thì đổi.
+- **Cache-bust hiện tại:** `vds-adaptations.css?v=310` (index, league/match/team/player-detail; `article.html` giữ 289), `home.css?v=128`, `app.js?v=184`, `league-detail.css?v=41`, `league-detail.js?v=36`.
+- **Bước tiếp cho AI mới:** đọc `AGENTS.md`, phần này, rồi `git status`/diff; giữ nguyên diff chưa commit; chỉ commit/push/deploy khi người dùng yêu cầu rõ.
+
+**Bàn giao mới nhất — chỉnh lịch thi đấu chi tiết giải ngày 11/11/2026.** Đây là nhóm sửa cuối trước khi chuyển sang AI khác; ưu tiên đối chiếu code và diff hiện tại trước khi sửa tiếp.
+
+- **Đã có trong source:** `public/css/pages/league-detail.css` đổi tiêu đề `#fixtures-main-title` sang token font Merriweather Sans; khoảng cách tiêu đề → timeline dùng `--vds-spacing-xs` (12px). `public/js/league-detail.js` đặt dải lịch mặc định của tab `lich-thi-dau` từ Hôm nay đến 7 ngày sau (`before: 0, after: 7`); khi người dùng cuộn ngược tới đầu danh sách, tự mở rộng thêm 7 ngày trước. Dải kết quả giữ `before: 7, after: 0`.
+- **Đã kiểm:** trình duyệt local tại `/giai-dau/champions-league/lich-thi-dau`: title dùng `Merriweather Sans`, margin-bottom tính được `12px`, timeline ban đầu có `2026-11-11` đến `2026-11-18`, sau thao tác cuộn xuống rồi ngược lên đã nạp `2026-11-04` đến `2026-11-18` và ngày đầu là `2026-11-04`. `node --check public/js/league-detail.js` và `git diff --check` PASS.
+- **Chưa kiểm:** chưa kiểm production sau nhóm sửa này; chưa kiểm Safari/thiết bị thật; dự án hiện không có dark mode theo quyết định trước đó. Chưa commit, push hoặc deploy; không suy ra production đã có thay đổi local.
+- **File ứng dụng còn dở:** giữ nguyên toàn bộ diff chưa commit của dự án, đặc biệt `public/js/league-detail.js` và `public/css/pages/league-detail.css`; không reset hoặc ghi đè các nhóm sửa trước. `AGENTS.md` và `HANDOFF.md` cũng đang có thay đổi tài liệu.
+- **Bước tiếp theo cho AI mới:** đọc `AGENTS.md`, phần này và diff 2 file lịch giải trước khi chỉnh. Nếu cần tiếp tục nhóm lịch, kiểm tra điều kiện scroll mở rộng ngày ở nhiều vị trí viewport và việc chuyển tab/reset ngày; chỉ deploy hoặc commit khi người dùng yêu cầu rõ.
+
+**Bàn giao mới nhất — publish theo yêu cầu ngày 10/11/2026.** Nội dung này ưu tiên hơn các ghi chú cũ bên dưới khi có khác biệt.
+
+- **Production:** đã deploy trực tiếp cây làm việc lên project `vnexpress-lich-thi-dau`; deployment `dpl_GEgexfqp6wsz44sapXkGwvum7cP1` có trạng thái **Ready**, Vercel xác nhận alias `https://vnexpress-lich-thi-dau.vercel.app/`. Không push hoặc commit; source production gồm các thay đổi ứng dụng chưa commit tại thời điểm deploy. Hai file preview nội bộ được loại qua `.vercelignore`. Chưa kiểm trực quan hay kiểm HTTP sau deploy.
+- **Thay đổi chi tiết trận mới nhất:** trang Thống kê hiển thị một trận tiếp theo cho mỗi đội; tab Trận sắp tới ẩn với trận live/đã kết thúc. Trang BXH mobile hiển thị đủ hàng, tên giải, ẩn hướng dẫn vuốt; vẫn cho cuộn ngang các cột. Khối BXH mobile có viền xám, tiêu đề cách tab bằng token 16px và chú thích có padding ngang 24px. Các chỉnh sửa nằm chủ yếu ở `public/js/match-detail.js`, `public/match-detail.html`, `public/css/pages/match-detail.css`. Kiểm tra lại diff trước khi sửa tiếp.
+- **Đã kiểm:** `node --check` cho `server.js`, `public/js/{app,header,league-detail,match-detail,player-detail,team-detail}.js` và `public/vds/vds-helper.js`; `git diff --check` đạt trước deploy. Vercel báo build Ready và alias production. Chưa kiểm UI sau các chỉnh sửa gần nhất, dark mode, Safari, thiết bị thật hoặc hồi quy toàn bộ.
+- **Git và việc tiếp theo:** nhánh `fix/sol-run-bo-qua-briefs`, HEAD `febe0e3`; 18 file ứng dụng đã liệt kê bên dưới vẫn chưa commit, cộng hai file bàn giao `AGENTS.md` và `HANDOFF.md`. Giữ nguyên toàn bộ diff; không reset, không tự push hoặc deploy lần nữa. Tiếp tục theo yêu cầu mới; khi cần kiểm nhóm Thống kê, chú ý các rủi ro chuyển tab, dữ liệu BXH và kiểm UI được ghi bên dưới. Các đề xuất UX yêu thích cũ chưa được yêu cầu triển khai.
+- **11/11/2026 — bộ chọn giải:** `public/league-detail.html`, `public/js/league-detail.js`, `public/css/pages/league-detail.css` đã có bộ chọn dạng panel với tìm kiếm, danh sách cuộn và ưu tiên giải phổ biến. Đã tăng nút lên tối thiểu 44px, thay token kích thước không tồn tại, nâng stacking context để panel không bị sticky subnav đè. Đã kiểm `node --check`, `git diff --check` và browser local: mở panel, tìm “champions” trả 3 mục, danh sách đầy đủ có overflow-y và panel nhận hit-test trên lớp giao diện.
 
 **Điểm tiếp nhận mới nhất — bàn giao theo yêu cầu ngày 10/11/2026.** Phần này ưu tiên hơn các ghi chú phiên trước bên dưới. Lượt bàn giao chỉ sửa tài liệu; không sửa tiếp ứng dụng hoặc tự triển khai đề xuất UX.
 
@@ -245,6 +278,8 @@ Chỉ áp dụng khi người dùng yêu cầu kiểm UI hoặc cần tái hiệ
 
 ## 9. Nhật ký phiên (thêm mục mới ở đầu danh sách)
 
+- **11/11/2026 — Chốt nhóm lịch thi đấu chi tiết giải để chuyển AI.** Đổi tiêu đề lịch giải sang Merriweather Sans, giảm khoảng cách title → timeline còn 12px bằng `--vds-spacing-xs`. Tab `lich-thi-dau` khởi tạo từ Hôm nay đến 7 ngày sau; cuộn ngược tới đầu danh sách tự nạp thêm 7 ngày trước. Browser local Champions League xác nhận title/font/margin, dải ngày ban đầu và dải ngày sau khi cuộn; `node --check public/js/league-detail.js` và `git diff --check` PASS. Chưa commit/push/deploy, chưa kiểm production/Safari/thiết bị thật. Giữ nguyên toàn bộ diff ứng dụng cho AI tiếp theo.
+- **10/11/2026 — Publish và bàn giao:** deploy production `dpl_GEgexfqp6wsz44sapXkGwvum7cP1`, Vercel báo Ready và alias đúng; kiểm cú pháp 8 file JS và `git diff --check` đạt. Chưa kiểm UI/HTTP sau deploy; 18 file ứng dụng vẫn chưa commit, không push.
 - **10/11/2026 — Bàn giao chi tiết trận và đồng bộ AGENTS ngoài khối VDS.** Ghi các nhóm source lịch/giải/trận, xác nhận patch mobile sau lượt ngắt đã tồn tại, tách nhóm Thống kê và mobile chưa nghiệm thu; liệt kê18 file ứng dụng chưa commit, rủi ro fallback BXH và bước tiếp. Syntax8 JS/diff whitespace PASS; chưa kiểm UI/logic mới/production. Chỉ chốt tài liệu bàn giao, giữ nguyên diff ứng dụng; không push/deploy.
 
 - **10/11/2026 — Bàn giao sau sửa ngày trống và review UX yêu thích.** App164 bỏ Hôm nay trống khi lọc, dùng chung tập ngày thật cho timeline/danh sách; JS syntax/diff và VM trường hợp lọc/empty/Hôm nay/Kết quả/bỏ lọc PASS. Review ảnh14:47 + code chỉ đọc: nêu5 đề xuất về đội×giải, nhãn/số★, cấp tên giải, giữ ngữ cảnh khi cuộn và giải thích ngày bị bỏ; chưa triển khai và chưa usability test. Đã ghi ưu tiên/bước tiếp/danh sách12 file ứng dụng + HANDOFF chưa commit tại HEAD `d8ebdbd`; giữ diff phiên khác và worktree bài viết. Chỉ sửa tài liệu khi bàn giao, không kiểm browser lại/commit/push/deploy; AI sau nhận phạm vi mới trước khi áp dụng đề xuất.

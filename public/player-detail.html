@@ -10,19 +10,20 @@
   <link rel="stylesheet" href="/vds-0.5.0/tokens/vds.css">
   <link rel="stylesheet" href="/vds-0.5.0/components/vds-components.css">
   <link rel="stylesheet" href="/css/style.css?v=35">
-  <link rel="stylesheet" href="/css/vds-adaptations.css?v=289">
+  <link rel="stylesheet" href="/css/vds-adaptations.css?v=310">
   <link rel="stylesheet" href="/css/pages/player-detail.css?v=2">
   <script src="/vds-0.5.0/components/vds-components.js" defer></script>
-  <script src="/vds/vds-helper.js?v=3"></script>
+  <script src="/vds/vds-helper.js?v=4"></script>
   <!-- Lucide icons fallback -->
   <script src="/js/vds-icons.js?v=1"></script>
 
-  <link rel="stylesheet" href="/css/header.css?v=2">
+  <link rel="stylesheet" href="/css/header.css?v=8">
 </head>
 <body class="page page--cau-thu">
   <a class="skip-link" href="#main">Bỏ qua tới nội dung chính</a>
 
   <!-- Pinned / Sticky Header (Shared across site) -->
+  <aside class="ltd-top-ad ad-slot" aria-label="Quảng cáo"><span class="vds-text-microcopy-label-regular-md">Ads Masthead</span></aside>
   <header class="vne-header-wrapper site-header ltd-site-header">
     <div class="vne-container">
       <div class="vne-topbar">
@@ -48,7 +49,7 @@
           </div>
           <vds-button-touch class="ltd-header-search-mobile" size="sm" icon="Search__Regular" aria-label="Tìm kiếm" title="Tìm kiếm" data-action="openFilterPicker" data-arg="leagues"></vds-button-touch>
           <span class="ltd-header-action-separator" aria-hidden="true"></span>
-          <vds-button-touch size="sm" icon="PersonCircle__Regular" href="https://my.vnexpress.net/" aria-label="Tài khoản" title="Tài khoản"></vds-button-touch>
+          <vds-button-touch size="sm" icon="Person__Regular" href="https://my.vnexpress.net/" aria-label="Tài khoản" title="Tài khoản"></vds-button-touch>
           <span class="ltd-header-action-separator" aria-hidden="true"></span>
           <div class="ltd-header-notifications">
             <vds-button-touch id="ltd-notifications-toggle" size="sm" icon="Alert__Regular" aria-label="Thông báo" title="Thông báo"
@@ -444,9 +445,9 @@
   </template>
   <!-- Script for Player Detail App -->
   <script src="/js/core/actions.js?v=1"></script>
-  <script src="/js/header.js?v=1"></script>
+  <script src="/js/header.js?v=2"></script>
   <script src="/js/footer.js?v=2"></script>
-  <script src="/js/player-detail.js?v=3"></script>
+  <script src="/js/player-detail.js?v=4"></script>
   <!-- Công cụ nội bộ: chỉ nạp ở localhost (file dev-preview-btn.js không deploy, không lên GitHub) -->
   <script>if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { var s = document.createElement('script'); s.src = '/dev-preview-btn.js'; document.head.appendChild(s); }</script>
 </body>

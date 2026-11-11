@@ -81,6 +81,7 @@ Tự kiểm từng mục; mục nào chưa đạt thì sửa trước khi báo x
 ## VDS trong dự án này
 
 > **Tiếp tục công việc / bàn giao giữa các AI:** đọc `HANDOFF.md` (ngữ cảnh, ràng buộc, việc dở) trước; prompt khởi động ở `PROMPT_TIEP_TUC.md`. Quy trình handoff giữa các AI: mục "Handoff giữa các AI" cuối file này (tiến độ chuẩn hoá HTML ở `HANDOFF.md` mục 10).
+> **Bàn giao 11/11/2026:** production (`dpl_EoJoHenNtn7SG4HcfxSgryPYNnow`) đã triển khai từ cây làm việc chưa commit; xem mục "Trạng thái hiện tại" trong `HANDOFF.md` để biết deployment, các file dở, việc đang chờ (logo Champions League mới, báo lỗi quảng cáo sticky) và phạm vi kiểm tra. Không suy ra Git đã chứa bản production.
 
 - Bộ file VDS 0.5.0 tự host tại `public/vds-0.5.0/` (fonts, tokens, components, icons, logos). `public/vds/vds-helper.js` là helper định dạng ngày giờ, số theo Content Rules.
 - Trang nạp: `vds-fonts.css` → `vds.css` → `vds-components.css/js` → `css/style.css` → `css/vds-adaptations.css` → CSS riêng trang và header. Kiểm thứ tự trong HTML thực tế trước khi sửa specificity. Dựng thẻ `<vds-icon>`, `<vds-logo>` phía trình duyệt (prototype); `js/vds-icons.js` đổi `data-lucide` cũ sang `<vds-icon>`.
@@ -95,6 +96,7 @@ Tự kiểm từng mục; mục nào chưa đạt thì sửa trước khi báo x
 - “Chỉ Mobile” giới hạn thay đổi trong breakpoint mobile hiện có của trang (chi tiết trận hiện dùng ≤768px). Không lấy chiều rộng ảnh làm breakpoint, không sửa desktop theo annotation cũ khi yêu cầu cuối giới hạn mobile.
 - Ngoại lệ đã được người dùng yêu cầu: giờ giao diện bỏ số 0 đầu giờ (`09:30` → `9:30`, phút vẫn hai chữ số); Arial ở các vùng chi tiết trận được chỉ định; Font Awesome ở hàng filter và icon TV. Giữ đúng phạm vi code hiện tại, không tự lan ngoại lệ sang mọi chữ/icon hoặc thay cả khối VDS.
 - `public/mobile-preview.html` và `public/dev-preview-btn.js` là công cụ nội bộ, phải được Git/Vercel bỏ qua. Không sửa chúng để chữa lỗi ứng dụng nếu chưa xác định nguyên nhân.
+- Chi tiết giải (`/giai-dau/<slug>`): bộ chọn giải `#league-picker-*` — desktop là droplist dưới nút, mobile ≤768px là bottom sheet luôn có tiêu đề + nút X; khởi tạo trong `initLeaguePickerShell()` (không phụ thuộc API), dữ liệu gắn qua `leaguePickerHooks`. Tiêu đề `#fixtures-main-title` dùng Arial 18px (`--vds-typography-font-size-700`) ở cả hai tab Lịch thi đấu/Kết quả. Popup dạng sheet trên mobile phải luôn có title + X.
 - Trang chi tiết trận: tái sử dụng template/hàng trận có sẵn; không dựng mẫu lịch/kết quả mới. Trận sắp diễn ra và trận live/đã kết thúc có tập tab khác nhau; thay đổi một tập không được làm mất luồng của tập còn lại.
 
 ## Cấu trúc HTML/JS khi viết hoặc sửa trang

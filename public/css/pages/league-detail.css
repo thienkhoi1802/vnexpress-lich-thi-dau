@@ -24,7 +24,12 @@ html body .lg-icon-warning.lg-icon-warning { color:var(--vds-text-warning-regula
 html body .lg-text-muted-sm.lg-text-muted-sm { font-size: var(--vds-typography-font-size-100); color: var(--vne-text-muted); }
 html body .lg-col-24.lg-col-24 { width: 24px; }
 html body .lg-col-38-center.lg-col-38-center { text-align: center; width: 38px; }
-html body .lg-hero-spaced.lg-hero-spaced { margin-bottom: var(--vds-spacing-sm); }
+html body .lg-hero-spaced.lg-hero-spaced { margin-bottom: 0; }
+body.page--giai-dau #fixtures-main-title,
+body.page--giai-dau #hub-main-title {
+  margin-bottom: var(--vds-spacing-xs);
+  font-family: var(--vds-typography-font-sans-serif-300);
+}
 html body .lg-icon-accent.lg-icon-accent { color: var(--vne-red, var(--vds-text-accent-regular)); }
 html body .lg-icon-red.lg-icon-red { color:var(--vne-red); }
 html body .lg-icon-red.lg-icon-red { color: var(--vne-red); }
@@ -80,3 +85,590 @@ html body a.lg-nodeco.lg-nodeco { text-decoration: none; }
 
 /* Hàng trận là link thật: giữ màu chữ, không gạch chân */
 a.vne-match-row, a.vne-match-row:hover, a.vne-match-row:visited { color: inherit; text-decoration: none; }
+
+#top-widget-matches-container > .vne-widget-match-item {
+  padding: var(--vds-spacing-xs);
+}
+
+body.page--giai-dau .lg-controls-context {
+  font-size: var(--vds-typography-font-size-400);
+}
+
+body.page--giai-dau .vne-league-banner,
+body.page--giai-dau .vne-league-banner-inner {
+  position: relative;
+  z-index: 200;
+  overflow: visible;
+}
+
+body.page--giai-dau .vne-rounds-filter-nav:has(.lg-day-button) .vne-rounds-nav-label {
+  display: none;
+}
+
+body.page--giai-dau .lg-day-button {
+  box-sizing: border-box;
+  flex: 0 0 calc(var(--vds-dimension-600) * 2);
+  width: calc(var(--vds-dimension-600) * 2) !important;
+  min-width: calc(var(--vds-dimension-600) * 2) !important;
+  height: calc(var(--vds-dimension-600) + var(--vds-spacing-3xs));
+}
+
+body.page--giai-dau .lg-day-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-weight: 700;
+  line-height: var(--vds-typography-line-height-300);
+}
+
+body.page--giai-dau .lg-day-label .date-day-sub {
+  font-weight: 400;
+}
+
+body.page--giai-dau .lg-day-button.is-weekend:not(.active) [data-slot="weekday"] {
+  color: var(--vds-text-accent-regular);
+}
+
+body.page--giai-dau .lg-day-button.is-today:not(.active) {
+  border-top: var(--vds-border-weight-xl) solid var(--vds-text-accent-regular);
+}
+
+body.page--giai-dau .lg-day-section .lg-schedule-match {
+  border-bottom: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-subdued);
+}
+
+body.page--giai-dau .vne-subnav-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--vds-spacing-2xs);
+  font-size: var(--vds-typography-font-size-400);
+}
+
+body.page--giai-dau #fixtures-controls .vne-rounds-filter-nav,
+body.page--giai-dau #results-controls .vne-rounds-filter-nav {
+  overflow: visible;
+}
+
+body.page--giai-dau .lg-fixtures-filter {
+  position: relative;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+body.page--giai-dau .lg-fixtures-filter-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + var(--vds-spacing-2xs));
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--vds-spacing-3xs);
+  width: max-content;
+  max-width: calc(100vw - var(--vds-spacing-md) * 2);
+  padding: var(--vds-spacing-2xs);
+  background: var(--vds-surface-000);
+  border: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular);
+  border-radius: var(--vds-radii-md);
+}
+
+body.page--giai-dau .lg-fixtures-filter-panel > button {
+  justify-content: flex-start;
+}
+
+body.page--giai-dau .lg-day-empty {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--vds-spacing-2xs);
+  border: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular);
+  border-radius: var(--vds-radii-md);
+}
+
+body.page--giai-dau .lg-day-empty-icon {
+  flex-shrink: 0;
+  color: var(--vds-icon-fill-regular);
+}
+
+body.page--giai-dau .lg-league-picker {
+  position: relative;
+  z-index: 30;
+}
+
+body.page--giai-dau .lg-league-picker .vne-league-dropdown {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--vds-spacing-xs);
+  min-width: calc(var(--vds-dimension-600) * 4);
+  min-height: var(--vds-component-button-height-lg);
+  padding: var(--vds-spacing-2xs) var(--vds-spacing-sm);
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+body.page--giai-dau .lg-league-picker-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+body.page--giai-dau .lg-league-picker-arrow {
+  flex: 0 0 auto;
+  color: var(--vds-icon-fill-regular);
+  line-height: 1;
+}
+
+body.page--giai-dau .lg-league-picker-panel {
+  position: absolute;
+  z-index: 100;
+  top: calc(100% + var(--vds-spacing-2xs));
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--vds-spacing-2xs);
+  width: calc(var(--vds-dimension-600) * 5);
+  max-width: calc(100vw - var(--vds-spacing-md) * 2);
+  padding: var(--vds-spacing-xs);
+  background: var(--vds-surface-000);
+  border: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular);
+  border-radius: var(--vds-radii-md);
+  box-shadow: var(--vds-shadow-elavation-B);
+}
+
+body.page--giai-dau .lg-league-picker-search-label {
+  color: var(--vds-text-subdued);
+  font-size: var(--vds-typography-font-size-300);
+}
+
+body.page--giai-dau .lg-league-picker-search {
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--vds-spacing-2xs) var(--vds-spacing-xs);
+  border: var(--vds-border-weight-md) solid var(--vds-border-subdued);
+  border-radius: var(--vds-radii-md);
+  background: var(--vds-surface-000);
+  color: var(--vds-text-regular);
+}
+
+body.page--giai-dau .lg-league-picker-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vds-spacing-3xs);
+  max-height: calc(var(--vds-dimension-600) * 5);
+  overflow-y: auto;
+}
+
+body.page--giai-dau .lg-league-picker-option {
+  display: grid;
+  grid-template-columns: var(--vds-dimension-400) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--vds-spacing-2xs);
+  width: 100%;
+  padding: var(--vds-spacing-2xs);
+  border: 0;
+  border-radius: var(--vds-radii-sm);
+  background: transparent;
+  color: var(--vds-text-regular);
+  text-align: left;
+  cursor: pointer;
+}
+
+body.page--giai-dau .lg-league-picker-option:hover,
+body.page--giai-dau .lg-league-picker-option[aria-selected="true"] {
+  background: var(--vds-surface-100);
+}
+
+body.page--giai-dau .lg-league-picker-option img {
+  width: var(--vds-dimension-400);
+  height: var(--vds-dimension-400);
+  object-fit: contain;
+}
+
+body.page--giai-dau .lg-league-picker-option > span {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vds-spacing-4xs);
+  min-width: 0;
+}
+
+body.page--giai-dau .lg-league-picker-option small {
+  color: var(--vds-text-subdued);
+}
+
+body.page--giai-dau .lg-league-picker-empty {
+  padding: var(--vds-spacing-xs);
+  color: var(--vds-text-subdued);
+}
+
+@media (max-width: 768px) {
+  body.page--giai-dau .vne-league-banner-right {
+    width: 100%;
+    align-items: stretch;
+  }
+
+  body.page--giai-dau .lg-league-picker {
+    flex: 1;
+  }
+
+  body.page--giai-dau .lg-league-picker .vne-league-dropdown {
+    width: 100%;
+  }
+
+  body.page--giai-dau .lg-league-picker-panel {
+    right: auto;
+    left: 0;
+    width: 100%;
+  }
+}
+
+/* Tuỳ chọn xem (Ngày | Tuần | Vòng) của tab Lịch thi đấu */
+body.page--giai-dau .lg-fixtures-actions {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: var(--vds-spacing-2xs);
+  margin-left: auto;
+}
+
+body.page--giai-dau .lg-fixtures-actions .lg-fixtures-filter {
+  margin-left: 0;
+}
+
+body.page--giai-dau .lg-view-popover {
+  z-index: 100001;
+}
+
+body.page--giai-dau .lg-view-btn {
+  width: var(--vds-dimension-550);
+  height: calc(var(--vds-dimension-600) + var(--vds-spacing-3xs));
+  border-radius: var(--vds-radii-md);
+}
+
+/* Tab Lịch thi đấu / Kết quả: tiêu đề, bộ chọn ngày và nội dung cách nhau 12px */
+body.page--giai-dau #tab-pane-lich-thi-dau .vne-hub-main-content,
+body.page--giai-dau #tab-pane-ket-qua .vne-hub-main-content {
+  gap: var(--vds-spacing-xs);
+}
+body.page--giai-dau #tab-pane-lich-thi-dau .vne-results-main-h1,
+body.page--giai-dau #tab-pane-ket-qua .vne-results-main-h1 {
+  margin-bottom: 0;
+}
+body.page--giai-dau #tab-pane-lich-thi-dau .lg-schedule-controls,
+body.page--giai-dau #tab-pane-ket-qua .lg-schedule-controls {
+  padding-top: 0;
+}
+body.page--giai-dau #tab-pane-lich-thi-dau .lg-schedule-controls .vne-rounds-filter-nav,
+body.page--giai-dau #tab-pane-ket-qua .lg-schedule-controls .vne-rounds-filter-nav {
+  padding-top: 0;
+}
+
+/* Bộ lọc: tab Đội (tìm kiếm, đội yêu thích, danh sách đội) */
+body.page--giai-dau .lg-team-search {
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--vds-dimension-500);
+  margin-bottom: var(--vds-spacing-2xs);
+  padding: 0 var(--vds-spacing-xs);
+  border: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular);
+  border-radius: var(--vds-radii-md);
+  background: var(--vds-surface-000);
+  color: var(--vds-text-regular);
+  font: inherit;
+  font-size: var(--vds-typography-font-size-200);
+}
+body.page--giai-dau .lg-team-search:focus-visible {
+  outline: 2px solid var(--vds-border-info-regular, var(--vne-red));
+  outline-offset: 1px;
+}
+body.page--giai-dau .lg-team-list { max-height: 264px; }
+body.page--giai-dau .lg-team-row { min-height: var(--vds-dimension-500); }
+body.page--giai-dau .lg-team-row-main {
+  display: flex;
+  align-items: center;
+  gap: var(--vds-spacing-xs);
+  min-width: 0;
+}
+body.page--giai-dau .lg-team-row-main strong {
+  overflow: hidden;
+  font-size: var(--vds-typography-font-size-200);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body.page--giai-dau .lg-team-row-main img { flex-shrink: 0; object-fit: contain; }
+body.page--giai-dau .lg-team-row { padding-right: var(--vds-spacing-3xs); }
+body.page--giai-dau .lg-team-row-btn {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--vds-spacing-xs);
+  min-width: 0;
+  min-height: var(--vds-dimension-500);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+body.page--giai-dau .lg-team-star {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--vds-dimension-400);
+  height: var(--vds-dimension-400);
+  padding: 0;
+  border: 0;
+  border-radius: var(--vds-radii-md);
+  background: transparent;
+  color: var(--vds-icon-fill-subdued, var(--vds-text-subdued));
+  cursor: pointer;
+}
+body.page--giai-dau .lg-team-star:hover { background: var(--vds-surface-200); }
+body.page--giai-dau .lg-team-star.is-fav { color: var(--vds-text-warning-regular); }
+body.page--giai-dau .lg-team-star:focus-visible,
+body.page--giai-dau .lg-team-row-btn:focus-visible {
+  outline: var(--vds-border-weight-lg) solid var(--vds-border-focus);
+  outline-offset: var(--vds-spacing-4xs);
+}
+body.page--giai-dau .lg-team-check {
+  flex-shrink: 0;
+  min-width: var(--vds-spacing-sm);
+  color: var(--vne-red);
+  font-weight: var(--vds-typography-font-weight-bold);
+  text-align: center;
+}
+body.page--giai-dau .lg-team-group {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--vds-spacing-2xs) var(--vds-spacing-xs) var(--vds-spacing-4xs);
+  color: var(--vds-text-subdued);
+  font-size: var(--vds-typography-font-size-100);
+  font-weight: var(--vds-typography-font-weight-bold);
+}
+body.page--giai-dau .lg-team-note { padding: var(--vds-spacing-2xs) var(--vds-spacing-xs); }
+body.page--giai-dau .lg-team-foot { align-items: center; justify-content: space-between; }
+body.page--giai-dau .lg-team-foot .cal-hint { margin-top: 0; }
+body.page--giai-dau .lg-team-foot .cal-link:disabled { opacity: .4; cursor: not-allowed; text-decoration: none; }
+
+/* Nút Mở rộng / Thu gọn danh sách ngày */
+.lg-day-toggle {
+  display: flex;
+  justify-content: center;
+  padding: var(--vds-spacing-xs) 0;
+}
+
+/* Logo giải ở banner: bấm để về trang chủ giải đấu */
+.lg-banner-home {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--vds-spacing-xs);
+  color: inherit;
+  border-radius: var(--vds-radii-md);
+  text-decoration: none;
+}
+.lg-banner-home:focus-visible {
+  outline: var(--vds-border-weight-lg) solid var(--vds-border-focus);
+  outline-offset: var(--vds-spacing-4xs);
+}
+
+
+/* Quảng cáo 300×600 nằm đầu cột phải: cách khối dưới, không cách mép trên */
+body.page--giai-dau .vne-league-sidebar-column > .vne-news-ad:first-child {
+  margin-top: 0;
+  margin-bottom: var(--vds-spacing-md);
+}
+
+/* Chân popover bộ lọc: Đặt lại + Áp dụng */
+body.page--giai-dau .lg-view-popover .cal-reset-row {
+  align-items: center;
+  gap: var(--vds-spacing-2xs);
+}
+
+/* Cụm "Tin tức <giải> mới nhất" ở tab Lịch thi đấu / Kết quả: cùng kiểu tin với trang chủ giải (.vne-league-news-item) */
+body.page--giai-dau .vne-results-news-section {
+  margin-top: var(--vds-spacing-lg);
+  padding: var(--vds-spacing-md) 0 0;
+  border-top: 1px solid var(--vds-component-divider-fill-regular);
+}
+body.page--giai-dau .vne-results-news-header { margin-bottom: var(--vds-spacing-md); }
+body.page--giai-dau .vne-news-header-title {
+  font-family: var(--vds-typography-font-sans-serif-300);
+  font-size: var(--vds-typography-font-size-600);
+  line-height: 1.5;
+}
+body.page--giai-dau .vne-results-news-grid { display: block; }
+body.page--giai-dau .vne-results-news-grid .vne-league-news-item:last-child { margin-bottom: 0; }
+
+/* Thanh giải đấu 1 dòng: logo + tên | tab | chọn giải khác (sticky dưới header) */
+body.page--giai-dau { --lg-bar-h: var(--vds-spacing-2xl); }
+body.page--giai-dau .vne-league-banner {
+  position: sticky;
+  top: var(--vds-spacing-2xl);
+  height: var(--lg-bar-h);
+  padding: 0;
+  box-sizing: border-box;
+  z-index: 200;
+}
+body.page--giai-dau .vne-league-banner-inner {
+  height: 100%;
+  flex-wrap: nowrap;
+  gap: var(--vds-spacing-md);
+}
+body.page--giai-dau .vne-league-banner-left { flex: 0 0 auto; }
+body.page--giai-dau .lg-banner-home { gap: var(--vds-spacing-2xs); }
+body.page--giai-dau .vne-league-banner-img { width: var(--vds-dimension-400); height: var(--vds-dimension-400); }
+body.page--giai-dau .vne-league-banner-name { font-size: var(--vds-typography-font-size-700); white-space: nowrap; }
+body.page--giai-dau .lg-bar-tabs {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  align-self: stretch;
+  align-items: stretch;
+  gap: var(--vds-spacing-3xs);
+  overflow-x: auto;
+  white-space: nowrap;
+  scrollbar-width: none;
+}
+body.page--giai-dau .lg-bar-tabs::-webkit-scrollbar { display: none; }
+body.page--giai-dau .vne-league-banner-right { flex: 0 0 auto; }
+body.page--giai-dau #league-picker-label { display: none; }
+@media (max-width: 768px) {
+  body.page--giai-dau { --lg-bar-h: calc(var(--vds-spacing-2xl) * 2); }
+  body.page--giai-dau .vne-league-banner-inner { flex-wrap: wrap; gap: 0 var(--vds-spacing-xs); align-content: flex-start; }
+  body.page--giai-dau .vne-league-banner-left,
+  body.page--giai-dau .vne-league-banner-right { height: var(--vds-spacing-2xl); align-items: center; }
+  body.page--giai-dau .vne-league-banner-right { width: auto; flex: 1 1 0; min-width: 0; }
+  body.page--giai-dau .lg-bar-tabs { order: 3; flex: 0 0 100%; height: var(--vds-spacing-2xl); }
+}
+
+/* Thanh giải đấu: vạch ngăn Logo | Tab | Chọn giải, bỏ icon ở tab, nút chọn giải gọn */
+@media (min-width: 769px) {
+  body.page--giai-dau .vne-league-banner-inner { gap: var(--vds-spacing-sm); }
+  body.page--giai-dau .vne-league-banner-left::after,
+  body.page--giai-dau .vne-league-banner-right::before {
+    content: "";
+    flex: none;
+    width: var(--vds-border-weight-md);
+    height: var(--vds-spacing-md);
+    background: var(--vds-component-divider-fill-regular);
+  }
+  body.page--giai-dau .vne-league-banner-left { gap: var(--vds-spacing-sm); }
+  body.page--giai-dau .vne-league-banner-right { gap: var(--vds-spacing-sm); }
+}
+body.page--giai-dau .lg-bar-tabs .vne-subnav-item { padding-inline: var(--vds-spacing-xs); }
+body.page--giai-dau .vne-league-banner .lg-league-picker .vne-league-dropdown {
+  min-height: var(--vds-component-button-height-md);
+  min-width: calc(var(--vds-dimension-600) * 3);
+  padding: var(--vds-spacing-3xs) var(--vds-spacing-xs);
+  border-radius: var(--vds-radii-md);
+  font-size: var(--vds-typography-font-size-300);
+  font-weight: 600;
+}
+
+/* Droplist chọn giải: ô tìm cố định phía trên, danh sách cuộn bên dưới; giải đang xem ghim đầu */
+body.page--giai-dau .lg-league-picker-panel { gap: var(--vds-spacing-2xs); }
+body.page--giai-dau .lg-league-picker-search-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+body.page--giai-dau .lg-league-picker-list { max-height: calc(var(--vds-dimension-600) * 6); padding-right: var(--vds-spacing-4xs); }
+body.page--giai-dau .lg-league-picker-group {
+  padding: var(--vds-spacing-2xs) var(--vds-spacing-2xs) var(--vds-spacing-4xs);
+  color: var(--vds-text-subdued);
+  font-size: var(--vds-typography-font-size-100);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+body.page--giai-dau .lg-league-picker-option { grid-template-columns: var(--vds-dimension-400) minmax(0, 1fr) auto; }
+body.page--giai-dau .lg-league-picker-option[aria-selected="true"] { color: var(--vds-text-accent-regular); cursor: default; }
+body.page--giai-dau .lg-league-picker-more {
+  margin-top: var(--vds-spacing-3xs);
+  padding: var(--vds-spacing-2xs);
+  border: 0;
+  border-top: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular);
+  background: transparent;
+  color: var(--vds-text-link-regular);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Cụm logo giải lớn hơn (thanh cao 48px) */
+body.page--giai-dau .vne-league-banner-img { width: var(--vds-dimension-500); height: var(--vds-dimension-500); }
+body.page--giai-dau .vne-league-banner-name { font-size: var(--vds-typography-font-size-1100); }
+body.page--giai-dau .lg-banner-home { gap: var(--vds-spacing-xs); }
+
+/* Thanh giải đấu cao hơn trên desktop (48px → 64px); các mốc sticky bên dưới tính theo --lg-bar-h */
+@media (min-width: 769px) {
+  body.page--giai-dau { --lg-bar-h: calc(var(--vds-spacing-2xl) + var(--vds-spacing-sm)); }
+}
+
+/* Container của thanh giải cao đủ bằng thanh: nội dung căn giữa dọc, vạch đỏ tab bám đường kẻ xám dưới */
+body.page--giai-dau .vne-league-banner > .vne-container { height: 100%; }
+
+/* Cuộn xuống: header chung cuộn đi, chỉ thanh giải đấu dính ở đỉnh */
+body.page--giai-dau > .ltd-site-header { position: relative !important; }
+body.page--giai-dau .vne-league-banner { top: 0; }
+
+/* Quảng cáo 300×600 đầu cột phải tab Lịch thi đấu / Kết quả: cách widget bên dưới, không dính đè lên widget */
+body.page--giai-dau .vne-hub-sidebar > .vne-news-ad:first-child {
+  position: static;
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+/* Mobile: tab rút gọn (Tin tức · Lịch thi đấu · Kết quả · BXH), padding hẹp; logo + tên giải co chữ, nút "Đổi giải" gọn, bảng chọn giải mở tràn ngang dưới thanh */
+.lg-tab-short { display: none; }
+@media (max-width: 768px) {
+  body.page--giai-dau .lg-tab-full { display: none; }
+  body.page--giai-dau .lg-tab-short { display: inline; }
+  body.page--giai-dau .lg-bar-tabs { gap: 0; }
+  body.page--giai-dau .lg-bar-tabs .vne-subnav-item { padding-inline: var(--vds-spacing-2xs); flex: 1 1 auto; justify-content: center; }
+
+  body.page--giai-dau .vne-league-banner-inner { flex-wrap: wrap; gap: 0 var(--vds-spacing-2xs); }
+  body.page--giai-dau .vne-league-banner-left { flex: 1 1 0; min-width: 0; }
+  body.page--giai-dau .lg-banner-home { min-width: 0; max-width: 100%; gap: var(--vds-spacing-2xs); }
+  body.page--giai-dau .vne-league-banner-img { width: var(--vds-dimension-400); height: var(--vds-dimension-400); flex: 0 0 auto; }
+  body.page--giai-dau .vne-league-banner-name { font-size: var(--vds-typography-font-size-500); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  body.page--giai-dau .vne-league-banner-right { position: static; flex: 0 0 auto; width: auto; }
+  body.page--giai-dau .lg-league-picker { position: static; flex: 0 0 auto; }
+  body.page--giai-dau .vne-league-banner .lg-league-picker .vne-league-dropdown { width: auto; min-width: 0; min-height: var(--vds-dimension-400); gap: var(--vds-spacing-3xs); padding: var(--vds-spacing-4xs) var(--vds-spacing-xs); }
+  body.page--giai-dau .lg-league-picker-label { font-size: 0; }
+  body.page--giai-dau .lg-league-picker-label::before { content: "Đổi giải"; font-family: Arial, Helvetica, sans-serif; font-size: var(--vds-typography-font-size-300); font-weight: 400; }
+  /* Popup trượt từ dưới lên */
+  body.page--giai-dau .vne-league-banner:has(.lg-league-picker-panel:not([hidden])) { z-index: 10000; }
+  body.page--giai-dau .lg-league-picker:has(.lg-league-picker-panel:not([hidden]))::before { content: ""; position: fixed; inset: 0; z-index: 299; background: var(--vds-color-black-alpha-060); }
+  body.page--giai-dau .lg-league-picker-panel { position: fixed; z-index: 300; top: auto; left: 0; right: 0; bottom: 0; width: auto; max-width: none; max-height: 80vh; padding: var(--vds-spacing-sm) var(--vds-spacing-md) var(--vds-spacing-md); border: 0; border-radius: var(--vds-radii-lg) var(--vds-radii-lg) 0 0; box-shadow: none; animation: lg-sheet-up 0.22s ease-out; }
+  body.page--giai-dau .lg-league-picker-panel[hidden] { display: none; }
+  body.page--giai-dau .lg-league-picker-list { max-height: none; flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+  @keyframes lg-sheet-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+}
+
+/* Mobile: đường kẻ ngăn hàng logo + tên giải với hàng tab */
+@media (max-width: 768px) {
+  body.page--giai-dau .lg-bar-tabs { border-top: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular); box-sizing: border-box; }
+}
+
+/* Popup chọn giải: tiêu đề + nút X luôn hiện trên mobile, ẩn trên desktop (droplist) */
+.lg-league-picker-head { display: none; }
+@media (max-width: 768px) {
+  body.page--giai-dau .lg-league-picker-head { display: flex; align-items: center; justify-content: space-between; flex: 0 0 auto; padding-bottom: var(--vds-spacing-2xs); }
+  body.page--giai-dau .lg-league-picker-title { font: var(--vds-font-microcopy-label-bold-md, 700 16px/1.5 var(--vds-microcopy-font-family)); color: var(--vds-text-regular); }
+  body.page--giai-dau .lg-league-picker-panel { padding-top: var(--vds-spacing-2xs); }
+}
+
+body.page--giai-dau #tab-pane-lich-thi-dau .vne-results-main-h1,
+body.page--giai-dau #tab-pane-ket-qua .vne-results-main-h1 {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: var(--vds-typography-font-size-700);
+  line-height: 1.35;
+}

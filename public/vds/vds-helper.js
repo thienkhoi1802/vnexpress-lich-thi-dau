@@ -17,7 +17,7 @@
   const weekday = (d) => upperFirst(WEEKDAYS[d.getUTCDay()]);
 
   /**
-   * Định dạng đầy đủ VDS: "Thứ hai, 1/1/2023, 09:00 (GMT+7)"
+   * Định dạng đầy đủ: "Thứ hai, 1/1/2023, 9:00 (GMT+7)"
    */
   window.vdsFormatDateTime = function(dateInput, offset = 7) {
     if (!dateInput) return '';
@@ -28,7 +28,7 @@
     const day = d.getUTCDate();
     const month = d.getUTCMonth() + 1;
     const year = d.getUTCFullYear();
-    const time = `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
+    const time = `${d.getUTCHours()}:${pad(d.getUTCMinutes())}`;
     const zone = `GMT${offset >= 0 ? '+' : ''}${offset}`;
 
     return `${weekday(d)}, ${day}/${month}/${year}, ${time} (${zone})`;
@@ -49,7 +49,7 @@
   };
 
   /**
-   * Thời gian trên item trận đấu: "16/10, 02:00"
+   * Thời gian trên item trận đấu: "16/10, 2:00"
    */
   window.vdsFormatMatchItemTime = function(dateInput, offset = 7) {
     if (!dateInput) return '';
@@ -57,7 +57,7 @@
     if (isNaN(date.getTime())) return String(dateInput);
 
     const d = zoned(date, offset);
-    const time = `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
+    const time = `${d.getUTCHours()}:${pad(d.getUTCMinutes())}`;
     return `${d.getUTCDate()}/${d.getUTCMonth() + 1}, ${time}`;
   };
 
