@@ -2081,6 +2081,16 @@ app.get('/api/match-detail', async (req, res) => {
         row.zone = row.rank <= 5 ? 'champions' : row.rank === 6 ? 'europa' : row.rank >= 18 ? 'relegation' : '';
       }
     }
+    if (league.id === 140 && standingsTables.length === 1 && table.rows.length === 20) {
+      // Mốc tham chiếu của La Liga. Suất dự cúp châu Âu có thể thay đổi theo mùa.
+      for (const row of table.rows) {
+        const rank = Number(row.rank);
+        if (rank >= 1 && rank <= 4) row.zone = 'champions';
+        else if (rank === 5) row.zone = 'europa';
+        else if (rank === 6) row.zone = 'conference';
+        else if (rank >= 18 && rank <= 20) row.zone = 'relegation';
+      }
+    }
   }
 
   if (formattedStandings.length === 0) {

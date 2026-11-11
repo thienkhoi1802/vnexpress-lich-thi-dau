@@ -104,16 +104,33 @@ function mdFilterItemEl(href, logo, name, sub, active, fallback) {
   mdSlot(a, 'sub', sub);
   return el;
 }
-function mdStandingRowEl(s, idx, defaultForme, fullTable = false) {
+function mdStandingsFormSymbol(result) {
+  const badge = mdTpl('tpl-md-standings-form-symbol');
+  badge.classList.add(result);
+  const label = { win: 'Thắng', draw: 'Hòa', loss: 'Thua' }[result];
+  badge.title = label;
+  badge.setAttribute('role', 'img');
+  badge.setAttribute('aria-label', label);
+  if (result === 'draw') {
+    badge.textContent = '−';
+  } else {
+    const icon = document.createElement('vds-icon');
+    icon.setAttribute('name', result === 'win' ? 'Checkmark__Regular__16' : 'Dismiss__Regular__12');
+    icon.setAttribute('aria-hidden', 'true');
+    badge.append(icon);
+  }
+  return badge;
+}
+function mdStandingRowEl(s, idx, defaultForme, fullTable = false, useFormSymbols = false) {
   const rank = s.rank || idx + 1;
   const hl = !!(s.isHome || s.isAway);
   const el = mdTpl('tpl-md-st-row');
   el.classList.toggle('vne-md-inline-row-highlight', hl);
   const rk = mdSlot(el, 'rank', rank);
   if (!fullTable) rk.classList.add(rank <= 8 ? 'rank-blue-main' : 'rank-blue-sub');
-  if (fullTable && ['champions', 'europa', 'relegation'].includes(s.zone)) {
+  if (fullTable && ['champions', 'europa', 'conference', 'relegation'].includes(s.zone)) {
     el.classList.add('md-zone-' + s.zone);
-    const zoneLabels = { champions: 'Dự Champions League', europa: 'Dự Europa League', relegation: 'Xuống hạng' };
+    const zoneLabels = { champions: 'Dự Champions League', europa: 'Dự Europa League', conference: 'Vòng loại Conference League', relegation: 'Xuống hạng' };
     rk.title = zoneLabels[s.zone];
     rk.setAttribute('aria-label', `Hạng ${rank}: ${zoneLabels[s.zone]}`);
   }
@@ -127,8 +144,12 @@ function mdStandingRowEl(s, idx, defaultForme, fullTable = false) {
   // Phong độ: W/T → T (xanh), D/H → H (xám), còn lại → B (đỏ)
   const group = el.querySelector('.vne-md-form-group');
   String(s.forme || defaultForme || '').toUpperCase().split('').filter(ch => 'WTDHLB'.includes(ch)).slice(-5).forEach(ch => {
-    const b = document.createElement('span');
     const k = (ch === 'W' || ch === 'T') ? ['win', 'T'] : (ch === 'D' || ch === 'H') ? ['draw', 'H'] : ['loss', 'B'];
+    if (useFormSymbols) {
+      group.append(mdStandingsFormSymbol(k[0]));
+      return;
+    }
+    const b = document.createElement('span');
     b.className = 'vne-md-form-badge ' + k[0]; b.textContent = k[1];
     b.title = k[1] === 'T' ? 'Thắng' : k[1] === 'H' ? 'Hòa' : 'Bại';
     b.setAttribute('aria-label', b.title);
@@ -225,9 +246,11 @@ function mdRecentMatchEl(item) {
   const date = item.event_date ? mdKickoffDate(item.event_date) : '';
   const kickoff = date ? new Intl.DateTimeFormat('vi-VN', { hour: 'numeric', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date(item.event_date)) : '';
   const day = date ? new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: '2-digit', timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date(item.event_date)) : '';
-  const dateEl = mdSlot(el, 'date', date ? `${day} | ${kickoff.replace(/^0(?=\d:)/, '')}` : '');
+  const dateEl = el.querySelector('[data-slot="date"]');
   dateEl.hidden = !date;
   if (date) {
+    mdSlot(dateEl, 'day', day.replace('-', '/'));
+    mdSlot(dateEl, 'date-time', `${day} | ${kickoff.replace(/^0(?=\d:)/, '')}`);
     dateEl.title = `${date} · ${kickoff}`;
     dateEl.dateTime = item.event_date;
   }
@@ -906,7 +929,11 @@ function mdApplyRelVisibility() {
   if (pane) pane.classList.remove('active');
 }
 
-// Tab "Bảng xếp hạng" (trận chưa diễn ra): bảng đầy đủ, tô đậm 2 đội trong trận
+function mdIsLaLiga(league) {
+  return Number(league?.id) === 140 || league?.slug === 'la-liga';
+}
+
+// Tab "Bảng xếp hạng": bảng đầy đủ, tô đậm hai đội trong trận.
 function renderStandingsTab(standings, groupTitle, tables) {
   const groups = (Array.isArray(tables) ? tables : [{ title: groupTitle, rows: standings }]).filter(table => Array.isArray(table?.rows) && table.rows.length);
   mdState.hasStandings = groups.length > 0;
@@ -916,11 +943,14 @@ function renderStandingsTab(standings, groupTitle, tables) {
     container.replaceChildren();
     return;
   }
+  const league = mdState.data?.league;
+  const isLaLiga = mdIsLaLiga(league);
   container.replaceChildren(...groups.map((table, index) => {
     const section = mdTpl('tpl-md-standings-table');
-    const title = table.title || groupTitle || 'Bảng xếp hạng';
-    const leagueName = mdState.data?.league?.vnName || mdState.data?.league?.name || '';
-    const showGroup = groups.length > 1 || /^(?:group|bảng|nhóm|vòng)(?:\s|$)/i.test(title);
+    const tableTitle = table.title || groupTitle || 'Bảng xếp hạng';
+    const leagueName = isLaLiga ? 'Giải Bóng đá Vô địch Quốc gia Tây Ban Nha' : league?.vnName || league?.name || '';
+    const showGroup = groups.length > 1 || /^(?:group|bảng|nhóm|vòng)(?:\s|$)/i.test(tableTitle);
+    const title = isLaLiga && !showGroup ? leagueName : tableTitle;
     const mobileTitle = leagueName && showGroup && leagueName.toLowerCase() !== title.toLowerCase()
       ? `${leagueName} · ${title}`
       : leagueName || title;
@@ -940,8 +970,19 @@ function renderStandingsTab(standings, groupTitle, tables) {
     const scroll = section.querySelector('.md-standings-scroll');
     scroll.setAttribute('aria-label', `Bảng xếp hạng ${title}`);
     scroll.setAttribute('aria-describedby', hint.id);
-    section.querySelector('tbody').replaceChildren(...table.rows.map((row, rowIndex) => mdStandingRowEl(row, rowIndex, '', true)));
-    section.querySelector('[data-slot="zones"]').hidden = !table.rows.some(row => row.zone);
+    section.querySelector('tbody').replaceChildren(...table.rows.map((row, rowIndex) => mdStandingRowEl(row, rowIndex, '', true, isLaLiga)));
+    const hasZones = table.rows.some(row => row.zone);
+    section.querySelector('[data-slot="zones"]').hidden = !hasZones;
+    section.querySelector('[data-slot="conference-zone"]').hidden = !table.rows.some(row => row.zone === 'conference');
+    section.querySelector('[data-slot="zone-note"]').hidden = !isLaLiga || !hasZones;
+    if (isLaLiga) {
+      section.classList.add('md-standings-la-liga');
+      section.querySelectorAll('.md-standings-form-key .vne-md-form-badge').forEach((badge, index) => {
+        const symbol = mdStandingsFormSymbol(['win', 'draw', 'loss'][index]);
+        symbol.setAttribute('aria-hidden', 'true');
+        badge.replaceWith(symbol);
+      });
+    }
     return section;
   }));
 }
@@ -1416,6 +1457,7 @@ function mdApplyState(data, kind, fx) {
   const upTabs = kind === 'upcoming' ? ['tin-tuc', 'ket-qua-gan-day', 'doi-hinh-ra-san', 'bang-xep-hang', 'tran-lien-quan']
     : kind === 'live' ? MD_LIVEDONE_TABS
     : ['tin-tuc', 'ket-qua-gan-day', 'doi-hinh-ra-san', 'tran-lien-quan'];
+  if (!upTabs.includes('bang-xep-hang') && mdIsLaLiga(data.league)) upTabs.push('bang-xep-hang');
   mdSetTabs(upTabs,
     kind === 'live' ? MD_LIVEDONE_LABELS : { 'ket-qua-gan-day': 'Phong độ', 'doi-hinh-ra-san': kind === 'upcoming' ? 'Đội hình dự kiến' : 'Đội hình' },
     upTabs, kind === 'live' ? 'dien-bien' : 'tin-tuc');
@@ -1966,12 +2008,13 @@ function mdRenderNewsSummary() {
       const hn = parseFloat(String(r.home).replace('%', '')) || 0, an = parseFloat(String(r.away).replace('%', '')) || 0;
       const tot = hn + an, hp = tot > 0 ? Math.round(hn / tot * 100) : 50;
       const row = mdTpl('tpl-md-sum-stat');
+      row.classList.toggle('is-zero', tot === 0);
       mdSlot(row, 'home', r.home).classList.toggle('lead', hn > an);
       mdSlot(row, 'away', r.away).classList.toggle('lead', an > hn);
       mdSlot(row, 'label', r.label);
       const bh = row.querySelector('i.h'), ba = row.querySelector('i.a');
-      bh.classList.toggle('lead', hn > an); bh.style.width = `${hp}%`;
-      ba.classList.toggle('lead', an > hn); ba.style.width = `${100 - hp}%`;
+      bh.classList.toggle('lead', hn > an); bh.style.setProperty('--md-summary-stat-share', `${hp}%`);
+      ba.classList.toggle('lead', an > hn); ba.style.setProperty('--md-summary-stat-share', `${100 - hp}%`);
       return row;
     }));
     statBody = [box];
@@ -2087,6 +2130,8 @@ function mdStatsLayout(on) {
   const pane = document.getElementById('md-pane-thong-ke');
   if (!pane) return;
   const enabled = on && ['live', 'finished'].includes(mdState.kind);
+  const data = mdState.data || {};
+  const useFullStandings = mdIsLaLiga(data.league);
   let layout = mdState.statsLayout;
   if (!enabled) {
     if (!layout?.active) return;
@@ -2100,7 +2145,7 @@ function mdStatsLayout(on) {
     const specs = [
       ['stats', 'Thống kê', pane.querySelector('.vne-md-stats-box')],
       ['next', 'Trận tiếp theo của hai đội', document.getElementById('md-pane-tran-lien-quan')],
-      ['standings', 'Bảng xếp hạng', null],
+      ['standings', 'Bảng xếp hạng', useFullStandings ? document.getElementById('md-pane-bang-xep-hang') : null],
       ['lineups', 'Đội hình', document.getElementById('md-pane-doi-hinh-ra-san')],
       ['form', 'Phong độ', document.getElementById('md-pane-ket-qua-gan-day')]
     ];
@@ -2125,13 +2170,16 @@ function mdStatsLayout(on) {
     pane.append(...layout.sections);
     layout.active = true;
   }
-  const data = mdState.data || {};
-  const table = mdMatchStandingsTable(data);
+  const table = useFullStandings ? null : mdMatchStandingsTable(data);
   mdLimitRelatedMatches(true);
   layout.sections.forEach(section => {
     const key = section.dataset.section;
     if (key === 'next') section.hidden = !!mdState.relEmpty;
     if (key === 'standings') {
+      if (useFullStandings) {
+        section.hidden = !mdState.hasStandings;
+        return;
+      }
       section.hidden = !table;
       const body = section.querySelector('.md-stats-section-body');
       const heading = section.querySelector('.md-stats-section-heading');

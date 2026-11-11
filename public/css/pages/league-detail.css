@@ -562,12 +562,38 @@ body.page--giai-dau .lg-bar-tabs::-webkit-scrollbar { display: none; }
 body.page--giai-dau .vne-league-banner-right { flex: 0 0 auto; }
 body.page--giai-dau #league-picker-label { display: none; }
 @media (max-width: 768px) {
-  body.page--giai-dau { --lg-bar-h: calc(var(--vds-spacing-2xl) * 2); }
+  body.page--giai-dau {
+    --lg-tabs-height: var(--vds-dimension-500);
+    --lg-bar-h: calc(var(--vds-spacing-2xl) + var(--lg-tabs-height));
+    --lg-banner-inset: calc(var(--vds-dimension-500) / 2);
+  }
+  body.page--giai-dau .vne-league-banner > .vne-container { padding-inline: 0 !important; }
   body.page--giai-dau .vne-league-banner-inner { flex-wrap: wrap; gap: 0 var(--vds-spacing-xs); align-content: flex-start; }
+  body.page--giai-dau .vne-league-banner-left { padding-inline-start: var(--lg-banner-inset); }
+  body.page--giai-dau .vne-league-banner-right { padding-inline-end: var(--lg-banner-inset); }
   body.page--giai-dau .vne-league-banner-left,
   body.page--giai-dau .vne-league-banner-right { height: var(--vds-spacing-2xl); align-items: center; }
   body.page--giai-dau .vne-league-banner-right { width: auto; flex: 1 1 0; min-width: 0; }
-  body.page--giai-dau .lg-bar-tabs { order: 3; flex: 0 0 100%; height: var(--vds-spacing-2xl); }
+  body.page--giai-dau .lg-bar-tabs {
+    order: 3;
+    flex: 0 0 100%;
+    height: var(--lg-tabs-height);
+    padding: 0;
+  }
+  body.page--giai-dau #tab-pane-tong-quan .vne-top-schedule-widget {
+    margin-top: 0;
+    padding: 0;
+  }
+  #top-widget-matches-container > .vne-widget-match-item {
+    min-height: 0;
+    padding-block: var(--vds-spacing-2xs);
+  }
+  body.page--giai-dau .vne-top-schedule-widget .vne-widget-match-time {
+    margin-block-end: var(--vds-spacing-2xs);
+  }
+  body.page--giai-dau .vne-top-schedule-widget .vne-widget-team-row:not(:last-child) {
+    margin-block-end: var(--vds-spacing-3xs);
+  }
 }
 
 /* Thanh giải đấu: vạch ngăn Logo | Tab | Chọn giải, bỏ icon ở tab, nút chọn giải gọn */
@@ -697,9 +723,26 @@ body.page--giai-dau .vne-hub-sidebar > .vne-news-ad:first-child {
   body.page--giai-dau .vne-league-banner-name { font-size: var(--vds-typography-font-size-700); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   body.page--giai-dau .vne-league-banner-right { position: static; flex: 0 0 auto; width: auto; }
   body.page--giai-dau .lg-league-picker { position: static; flex: 0 0 auto; }
-  body.page--giai-dau .vne-league-banner .lg-league-picker .vne-league-dropdown { width: auto; min-width: 0; min-height: var(--vds-dimension-400); gap: var(--vds-spacing-3xs); padding: var(--vds-spacing-4xs) var(--vds-spacing-xs); }
+  body.page--giai-dau .vne-league-banner .lg-league-picker .vne-league-dropdown {
+    width: auto;
+    min-width: 0;
+    min-height: var(--vds-spacing-2xl);
+    gap: var(--vds-spacing-3xs);
+    padding: 0 0 0 var(--vds-spacing-xs);
+    background: transparent;
+    border: 0;
+    border-inline-start: var(--vds-border-weight-md) solid var(--vds-border-subdued);
+    border-radius: 0;
+  }
+  body.page--giai-dau .vne-league-banner[data-league-theme] .lg-league-picker .vne-league-dropdown {
+    border-inline-start-color: var(--vds-color-white-alpha-006);
+  }
+  body.page--giai-dau .lg-league-picker .vne-league-dropdown:focus-visible {
+    outline: var(--vds-border-weight-md) solid var(--vds-border-focus);
+    outline-offset: calc(-1 * var(--vds-border-weight-md));
+  }
   body.page--giai-dau .lg-league-picker-label { font-size: 0; }
-  body.page--giai-dau .lg-league-picker-label::before { content: "Chọn giải"; font-family: var(--vds-typography-font-sans-serif-100); font-size: var(--vds-typography-font-size-200); font-weight: 400; }
+  body.page--giai-dau .lg-league-picker-label::before { content: "Chọn giải"; font-family: var(--vds-typography-font-sans-serif-100); font-size: var(--vds-typography-font-size-300); font-weight: 400; }
   /* Popup trượt từ dưới lên */
   body.page--giai-dau .vne-league-banner:has(.lg-league-picker-panel:not([hidden])) { z-index: 10000; }
   body.page--giai-dau .lg-league-picker:has(.lg-league-picker-panel:not([hidden]))::before { content: ""; position: fixed; inset: 0; z-index: 299; background: var(--vds-color-black-alpha-060); }
@@ -1020,6 +1063,11 @@ body.page--giai-dau .vne-league-banner #league-picker-toggle {
   font-family: var(--vds-typography-font-sans-serif-100);
   font-size: var(--vds-typography-font-size-200);
 }
+@media (max-width: 768px) {
+  body.page--giai-dau .vne-league-banner #league-picker-toggle {
+    font-size: var(--vds-typography-font-size-300);
+  }
+}
 body.page--giai-dau .vne-league-banner #league-picker-toggle .lg-league-picker-label,
 body.page--giai-dau .vne-league-banner #league-picker-toggle .lg-league-picker-label::before {
   font-weight: calc(var(--vds-typography-font-weight-regular) / 2);
@@ -1028,6 +1076,17 @@ body.page--giai-dau .vne-league-banner #league-picker-toggle .lg-league-picker-l
 /* Bỏ vạch ngăn tên giải; bảng ghi bàn đồng bộ BXH. */
 body.page--giai-dau .vne-league-banner[data-league-theme] .vne-league-banner-left::after {
   content: none;
+}
+body.page--giai-dau #tab-pane-bang-xep-hang .lg-standings-main > .vne-subpage-header-bar {
+  padding-block-end: 0;
+}
+body.page--giai-dau #tab-pane-bang-xep-hang .lg-standings-main > .vne-subpage-header-bar:first-child {
+  padding-inline: 0;
+  padding-block-start: 0;
+}
+body.page--giai-dau #tab-pane-bang-xep-hang .lg-standings-main > .vne-subpage-header-bar:first-child .vne-subpage-title {
+  font-family: var(--vds-typography-font-sans-serif-100);
+  font-size: var(--vds-typography-font-size-700);
 }
 body.page--giai-dau #tab-pane-bang-xep-hang .vne-subpage-header-bar.lg-pagination {
   padding-inline-start: 0;
@@ -1060,11 +1119,7 @@ body.page--giai-dau .lg-full-scorers .lg-fullscorer-goals.lg-fullscorer-goals {
   }
 }
 
-/* Mobile: tiêu đề BXH thẳng mép cột nội dung. */
 @media (max-width: 768px) {
-  body.page--giai-dau #tab-pane-bang-xep-hang .lg-standings-main > .vne-subpage-header-bar:first-child {
-    padding-inline: 0;
-  }
   body.page--giai-dau #tab-pane-bang-xep-hang .lg-league-standings {
     border: var(--vds-border-weight-md) solid var(--vds-border-subdued);
   }

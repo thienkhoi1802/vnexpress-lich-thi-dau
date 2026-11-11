@@ -862,8 +862,7 @@ function closeTeamFilterOnBackdrop(event) {
 function leagueFilterRow(league) {
   const row = tpl('tpl-team-filter-league-row');
   row.querySelector('.ltd-team-filter-choice').setAttribute('data-arg', league.id);
-  const image = row.querySelector('img');
-  if (league.logo) image.src = league.logo; else image.remove();
+  setTeamFilterLogo(row, league.logo);
   slot(row, 'name', league.vnName || league.name);
   row.querySelector('.ltd-team-filter-page').setAttribute('href', `/giai-dau/${league.slug || ''}`);
   return row;
@@ -878,8 +877,18 @@ const LEAGUE_CHIP_SHORT = { 39: 'NHA', 2: 'C1', 3: 'C2' };
 function renderTeamFilterChips() {
   const box = document.getElementById('ltd-team-filter-leagues');
   if (!box) return;
-  const chip = (id, label, logo) => H('vds-selection-item-chip', { size: 'sm', selected: state.teamFilterLeague === id, 'data-action': 'selectTeamFilterLeague', 'data-arg': id === null ? 'null' : String(id) },
-    logo ? H('img', { class: 'ltd-chip-logo', src: logo, alt: '', 'data-fallback': 'hide' }) : null, logo ? ' ' : null, label);
+  const chip = (id, label, logo) => {
+    const selected = state.teamFilterLeague === id;
+    const chip = H('vds-selection-item-chip', {
+      size: 'sm',
+      class: selected ? 'ltd-filter-league-chip is-active' : 'ltd-filter-league-chip',
+      selected,
+      'data-action': 'selectTeamFilterLeague',
+      'data-arg': id === null ? 'null' : String(id)
+    }, id !== null ? H('img', { class: 'ltd-chip-logo', alt: '' }) : null, id !== null ? ' ' : null, label);
+    if (id !== null) setTeamFilterLogo(chip, logo);
+    return chip;
+  };
   box.replaceChildren(chip(null, 'Tất cả'), ...(state.config?.leagues || []).map(league => chip(league.id, LEAGUE_CHIP_SHORT[league.id] || league.vnName || league.name, league.logo)));
 }
 
@@ -969,23 +978,19 @@ function teamFilterBack() {
 const filterIsMobile = () => window.matchMedia('(max-width: 768px)').matches;
 function teamFilterLogoFallback(image) {
   image.hidden = true;
-  image.parentElement.querySelector('.ltd-team-filter-logo-placeholder').hidden = false;
+  const placeholder = image.previousElementSibling;
+  if (placeholder?.classList.contains('ltd-team-filter-logo-placeholder')) placeholder.hidden = false;
 }
 
 function setTeamFilterLogo(row, logo) {
   const image = row.querySelector('img');
   image.removeAttribute('data-fallback');
   image.setAttribute('data-fallback-fn', 'teamFilterLogoFallback');
-  image.before(H('vds-icon', { class: 'ltd-team-filter-logo-placeholder', name: 'ShieldCheckmark__Regular__48', 'aria-hidden': 'true', hidden: Boolean(logo) }));
+  const placeholder = tpl('tpl-team-filter-logo-placeholder');
+  placeholder.hidden = Boolean(logo);
+  image.before(placeholder);
   image.hidden = !logo;
   if (logo) image.src = logo;
-}
-
-function manageFavorites() {
-  if (!state.teamFilterOpen) { openTeamFilter('manage'); return; }
-  setTeamFilterMode('manage');
-  renderTeamFilterChips();
-  renderTeamFilter();
 }
 
 function teamManageRow(team) {
@@ -1023,8 +1028,7 @@ function teamPickItem(team) {
   button.setAttribute('aria-pressed', String(favorite));
   button.setAttribute('aria-label', `${favorite ? 'Bỏ theo dõi' : 'Theo dõi'} ${team.name}`);
   item.querySelector('.ltd-team-pick-star').setAttribute('name', favorite ? 'Star__Filled__16' : 'Star__Regular__16');
-  const image = item.querySelector('img');
-  if (team.logo) image.src = team.logo; else image.remove();
+  setTeamFilterLogo(item, team.logo);
   slot(item, 'name', team.name);
   return item;
 }
@@ -2151,7 +2155,8 @@ function toggleHeaderNotifications(open) {
 }
 
 function focusCalDay(iso) {
-  const el = document.querySelector(`#cal-popover [data-date="${iso}"]`);
+  const el = document.querySelector(`#cal-popover .cal-day[data-date="${iso}"]:not(:disabled)`)
+    || document.querySelector('#cal-popover .cal-day[tabindex="0"]:not(:disabled)');
   if (el) el.focus({ preventScroll: true });
 }
 
@@ -2185,6 +2190,12 @@ function renderCalendar() {
   pop.replaceChildren(head, seg, ...(MATCH_STATUS_UI ? [matchStatusRow()] : []), ...(tab === 'round' ? calRoundBody() : tab === 'week' && !state.cal.weekGrid ? calWeekListBody() : calGridBody(tab)).filter(Boolean), reset);
 }
 
+function isCalDayDisabled(day, days) {
+  if (state.currentMode === 'past' && day > TODAY_DATE) return true;
+  if (state.currentMode === 'live' && day < TODAY_DATE) return true;
+  return days !== null && !days.has(day);
+}
+
 function calGridBody(tab) {
   const isWeek = tab === 'week';
   const [y, m] = state.cal.month.split('-').map(Number);
@@ -2192,12 +2203,11 @@ function calGridBody(tab) {
   const nextFirst = `${m === 12 ? y + 1 : y}-${pad2(m === 12 ? 1 : m + 1)}-01`;
   const lastDay = addDaysIso(nextFirst, -1);
   const days = calDaySet();
-  const hasData = state.currentMode === 'future' ? days !== null : !!(days && days.size);
+  const hasData = days !== null;
   const range = state.rangeType === 'round' ? null : computeRange();
   const nearest = nearestMatchDay();
   const curM = TODAY_DATE.slice(0, 7);
   const isPast = state.currentMode === 'past';
-  const bounds = scheduleDateBounds();
   const prevOff = state.cal.month <= shiftMonthKey(curM, -12);
   const nextOff = isPast ? state.cal.month >= curM : state.cal.month >= shiftMonthKey(curM, 12);
 
@@ -2208,22 +2218,26 @@ function calGridBody(tab) {
     for (let i = 0; i < 7; i++) {
       const d = addDaysIso(monday, i);
       const inMonth = d.slice(0, 7) === state.cal.month;
-      const disabled = isWeek ? weekDisabled : isPast ? d > TODAY_DATE || (hasData && !days.has(d)) : state.currentMode === 'future' ? (hasData && !days.has(d) && d !== TODAY_DATE) : d < TODAY_DATE;
-      const outside = false;
+      const disabled = isWeek ? weekDisabled : isCalDayDisabled(d, days);
       const has = hasData && days.has(d);
       const selected = !isWeek && (state.rangeType === 'day' || state.rangeType === 'date') && d === (state.rangeType === 'date' ? state.selectedDate : (state.cal.picked || TODAY_DATE));
       const inRange = range && state.rangeType !== 'day' && d >= range.from && d <= range.to;
-      const cls = ['cal-day', inMonth ? '' : 'out', d === TODAY_DATE ? 'today' : '', has && !outside ? 'has-match' : '', hasData && !has && !outside ? 'no-match' : '', selected ? 'selected' : '', inRange ? 'in-range' : '', disabled ? 'is-disabled' : ''].filter(Boolean).join(' ');
-      const label = `${VN_DAYS[dowOf(d)]}, ${fmtDM(d)}${outside ? ', ngoài khoảng đang xem' : has ? ', có trận' : hasData ? ', không có trận' : ''}`;
-      cells.push(H('button', { type: 'button', class: cls, 'data-date': d, tabindex: String(d === (state.selectedDate || TODAY_DATE) ? 0 : -1), 'aria-label': label, disabled, 'aria-pressed': selected ? 'true' : null, 'data-action': isWeek ? 'pickCalWeek' : 'pickCalDay', 'data-arg': isWeek ? monday : d }, H('span', null, String(Number(d.slice(8))))));
+      const cls = ['cal-day', inMonth ? '' : 'out', d === TODAY_DATE ? 'today' : '', has ? 'has-match' : '', hasData && !has ? 'no-match' : '', selected && !disabled ? 'selected' : '', inRange ? 'in-range' : '', disabled ? 'is-disabled' : ''].filter(Boolean).join(' ');
+      const label = `${VN_DAYS[dowOf(d)]}, ${fmtDM(d)}${has ? ', có trận' : hasData ? ', không có trận' : ''}`;
+      cells.push(H('button', { type: 'button', class: cls, 'data-date': d, tabindex: '-1', 'aria-label': label, disabled, 'aria-pressed': selected && !disabled ? 'true' : null, 'data-action': isWeek ? 'pickCalWeek' : 'pickCalDay', 'data-arg': isWeek ? monday : d }, H('span', null, String(Number(d.slice(8))))));
     }
     weeks.push(H('div', { class: `cal-row${isWeek ? ' week-pick' : ''}` }, ...cells));
   }
 
-  const link = (action, arg, text) => H('button', { type: 'button', class: 'cal-link', 'data-action': action, 'data-arg': arg }, text);
+  const grid = H('div', { class: 'cal-grid' }, ...weeks);
+  const tabStop = grid.querySelector(`[data-date="${state.selectedDate || TODAY_DATE}"]:not(:disabled)`)
+    || grid.querySelector('.cal-day:not(.out):not(:disabled)')
+    || grid.querySelector('.cal-day:not(:disabled)');
+  if (tabStop) tabStop.tabIndex = 0;
+  const link = (action, arg, text, disabled = false) => H('button', { type: 'button', class: 'cal-link', 'data-action': action, 'data-arg': arg, disabled }, text);
   const foot = isWeek
     ? [link('setCalWeekGrid', 'false', '‹ Về danh sách tuần')]
-    : [link('pickCalDay', TODAY_DATE, 'Hôm nay'), nearest && nearest !== TODAY_DATE ? ' ' : null, nearest && nearest !== TODAY_DATE ? link('pickCalDay', nearest, `Ngày có trận gần nhất · ${fmtDM(nearest)}`) : null];
+    : [link('pickCalDay', TODAY_DATE, 'Hôm nay', isCalDayDisabled(TODAY_DATE, days)), nearest && nearest !== TODAY_DATE ? ' ' : null, nearest && nearest !== TODAY_DATE ? link('pickCalDay', nearest, `Ngày có trận gần nhất · ${fmtDM(nearest)}`) : null];
 
   return [
     H('div', { class: 'cal-head' },
@@ -2231,10 +2245,8 @@ function calGridBody(tab) {
       H('div', { class: 'cal-title', 'aria-live': 'polite' }, `Tháng ${m}/${y}`),
       H('button', { type: 'button', class: 'cal-nav', 'data-action': 'stepCalMonth', 'data-arg': '1', 'aria-label': 'Tháng sau', disabled: nextOff }, '›')),
     H('div', { class: 'cal-dow' }, ...['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map((n, i) => H('span', { class: i > 4 ? 'we' : '' }, n))),
-    H('div', { class: 'cal-grid' }, ...weeks),
-    H('div', { class: `cal-foot${isWeek ? '' : ' cal-day-foot'}` }, ...foot,
-      !isWeek ? H('span', { class: 'cal-hint cal-empty-hint' },
-        H('span', { class: 'cal-empty-day-key', 'aria-hidden': 'true' }, '12'), 'Ngày không có trận') : null),
+    grid,
+    H('div', { class: `cal-foot${isWeek ? '' : ' cal-day-foot'}` }, ...foot),
     isWeek ? H('div', { class: 'cal-hint' }, 'Chọn một ngày để xem cả tuần chứa ngày đó') : null,
   ];
 }
@@ -2420,9 +2432,7 @@ function pickCalRound(i) {
 }
 
 function pickCalDay(iso) {
-  const days = calDaySet();
-  if (state.currentMode === 'past' && iso > TODAY_DATE) return;
-  if (days && iso !== TODAY_DATE && !days.has(iso)) return;
+  if (isCalDayDisabled(iso, calDaySet())) return;
   closeCalendar(false);
   selectDate(iso);
 }
@@ -2450,8 +2460,15 @@ document.addEventListener('keydown', (event) => {
   if (!step) return;
   event.preventDefault();
   const target = addDaysIso(cur, step);
-  if (target.slice(0, 7) !== state.cal.month) { state.cal.month = target.slice(0, 7); renderCalendar(); }
-  focusCalDay(target);
+  const days = Array.from(document.querySelectorAll('#cal-popover .cal-day:not(:disabled)'));
+  const next = step > 0
+    ? days.find(day => day.dataset.date >= target)
+    : days.findLast(day => day.dataset.date <= target);
+  if (next) next.focus({ preventScroll: true });
+  else if (target.slice(0, 7) !== state.cal.month) {
+    stepCalMonth(Math.sign(step));
+    focusCalDay(target);
+  }
 });
 
 // Date Strip Tabs Generator (Không có tab "Tất cả", mặc định Hôm nay active)
@@ -2926,7 +2943,7 @@ function captureSchedulePosition() {
   return {
     date: section.dataset.scheduleDay,
     top: section.getBoundingClientRect().top,
-    href: row?.getAttribute('href'),
+    href: row?.querySelector('.ltd-match-detail-link').getAttribute('href'),
     rowTop: row?.getBoundingClientRect().top,
     beforeList: (visible[0] || scheduleSections[0]).getBoundingClientRect().top > boundary,
     scrollY: window.scrollY
@@ -3437,7 +3454,8 @@ function renderScheduleMatches(focusDate = null) {
       queueScheduleScrollSync();
     } else if (position && sameView && position.date === selectedDate) {
       const section = scheduleSections.find(element => element.dataset.scheduleDay === position.date);
-      const row = [...(section?.querySelectorAll('.ltd-match') || [])].find(element => element.getAttribute('href') === position.href);
+      const row = [...(section?.querySelectorAll('.ltd-match') || [])].find(element =>
+        element.querySelector('.ltd-match-detail-link').getAttribute('href') === position.href);
       const anchor = row || section;
       if (anchor) window.scrollTo({ top: Math.max(0, anchor.getBoundingClientRect().top + window.scrollY - (row ? position.rowTop : position.top)), behavior: 'instant' });
       queueScheduleScrollSync();
@@ -3878,11 +3896,13 @@ function matchDetailHref(m) {
   return `/tran-dau/${hSlug}-vs-${aSlug}-${m.fixture_id || 1001}`;
 }
 
-// Hàng trận: <template id="tpl-match-row"> → <li class="ltd-match-item"><a class="vne-match-row ltd-match">…
+// Hàng trận: liên kết trận và liên kết đội độc lập.
 function matchRowEl(m, { status, noStatus, statusNodes, scoreEl, homeCls, awayCls }) {
   const li = tpl('tpl-match-row');
   const row = li.querySelector('.ltd-match');
-  row.setAttribute('href', matchDetailHref(m));
+  const matchLink = row.querySelector('.ltd-match-detail-link');
+  matchLink.href = matchDetailHref(m);
+  matchLink.setAttribute('aria-label', `Chi tiết trận ${m.home_team.team_name} – ${m.away_team.team_name}`);
   row.dataset.status = status;
   if (noStatus) row.dataset.nostatus = '1';
   li.querySelector('[data-slot="status"]').replaceChildren(...statusNodes);
@@ -3892,6 +3912,7 @@ function matchRowEl(m, { status, noStatus, statusNodes, scoreEl, homeCls, awayCl
     const name = el.querySelector('.vne-team-name');
     name.textContent = team.team_name;
     name.title = team.team_name;
+    name.href = `/doi-bong/${toTeamSlug(team.team_name, team.team_id)}`;
     const logo = el.querySelector('.vne-team-logo');
     logo.src = team.logo;
     logo.alt = team.team_name;

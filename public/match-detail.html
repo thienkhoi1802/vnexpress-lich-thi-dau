@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="/vds-0.5.0/components/vds-components.css">
   <link rel="stylesheet" href="/css/style.css?v=35">
   <link rel="stylesheet" href="/css/vds-adaptations.css?v=310">
-  <link rel="stylesheet" href="/css/pages/match-detail.css?v=76">
+  <link rel="stylesheet" href="/css/pages/match-detail.css?v=85">
   <link rel="stylesheet" href="/css/header.css?v=11">
   <script src="/vds-0.5.0/components/vds-components.js" defer></script>
   <script src="/vds/vds-helper.js?v=4"></script>
@@ -37,6 +37,7 @@
             <a href="https://vnexpress.net/the-thao">Thể thao</a>
             <span class="vne-breadcrumb-slash" aria-hidden="true">|</span>
             <a id="breadcrumb-parent-link" class="site-breadcrumb-current" href="/lich-thi-dau">Lịch thi đấu</a>
+            <a class="site-breadcrumb-current md-breadcrumb-schedule" href="/lich-thi-dau">Lịch thi đấu</a>
           </nav>
 
         </div>
@@ -293,17 +294,18 @@
               <div class="vne-md-lineup-grid">
                 <!-- Left Column: Home Lineup & Subs -->
                 <div class="vne-md-lineup-col home" id="md-lineup-home-col">
-                  <div class="vne-md-lineup-team-bar home">
-                    <img id="lu-home-logo" src="https://is.vnecdn.net/objects/teams/85.png?v=1" alt="">
-                    <span id="lu-home-name">PSG</span>
-                  </div>
-
-                  <div class="vne-md-roster-card">
-                    <div class="vne-md-roster-header">Đội hình ra sân</div>
+                  <div class="vne-md-roster-card md-roster-starters">
+                    <div class="vne-md-roster-header">
+                      <span>Đội hình ra sân</span>
+                      <div class="vne-md-lineup-team-bar home">
+                        <img id="lu-home-logo" src="https://is.vnecdn.net/objects/teams/85.png?v=1" alt="">
+                        <span id="lu-home-name">PSG</span>
+                      </div>
+                    </div>
                     <div id="lu-home-starters"></div>
                   </div>
 
-                  <div class="vne-md-roster-card">
+                  <div class="vne-md-roster-card md-roster-subs">
                     <div class="vne-md-roster-header">Cầu thủ dự bị</div>
                     <div id="lu-home-subs"></div>
                   </div>
@@ -359,17 +361,18 @@
 
                 <!-- Right Column: Away Lineup & Subs -->
                 <div class="vne-md-lineup-col away" id="md-lineup-away-col">
-                  <div class="vne-md-lineup-team-bar away">
-                    <img id="lu-away-logo" src="https://is.vnecdn.net/objects/teams/529.png?v=1" alt="">
-                    <span id="lu-away-name">Barca</span>
-                  </div>
-
-                  <div class="vne-md-roster-card">
-                    <div class="vne-md-roster-header">Đội hình ra sân</div>
+                  <div class="vne-md-roster-card md-roster-starters">
+                    <div class="vne-md-roster-header">
+                      <span>Đội hình ra sân</span>
+                      <div class="vne-md-lineup-team-bar away">
+                        <img id="lu-away-logo" src="https://is.vnecdn.net/objects/teams/529.png?v=1" alt="">
+                        <span id="lu-away-name">Barca</span>
+                      </div>
+                    </div>
                     <div id="lu-away-starters"></div>
                   </div>
 
-                  <div class="vne-md-roster-card">
+                  <div class="vne-md-roster-card md-roster-subs">
                     <div class="vne-md-roster-header">Cầu thủ dự bị</div>
                     <div id="lu-away-subs"></div>
                   </div>
@@ -482,14 +485,25 @@
       </div>
       <div class="md-standings-notes" role="note" aria-label="Chú thích bảng xếp hạng">
         <div class="md-standings-zones" data-slot="zones" hidden>
+          <strong class="vds-text-heading-xs md-standings-note-title">Nhóm thứ hạng</strong>
           <span><i class="md-zone-key md-zone-champions" aria-hidden="true"></i>Dự Champions League</span>
           <span><i class="md-zone-key md-zone-europa" aria-hidden="true"></i>Dự Europa League</span>
+          <span data-slot="conference-zone" hidden><i class="md-zone-key md-zone-conference" aria-hidden="true"></i>Vòng loại Conference League</span>
           <span><i class="md-zone-key md-zone-relegation" aria-hidden="true"></i>Xuống hạng</span>
         </div>
-        <div class="md-standings-form-key" aria-label="Kết quả gần đây"><span><b class="vne-md-form-badge win">T</b>Thắng</span><span><b class="vne-md-form-badge draw">H</b>Hòa</span><span><b class="vne-md-form-badge loss">B</b>Bại</span></div>
+        <div class="md-standings-form-key">
+          <strong class="vds-text-heading-xs md-standings-note-title">5 trận gần nhất</strong>
+          <span><b class="vne-md-form-badge win" aria-hidden="true">T</b>Thắng</span>
+          <span><b class="vne-md-form-badge draw" aria-hidden="true">H</b>Hòa</span>
+          <span><b class="vne-md-form-badge loss" aria-hidden="true">B</b>Thua</span>
+        </div>
         <dl class="md-standings-abbreviations"><div><dt>BT</dt><dd>Bàn thắng</dd></div><div><dt>BB</dt><dd>Bàn bại</dd></div><div><dt>+/-</dt><dd>Hiệu số</dd></div></dl>
+        <p class="md-standings-zone-note" data-slot="zone-note" hidden>Mốc tham chiếu theo thứ hạng. Suất dự cúp châu Âu có thể thay đổi theo mùa.</p>
       </div>
     </section>
+  </template>
+  <template id="tpl-md-standings-form-symbol">
+    <span class="vne-md-form-badge md-standings-form-symbol"></span>
   </template>
   <template id="tpl-md-standings-empty">
     <vds-alert-inline context="info-alternative">Chưa có dữ liệu bảng xếp hạng cho giải này. Giải đấu loại trực tiếp có thể không có bảng điểm.</vds-alert-inline>
@@ -520,7 +534,10 @@
   </template>
   <template id="tpl-md-match-finished">
     <a class="vne-match-row md-recent-match" href="" data-status="finished">
-      <div class="vne-match-time-status"><span class="vne-match-status-label">KT</span><time class="vne-match-status-sub vne-match-kickoff" data-slot="date" hidden></time></div>
+      <div class="vne-match-time-status">
+        <span class="vne-match-status-label">KT</span>
+        <time class="vne-match-status-sub vne-match-kickoff" data-slot="date" hidden><span class="md-recent-day-only" data-slot="day"></span><span class="md-recent-date-time" data-slot="date-time"></span></time>
+      </div>
       <div class="vne-match-teams-score">
         <div class="vne-team-side home"><span class="vne-team-name" data-slot="home"></span><img class="vne-team-logo" alt="" data-fallback="https://is.vnecdn.net/objects/teams/42.png?v=1"></div>
         <div class="vne-score-box"><span class="vne-score-num" data-slot="hs"></span><span class="vne-score-dash">–</span><span class="vne-score-num" data-slot="as"></span></div>
@@ -604,7 +621,7 @@
     <h3 class="vne-md-recap-title"></h3>
   </template>
   <template id="tpl-md-roster-more">
-    <vds-button class="md-roster-more" variant="ghost" size="md" full-width data-action="toggleMatchRoster" data-arg="@this" aria-expanded="false"><span data-slot="label">Xem thêm</span><span data-slot="icon"></span></vds-button>
+    <vds-button class="md-roster-more" variant="ghost" size="md" full-width data-action="toggleMatchRoster" data-arg="@this" aria-expanded="false"><span class="md-roster-more-content"><span data-slot="label">Xem thêm</span><span data-slot="icon"></span></span></vds-button>
   </template>
   <!-- Công tắc demo trạng thái trận -->
   <template id="tpl-md-demo">
@@ -691,7 +708,7 @@
   <template id="tpl-header-search-result"><a class="ltd-search-result"><img class="ltd-search-logo" alt="" loading="lazy"><span><span data-slot="name"></span> <span class="ltd-search-country" data-slot="country"></span></span></a></template>
   <script src="/js/header.js?v=4"></script>
   <script src="/js/footer.js?v=2"></script>
-  <script src="/js/match-detail.js?v=99"></script>
+  <script src="/js/match-detail.js?v=105"></script>
   <!-- Công cụ nội bộ: chỉ nạp ở localhost (file dev-preview-btn.js không deploy, không lên GitHub) -->
   <script>if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { var s = document.createElement('script'); s.src = '/dev-preview-btn.js'; document.head.appendChild(s); }</script>
 </body>
