@@ -19,26 +19,22 @@ const mdState = {
 
 // VnExpress Design System Football Event Icons
 // VDS Date & Time: "Thứ năm, 5/11/2026, 00:45 - Lượt 4" (không số 0 đầu ở ngày/tháng, có dấu phẩy sau thứ)
-// "Xem" + logo kênh (kênh chưa có logo: dùng logo VTV màu xám, tên kênh nằm ở alt/title)
+// "Xem" + logo kênh: danh mục chung window.vnChannels (js/core/channels.js); kênh chưa có logo hiện tên chữ
 function mdChannelPillEl(name) {
-  const n = String(name || '').toLowerCase().replace(/\s+/g, ' ').trim();
-  const num = (n.match(/(\d+)\s*$/) || [])[1] || '';
-  let slug = '', suffix = '';
-  if (n.startsWith('fpt')) slug = 'fpt-play';
-  else if (n.startsWith('tv360') || n.startsWith('tv 360')) slug = 'tv360';
-  else if (n.startsWith('vtvcab')) slug = '';
-  else if (n.startsWith('vtv')) { slug = 'vtv'; suffix = num; }
-  else if (n.startsWith('htv')) slug = 'htv';
+  const c = window.vnChannels.resolve(name);
   const label = String(name);
   const el = mdTpl('tpl-md-channel-pill');
   el.title = `Xem trực tiếp: ${label}`;
   const img = el.querySelector('img'), suffixEl = el.querySelector('.vne-md-ch-suffix');
-  img.alt = label; img.title = label;
-  if (slug) {
-    img.src = `/img/channels/${slug}.png`;
-    if (suffix) suffixEl.textContent = suffix; else suffixEl.remove();
+  if (c) {
+    img.alt = label; img.title = label; img.src = c.src;
+    if (c.suffix) suffixEl.textContent = c.suffix; else suffixEl.remove();
   } else {
-    img.src = '/img/channels/vtv.png'; img.classList.add('is-placeholder'); suffixEl.remove();
+    const text = document.createElement('span');
+    text.className = 'vne-md-ch-text';
+    text.textContent = label;
+    img.replaceWith(text);
+    suffixEl.remove();
   }
   return el;
 }
@@ -202,6 +198,17 @@ function mdFormBadgeEl(cls, ch, title) {
   return el;
 }
 // Dòng trận sắp diễn ra theo mẫu thẻ trận của trang Lịch thi đấu (tab Trận liên quan, khối tóm tắt Tin tức)
+// Tên + logo đội trong hàng trận là link tới trang đội (bỏ qua khi thiếu team_id).
+function mdTeamSideLink(side, team) {
+  if (!side || !team || team.team_id == null || team.team_id === '') return side;
+  const link = document.createElement('a');
+  link.className = side.className;
+  link.href = `/doi-bong/${toTeamSlug(team.team_name, team.team_id)}`;
+  link.title = `Xem chi tiết ${team.team_name}`;
+  link.append(...side.childNodes);
+  side.replaceWith(link);
+  return link;
+}
 function mdUpcomingMatchEl(mt) {
   const el = mdTpl('tpl-md-match-upcoming');
   const h = mt.home_team, a = mt.away_team;
@@ -218,6 +225,7 @@ function mdUpcomingMatchEl(mt) {
   hn.title = h.team_name; an.title = a.team_name;
   const [hl, al] = el.querySelectorAll('img');
   hl.src = h.logo; hl.alt = h.team_name; al.src = a.logo; al.alt = a.team_name;
+  el.querySelectorAll('.vne-team-side').forEach((side, i) => mdTeamSideLink(side, i ? a : h));
   const t = mdSlot(el, 'time', mdKickoffText(mt.event_date));
   t.dateTime = mt.event_date;
   mdSlot(el, 'date', mdKickoffDate(mt.event_date).split(', ')[1] || '');
@@ -232,7 +240,7 @@ function mdRecentMatchEl(item) {
   const hs = parseInt(parts[0], 10), as = parseInt(parts[1], 10);
   const ok = !isNaN(hs) && !isNaN(as);
   const decided = ok && hs !== as;
-  const [homeSide, awaySide] = el.querySelectorAll('.vne-team-side');
+  const [homeSide, awaySide] = [...el.querySelectorAll('.vne-team-side')].map((side, i) => mdTeamSideLink(side, i ? a : h));
   if (decided) {
     homeSide.classList.add(hs > as ? 'is-win' : 'is-lose');
     awaySide.classList.add(as > hs ? 'is-win' : 'is-lose');
@@ -951,12 +959,14 @@ function renderStandingsTab(standings, groupTitle, tables) {
     const leagueName = isLaLiga ? 'Giải Bóng đá Vô địch Quốc gia Tây Ban Nha' : league?.vnName || league?.name || '';
     const showGroup = groups.length > 1 || /^(?:group|bảng|nhóm|vòng)(?:\s|$)/i.test(tableTitle);
     const title = isLaLiga && !showGroup ? leagueName : tableTitle;
-    const mobileTitle = leagueName && showGroup && leagueName.toLowerCase() !== title.toLowerCase()
-      ? `${leagueName} · ${title}`
-      : leagueName || title;
+    // Tiêu đề chỉ có tên giải; tên bảng ("Group A" → "Bảng A") nằm trong ô đầu bảng.
+    const groupMatch = showGroup ? title.match(/(?:group|bảng|nhóm)\s+(\S+)\s*$/i) : null;
+    const groupLabel = groupMatch ? `Bảng ${groupMatch[1]}` : (showGroup ? title : 'Thứ hạng');
+    const mobileTitle = leagueName || title;
     const heading = section.querySelector('.md-standings-title');
     mdSlot(section, 'title', title);
     mdSlot(section, 'league-title', mobileTitle);
+    mdSlot(section, 'rank-head', groupLabel);
     const leagueLogo = section.querySelector('.md-standings-league-logo');
     const leagueLogoSrc = mdState.data?.league?.logo;
     if (leagueLogo && leagueLogoSrc) leagueLogo.src = leagueLogoSrc;

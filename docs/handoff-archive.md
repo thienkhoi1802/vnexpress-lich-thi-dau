@@ -691,3 +691,16 @@ Trang động (dữ liệu API): chờ ~3 giây sau khi tải rồi mới `snap`
 
 ### 10.5 Chuyển giữa Codex, Claude và Antigravity
 Khi bàn giao hoặc kết thúc phiên thật sự (không phải mỗi lượt trả lời): cập nhật "Trạng thái hiện tại", một dòng nhật ký và bảng 10.2 nếu trạng thái trang đổi; ghi phần đã xong, quyết định, kiểm tra đã đạt/chưa làm, file dở/chưa commit và bước tiếp theo. Commit phần đã chốt hoặc ghi rõ phần chưa commit. AI tiếp theo dùng `PROMPT_TIEP_TUC.md`, đọc trạng thái/AGENTS một lần rồi đối chiếu Git/diff. Không chạy lại kiểm tra cũ chỉ vì đổi AI nếu code không đổi và bằng chứng còn đầy đủ.
+
+
+## Phiên 1–2 ngày 12/11/2026 (chuyển từ HANDOFF)
+
+- **Phiên 12/11/2026 đã làm (source):**
+  - **Trang đội:** Lịch thi đấu hiện đủ ngày theo API; tên + logo đội trong hàng trận là link `/doi-bong/<slug>` (cả trang giải). BXH: vạch màu mép trái ô hạng + chú thích cùng token với trang giải; giải chia bảng (vd Nations League) gom theo `group`, hàng tiêu đề “Bảng X · League Y”, vùng màu chỉ nhất/cuối bảng, chú thích đổi tương ứng (**quy tắc lên/xuống hạng do AI tự đặt, chờ người dùng xác nhận**).
+  - **Trang giải (Lịch thi đấu):** tạm ẩn “Đội yêu thích”/“Quản lý”; nút sao cạnh bộ lọc khi người dùng có đội yêu thích trong giải (active = nền đỏ, sao trắng; lọc hiện tag đội + × tròn ở banner dưới timeline); toast khi thêm/bỏ đội yêu thích. Banner giải: logo giữ màu gốc, chỉ `premier-league`/`ligue-1` còn trắng hoá (chờ logo nền tối từ người dùng).
+  - **Trang trận:** BXH có chú thích phẳng 3 hàng (vùng xếp hạng, T/H/B ô 16px, BT/BB/+/-), mỗi cụm một dòng.
+  - **Công cụ nội bộ:** `public/design-system.html` + `js/design-system.js` + `css/pages/design-system.css` (danh mục đo giao diện, `docs/ui-components.md`); đã trong `.vercelignore`, không lên production.
+- **Phiên 2 (12/11/2026) — trang đội `/doi-bong/<slug>`:**
+  - Tab Tổng quan: ẩn thanh trận phía trên; sidebar có box “Lịch thi đấu” 300px (1 trận đã đá + 2 trận sắp tới, nút “Xem thêm” → `/doi-bong/<slug>/lich-thi-dau`) đặt dưới quảng cáo. Hàng trận tái dùng `tmScheduleRowEl`, style theo hàng trận trang chủ mobile (logo 24px, tỷ số xếp dọc cùng hàng với đội + mũi tên đội dẫn, nhãn KT nhạt căn phải không kẻ phải, đường kẻ dưới cả hàng cuối). CSS nằm cuối `team-detail.css`.
+  - Quảng cáo trang đội: cùng màu seashell, **không sticky** (desktop, mọi tab). Nút “Đội yêu thích” trên banner: active = nền trong suốt, nội dung chìm 60%, toast `vds-alert-toast` mỗi lần thêm/bỏ.
+  - **Tạm ẩn khối “Dự đoán tỷ số”** ở trang đội + trang giải (`hidden` trên `.vne-prediction-card`; bỏ `hidden` để hiện lại).

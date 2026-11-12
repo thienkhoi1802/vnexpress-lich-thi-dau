@@ -12,8 +12,8 @@
   <link rel="stylesheet" href="/vds-0.5.0/components/vds-components.css">
   <link rel="stylesheet" href="/css/style.css?v=35">
   <link rel="stylesheet" href="/css/vds-adaptations.css?v=323">
-  <link rel="stylesheet" href="/css/pages/league-detail.css?v=95">
-  <link rel="stylesheet" href="/css/header.css?v=11">
+  <link rel="stylesheet" href="/css/pages/league-detail.css?v=101">
+  <link rel="stylesheet" href="/css/header.css?v=12">
   <script src="/vds-0.5.0/components/vds-components.js" defer></script>
   <script src="/vds/vds-helper.js?v=4"></script>
   <!-- Lucide icons fallback -->
@@ -206,7 +206,7 @@
               <thead><tr><th scope="col">#</th><th scope="col">Cầu thủ / CLB</th><th scope="col">Bàn</th></tr></thead>
               <tbody id="detail-scorers-tbody"></tbody>
             </table>
-            <div class="lg-topscorers-footer"><vds-button id="lg-topscorers-more" variant="uncontained" size="sm" icon-right="Chevron__Right__Regular" href="#full-topscorers-tbody">Xem tất cả</vds-button></div>
+            <div class="lg-topscorers-footer"><vds-button id="lg-topscorers-more" variant="uncontained" size="sm" icon-right="Chevron__Right__Regular" href="#lg-full-scorers">Xem tất cả</vds-button></div>
           </section>
 </aside>
 
@@ -278,7 +278,7 @@
               <thead><tr><th scope="col">#</th><th scope="col">Cầu thủ / CLB</th><th scope="col">Bàn</th></tr></thead>
               <tbody id="fixtures-sidebar-scorers-body"></tbody>
             </table>
-            <div class="lg-topscorers-footer"><vds-button id="fixtures-topscorers-more" variant="uncontained" size="sm" icon-right="Chevron__Right__Regular" href="#full-topscorers-tbody">Xem tất cả</vds-button></div>
+            <div class="lg-topscorers-footer"><vds-button id="fixtures-topscorers-more" variant="uncontained" size="sm" icon-right="Chevron__Right__Regular" href="#lg-full-scorers">Xem tất cả</vds-button></div>
           </section>
         </aside>
       </div>
@@ -398,10 +398,26 @@
         </div>
 
         <div class="vne-standings-legend" id="standings-legend-container" hidden></div>
+        <div class="lg-standings-notes" role="note" aria-label="Chú thích bảng xếp hạng">
+          <div class="lg-standings-form-key">
+            <span><b class="forme-badge forme-w" aria-hidden="true">T</b>Thắng</span>
+            <span><b class="forme-badge forme-d" aria-hidden="true">H</b>Hòa</span>
+            <span><b class="forme-badge forme-l" aria-hidden="true">B</b>Thua</span>
+          </div>
+          <dl class="lg-standings-abbreviations">
+            <div><dt>Tr</dt><dd>Trận</dd></div>
+            <div><dt>T</dt><dd>Thắng</dd></div>
+            <div><dt>H</dt><dd>Hòa</dd></div>
+            <div><dt>B</dt><dd>Bại</dd></div>
+            <div><dt>BT</dt><dd>Bàn thắng</dd></div>
+            <div><dt>BB</dt><dd>Bàn bại</dd></div>
+            <div><dt>HS</dt><dd>Hiệu số</dd></div>
+          </dl>
+        </div>
       </div>
 
       <!-- Top Scorers Full Leaderboard -->
-      <div class="vne-subpage-header-bar lg-pagination">
+      <div class="vne-subpage-header-bar lg-pagination" id="lg-full-scorers">
         <h2 class="vne-subpage-title vds-text-heading-sm">
           <span>Danh Sách Cầu Thủ Ghi Bàn Hàng Đầu</span>
         </h2>
@@ -529,7 +545,7 @@
     <span class="lg-forme-empty">-</span>
   </template>
   <template id="tpl-lg-full-sc-row">
-    <tr><td><span class="rank-box" data-slot="rank"></span></td><td class="td-left"><div class="lg-fullscorer-name" data-slot="name"></div></td><td class="td-left"><div class="vne-full-team-cell"><img class="vne-full-team-logo" alt="" data-fallback="https://is.vnecdn.net/objects/teams/42.png?v=1"> <a class="vne-full-team-name vne-team-link lg-fullscorer-team" data-slot="team"></a></div></td><td data-slot="nat"></td><td data-slot="pos"></td><td data-slot="apps"></td><td data-slot="assists"></td><td><span class="lg-fullscorer-goals" data-slot="goals"></span></td></tr>
+    <tr><td><span class="rank-box" data-slot="rank"></span></td><td class="td-left"><div class="lg-fullscorer-player"><img class="lg-fullscorer-photo" data-slot="photo" alt="" loading="lazy" decoding="async" data-fallback="hide" hidden><div class="lg-fullscorer-name" data-slot="name"></div></div></td><td class="td-left"><div class="vne-full-team-cell"><img class="vne-full-team-logo" alt="" data-fallback="https://is.vnecdn.net/objects/teams/42.png?v=1"> <a class="vne-full-team-name vne-team-link lg-fullscorer-team" data-slot="team"></a></div></td><td data-slot="nat"></td><td data-slot="pos"></td><td data-slot="apps"></td><td data-slot="assists"></td><td><span class="lg-fullscorer-goals" data-slot="goals"></span></td></tr>
   </template>
 
   <script src="/js/core/actions.js?v=1"></script>
@@ -542,10 +558,10 @@
     </dialog>
   </template>
   <template id="tpl-header-search-group"><section class="ltd-search-group"><h3 class="ltd-search-group-title"></h3><div class="ltd-search-grid"></div><vds-button-inline class="ltd-search-more" icon-right="Chevron__Down__Regular" data-action="expandHeaderSearch" hidden>Xem tất cả</vds-button-inline></section></template>
-  <template id="tpl-header-search-result"><a class="ltd-search-result"><img class="ltd-search-logo" alt="" loading="lazy"><span><span data-slot="name"></span> <span class="ltd-search-country" data-slot="country"></span></span></a></template>
-  <script src="/js/header.js?v=4"></script>
+  <template id="tpl-header-search-result"><a class="ltd-search-result"><img class="ltd-search-logo" alt="" loading="lazy"><span><span data-slot="name"></span></span></a></template>
+  <script src="/js/header.js?v=5"></script>
   <script src="/js/footer.js?v=2"></script>
-  <script src="/js/league-detail.js?v=50"></script>
+  <script src="/js/league-detail.js?v=54"></script>
 
   <!-- =========================================================================
        MODAL POP-UP: CHỌN ĐỘI BÓNG (DÙNG CHUNG CHO LỊCH THI ĐẤU & KẾT QUẢ)

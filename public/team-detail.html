@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="/vds-0.5.0/components/vds-components.css">
   <link rel="stylesheet" href="/css/style.css?v=35">
   <link rel="stylesheet" href="/css/vds-adaptations.css?v=323">
-  <link rel="stylesheet" href="/css/pages/team-detail.css?v=57">
+  <link rel="stylesheet" href="/css/pages/team-detail.css?v=69">
   <script src="/vds-0.5.0/components/vds-components.js" defer></script>
   <script src="/vds/vds-helper.js?v=4"></script>
   <!-- Lucide icons fallback -->
@@ -53,7 +53,7 @@
   }
   </script>
 
-  <link rel="stylesheet" href="/css/header.css?v=11">
+  <link rel="stylesheet" href="/css/header.css?v=12">
 </head>
 <body class="page page--doi-bong">
   <a class="skip-link" href="#main">Bỏ qua tới nội dung chính</a>
@@ -104,10 +104,10 @@
   <section class="vne-league-banner" aria-labelledby="detail-league-name">
     <div class="vne-container">
       <div class="vne-league-banner-inner">
-        <div class="vne-league-banner-left">
-          <img id="detail-league-logo" src="https://is.vnecdn.net/objects/leagues/2.png?v=1" alt="Logo" class="vne-league-banner-img">
+        <a class="vne-league-banner-left" id="tm-banner-home" href="/">
+          <img id="detail-league-logo" src="https://is.vnecdn.net/objects/leagues/2.png?v=1" alt="" class="vne-league-banner-img">
           <h1 id="detail-league-name" class="vne-league-banner-name">UEFA Champions League</h1>
-        </div>
+        </a>
 
         <nav class="tm-bar-tabs" aria-label="Các mục của đội bóng">
         <a href="#main" id="subnav-tong-quan" class="vne-subnav-item active" data-action="switchLeagueTab" data-arg="tong-quan" data-pass-event>
@@ -403,12 +403,27 @@
             <span>Nhóm cuối bảng / Xuống hạng</span>
           </div>
         </div>
+        <div class="tm-standings-notes" role="note" aria-label="Chú thích bảng xếp hạng">
+          <div class="tm-standings-form-key">
+            <span><b class="forme-badge forme-w" aria-hidden="true">T</b>Thắng</span>
+            <span><b class="forme-badge forme-d" aria-hidden="true">H</b>Hòa</span>
+            <span><b class="forme-badge forme-l" aria-hidden="true">B</b>Thua</span>
+          </div>
+          <dl class="tm-standings-abbreviations">
+            <div><dt>Tr</dt><dd>Trận</dd></div>
+            <div><dt>T</dt><dd>Thắng</dd></div>
+            <div><dt>H</dt><dd>Hòa</dd></div>
+            <div><dt>B</dt><dd>Bại</dd></div>
+            <div><dt>BT</dt><dd>Bàn thắng</dd></div>
+            <div><dt>BB</dt><dd>Bàn bại</dd></div>
+            <div><dt>HS</dt><dd>Hiệu số</dd></div>
+          </dl>
+        </div>
       </div>
 
       <!-- Top Scorers Full Leaderboard -->
       <div class="vne-subpage-header-bar tm-pagination">
         <div class="vne-subpage-title">
-          <vds-icon class="tm-icon-warning" name="Premium__Regular__20" size="20" aria-hidden="true"></vds-icon>
           <span>Danh Sách Cầu Thủ Ghi Bàn Hàng Đầu</span>
         </div>
       </div>
@@ -596,6 +611,9 @@
   <template id="tpl-tm-st-group-row">
     <tr class="tm-st-group-row"><th class="td-left" colspan="11" data-slot="name"></th></tr>
   </template>
+  <template id="tpl-tm-st-other-groups">
+    <tr class="tm-st-other-row"><th class="td-left" colspan="11">Các bảng khác</th></tr>
+  </template>
   <template id="tpl-tm-full-st-row">
     <tr><td><span class="rank-box" data-slot="rank"></span></td><td class="td-left"><div class="vne-full-team-cell"><img class="vne-full-team-logo" alt="" data-fallback="https://is.vnecdn.net/objects/teams/42.png?v=1"> <a class="vne-full-team-name vne-team-link tm-link-plain" data-slot="team"></a></div></td><td data-slot="played"></td><td data-slot="win"></td><td data-slot="draw"></td><td data-slot="lose"></td><td data-slot="gf"></td><td data-slot="ga"></td><td class="tm-gd" data-slot="gd"></td><td><span class="vne-pts-badge" data-slot="pts"></span></td><td><div class="forme-list"></div></td></tr>
   </template>
@@ -609,7 +627,7 @@
     <span class="tm-forme-empty">-</span>
   </template>
   <template id="tpl-tm-full-sc-row">
-    <tr><td><span class="rank-box" data-slot="rank"></span></td><td class="td-left"><div class="tm-fullscorer-name" data-slot="name"></div></td><td class="td-left"><div class="vne-full-team-cell"><img class="vne-full-team-logo" alt="" data-fallback="https://is.vnecdn.net/objects/teams/42.png?v=1"> <a class="vne-full-team-name vne-team-link tm-fullscorer-team" data-slot="team"></a></div></td><td data-slot="nat"></td><td data-slot="pos"></td><td data-slot="apps"></td><td data-slot="assists"></td><td><span class="tm-fullscorer-goals" data-slot="goals"></span></td></tr>
+    <tr><td><span class="rank-box" data-slot="rank"></span></td><td class="td-left"><div class="tm-fullscorer-player"><img class="tm-fullscorer-photo" data-slot="photo" alt="" loading="lazy" decoding="async" data-fallback="hide" hidden><div class="tm-fullscorer-name" data-slot="name"></div></div></td><td class="td-left"><div class="vne-full-team-cell"><img class="vne-full-team-logo" alt="" data-fallback="https://is.vnecdn.net/objects/teams/42.png?v=1"> <a class="vne-full-team-name vne-team-link tm-fullscorer-team" data-slot="team"></a></div></td><td data-slot="nat"></td><td data-slot="pos"></td><td data-slot="apps"></td><td data-slot="assists"></td><td><span class="tm-fullscorer-goals" data-slot="goals"></span></td></tr>
   </template>
   <template id="tpl-tm-squad-stat">
     <div class="vne-squad-stat-box"><span class="vne-squad-stat-label" data-slot="label"></span><span class="vne-squad-stat-val" data-slot="val"></span><span class="vne-squad-stat-sub" data-slot="sub"></span></div>
@@ -618,7 +636,7 @@
     <div class="vne-squad-group-card"><div class="vne-squad-group-header"><h3 class="vne-squad-group-title"><span class="vne-pos-dot"></span><span data-slot="title"></span></h3><span class="tm-squad-count" data-slot="count"></span></div><div class="vne-table-responsive"><table class="vne-table-full"><thead><tr><th class="tm-col-52">Số áo</th><th class="th-left">Cầu thủ &amp; Vai trò</th><th class="th-left">Quốc tịch</th><th class="tm-col-56">Tuổi</th><th class="hide-on-mobile tm-col-76">Chiều cao</th><th class="hide-on-mobile tm-col-72">Chân thuận</th><th class="tm-col-56">Trận</th><th class="tm-col-56">Bàn</th><th class="hide-on-mobile tm-col-56">KT</th><th class="tm-col-68">Điểm</th></tr></thead><tbody></tbody></table></div></div>
   </template>
   <template id="tpl-tm-squad-row">
-    <tr><td><span class="vne-jersey-circle" data-slot="num"></span></td><td class="td-left"><div class="tm-sq-name"><a class="vne-player-link tm-link-plain" data-slot="name"></a></div><div class="tm-sq-role" data-slot="role"></div></td><td class="td-left tm-fw600" data-slot="nat"></td><td data-slot="age"></td><td class="hide-on-mobile" data-slot="height"></td><td class="hide-on-mobile" data-slot="foot"></td><td class="tm-fw700" data-slot="apps"></td><td class="tm-fw800" data-slot="goals"></td><td class="hide-on-mobile" data-slot="assists"></td><td><span class="vne-rating-badge" data-slot="rating"></span></td></tr>
+    <tr><td><span class="vne-jersey-circle" data-slot="num"></span></td><td class="td-left"><div class="tm-sq-player"><img class="tm-sq-photo" data-slot="photo" alt="" width="40" height="40" loading="lazy" decoding="async" data-fallback="hide" hidden><div class="tm-sq-info"><div class="tm-sq-name"><a class="vne-player-link tm-link-plain" data-slot="name"></a></div><div class="tm-sq-role" data-slot="role"></div></div></div></td><td class="td-left tm-fw600" data-slot="nat"></td><td data-slot="age"></td><td class="hide-on-mobile" data-slot="height"></td><td class="hide-on-mobile" data-slot="foot"></td><td class="tm-fw700" data-slot="apps"></td><td class="tm-fw800" data-slot="goals"></td><td class="hide-on-mobile" data-slot="assists"></td><td><span class="vne-rating-badge" data-slot="rating"></span></td></tr>
   </template>
   <template id="tpl-tm-starter-badge">
     <span class="vne-starter-badge">Đá chính</span>
@@ -646,10 +664,10 @@
     </dialog>
   </template>
   <template id="tpl-header-search-group"><section class="ltd-search-group"><h3 class="ltd-search-group-title"></h3><div class="ltd-search-grid"></div><vds-button-inline class="ltd-search-more" icon-right="Chevron__Down__Regular" data-action="expandHeaderSearch" hidden>Xem tất cả</vds-button-inline></section></template>
-  <template id="tpl-header-search-result"><a class="ltd-search-result"><img class="ltd-search-logo" alt="" loading="lazy"><span><span data-slot="name"></span> <span class="ltd-search-country" data-slot="country"></span></span></a></template>
-  <script src="/js/header.js?v=4"></script>
+  <template id="tpl-header-search-result"><a class="ltd-search-result"><img class="ltd-search-logo" alt="" loading="lazy"><span><span data-slot="name"></span></span></a></template>
+  <script src="/js/header.js?v=5"></script>
   <script src="/js/footer.js?v=2"></script>
-  <script src="/js/team-detail.js?v=27"></script>
+  <script src="/js/team-detail.js?v=34"></script>
 
   <!-- =========================================================================
        MODAL POP-UP: CHỌN ĐỘI BÓNG (DÙNG CHUNG CHO LỊCH THI ĐẤU & KẾT QUẢ)

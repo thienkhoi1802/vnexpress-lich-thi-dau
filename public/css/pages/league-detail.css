@@ -1239,3 +1239,60 @@ body.page--giai-dau .lg-fav-star.is-active::after { content: none; }
 
 /* Tạm ẩn khối Dự đoán tỷ số (bỏ thuộc tính hidden ở HTML để hiện lại). */
 .vne-prediction-card[hidden] { display: none !important; }
+
+/* Neo "Xem tất cả" Top cầu thủ ghi bàn: dừng ngay dưới header + thanh giải sticky */
+body.page--giai-dau #lg-full-scorers { scroll-margin-top: calc(var(--vds-spacing-2xl) + var(--lg-bar-h) + var(--vds-spacing-sm)); }
+
+/* BXH trang giải: chú thích T/H/B và cột viết tắt (cùng kiểu trang chi tiết trận); bỏ viền kép của bảng. */
+body.page--giai-dau #tab-pane-bang-xep-hang .lg-league-standings .vne-table-full { border: 0; }
+body.page--giai-dau #tab-pane-bang-xep-hang .lg-league-standings .vne-table-full tbody tr:last-child :is(td, th) { border-bottom: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-strong); }
+body.page--giai-dau .lg-standings-notes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vds-spacing-2xs);
+  padding: var(--vds-spacing-xs) var(--vds-spacing-sm);
+  color: var(--vds-text-regular);
+  font-family: var(--vds-typography-font-sans-serif-100);
+  font-size: var(--vds-typography-font-size-200);
+  line-height: var(--vds-typography-line-height-200);
+}
+body.page--giai-dau .lg-standings-form-key,
+body.page--giai-dau .lg-standings-abbreviations {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--vds-spacing-3xs) var(--vds-spacing-sm);
+  margin: 0;
+}
+body.page--giai-dau .lg-standings-form-key > span,
+body.page--giai-dau .lg-standings-abbreviations > div {
+  display: flex;
+  align-items: center;
+  gap: var(--vds-spacing-2xs);
+}
+body.page--giai-dau .lg-standings-notes .forme-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--vds-dimension-200);
+  height: var(--vds-dimension-200);
+  font-size: var(--vds-typography-font-size-100);
+  line-height: 1;
+}
+body.page--giai-dau .lg-standings-abbreviations dt { font-weight: var(--vds-typography-font-weight-bold); }
+body.page--giai-dau .lg-standings-abbreviations dd { margin: 0; }
+
+/* Bảng ghi bàn đầy đủ: ảnh cầu thủ tròn trước tên (chỉ hiện khi API có player_id). */
+body.page--giai-dau .lg-fullscorer-player { display: flex; align-items: center; gap: var(--vds-spacing-2xs); }
+body.page--giai-dau .lg-fullscorer-photo {
+  width: var(--vds-dimension-400);
+  height: var(--vds-dimension-400);
+  flex-shrink: 0;
+  object-fit: cover;
+  object-position: center top;
+  background: var(--vds-surface-200);
+  border-radius: 50%;
+}
+
+/* Tiêu đề Danh sách cầu thủ ghi bàn: bỏ padding ngang */
+#lg-full-scorers.vne-subpage-header-bar { padding-inline: 0; }

@@ -15,3 +15,6 @@ Tên file (không phân biệt SVG/PNG):
 | `sctv.svg` | SCTV15... (số kênh hiển thị bên cạnh logo) |
 
 Chưa có file nào thì trang tự hiện tên kênh bằng chữ như cũ.
+
+Danh mục tên kênh -> logo nằm ở `js/core/channels.js` (nguồn duy nhất). Thêm kênh: thêm 1 dòng ở đó + file logo ở đây. Xem danh sách tại `/channel-logos.html` (nội bộ).
+Lưu ý: `k-plus`, `on-sports`, `vtvcab`, `sctv` hiện là logo tạm (ô màu + chữ), cần thay bằng logo chính thức.

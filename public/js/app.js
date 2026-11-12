@@ -138,7 +138,7 @@ const state = {
   matchDaysKey: '',
   config: null,
   allFixtures: [],
-  schedule: { matches: null, loadedAt: 0, day: TODAY_DATE, initial: true, todayFinished: false, loading: false, error: false, featuredOpen: false, renderKey: '', focusDate: null, pastDays: 7 },
+  schedule: { matches: null, loadedAt: 0, day: TODAY_DATE, initial: true, todayFinished: false, loading: false, error: false, renderKey: '', focusDate: null, pastDays: 7 },
   standingsMap: {},
   liveMatches: []
 };
@@ -358,7 +358,6 @@ function setupEventListeners() {
       interruptScheduleScroll();
     }
   });
-  window.matchMedia('(max-width: 640px)').addEventListener('change', updateFeaturedVisibility);
 
   document.getElementById('modal-filter-picker').addEventListener('keydown', (event) => {
     if (event.key === 'Escape') closeModal('modal-filter-picker');
@@ -2728,6 +2727,10 @@ function scheduleDayDates() {
       ? [...new Set(state.allFixtures.map(match => match.schedule_day))].sort().reverse()
       : Array.from({ length: state.schedule.pastDays + 1 }, (_, index) => addDaysIso(TODAY_DATE, -index));
   }
+  if (!hasMatchFilter() && state.rangeType === 'day') {
+    const future = state.allFixtures.map(match => match.schedule_day).filter(day => day > TODAY_DATE);
+    return [...new Set([addDaysIso(TODAY_DATE, -1), TODAY_DATE, ...future])].sort();
+  }
   const dates = Array.from({ length: 15 }, (_, index) => addDaysIso(TODAY_DATE, index - 7));
   if (!hasMatchFilter() || state.rangeType !== 'day') return dates;
   const matchDays = new Set(state.allFixtures
@@ -2988,7 +2991,6 @@ function switchMode(mode, updateUrl = true, evt = null, focusDate = null) {
   state.schedule.focusDate = null;
   scheduleSections = [];
   scheduleScrollTarget = null;
-  document.getElementById('ltd-featured').hidden = true;
   document.getElementById('ltd-schedule-notice').hidden = true;
   state.selectedDate = TODAY_DATE; // Khi đổi tab Lịch thi đấu hoặc Kết quả, luôn active ngay 'Hôm nay'
   resetRange();
@@ -3144,6 +3146,7 @@ async function fetchScheduleMatches(from, to, leagueId = null, teamIds = null) {
     ? { view: 'schedule', team_ids: teamIds.join(','), match_days: '7' }
     : leagueId
     ? { view: 'schedule', league_id: leagueId, match_days: '7' }
+    : from == null ? { view: 'schedule', match_days: 'upcoming' }
     : { view: 'schedule', from, to });
   const response = await fetch(`/api/fixtures?${params}`);
   if (!response.ok) throw new Error('Không thể tải đầy đủ lịch thi đấu');
@@ -3185,7 +3188,7 @@ async function scheduleWindowMatches() {
   const day = TODAY_DATE;
   if (state.schedule.matches && state.schedule.day === day && Date.now() - state.schedule.loadedAt < 60000) return state.schedule.matches;
   if (scheduleWindowRequest?.day === day) return scheduleWindowRequest.promise;
-  const promise = fetchScheduleMatches(addDaysIso(day, -7), addDaysIso(day, 7)).then(matches => {
+  const promise = fetchScheduleMatches(null, null).then(matches => {
     if (TODAY_DATE === day) {
       state.schedule.matches = matches;
       state.schedule.loadedAt = Date.now();
@@ -3242,8 +3245,7 @@ async function loadScheduleFixtures(requestId) {
   state.schedule.error = false;
   container.setAttribute('aria-busy', 'true');
   if (!keepContent && !scheduleSections[0]?.isConnected) {
-    document.getElementById('ltd-featured').hidden = true;
-    document.getElementById('ltd-schedule-notice').hidden = true;
+      document.getElementById('ltd-schedule-notice').hidden = true;
     container.replaceChildren(loadingEl(state.currentMode === 'past' ? 'Đang tải kết quả...' : 'Đang tải lịch thi đấu...'));
   }
   try {
@@ -3421,7 +3423,6 @@ function renderScheduleMatches(focusDate = null) {
   }
   state.schedule.renderKey = scheduleViewKey();
   renderScheduleNotice();
-  renderFeaturedMatches();
   requestAnimationFrame(() => {
     if (renderId !== scheduleRenderId || !isScheduleView() || state.rangeType !== 'day') return;
     scheduleControlsUserScroll = false;
@@ -3462,65 +3463,6 @@ function renderScheduleMatches(focusDate = null) {
     } else if (position) scrollToScheduleDate(selectedDate, 'instant');
     else queueScheduleScrollSync();
   });
-}
-
-function featuredTeamPriority(match) {
-  const teams = [scheduleTeamId(match.home_team?.team_id), scheduleTeamId(match.away_team?.team_id)];
-  const editorial = state.config?.featuredTeams || {};
-  const primary = new Set(editorial.primary || []);
-  const hot = new Set([...(editorial.primary || []), ...(editorial.secondary || [])]);
-  if (teams.some(id => state.favTeams.some(favorite => scheduleTeamId(favorite) === id))) return 0;
-  if (teams.some(id => (editorial.vietnam || []).includes(id))) return 1;
-  if (teams.every(id => hot.has(id))) return 2;
-  if (teams.some(id => primary.has(id))) return 3;
-  if (teams.some(id => hot.has(id))) return 4;
-  return 5;
-}
-
-function renderFeaturedMatches() {
-  const section = document.getElementById('ltd-featured');
-  if (state.currentMode !== 'future' || state.rangeType !== 'day' || hasMatchFilter() || state.searchQuery) {
-    section.hidden = true;
-    return;
-  }
-  const matches = (state.schedule.matches || []).filter(match => match.schedule_day >= TODAY_DATE &&
-    match.schedule_day <= addDaysIso(TODAY_DATE, 7) && schedulePending(match) && featuredTeamPriority(match) < 5);
-  const bucket = match => match.schedule_kind === 'live' ? 0 : match.schedule_day === TODAY_DATE ? 1 : 2;
-  matches.sort((first, second) => bucket(first) - bucket(second) || first.schedule_day.localeCompare(second.schedule_day) ||
-    featuredTeamPriority(first) - featuredTeamPriority(second) || matchTs(first) - matchTs(second));
-  document.getElementById('ltd-featured-list').replaceChildren(...matches.map(match => {
-    const row = tpl('tpl-featured-match');
-    const link = row.querySelector('a');
-    link.href = matchDetailHref(match);
-    link.classList.toggle('is-live', match.schedule_kind === 'live');
-    const date = new Date(matchTs(match) * 1000 + 7 * 3600000);
-    const time = match.status_short === 'TBD' ? 'Chưa rõ giờ' : `${date.getUTCHours()}:${pad2(date.getUTCMinutes())}`;
-    const timeEl = slot(row, 'time', `${fmtDM(date.toISOString().slice(0, 10))}, ${time}`);
-    timeEl.setAttribute('datetime', date.toISOString().slice(0, 19) + '+07:00');
-    slot(row, 'home', match.home_team.team_name);
-    slot(row, 'away', match.away_team.team_name);
-    row.querySelectorAll('img').forEach((image, index) => { image.src = (index ? match.away_team : match.home_team).logo; });
-    slot(row, 'score', match.schedule_kind === 'live' ? `${match.goals_home_team ?? 0}–${match.goals_away_team ?? 0}` : '–');
-    slot(row, 'meta', match.schedule_kind === 'live' ? `Trực tiếp · ${matchState(match).label}` : match.league_meta.vnName || match.league_meta.name);
-    return row;
-  }));
-  section.hidden = !matches.length;
-  updateFeaturedVisibility();
-}
-
-function updateFeaturedVisibility() {
-  const rows = [...document.querySelectorAll('#ltd-featured-list .ltd-featured-item')];
-  const limit = window.matchMedia('(max-width: 640px)').matches ? 3 : 5;
-  rows.forEach((row, index) => { row.hidden = !state.schedule.featuredOpen && index >= limit; });
-  const button = document.getElementById('ltd-featured-more');
-  button.hidden = rows.length <= limit;
-  button.setAttribute('aria-expanded', String(state.schedule.featuredOpen));
-  button.textContent = state.schedule.featuredOpen ? 'Thu gọn' : 'Xem thêm';
-}
-
-function toggleFeaturedMatches() {
-  state.schedule.featuredOpen = !state.schedule.featuredOpen;
-  updateFeaturedVisibility();
 }
 
 async function loadFixtures() {
@@ -3741,27 +3683,19 @@ function matchState(m) {
   return { kind: 'upcoming', label: '' };
 }
 
-// Kênh phát sóng: ánh xạ tên kênh -> file logo trong /img/channels/<slug>.svg (hoặc .png)
-// Chưa có file logo thì tự hiện tên kênh dạng chữ.
+// Kênh phát sóng: dùng danh mục chung window.vnChannels (js/core/channels.js).
+// Kênh chưa có trong danh mục: hiện tên kênh dạng chữ.
 function channelInfo(name) {
-  const n = String(name || '').toLowerCase().replace(/\s+/g, ' ').trim();
-  const num = (n.match(/(\d+)\s*$/) || [])[1] || '';
-  if (n.startsWith('fpt')) return { slug: 'fpt-play' };
-  if (n.startsWith('tv360') || n.startsWith('tv 360')) return { slug: 'tv360' };
-  if (n.startsWith('vtvcab')) return { slug: '' };
-  if (n.startsWith('vtv')) return { slug: 'vtv', suffix: num };
-  if (n.startsWith('htv')) return { slug: 'htv' };
-  return { slug: '' };
+  const c = window.vnChannels.resolve(name);
+  return c ? { slug: c.id, src: c.src, suffix: c.suffix } : { slug: '' };
 }
 
 function channelBadgeEl(name) {
   const info = channelInfo(name);
   const label = String(name);
-  // Kênh chưa có logo: dùng thử logo VTV, chuyển xám + thu nhỏ (tên kênh vẫn ở alt/title)
-  if (!info.slug) return H('span', { class: 'vne-ch-logo-wrap is-placeholder', 'data-slug': 'placeholder' }, H('img', { class: 'vne-ch-logo', src: '/img/channels/vtv.png', alt: label, title: label }));
-  // Thử .png, lỗi thì hiện chữ (channelLogoFallback)
+  if (!info.slug) return H('span', { class: 'vne-ch-text' }, label);
   return H('span', { class: 'vne-ch-logo-wrap', 'data-slug': info.slug },
-    H('img', { class: 'vne-ch-logo', src: `/img/channels/${info.slug}.png`, alt: label, title: label, 'data-fallback-fn': 'channelLogoFallback' }),
+    H('img', { class: 'vne-ch-logo', src: info.src, alt: label, title: label, 'data-fallback-fn': 'channelLogoFallback' }),
     info.suffix ? H('span', { class: 'vne-ch-suffix' }, info.suffix) : null);
 }
 

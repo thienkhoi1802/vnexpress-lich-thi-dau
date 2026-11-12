@@ -14,8 +14,8 @@
   <!-- 2. CSS dự án: nền cũ → ghi đè VDS → CSS riêng trang chủ (cấu trúc mới) -->
   <link rel="stylesheet" href="/css/style.css?v=35">
   <link rel="stylesheet" href="/css/vds-adaptations.css?v=323">
-  <link rel="stylesheet" href="/css/pages/home.css?v=146">
-  <link rel="stylesheet" href="/css/header.css?v=11">
+  <link rel="stylesheet" href="/css/pages/home.css?v=147">
+  <link rel="stylesheet" href="/css/header.css?v=12">
 
   <script src="/vds-0.5.0/components/vds-components.js" defer></script>
   <script src="/vds/vds-helper.js?v=4"></script>
@@ -155,14 +155,6 @@
                 </div>
                 </div>
               </div>
-
-              <section id="ltd-featured" class="ltd-featured" aria-labelledby="ltd-featured-title" hidden>
-                <h2 id="ltd-featured-title" class="vds-text-heading-xs">Trận đáng chú ý</h2>
-                <ol id="ltd-featured-list" class="ltd-featured-list"></ol>
-                <vds-button id="ltd-featured-more" variant="ghost" size="sm"
-                            data-action="toggleFeaturedMatches" aria-expanded="false"
-                            aria-controls="ltd-featured-list" hidden>Xem thêm</vds-button>
-              </section>
 
               <div id="ltd-schedule-notice" class="ltd-schedule-notice" role="status" hidden></div>
 
@@ -469,19 +461,6 @@
       </div>
     </div>
   </template>
-  <template id="tpl-featured-match">
-    <li class="ltd-featured-item">
-      <a class="ltd-featured-match" href="">
-        <time class="ltd-featured-time vds-text-numeric-regular-xsm" data-slot="time"></time>
-        <span class="ltd-featured-teams vds-text-microcopy-label-bold-sm">
-          <span class="ltd-featured-team"><img alt="" decoding="async" data-fallback="hide"><span data-slot="home"></span></span>
-          <span class="ltd-featured-score vds-text-numeric-bold-xsm" data-slot="score"></span>
-          <span class="ltd-featured-team"><img alt="" decoding="async" data-fallback="hide"><span data-slot="away"></span></span>
-        </span>
-        <span class="ltd-featured-meta vds-text-microcopy-label-regular-xsm" data-slot="meta"></span>
-      </a>
-    </li>
-  </template>
   <template id="tpl-news-card">
     <a class="vne-news-card"><div class="vne-news-thumb-col"><img class="vne-news-thumb" alt="" loading="lazy" data-fallback="https://s1.vnecdn.net/vnexpress/restruct/i/v9525/v2_2019/pc/graphics/placeholder.png"></div><div class="vne-news-text-col"><div><h3 class="vne-news-heading" data-slot="title"></h3><p class="vne-news-lead" data-slot="lead"></p></div><div class="vne-news-meta"><span data-slot="time"></span> <span>•</span> <span class="vne-news-category-pill" data-slot="cat"></span></div></div></a>
   </template>
@@ -494,8 +473,9 @@
        ===================================================================== -->
   <script src="/js/core/actions.js?v=1"></script>
   <script src="/js/core/dom.js?v=1"></script>
+  <script src="/js/core/channels.js?v=1"></script>
   <script src="/js/footer.js?v=2"></script>
-  <script src="/js/app.js?v=190"></script>
+  <script src="/js/app.js?v=193"></script>
   <!-- Công cụ nội bộ: chỉ nạp ở localhost (file dev-preview-btn.js không deploy, không lên GitHub) -->
   <script>if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { var s = document.createElement('script'); s.src = '/dev-preview-btn.js'; document.head.appendChild(s); }</script>
 </body>

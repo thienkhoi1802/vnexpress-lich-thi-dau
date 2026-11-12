@@ -1,0 +1,8 @@
+body.page--chl { margin: 0; background: var(--vds-surface-000); color: var(--vds-text-regular); font-family: var(--vds-typography-font-sans-serif-100); }
+.chl-main { max-width: calc(var(--vds-dimension-4500) * 3); margin: 0 auto; padding: var(--vds-spacing-lg) var(--vds-spacing-sm); }
+.chl-lead { margin-block: var(--vds-spacing-xs) var(--vds-spacing-md); }
+.chl-caption { text-align: left; font-weight: var(--vds-typography-font-weight-bold); padding-block-end: var(--vds-spacing-2xs); }
+.chl-table { width: 100%; border-collapse: collapse; font-size: var(--vds-typography-font-size-300); }
+.chl-table :is(th, td) { text-align: left; padding: var(--vds-spacing-xs) var(--vds-spacing-2xs); border-bottom: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular); vertical-align: middle; }
+.chl-logo { display: block; height: var(--vds-dimension-500); width: auto; max-width: calc(var(--vds-dimension-1000) * 2); object-fit: contain; }
+@media (max-width: 768px) { .chl-table { display: block; overflow-x: auto; } }

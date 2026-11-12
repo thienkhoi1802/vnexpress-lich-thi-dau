@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Logo kênh phát sóng - Lịch thi đấu</title>
+  <!-- Công cụ nội bộ: liệt kê danh mục kênh (js/core/channels.js), không deploy (xem .vercelignore) -->
+  <link rel="stylesheet" href="/vds-0.5.0/fonts/vds-fonts.css">
+  <link rel="stylesheet" href="/vds-0.5.0/tokens/vds.css">
+  <link rel="stylesheet" href="/css/pages/channel-logos.css?v=1">
+  <script src="/vds-0.5.0/components/vds-components.js" defer></script>
+</head>
+<body class="page page--chl">
+  <main id="main" class="chl-main">
+    <h1 class="vds-text-heading-lg">Logo kênh phát sóng</h1>
+    <p class="vds-text-article-paragraph-standard-md chl-lead">Nguồn duy nhất: <code>js/core/channels.js</code>. Mỗi kênh có một logo dùng chung cho trang chủ và chi tiết trận. Kênh chưa có trong danh mục hiện tên chữ.</p>
+    <table class="chl-table">
+      <caption class="chl-caption">Danh mục kênh</caption>
+      <thead><tr><th scope="col">Logo</th><th scope="col">Tên hiển thị</th><th scope="col">Mã</th><th scope="col">Tệp</th><th scope="col">Số kênh</th><th scope="col">Ví dụ tên từ API</th></tr></thead>
+      <tbody id="chl-body"></tbody>
+    </table>
+    <template id="tpl-chl-row">
+      <tr><td><img class="chl-logo" data-slot="logo" alt=""></td><td data-slot="label"></td><td><code data-slot="id"></code></td><td><code data-slot="file"></code></td><td data-slot="numbered"></td><td data-slot="sample"></td></tr>
+    </template>
+  </main>
+  <script src="/js/core/channels.js?v=1"></script>
+  <script src="/js/channel-logos.js?v=1"></script>
+</body>
+</html>

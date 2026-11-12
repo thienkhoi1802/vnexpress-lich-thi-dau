@@ -1136,13 +1136,14 @@ function selectLeagueWidgetMatches(fixtures, nowTs) {
 async function sendScheduleFixtures(req, res) {
   const { from, to, league_id } = req.query;
   const results = req.query.view === 'results';
-  const byMatchDays = req.query.match_days === '7';
+  const upcomingDays = req.query.match_days === 'upcoming' && req.query.league_id === undefined && req.query.team_ids === undefined;
+  const byMatchDays = req.query.match_days === '7' || upcomingDays;
   const teamIds = typeof req.query.team_ids === 'string' && /^\d+(,\d+)*$/.test(req.query.team_ids)
     ? req.query.team_ids.split(',').map(Number) : [];
   const validTeams = teamIds.length > 0 && teamIds.length <= 100 && teamIds.every(id => Number.isSafeInteger(id) && id > 0);
   const validMatchFilter = req.query.team_ids !== undefined
     ? validTeams && league_id === undefined : LEAGUES.some(league => league.id === Number(league_id));
-  if ((req.query.match_days !== undefined || req.query.team_ids !== undefined) && (!byMatchDays || !validMatchFilter)) {
+  if ((req.query.match_days !== undefined || req.query.team_ids !== undefined) && (!byMatchDays || (!upcomingDays && !validMatchFilter))) {
     return res.status(400).json({ error: 'Chọn đội hoặc giải hợp lệ và tối đa 7 ngày có trận ở mỗi phía.' });
   }
   const validDate = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
@@ -1184,9 +1185,11 @@ async function sendScheduleFixtures(req, res) {
     if (byMatchDays) {
       const dates = [...new Set(matches.map(match => match.schedule_day))].sort();
       const selected = new Set([
-        ...dates.filter(day => day < today).slice(-7),
+        ...(upcomingDays
+          ? dates.filter(day => day === new Date(Date.parse(today) - 864e5).toISOString().slice(0, 10))
+          : dates.filter(day => day < today).slice(-7)),
         ...dates.filter(day => day === today),
-        ...dates.filter(day => day > today).slice(0, 7)
+        ...(upcomingDays ? dates.filter(day => day > today) : dates.filter(day => day > today).slice(0, 7))
       ]);
       matches = matches.filter(match => selected.has(match.schedule_day));
     }
@@ -1196,7 +1199,7 @@ async function sendScheduleFixtures(req, res) {
     return res.json({
       from: byMatchDays ? dates[0] || today : from,
       to: byMatchDays ? dates.at(-1) || today : to,
-      matchDays: byMatchDays ? 7 : undefined,
+      matchDays: byMatchDays && !upcomingDays ? 7 : undefined,
       complete: true, totalMatches: matches.length, days, matches
     });
   } catch (err) {

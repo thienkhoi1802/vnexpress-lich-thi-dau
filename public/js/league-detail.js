@@ -261,11 +261,20 @@ async function loadLeagueDetailData() {
 
     // Activate the targeted tab
     switchLeagueTab(state.activeTab, null, false);
+    scrollToLeagueHash();
 
     if (window.lucide) lucide.createIcons();
   } catch (err) {
     console.error('Error loading league detail:', err);
   }
+}
+
+// Neo #lg-full-scorers: dữ liệu render xong mới cuộn, đầu khối nằm ngay dưới header + thanh giải (scroll-margin-top trong CSS)
+function scrollToLeagueHash() {
+  if (state.activeTab !== 'bang-xep-hang' || !/^#(lg-full-scorers|full-topscorers-tbody)$/.test(window.location.hash)) return;
+  const target = document.getElementById('lg-full-scorers');
+  if (!target) return;
+  requestAnimationFrame(() => target.scrollIntoView({ block: 'start', behavior: 'instant' }));
 }
 
 // Update Page Title based on league & active tab
@@ -709,7 +718,7 @@ function renderMiniTopScorers(scorers, tbodyId = 'detail-scorers-tbody', moreId 
   const more = document.getElementById(moreId);
   if (more) {
     const leaguePath = window.location.pathname.replace(/\/(lich-thi-dau|ket-qua|bang-xep-hang)\/?$/, '').replace(/\/$/, '');
-    more.setAttribute('href', `${leaguePath}/bang-xep-hang#full-topscorers-tbody`);
+    more.setAttribute('href', `${leaguePath}/bang-xep-hang#lg-full-scorers`);
   }
   if (!scorers || scorers.length === 0) {
     tbody.replaceChildren(lgEmptyRow('lg-table-empty-row', 3, 'Đang cập nhật danh sách ghi bàn.'));
@@ -1190,8 +1199,8 @@ function leagueDayData(target, ignoreView = false) {
     else if (view.type === 'week') dates = resultDays.filter(day => day >= view.week && day <= leagueOffsetDay(view.week, 6));
     else if (view.type === 'round') dates = resultDays;
     else {
-      dates = expanded ? resultDays : resultDays.slice(0, LEAGUE_DAY_LIMIT);
-      hasMore = resultDays.length > LEAGUE_DAY_LIMIT;
+      dates = resultDays;
+      hasMore = false;
     }
   } else {
     // Chỉ hiện ngày có trận (Hôm nay không có trận thì ẩn); mặc định 7 ngày có trận gần nhất tính từ hôm nay
@@ -1201,8 +1210,8 @@ function leagueDayData(target, ignoreView = false) {
     else if (view.type === 'week') dates = matchDays.filter(day => day >= view.week && day <= leagueOffsetDay(view.week, 6));
     else if (view.type === 'round') dates = matchDays;
     else {
-      dates = expanded ? nearDays : nearDays.slice(0, LEAGUE_DAY_LIMIT);
-      hasMore = nearDays.length > LEAGUE_DAY_LIMIT;
+      dates = nearDays;
+      hasMore = false;
     }
   }
   dates.forEach(day => (groups[day] || []).sort((first, second) =>
@@ -2137,11 +2146,11 @@ function formatFullVietnameseDate(ymd) {
   if (!ymd || ymd === 'Khác') return 'Thời gian khác';
   const [y, m, d] = ymd.split('-').map(Number);
   const dateObj = new Date(y, m - 1, d);
-  const days = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+  const days = ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy'];
   const dayName = days[dateObj.getDay()];
   const dd = d < 10 ? '0' + d : d;
   const mm = m < 10 ? '0' + m : m;
-  return `${dayName}, ngày ${dd}/${mm}/${y}`;
+  return `${dayName}, ${dd}/${mm}/${y}`;
 }
 
 // Helper: Format friendly round display name
@@ -2528,7 +2537,13 @@ function renderFullTopScorersPage(scorers) {
     const rankEl = lgSlot(row, 'rank', rank);
     if (rank <= 3) rankEl.classList.add('zone-c1');
     lgSlot(row, 'name', sc.player_name);
-    const img = row.querySelector('img'); img.src = sc.logo_team; img.alt = sc.team_name;
+    const photo = row.querySelector('[data-slot="photo"]');
+    const playerId = Number(sc.player_id);
+    if (Number.isSafeInteger(playerId) && playerId > 0) {
+      photo.src = `https://media.api-sports.io/football/players/${playerId}.png`;
+      photo.hidden = false;
+    }
+    const img = row.querySelector('.vne-full-team-logo'); img.src = sc.logo_team; img.alt = sc.team_name;
     const link = lgSlot(row, 'team', sc.team_name);
     link.href = `/doi-bong/${toTeamSlug(sc.team_name, sc.team_id)}`;
     lgSlot(row, 'nat', sc.nationality || '-');

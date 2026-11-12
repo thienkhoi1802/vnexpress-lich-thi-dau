@@ -45,7 +45,6 @@
         const fragment = document.getElementById('tpl-header-search-result').content.cloneNode(true);
         fragment.querySelector('a').href = item.href;
         fragment.querySelector('[data-slot="name"]').textContent = item.name;
-        fragment.querySelector('[data-slot="country"]').textContent = item.country || '';
         const logo = fragment.querySelector('img');
         if (item.logo) { logo.src = item.logo; logo.addEventListener('error', () => { logo.hidden = true; }, { once: true }); } else logo.hidden = true;
         return fragment;

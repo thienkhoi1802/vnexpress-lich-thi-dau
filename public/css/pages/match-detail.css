@@ -19,8 +19,10 @@ body.page--tran-dau #md-pane-bang-xep-hang .md-standings {
   color: var(--vds-text-regular);
 }
 .md-standings-hint { display: none; }
-.md-standings-league-title { display: none; }
-.md-standings-league-logo { display: none; }
+.md-standings-group-title { display: none; }
+.md-standings-league-title { display: block; }
+.md-standings-title { display: flex; align-items: center; gap: var(--vds-spacing-2xs); }
+.md-standings-league-logo:not([hidden]) { display: block; width: auto; height: var(--vds-dimension-400); object-fit: contain; }
 .md-standings-caption { position: absolute; clip-path: inset(50%); width: var(--vds-border-weight-md); height: var(--vds-border-weight-md); overflow: hidden; }
 body.page--tran-dau #md-pane-bang-xep-hang .md-standings-scroll { overflow-x: auto !important; }
 .md-standings-scroll:focus-visible { outline: var(--vds-border-weight-lg) solid var(--vds-border-info-regular); outline-offset: var(--vds-spacing-4xs); }
@@ -178,15 +180,7 @@ body.page--tran-dau #tran-dau .md-standings-la-liga .md-standings-form-symbol.dr
     object-fit: contain;
   }
   body.page--tran-dau #md-pane-bang-xep-hang .md-standings-group-title { display: none; }
-  body.page--tran-dau #md-pane-bang-xep-hang .has-group .md-standings-group-title { display: inline; }
-  body.page--tran-dau #md-pane-bang-xep-hang .md-standings-league-title {
-    display: block;
-    position: absolute;
-    clip-path: inset(50%);
-    width: var(--vds-border-weight-md);
-    height: var(--vds-border-weight-md);
-    overflow: hidden;
-  }
+  body.page--tran-dau #md-pane-bang-xep-hang .md-standings-league-title { display: block; }
   body.page--tran-dau #md-pane-bang-xep-hang table.vne-md-inline-table thead th {
     border-top: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular) !important;
     border-bottom: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular) !important;
@@ -289,7 +283,7 @@ body.page--tran-dau #tran-dau .vne-match-row[data-status="upcoming"] .vne-match-
   body #md-pane-ket-qua-gan-day .vne-md-subhead-form .vne-md-form-badge { border-radius: var(--vds-radii-circle); }
   body #md-pane-ket-qua-gan-day .vne-md-recent-group { border: 0; border-radius: 0; margin: 0; }
   body #md-pane-ket-qua-gan-day .vne-md-recent-group .vne-match-row {
-    grid-template-columns: max-content minmax(0, 1fr) auto minmax(0, 1fr) var(--vds-dimension-300) !important;
+    grid-template-columns: calc(var(--vds-dimension-1000) + var(--vds-dimension-100)) minmax(0, 1fr) auto minmax(0, 1fr) var(--vds-dimension-300) !important;
     grid-template-rows: auto;
     gap: var(--vds-spacing-3xs) var(--vds-spacing-xs) !important;
     padding: var(--vds-spacing-xs) var(--vds-spacing-sm) !important;
@@ -446,7 +440,8 @@ body .vne-md-sum-form-head {
   align-items: center;
   justify-content: space-between;
   gap: var(--vds-spacing-xs);
-  padding: var(--vds-spacing-xs) var(--vds-spacing-sm);
+  min-height: 0;
+  padding: var(--vds-spacing-2xs) var(--vds-spacing-sm);
 }
 body .vne-md-sum-form-results { display: flex; align-items: center; gap: var(--vds-spacing-xs); flex: 0 0 auto; }
 body .vne-md-sum-form-count { color: var(--vds-text-subdued); font-size: var(--vds-typography-font-size-300); white-space: nowrap; }
@@ -1043,6 +1038,8 @@ body.page--tran-dau #tran-dau #md-news-tab-list .vne-md-sum-card .vne-md-sum-sub
   body.page--tran-dau #md-pane-bang-xep-hang .md-standings-title {
     padding-inline-start: var(--vds-spacing-none);
   }
+  /* Tên giải đã gồm tên bảng ("Nations League · League A - Group A"): không hiện thêm tên bảng riêng. */
+  body.page--tran-dau #md-pane-bang-xep-hang .has-group .md-standings-group-title { display: none; }
   body.page--tran-dau #md-pane-bang-xep-hang .md-standings-league-title {
     position: static;
     clip-path: none;
@@ -1222,4 +1219,39 @@ body.page--tran-dau #md-pane-bang-xep-hang #md-standings .md-standings-notes .vn
   height: var(--vds-dimension-200) !important;
   font-size: var(--vds-typography-font-size-100) !important;
   line-height: 1 !important;
+}
+
+/* Tên + logo đội trong dòng trận là link tới trang đội: chỉ gạch chân khi rê chuột. */
+body.page--tran-dau .vne-match-row a.vne-team-side { color: inherit; text-decoration: none; }
+body.page--tran-dau .vne-match-row a.vne-team-side:hover .vne-team-name,
+body.page--tran-dau .vne-match-row a.vne-team-side:focus-visible .vne-team-name { text-decoration: underline; }
+
+/* Mobile: ẩn "x/5 thắng" cạnh chuỗi phong độ ở tab Tổng quan */
+@media (max-width: 768px) {
+  body.page--tran-dau .vne-md-sum-form-count { display: none; }
+}
+
+/* Bảng xếp hạng: cột "Kết quả gần đây" ôm sát cụm huy hiệu, không chiếm dư chiều ngang */
+body.page--tran-dau #md-pane-bang-xep-hang .vne-md-inline-table :is(thead th, tbody td):last-child {
+  width: 1%;
+  padding-inline: var(--vds-spacing-2xs) !important;
+}
+body.page--tran-dau #md-pane-bang-xep-hang .vne-md-inline-table tbody td:last-child .vne-md-form-group {
+  display: inline-flex;
+}
+@media (max-width: 768px) {
+  body.page--tran-dau #md-pane-bang-xep-hang table.vne-md-inline-table { min-width: 0 !important; width: max-content !important; }
+  body.page--tran-dau #md-pane-bang-xep-hang table.vne-md-inline-table :is(thead th, tbody td):last-child {
+    min-width: 0 !important;
+    width: 1% !important;
+    text-align: center !important;
+  }
+}
+
+/* Kênh chưa có logo trong danh mục: hiện tên chữ */
+body.page--tran-dau #tran-dau .vne-md-ch-pill .vne-md-ch-text {
+  font-family: var(--vds-typography-font-sans-serif-100);
+  font-size: var(--vds-typography-font-size-300);
+  font-weight: var(--vds-typography-font-weight-bold);
+  color: var(--vds-text-regular);
 }
