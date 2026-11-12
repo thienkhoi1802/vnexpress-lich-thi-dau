@@ -189,6 +189,7 @@ function toggleFavTeam(teamId) {
   saveFavTeams(state.favTeams);
   if (state.teamFilterOpen) showUndoToast(`Đã ${removing ? 'bỏ theo dõi' : 'theo dõi'} ${favTeamPool().find(team => Number(team.id) === id)?.name || 'đội'}`, removing ? [id] : []);
   renderLeagueTabs();
+  window.ltdRailRender?.();
   if (state.teamFilterOpen) renderTeamFilter(teamId, 'star');
   if (document.getElementById('modal-filter-picker').classList.contains('open')) renderFilterPickerOptions();
 }
@@ -449,6 +450,7 @@ function renderSidebarFilters() {
   // Also render mobile quick league chips
   renderMobileLeagueChips();
   renderLeagueTabs();
+  window.ltdRailRender?.();
 }
 
 function renderLeagueTabs() {
@@ -2838,7 +2840,9 @@ function scheduleScrollOffset() {
 }
 
 function setScheduleActiveDate(date) {
+  const dateChanged = state.selectedDate !== date;
   state.selectedDate = date;
+  if (dateChanged) window.ltdRailRender?.();
   const slider = document.getElementById('date-slider-container');
   const focusedDate = document.activeElement?.closest('.ltd-date-tab')?.dataset.arg;
   let changed = false;
@@ -3294,6 +3298,7 @@ async function loadScheduleFixtures(requestId) {
     renderScheduleMatches(initial ? state.selectedDate : state.schedule.focusDate);
     state.schedule.focusDate = null;
     checkLiveMatches();
+    window.ltdRailRender?.();
   } catch (err) {
     if (requestId !== fixturesRequestId) return;
     state.schedule.loading = false;

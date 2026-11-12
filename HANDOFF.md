@@ -2,7 +2,7 @@
 
 > Mục tiêu: AI mới (ChatGPT/Codex, Claude, Antigravity) nắm đủ ngữ cảnh trong vài phút mà không nạp cả đống nhật ký.
 > **Không đọc `docs/handoff-archive.md` trừ khi cần tra lịch sử** — nó ~168 KB, chỉ dùng `grep -n "từ khoá"` rồi `sed -n 'a,bp'`.
-> Cập nhật lần cuối: 12/11/2026 (phiên 3). Khi chốt nhóm/bàn giao: sửa mục "Trạng thái hiện tại" + "Việc đang chờ" bên dưới, KHÔNG nối thêm nhật ký dài vào file này (nhật ký → `docs/handoff-archive.md`, mục 9, nếu thật cần).
+> Cập nhật lần cuối: 12/11/2026 (phiên 4). Khi chốt nhóm/bàn giao: sửa mục "Trạng thái hiện tại" + "Việc đang chờ" bên dưới, KHÔNG nối thêm nhật ký dài vào file này (nhật ký → `docs/handoff-archive.md`, mục 9, nếu thật cần).
 
 ---
 
@@ -14,9 +14,10 @@
   - **Trận → Bảng xếp hạng:** tiêu đề chỉ có logo + tên giải; tên bảng nằm ở ô đầu bảng (“Group A” → “Bảng A”, `data-slot="rank-head"`); cột “Kết quả gần đây” ôm sát huy hiệu (mobile bỏ `min-width` 720px của bảng).
   - **Trận/Đội/Giải:** tên đội trong hàng trận trang trận là link `/doi-bong/<slug>` (`mdTeamSideLink`, hover mới gạch chân); căn lại cột tỷ số hàng Phong độ; mobile ẩn “x/5 thắng”, thu padding đầu hộp Phong độ. Trang đội/giải: bỏ nút “Xem thêm/Mở rộng” (hiện đủ ngày), hàng sidebar lịch bấm được, banner giải trang đội là link về trang đội, avatar cầu thủ khi API có `photo`, bỏ icon + padding ngang 0 ở tiêu đề “Vua phá lưới”.
   - **Tìm kiếm header:** bỏ tên quốc gia trong gợi ý, “Xem tất cả” Arial 14px (`header.css?v=12`, `header.js?v=5`).
+- **Phiên 4 (12/11/2026) — Bộ lọc v2 trang Lịch thi đấu/Kết quả (chỉ desktop), ĐANG LÀ MẶC ĐỊNH:** cột trái 200px (tìm kiếm + Giải + Đội, đếm trận/live/ngày tiếp theo, sao yêu thích, phím `/` ↑↓ Enter Esc) + danh sách bên phải, trong khung 760px. Chỉ bật khi cột chính ≥ ~1060px (container query `ltd-col`); hẹp hơn và mobile vẫn dùng hàng chip giải cũ. Cờ: `html[data-filter-layout="classic"|"v2"]` do `js/core/filter-layout.js` đặt (đồng bộ trong `<head>`), `?filter=classic|v2` đổi và nhớ trong localStorage `ltd_filter_layout`. **Quay lại bản cũ cho mọi người:** `DEFAULT_LAYOUT = 'classic'` trong `filter-layout.js`; mốc git bản cũ: tag `ban-filter-hien-tai` (= 369f631). File mới: `js/home-rail.js`, `css/pages/home-rail.css`, `js/core/filter-layout.js`; sửa `index.html` (aside `#ltd-rail`, `<template tpl-rail-*>`, `.ltd-schedule-body`) và `app.js` (gọi `window.ltdRailRender?.()` ở `renderSidebarFilters`, `setScheduleActiveDate`, `loadScheduleFixtures`, `toggleFavTeam`). **Chưa kiểm:** trận đang live trong rail, bấm sao (tránh ghi `vne_fav_teams` của người dùng), screen reader, Safari/Firefox. `.ltd-search-country` là CSS chết.
 - Phiên 1–2 (12/11/2026: trang đội, trang giải, BXH chia bảng, sao yêu thích, ẩn Dự đoán, sidebar lịch đội): chi tiết ở `docs/handoff-archive.md` (mục cuối). Quy tắc lên/xuống hạng BXH giải chia bảng do AI tự đặt, chờ xác nhận.
 - **Đã kiểm:** `node --check`, `git diff --check`, đo style/DOM bằng JS trên localhost:3001 (BXH Croatia, chú thích trận Chelsea–Leeds, tag/sao/toast). **Chưa kiểm UI:** mobile của các thay đổi trên, hover/màu sao và ×, click link đội, dark mode (ngoài phạm vi).
-- **Cache:** league-detail.css/js `101/54`, team-detail.css/js `69/34`, match-detail.css/js `103/108`, home.css `147`, app.js `193`, header.css/js `12/5`, channels.js `1` (đối chiếu HTML trước khi sửa).
+- **Cache:** league-detail.css/js `101/54`, team-detail.css/js `69/34`, match-detail.css/js `103/108`, home.css `147`, app.js `194`, home-rail.css/js `7/4`, filter-layout.js `2`, header.css/js `12/5`, channels.js `1` (đối chiếu HTML trước khi sửa).
 - **Lưu ý test:** không ghi/xoá localStorage `vne_fav_teams` của trình duyệt người dùng khi kiểm thử.
 
 ## 2. Việc đang chờ / câu hỏi mở
