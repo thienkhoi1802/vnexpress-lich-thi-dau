@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="/vds-0.5.0/components/vds-components.css">
   <link rel="stylesheet" href="/css/style.css?v=35">
   <link rel="stylesheet" href="/css/vds-adaptations.css?v=323">
-  <link rel="stylesheet" href="/css/pages/team-detail.css?v=34">
+  <link rel="stylesheet" href="/css/pages/team-detail.css?v=57">
   <script src="/vds-0.5.0/components/vds-components.js" defer></script>
   <script src="/vds/vds-helper.js?v=4"></script>
   <!-- Lucide icons fallback -->
@@ -142,7 +142,7 @@
          ========================================================================= -->
     <div id="tab-pane-tong-quan" class="vne-tab-pane active" role="tabpanel" aria-labelledby="subnav-tong-quan">
       <!-- 1. Top Widget: Tóm tắt lịch thi đấu của giải đó trên đầu (chi-tiet-giai.jpg) -->
-      <section class="vne-top-schedule-widget">
+      <section class="vne-top-schedule-widget" hidden>
         <button class="vne-top-widget-arrow left" data-action="slideTopMatches" data-arg="-1" title="Trận trước">
           <vds-icon name="Chevron__Left__Regular__16" size="16" aria-hidden="true"></vds-icon>
         </button>
@@ -179,8 +179,14 @@
         <!-- RIGHT COLUMN: SIDEBAR (DỰ ĐOÁN, BXH TÓM TẮT, TOP GHI BÀN) -->
         <aside class="vne-league-sidebar-column">
           <aside class="vne-news-ad ad-slot" aria-label="Quảng cáo"><span>ADS (300×600)</span></aside>
+          <!-- Box lịch thi đấu: 1 trận vừa đá + 2 trận tiếp theo -->
+          <section class="tm-sidebar-schedule" aria-labelledby="tm-sidebar-schedule-title">
+            <header class="tm-topscorers-header"><h2 id="tm-sidebar-schedule-title" class="vds-text-heading-sm">Lịch thi đấu</h2></header>
+            <div class="tm-sidebar-schedule-list" id="tm-sidebar-schedule-list"></div>
+            <div class="tm-topscorers-footer"><vds-button id="tm-sidebar-schedule-more" variant="uncontained" size="sm" icon-right="Chevron__Right__Regular" href="#">Xem thêm</vds-button></div>
+          </section>
           <!-- Box 1: Widget Dự đoán tỷ số (chi-tiet-giai.jpg) -->
-          <div class="vne-prediction-card">
+          <div class="vne-prediction-card" hidden>
             <h2 class="vne-prediction-title vds-text-heading-sm">Dự đoán tỷ số</h2>
             <div class="vne-prediction-list" id="prediction-matches-list"></div>
           </div>
@@ -503,6 +509,8 @@
 
   </main>
 
+  <div id="tm-fav-toast" class="tm-fav-toast" role="status" aria-live="polite" hidden></div>
+
   <!-- Footer -->
   <footer class="vne-footer site-footer"></footer>
 
@@ -641,7 +649,7 @@
   <template id="tpl-header-search-result"><a class="ltd-search-result"><img class="ltd-search-logo" alt="" loading="lazy"><span><span data-slot="name"></span> <span class="ltd-search-country" data-slot="country"></span></span></a></template>
   <script src="/js/header.js?v=4"></script>
   <script src="/js/footer.js?v=2"></script>
-  <script src="/js/team-detail.js?v=24"></script>
+  <script src="/js/team-detail.js?v=27"></script>
 
   <!-- =========================================================================
        MODAL POP-UP: CHỌN ĐỘI BÓNG (DÙNG CHUNG CHO LỊCH THI ĐẤU & KẾT QUẢ)

@@ -2,27 +2,31 @@
 
 > Mục tiêu: AI mới (ChatGPT/Codex, Claude, Antigravity) nắm đủ ngữ cảnh trong vài phút mà không nạp cả đống nhật ký.
 > **Không đọc `docs/handoff-archive.md` trừ khi cần tra lịch sử** — nó ~168 KB, chỉ dùng `grep -n "từ khoá"` rồi `sed -n 'a,bp'`.
-> Cập nhật lần cuối: 12/11/2026. Khi chốt nhóm/bàn giao: sửa mục "Trạng thái hiện tại" + "Việc đang chờ" bên dưới, KHÔNG nối thêm nhật ký dài vào file này (nhật ký → `docs/handoff-archive.md`, mục 9, nếu thật cần).
+> Cập nhật lần cuối: 12/11/2026 (phiên 2). Khi chốt nhóm/bàn giao: sửa mục "Trạng thái hiện tại" + "Việc đang chờ" bên dưới, KHÔNG nối thêm nhật ký dài vào file này (nhật ký → `docs/handoff-archive.md`, mục 9, nếu thật cần).
 
 ---
 
 ## 1. Trạng thái hiện tại
 
-- **Git:** nhánh `fix/sol-run-bo-qua-briefs`, mốc bàn giao 12/11/2026 “Bàn giao: logo banner giải, BXH trang đội/trận, link đội, sao yêu thích”. Mốc trước `266a69b`. Deploy production bằng `vercel --prod` từ thư mục gốc (không push Git); Production hiện tại: `dpl_5Fi57C7RMLPKPiaMay7tJsypuD8Y` (12/11/2026, https://vnexpress-lich-thi-dau.vercel.app/; `/mobile-preview.html` và `/design-system.html` đều 404, `match-detail.css?v=93` đã lên). Local `npm start` → localhost:3000 (kiểm cổng trước).
+- **Git:** nhánh `fix/sol-run-bo-qua-briefs`, mốc bàn giao 12/11/2026 (phiên 2) “Bàn giao: sidebar lịch thi đấu trang đội, ẩn dự đoán, quảng cáo”. Mốc trước `4f4b430`. Deploy production bằng `vercel deploy --prod --yes` từ thư mục gốc (không push Git); Production hiện tại: `dpl_A7ASAxTLRFKVJj8tLMxvPofvexme` (12/11/2026, https://vnexpress-lich-thi-dau.vercel.app/; `/mobile-preview.html` và `/design-system.html` đều 404; `team-detail.css?v=57` đã lên). Local `npm start` → localhost:3000/3001 (kiểm cổng trước).
 - **Phiên 12/11/2026 đã làm (source):**
   - **Trang đội:** Lịch thi đấu hiện đủ ngày theo API; tên + logo đội trong hàng trận là link `/doi-bong/<slug>` (cả trang giải). BXH: vạch màu mép trái ô hạng + chú thích cùng token với trang giải; giải chia bảng (vd Nations League) gom theo `group`, hàng tiêu đề “Bảng X · League Y”, vùng màu chỉ nhất/cuối bảng, chú thích đổi tương ứng (**quy tắc lên/xuống hạng do AI tự đặt, chờ người dùng xác nhận**).
   - **Trang giải (Lịch thi đấu):** tạm ẩn “Đội yêu thích”/“Quản lý”; nút sao cạnh bộ lọc khi người dùng có đội yêu thích trong giải (active = nền đỏ, sao trắng; lọc hiện tag đội + × tròn ở banner dưới timeline); toast khi thêm/bỏ đội yêu thích. Banner giải: logo giữ màu gốc, chỉ `premier-league`/`ligue-1` còn trắng hoá (chờ logo nền tối từ người dùng).
   - **Trang trận:** BXH có chú thích phẳng 3 hàng (vùng xếp hạng, T/H/B ô 16px, BT/BB/+/-), mỗi cụm một dòng.
   - **Công cụ nội bộ:** `public/design-system.html` + `js/design-system.js` + `css/pages/design-system.css` (danh mục đo giao diện, `docs/ui-components.md`); đã trong `.vercelignore`, không lên production.
+- **Phiên 2 (12/11/2026) — trang đội `/doi-bong/<slug>`:**
+  - Tab Tổng quan: ẩn thanh trận phía trên; sidebar có box “Lịch thi đấu” 300px (1 trận đã đá + 2 trận sắp tới, nút “Xem thêm” → `/doi-bong/<slug>/lich-thi-dau`) đặt dưới quảng cáo. Hàng trận tái dùng `tmScheduleRowEl`, style theo hàng trận trang chủ mobile (logo 24px, tỷ số xếp dọc cùng hàng với đội + mũi tên đội dẫn, nhãn KT nhạt căn phải không kẻ phải, đường kẻ dưới cả hàng cuối). CSS nằm cuối `team-detail.css`.
+  - Quảng cáo trang đội: cùng màu seashell, **không sticky** (desktop, mọi tab). Nút “Đội yêu thích” trên banner: active = nền trong suốt, nội dung chìm 60%, toast `vds-alert-toast` mỗi lần thêm/bỏ.
+  - **Tạm ẩn khối “Dự đoán tỷ số”** ở trang đội + trang giải (`hidden` trên `.vne-prediction-card`; bỏ `hidden` để hiện lại).
 - **Đã kiểm:** `node --check`, `git diff --check`, đo style/DOM bằng JS trên localhost:3001 (BXH Croatia, chú thích trận Chelsea–Leeds, tag/sao/toast). **Chưa kiểm UI:** mobile của các thay đổi trên, hover/màu sao và ×, click link đội, dark mode (ngoài phạm vi).
-- **Cache:** league-detail.css `94`/js `50`, team-detail.css/js `34/24`, match-detail.css `93`; home.css `144`, app.js `190`, match-detail.js `105`, header.css/js `11/4` (đối chiếu HTML trước khi sửa).
+- **Cache:** league-detail.css `95`/js `50`, team-detail.css/js `57/27`, match-detail.css `93`; home.css `144`, app.js `190`, match-detail.js `105`, header.css/js `11/4` (đối chiếu HTML trước khi sửa).
 - **Lưu ý test:** không ghi/xoá localStorage `vne_fav_teams` của trình duyệt người dùng khi kiểm thử.
 
 ## 2. Việc đang chờ / câu hỏi mở
 
-1. Người dùng sẽ gửi logo nền tối cho Ngoại hạng Anh và Ligue 1 (banner giải); khi có, gỡ filter trắng hoá ở `league-detail.css` (rule `data-league-theme="premier-league"|"ligue-1"`). Logo Champions League mới chờ file/URL. Lỗi sticky quảng cáo Tổng quan giải chờ thông tin tái hiện.
+1. Người dùng sẽ gửi logo nền tối cho Ngoại hạng Anh và Ligue 1 (banner giải); khi có, gỡ filter trắng hoá ở `league-detail.css` (rule `data-league-theme="premier-league"|"ligue-1"`). Logo Champions League mới chờ file/URL. Lỗi sticky quảng cáo Tổng quan giải chờ thông tin tái hiện (trang đội đã bỏ sticky, trang giải chưa).
 2. Xác nhận quy tắc màu BXH giải chia bảng (Nations League: có play-off/hạng 3 xuống hạng?). Chú thích trận hiện luôn hiện 3 hàng, kể cả giải không có vùng màu.
-3. Hiện lại “Đội yêu thích”/“Quản lý” ở trang giải khi người dùng báo (đang ẩn bằng CSS).
+3. Hiện lại “Đội yêu thích”/“Quản lý” ở trang giải và khối “Dự đoán tỷ số” (đang ẩn) khi người dùng báo. Mobile của box Lịch thi đấu sidebar/nút yêu thích/toast chưa kiểm.
 4. Xem thêm Kết quả trang chủ tăng 7 ngày nhưng API giới hạn 62 ngày; chưa giao sửa. Chưa nghiệm thu `mdStatsLayout()`/`SHOWCASE_UCL_STANDINGS`; chưa đối chiếu mốc dự cúp các giải khác. Chưa rõ `server.js` có cắt `upcomingMatches` của đội không.
 
 ## 3. Ràng buộc cứng (người dùng đã chốt)

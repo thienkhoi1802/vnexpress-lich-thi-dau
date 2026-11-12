@@ -169,6 +169,7 @@ async function loadLeagueDetailData() {
 
     // Render Tab 1: Tổng quan & Tin tức
     renderTopMatchWidget(data.topMatches);
+    renderSidebarSchedule();
     renderNewsSection();
     renderPredictionWidget(data.predictionMatches);
     renderMiniTopScorers(data.topscorers);
@@ -305,6 +306,28 @@ function syncTeamPageFavorite() {
   button.toggleAttribute('disabled', !Number.isFinite(id) || id <= 0);
   button.setAttribute('aria-pressed', String(favorite));
   tmSlot(button, 'favorite-label', favorite ? 'Bỏ đội yêu thích' : 'Thêm đội yêu thích');
+  const icon = button.querySelector('[data-vds-icon]');
+  if (icon) {
+    const next = document.createElement('vds-icon');
+    next.setAttribute('name', favorite ? 'Star__Filled__16' : 'Star__Regular__16');
+    next.setAttribute('aria-hidden', 'true');
+    icon.replaceWith(next);
+  } else {
+    button.querySelector('vds-icon')?.setAttribute('name', favorite ? 'Star__Filled__16' : 'Star__Regular__16');
+  }
+}
+
+let tmFavToastTimer = 0;
+function tmShowFavToast(message) {
+  const toast = document.getElementById('tm-fav-toast');
+  if (!toast) return;
+  const alert = document.createElement('vds-alert-toast');
+  alert.setAttribute('context', 'positive');
+  alert.textContent = message;
+  toast.replaceChildren(alert);
+  toast.hidden = false;
+  clearTimeout(tmFavToastTimer);
+  tmFavToastTimer = setTimeout(() => { toast.hidden = true; }, 4000);
 }
 
 function toggleTeamPageFavorite() {
@@ -318,6 +341,8 @@ function toggleTeamPageFavorite() {
     return;
   }
   syncTeamPageFavorite();
+  const name = state.data?.team?.name || 'đội bóng';
+  tmShowFavToast(next.includes(id) ? `Đã thêm ${name} vào đội yêu thích` : `Đã bỏ ${name} khỏi đội yêu thích`);
 }
 
 window.addEventListener('storage', event => {
@@ -374,6 +399,19 @@ function renderTopMatchWidget(matches) {
     });
     return el;
   }));
+}
+
+// Box Lịch thi đấu ở sidebar Tổng quan: 1 trận gần nhất đã đá + 2 trận tiếp theo (dùng chung hàng trận của tab Lịch thi đấu).
+function renderSidebarSchedule() {
+  const list = document.getElementById('tm-sidebar-schedule-list');
+  if (!list) return;
+  const more = document.getElementById('tm-sidebar-schedule-more');
+  if (more && state.teamSlug) more.setAttribute('href', `/doi-bong/${state.teamSlug}/lich-thi-dau`);
+  const ts = m => Number(m.event_timestamp) || Date.parse(m.event_date) / 1000 || 0;
+  const past = [...(state.data?.pastMatches || [])].sort((a, b) => ts(b) - ts(a)).slice(0, 1);
+  const upcoming = [...(state.data?.upcomingMatches || [])].sort((a, b) => ts(a) - ts(b)).slice(0, 2);
+  const rows = [...past.map(m => tmScheduleRowEl(m, true, true)), ...upcoming.map(m => tmScheduleRowEl(m, false, true))];
+  list.replaceChildren(...(rows.length ? rows : [tmMsg('tm-widget-empty', 'Chưa có lịch thi đấu.')]));
 }
 
 function slideTopMatches(direction) {

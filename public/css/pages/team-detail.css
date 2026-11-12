@@ -532,8 +532,21 @@ body.page--doi-bong .tm-favorite-team {
   margin-inline-start: auto;
 }
 body.page--doi-bong .tm-favorite-team[aria-pressed="true"] {
-  background: var(--vds-color-white-alpha-010);
+  background: transparent;
+  border-color: var(--vds-color-white-alpha-030);
+  color: var(--vds-color-white-alpha-060);
 }
+body.page--doi-bong .tm-favorite-team[aria-pressed="true"] .vds-button__label { color: var(--vds-color-white-alpha-060); }
+.tm-fav-toast {
+  position: fixed;
+  top: calc(var(--vds-spacing-sm) + var(--vne-header-h, 64px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+  width: max-content;
+  max-width: calc(100vw - var(--vds-spacing-sm) * 2);
+}
+.tm-fav-toast[hidden] { display: none; }
 body.page--doi-bong #tab-pane-tong-quan .vne-top-widget-arrow.right {
   border-inline-start: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular) !important;
 }
@@ -547,10 +560,6 @@ body.page--doi-bong #top-widget-matches-container .vne-widget-match-time {
 }
 body.page--doi-bong #top-widget-matches-container .vne-widget-team-row:not(:last-child) {
   margin-block-end: var(--vds-spacing-3xs);
-}
-body.page--doi-bong #tab-pane-tong-quan .vne-league-sidebar-column > .vne-news-ad {
-  background: var(--vds-color-gold-600) !important;
-  color: var(--vds-text-regular) !important;
 }
 .tm-tab-short { display: none; }
 body.page--doi-bong .vne-league-sidebar-column > .vne-news-ad:first-child { position: static; margin-top: 0; margin-bottom: var(--vds-spacing-md); }
@@ -940,4 +949,124 @@ body.page--doi-bong .tm-league-standings td:has(.zone-c1),
 body.page--doi-bong .tm-league-standings td:has(.zone-el),
 body.page--doi-bong .tm-league-standings td:has(.zone-rel) {
   border-inline-start-width: var(--vds-border-weight-xl);
+}
+
+/* Tổng quan: ẩn thanh tóm tắt trận phía trên, thay bằng box Lịch thi đấu ở sidebar. */
+body.page--doi-bong .vne-top-schedule-widget { display: none !important; }
+body.page--doi-bong .tm-sidebar-schedule {
+  padding: 0;
+  border: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular);
+  border-radius: var(--vds-radii-md);
+  overflow: hidden;
+  background: var(--vds-surface-000);
+  box-shadow: none;
+}
+body.page--doi-bong .tm-sidebar-schedule .tm-topscorers-header {
+  padding: var(--vds-spacing-2xs) var(--vds-spacing-xs);
+  border-bottom: calc(var(--vds-dimension-025) / 2) solid var(--vds-component-divider-fill-subdued);
+}
+/* Sidebar lịch thi đấu: hàng trận theo đúng kiểu hàng trận trang chủ trên mobile
+   (đội xếp dọc ở cột 1, tỷ số/giờ ở cột 2, trạng thái có kẻ dọc ở cột 3). */
+html body.page--doi-bong .tm-sidebar-schedule .vne-match-row.tm-schedule-match {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: var(--vds-spacing-4xs) 0;
+  align-items: center;
+  padding: var(--vds-spacing-xs) var(--vds-spacing-sm);
+}
+html body.page--doi-bong .tm-sidebar-schedule .vne-match-teams-score { display: contents; }
+html body.page--doi-bong .tm-sidebar-schedule .vne-team-side {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-direction: row;
+  gap: var(--vds-spacing-sm);
+  min-width: 0;
+  width: auto;
+  padding: 0;
+  grid-column: 1;
+}
+html body.page--doi-bong .tm-sidebar-schedule .vne-team-side.home { grid-row: 1; }
+html body.page--doi-bong .tm-sidebar-schedule .vne-team-side.away { grid-row: 2; }
+html body.page--doi-bong .tm-sidebar-schedule .vne-team-logo { order: -1; width: 24px; height: 24px; object-fit: contain; flex: none; }
+html body.page--doi-bong .tm-sidebar-schedule .vne-team-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+  font-family: var(--vds-heading-font-family);
+  font-size: var(--vds-typography-font-size-200);
+  font-weight: 400;
+}
+html body.page--doi-bong .tm-sidebar-schedule .vne-team-side.is-lose .vne-team-name { color: var(--vds-text-regular-lighter); }
+html body.page--doi-bong .tm-sidebar-schedule .vne-score-box {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  justify-self: end;
+  align-self: center;
+  width: auto;
+  min-width: 0;
+  padding: 0 var(--vds-spacing-xs);
+}
+html body.page--doi-bong .tm-sidebar-schedule .vne-match-time-status {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  display: flex;
+  flex-direction: column;
+  gap: var(--vds-spacing-3xs);
+  width: auto;
+  max-width: none;
+  padding: 0 0 0 var(--vds-spacing-xs);
+  border-left: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular);
+}
+html body.page--doi-bong .tm-sidebar-schedule .vne-match-time-status:empty { display: none; }
+html body.page--doi-bong .tm-sidebar-schedule .vne-match-action-col { display: none; }
+html body.page--doi-bong .tm-sidebar-schedule .vne-match-time-status .vne-match-status-sub:not(.vne-match-kickoff) { display: none; }
+html body.page--doi-bong .tm-sidebar-schedule .vne-match-time-status { min-width: 0; padding: 0 0 0 var(--vds-spacing-xs); }
+html body.page--doi-bong .tm-sidebar-schedule .vne-match-row.tm-schedule-match { padding: var(--vds-spacing-xs) var(--vds-spacing-sm); }
+html body.page--doi-bong .tm-sidebar-schedule .vne-match-time-status > * { width: auto; }
+html body.page--doi-bong .tm-sidebar-schedule .vne-match-time-status { min-width: 0 !important; padding: 0 0 0 var(--vds-spacing-xs) !important; }
+html body.page--doi-bong .tm-sidebar-schedule .vne-match-row.tm-schedule-match { padding: var(--vds-spacing-xs) var(--vds-spacing-sm) !important; grid-template-columns: minmax(0, 1fr) auto auto !important; }
+html body.page--doi-bong .tm-sidebar-schedule .vne-match-teams-score { padding: 0 !important; }
+html body.page--doi-bong .tm-sidebar-schedule .vne-score-box { padding: 0 var(--vds-spacing-xs) !important; }
+html body.page--doi-bong .tm-sidebar-schedule .vne-match-time-status { width: auto !important; max-width: none !important; }
+html body.page--doi-bong .tm-sidebar-schedule .vne-match-time-status > * { width: auto !important; min-width: 0 !important; white-space: nowrap; }
+html body.page--doi-bong .tm-sidebar-schedule .vne-score-box { min-width: 0 !important; width: auto !important; }
+html body.page--doi-bong .tm-sidebar-schedule .vne-team-side { gap: var(--vds-spacing-xs); }
+html body.page--doi-bong .tm-sidebar-schedule .vne-score-box { padding: 0 var(--vds-spacing-2xs) !important; }
+html body.page--doi-bong .tm-sidebar-schedule .vne-match-time-status { padding-left: var(--vds-spacing-2xs) !important; }
+
+/* Sidebar lịch thi đấu: đồng bộ chi tiết với hàng trận trang chủ trên mobile
+   (logo 24px, nhãn KT nhạt, tỷ số Arial medium + mũi tên đội dẫn, tên đội thua không nhạt). */
+html body.page--doi-bong .tm-sidebar-schedule .vne-match-row.tm-schedule-match { padding: var(--vds-spacing-xs) !important; }
+html body.page--doi-bong .tm-sidebar-schedule .vne-team-side .vne-team-logo { width: var(--vds-dimension-300) !important; height: var(--vds-dimension-300) !important; min-width: 0 !important; }
+html body.page--doi-bong .tm-sidebar-schedule .vne-team-side .vne-team-name,
+html body.page--doi-bong .tm-sidebar-schedule .vne-team-side.is-lose .vne-team-name { color: var(--vds-text-regular) !important; font-weight: var(--vds-typography-font-weight-regular) !important; }
+html body.page--doi-bong .tm-sidebar-schedule .vne-match-row[data-status="finished"] .vne-match-time-status :is(.vne-match-status-label, .vne-match-status-sub) { color: var(--vds-text-subdued-lighter) !important; }
+html body.page--doi-bong .tm-sidebar-schedule .vne-match-time-status { padding-left: var(--vds-spacing-xs) !important; align-items: flex-start; }
+html body.page--doi-bong .tm-sidebar-schedule .vne-score-box { align-items: center !important; justify-content: center; gap: var(--vds-spacing-3xs); padding: 0 var(--vds-spacing-sm) 0 0 !important; }
+html body.page--doi-bong .tm-sidebar-schedule .vne-score-box :is(.vne-score-num, .vne-score-dash) { font-family: var(--vds-typography-font-sans-serif-100) !important; font-size: var(--vds-typography-font-size-400) !important; font-weight: var(--vds-typography-font-weight-medium) !important; color: var(--vds-text-regular) !important; position: relative; }
+html body.page--doi-bong .tm-sidebar-schedule .vne-match-row:not([data-nostatus]) .vne-score-num.is-lead::after { content: ""; position: absolute; left: calc(100% + var(--vds-spacing-2xs)); top: 50%; transform: translate(0, -50%); width: 0; height: 0; border-top: 5px solid transparent; border-bottom: 5px solid transparent; border-right: 6px solid currentColor; }
+html body.page--doi-bong .tm-sidebar-schedule .vne-score-box.upcoming { flex-direction: column; align-items: flex-end !important; padding-right: 0 !important; }
+
+/* Tỷ số xếp dọc, mỗi số cùng hàng với đội của nó; cột trạng thái bỏ kẻ phải, chữ căn phải. */
+html body.page--doi-bong .tm-sidebar-schedule .vne-score-box:not(.upcoming) { flex-direction: column !important; gap: var(--vds-spacing-4xs) !important; align-items: center !important; padding: 0 var(--vds-spacing-sm) 0 0 !important; }
+html body.page--doi-bong .tm-sidebar-schedule .vne-score-box:not(.upcoming) .vne-score-dash { display: none !important; }
+html body.page--doi-bong .tm-sidebar-schedule .vne-score-box:not(.upcoming) .vne-score-num { height: var(--vds-dimension-300); line-height: var(--vds-dimension-300) !important; }
+html body.page--doi-bong .tm-sidebar-schedule .vne-match-time-status { border-right: 0 !important; align-items: flex-end !important; text-align: right; }
+
+/* Tạm ẩn khối Dự đoán tỷ số (bỏ thuộc tính hidden ở HTML để hiện lại). */
+.vne-prediction-card[hidden] { display: none !important; }
+
+/* Hàng trận cuối của box Lịch thi đấu cũng có đường kẻ dưới (ngăn với nút Xem thêm). */
+html body.page--doi-bong .tm-sidebar-schedule .vne-match-row.tm-schedule-match:last-child { border-bottom: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-subdued) !important; }
+
+/* Quảng cáo trang đội: cùng màu seashell với trang chủ/giải ở mọi tab và không dính (sticky) khi cuộn. */
+@media (min-width: 769px) {
+  html body.page--doi-bong :is(.vne-league-sidebar-column, .vne-hub-sidebar, .vne-player-sidebar-col) > .vne-news-ad {
+    position: static !important;
+    background: var(--vds-color-seashell-100) !important;
+    color: var(--vds-text-subdued) !important;
+  }
 }

@@ -1236,3 +1236,6 @@ body.page--giai-dau .lg-fav-star.is-active::after { content: none; }
   max-width: calc(100vw - var(--vds-spacing-sm) * 2);
 }
 .lg-fav-toast[hidden] { display: none; }
+
+/* Tạm ẩn khối Dự đoán tỷ số (bỏ thuộc tính hidden ở HTML để hiện lại). */
+.vne-prediction-card[hidden] { display: none !important; }
