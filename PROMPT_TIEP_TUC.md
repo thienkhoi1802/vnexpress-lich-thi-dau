@@ -15,7 +15,7 @@ Dự án: giao diện bóng đá VnExpress (Lịch thi đấu, Kết quả, chi 
 
 **Quy tắc làm việc:**
 - Chỉ làm đúng điều được yêu cầu. "Chỉ Mobile" = giữ nguyên desktop.
-- Chỉ dùng token `var(--vds-*)`, không gán cứng màu/px. CSS riêng trang sửa ở `public/css/pages/`; `public/css/vds-adaptations.css` là mục lục `@import`; rule mới nối **cuối** `public/css/adaptations/11-footer-and-late-fixes.css`. Rule không ăn: grep selector cũ rồi nối rule đủ specificity.
+- Chỉ dùng token `var(--vds-*)`, không gán cứng màu/px. CSS riêng trang sửa ở `public/css/pages/`; `public/css/vds-adaptations.css` chỉ nối thêm ở **cuối file**. Rule không ăn: grep selector cũ rồi nối rule đủ specificity.
 - Không `style=`/`onclick`/`innerHTML` dựng UI; dùng `<template>`, `data-action`, `hidden`, `<vds-icon>`.
 - Sửa file nào thì tăng `?v=` của file đó trong HTML nạp nó.
 - Kiểm: `node --check` cho JS đã sửa + `git diff --check`. Không tự mở trình duyệt/chụp màn hình trừ khi người dùng yêu cầu hoặc không xác định được qua code.

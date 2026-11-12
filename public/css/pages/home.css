@@ -323,7 +323,7 @@ body.page--lich-thi-dau .ltd-controls .ltd-filter-anchor .ltd-team-search { disp
 @media (prefers-reduced-motion: reduce) { .ltd-row-enter { animation: none; } }
 .ltd-team-strip-label { display: inline-flex; align-items: center; justify-content: center; min-width: var(--vds-dimension-300); }
 .ltd-controls[data-view="timeline"] .ltd-team-strip { display: none; }
-body.page--lich-thi-dau .vne-calendar-btn { border-radius: var(--vds-radii-lg) !important; }
+body.page--lich-thi-dau .vne-calendar-btn { border-radius: var(--vds-radii-md) !important; }
 @media (max-width: 768px) {
   body.page--lich-thi-dau .vne-cal-wrap { position: relative; }
   body.page--lich-thi-dau .vne-date-nav-bar.has-next-dates .vne-cal-wrap::before { content: ""; position: absolute; top: 0; bottom: 0; right: 100%; width: var(--vds-spacing-lg); background: linear-gradient(to right, transparent, var(--vds-surface-000)); pointer-events: none; z-index: 2; }
@@ -624,7 +624,7 @@ body.page--lich-thi-dau .ltd-match .vne-score-box :is(.vne-score-main, .vne-scor
   }
   body.page--lich-thi-dau .ltd-match[data-status="finished"] .vne-score-box :is(.vne-score-num, .vne-score-pen) {
     color: var(--vds-text-regular) !important;
-    font-weight: var(--vds-typography-font-weight-bold) !important;
+    font-weight: var(--vds-typography-font-weight-medium) !important;
   }
   body.page--lich-thi-dau .ltd-match:not([data-nostatus]) .vne-score-num.is-lead::after {
     /* Đầu mũi tên chạm vạch ngăn từ phía cột tỷ số. */

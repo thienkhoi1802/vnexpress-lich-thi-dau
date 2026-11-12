@@ -11,8 +11,8 @@
   <link rel="stylesheet" href="/vds-0.5.0/tokens/vds.css">
   <link rel="stylesheet" href="/vds-0.5.0/components/vds-components.css">
   <link rel="stylesheet" href="/css/style.css?v=35">
-  <link rel="stylesheet" href="/css/vds-adaptations.css?v=311">
-  <link rel="stylesheet" href="/css/pages/league-detail.css?v=78">
+  <link rel="stylesheet" href="/css/vds-adaptations.css?v=323">
+  <link rel="stylesheet" href="/css/pages/league-detail.css?v=94">
   <link rel="stylesheet" href="/css/header.css?v=11">
   <script src="/vds-0.5.0/components/vds-components.js" defer></script>
   <script src="/vds/vds-helper.js?v=4"></script>
@@ -239,6 +239,7 @@
           <!-- Rendered dynamically: Ngày (Mặc định) hoặc Vòng đấu -->
         </div>
         <div class="lg-fixtures-actions">
+          <button type="button" class="vne-calendar-btn lg-view-btn lg-fav-star" id="fixtures-favorites-star" title="Chỉ hiện trận của đội yêu thích" aria-label="Chỉ hiện trận của đội yêu thích" aria-pressed="false" data-action="openFixturesFavorites" hidden><vds-icon name="Star__Regular__16" size="16"></vds-icon></button>
           <div class="vne-cal-wrap lg-view-wrap">
             <button type="button" class="vne-calendar-btn lg-view-btn" id="fixtures-view-toggle" title="Bộ lọc: đội bóng, ngày, tuần, vòng" aria-label="Bộ lọc: đội bóng, ngày, tuần, vòng" aria-haspopup="dialog" aria-expanded="false" aria-controls="fixtures-view-popover" data-action="toggleFixturesView"><vds-icon name="Filter__Regular__16" size="16"></vds-icon></button>
             <div class="vne-cal lg-view-popover" id="fixtures-view-popover" role="dialog" aria-label="Bộ lọc" hidden></div>
@@ -343,7 +344,6 @@
           <div class="vne-sidebar-widget-card" id="widget-mini-topscorers">
             <div class="vne-widget-header">
               <div class="vne-widget-title">
-                <vds-icon class="lg-icon-warning" name="Crown__Regular__16" size="16" aria-hidden="true"></vds-icon>
                 <span>Vua phá lưới</span>
               </div>
               <span class="vne-widget-badge">Mùa 2026/2027</span>
@@ -397,20 +397,7 @@
           </table>
         </div>
 
-        <div class="vne-standings-legend" id="standings-legend-container">
-          <div class="vne-legend-item">
-            <span class="vne-legend-color lg-legend-c1"></span>
-            <span>Vòng bảng Champions League / Top đầu</span>
-          </div>
-          <div class="vne-legend-item">
-            <span class="vne-legend-color lg-legend-el"></span>
-            <span>Dự Europa League / Play-off</span>
-          </div>
-          <div class="vne-legend-item">
-            <span class="vne-legend-color lg-legend-rel"></span>
-            <span>Nhóm cuối bảng / Xuống hạng</span>
-          </div>
-        </div>
+        <div class="vne-standings-legend" id="standings-legend-container" hidden></div>
       </div>
 
       <!-- Top Scorers Full Leaderboard -->
@@ -450,6 +437,7 @@
     </div>
 
   </main>
+  <div id="lg-fav-toast" class="lg-fav-toast" role="status" aria-live="polite" hidden></div>
 
   <!-- Footer -->
   <footer class="vne-footer site-footer"></footer>
@@ -533,6 +521,10 @@
   <template id="tpl-lg-forme-badge">
     <span class="forme-badge"></span>
   </template>
+  <template id="tpl-lg-legend-item">
+    <div class="vne-legend-item"><span class="vne-legend-color"></span><span data-slot="label"></span></div>
+  </template>
+
   <template id="tpl-lg-forme-empty">
     <span class="lg-forme-empty">-</span>
   </template>
@@ -553,7 +545,7 @@
   <template id="tpl-header-search-result"><a class="ltd-search-result"><img class="ltd-search-logo" alt="" loading="lazy"><span><span data-slot="name"></span> <span class="ltd-search-country" data-slot="country"></span></span></a></template>
   <script src="/js/header.js?v=4"></script>
   <script src="/js/footer.js?v=2"></script>
-  <script src="/js/league-detail.js?v=44"></script>
+  <script src="/js/league-detail.js?v=50"></script>
 
   <!-- =========================================================================
        MODAL POP-UP: CHỌN ĐỘI BÓNG (DÙNG CHUNG CHO LỊCH THI ĐẤU & KẾT QUẢ)

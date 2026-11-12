@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Danh mục giao diện - Lịch thi đấu</title>
+  <!-- Công cụ nội bộ: đo trực tiếp các trang thật, không deploy (xem .vercelignore) -->
+  <link rel="stylesheet" href="/vds-0.5.0/fonts/vds-fonts.css">
+  <link rel="stylesheet" href="/vds-0.5.0/tokens/vds.css">
+  <link rel="stylesheet" href="/vds-0.5.0/components/vds-components.css">
+  <link rel="stylesheet" href="/css/pages/design-system.css?v=5">
+  <script src="/vds-0.5.0/components/vds-components.js" defer></script>
+</head>
+<body class="page page--ds">
+  <a class="ds-skip" href="#main">Bỏ qua tới nội dung</a>
+
+  <header class="ds-topbar">
+    <div class="ds-topbar-inner">
+      <a class="ds-brand" href="/" aria-label="Về trang Lịch thi đấu">
+        <vds-logo name="Logo__VnExpress__Standard"></vds-logo>
+      </a>
+      <div class="ds-topbar-title">
+        <p class="vds-text-microcopy-label-bold-sm ds-eyebrow">Khối Lịch thi đấu</p>
+        <p class="vds-text-microcopy-label-regular-sm ds-subdued">Đo trực tiếp trang chủ, giải, đội, trận đấu, cầu thủ</p>
+      </div>
+      <div class="ds-topbar-actions">
+        <vds-button variant="contained-bordered" size="sm" icon-left="ArrowSync__Regular" data-action="dsRemeasure">Đo lại</vds-button>
+        <vds-button variant="accent" size="sm" icon-left="ClipboardText__Regular" data-action="dsCopyRequest">Sao chép yêu cầu</vds-button>
+      </div>
+    </div>
+  </header>
+
+  <div class="ds-shell">
+    <nav class="ds-nav" aria-label="Thành phần">
+      <div class="ds-nav-head">
+        <p class="vds-text-microcopy-label-bold-sm" id="ds-summary">Đang đo các trang…</p>
+        <vds-selection-item-chip size="sm" id="ds-only-diff" data-action="dsToggleOnlyDiff">Chỉ hiện chỗ lệch</vds-selection-item-chip>
+      </div>
+      <ol class="ds-nav-list" id="ds-nav-list"></ol>
+    </nav>
+
+    <main id="main" class="ds-main">
+      <section class="ds-intro" aria-labelledby="ds-title">
+        <h1 class="vds-text-heading-lg" id="ds-title">Danh mục giao diện</h1>
+        <p class="vds-text-article-paragraph-standard-regular-sm ds-intro-text">Mỗi thành phần hiện ảnh thật và số đo thật ở desktop 1440px và mobile 375px. Ô lệch so với số đông được tô màu. Điền cột "Muốn" (hoặc bấm "Dùng" ở một ô), rồi bấm "Sao chép yêu cầu" và dán cho AI.</p>
+        <p class="vds-text-microcopy-helper-regular-sm ds-status" id="ds-status" role="status"></p>
+      </section>
+
+      <section class="ds-comp" aria-labelledby="ds-comp-name">
+        <header class="ds-comp-head">
+          <p class="vds-text-microcopy-label-bold-xs ds-eyebrow" id="ds-comp-index"></p>
+          <div class="ds-comp-title-row">
+            <h2 class="vds-text-heading-md" id="ds-comp-name"></h2>
+            <span class="ds-pill vds-text-microcopy-label-bold-xs" id="ds-comp-state"></span>
+          </div>
+          <p class="vds-text-article-paragraph-standard-regular-sm ds-comp-desc" id="ds-comp-desc"></p>
+          <dl class="ds-selectors" id="ds-comp-selectors"></dl>
+        </header>
+
+        <section class="ds-viewport" aria-labelledby="ds-vp-desktop">
+          <h3 class="vds-text-heading-sm ds-viewport-title" id="ds-vp-desktop"><vds-icon name="Desktop__Regular__20" aria-hidden="true"></vds-icon> Desktop · 1440px</h3>
+          <div class="ds-previews ds-previews--desktop" data-width="desktop"></div>
+          <div class="ds-table-wrap"><table class="ds-table" data-width="desktop" aria-labelledby="ds-vp-desktop"></table></div>
+        </section>
+
+        <section class="ds-viewport" aria-labelledby="ds-vp-mobile">
+          <h3 class="vds-text-heading-sm ds-viewport-title" id="ds-vp-mobile">Mobile · 375px</h3>
+          <div class="ds-previews ds-previews--mobile" data-width="mobile"></div>
+          <div class="ds-table-wrap"><table class="ds-table" data-width="mobile" aria-labelledby="ds-vp-mobile"></table></div>
+        </section>
+
+        <section class="ds-note" aria-labelledby="ds-note-title">
+          <h3 class="vds-text-heading-xs" id="ds-note-title">Ghi chú cho thành phần này</h3>
+          <vds-input-text-field size="md" label="Ghi chú" label-hidden id="ds-note-input" helper="Ví dụ: tên đội trang đội không cần là link. Ghi chú đi kèm yêu cầu khi sao chép."></vds-input-text-field>
+        </section>
+      </section>
+
+      <section class="ds-request" aria-labelledby="ds-request-title" id="ds-request" hidden>
+        <h2 class="vds-text-heading-sm" id="ds-request-title">Yêu cầu đã tạo</h2>
+        <p class="vds-text-microcopy-helper-regular-sm ds-subdued">Nếu trình duyệt không cho sao chép tự động, chọn khối dưới đây rồi sao chép tay.</p>
+        <pre class="ds-request-text" id="ds-request-text" tabindex="0"></pre>
+      </section>
+    </main>
+  </div>
+
+  <!-- Mục điều hướng: một thành phần -->
+  <template id="tpl-ds-nav-item">
+    <li class="ds-nav-item">
+      <a class="ds-nav-link" href="">
+        <span class="ds-nav-name vds-text-microcopy-label-bold-sm" data-slot="name"></span>
+        <span class="ds-nav-meta vds-text-microcopy-helper-regular-xs" data-slot="meta"></span>
+      </a>
+    </li>
+  </template>
+
+  <!-- Khung ảnh thật: một trang ở một bề rộng -->
+  <template id="tpl-ds-preview">
+    <figure class="ds-preview">
+      <figcaption class="ds-preview-cap">
+        <span class="vds-text-microcopy-label-bold-sm" data-slot="page"></span>
+        <a class="ds-preview-open vds-text-microcopy-helper-regular-xs" href="" target="_blank" rel="noopener" data-slot="open">Mở trang <vds-icon name="Open__Regular__16" aria-hidden="true"></vds-icon></a>
+      </figcaption>
+      <div class="ds-crop" data-slot="crop">
+        <p class="ds-crop-empty vds-text-microcopy-helper-regular-sm" data-slot="empty" hidden></p>
+      </div>
+    </figure>
+  </template>
+
+  <!-- Hàng bảng: một thuộc tính -->
+  <template id="tpl-ds-row">
+    <tr class="ds-row">
+      <th scope="row" class="ds-prop">
+        <span class="vds-text-microcopy-label-bold-sm" data-slot="prop"></span>
+        <span class="vds-text-microcopy-helper-regular-xs ds-subdued" data-slot="part"></span>
+      </th>
+      <td class="ds-want" data-slot="want"></td>
+    </tr>
+  </template>
+
+  <!-- Ô giá trị đo được -->
+  <template id="tpl-ds-cell">
+    <td class="ds-cell">
+      <span class="ds-cell-value">
+        <span class="ds-swatch" data-slot="swatch" hidden></span>
+        <span class="ds-cell-text" data-slot="text"></span>
+      </span>
+      <span class="ds-cell-token vds-text-microcopy-helper-regular-xs" data-slot="token"></span>
+      <vds-button-inline class="ds-cell-use" data-slot="use" data-action="dsUseValue" data-arg="@this">Dùng</vds-button-inline>
+    </td>
+  </template>
+
+  <script src="/js/core/actions.js?v=1"></script>
+  <script src="/js/core/dom.js?v=1"></script>
+  <script src="/js/design-system.js?v=6"></script>
+</body>
+</html>

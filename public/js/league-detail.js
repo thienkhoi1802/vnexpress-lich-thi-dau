@@ -1546,9 +1546,7 @@ function lgFavoriteTeamNames() {
 }
 
 function lgRefreshFavoritesFilter() {
-  if (!state.fixturesFavoritesOnly) return;
   lgSyncViewToggle('fixtures');
-  resetLeagueDays('fixtures');
 }
 
 const lgSelectedTeams = target => state[`${target}SelectedTeams`] || [];
@@ -1577,12 +1575,26 @@ function lgTeamRow(team, selected, fav) {
     }, lgNode('vds-icon', { name: fav ? 'Star__Filled__16' : 'Star__Regular__16', size: '16' })) : null);
 }
 
+// Toast nhanh khi thêm/bỏ đội yêu thích (cùng kiểu thông báo với trang chủ)
+let lgFavToastTimer = 0;
+function lgShowFavToast(message) {
+  const toast = document.getElementById('lg-fav-toast');
+  if (!toast) return;
+  toast.replaceChildren(lgNode('vds-alert-toast', { context: 'positive' }, message));
+  toast.hidden = false;
+  clearTimeout(lgFavToastTimer);
+  lgFavToastTimer = setTimeout(() => { toast.hidden = true; }, 2500);
+}
+
 // Đổi đội yêu thích ngay trong bộ lọc: ghi cùng khoá localStorage với trang chủ nên hai nơi luôn đồng bộ
 function toggleViewFavTeam(teamId) {
   const id = Number(teamId);
   if (!Number.isFinite(id)) return;
   const current = lgFavTeamIds();
-  lgSaveFavTeamIds(current.includes(id) ? current.filter(item => item !== id) : [...current, id]);
+  const removing = current.includes(id);
+  lgSaveFavTeamIds(removing ? current.filter(item => item !== id) : [...current, id]);
+  const teamName = getLeagueAllTeams().find(team => Number(team.id) === id)?.name || 'đội';
+  lgShowFavToast(`Đã ${removing ? 'bỏ theo dõi' : 'theo dõi'} ${teamName}`);
   lgRefreshFavoritesFilter();
   lgRefreshTeamList();
 }
@@ -1707,13 +1719,17 @@ function searchViewTeams(value) {
 }
 
 function lgSyncViewToggle(target) {
-  const active = (state[`${target}View`]?.type || 'default') !== 'default' || lgSelectedTeams(target).length > 0 || target === 'fixtures' && state.fixturesFavoritesOnly;
+  const active = (state[`${target}View`]?.type || 'default') !== 'default' || lgSelectedTeams(target).length > 0;
   document.getElementById(`${target}-view-toggle`)?.classList.toggle('is-active', active);
   if (target === 'fixtures') {
-    const button = document.getElementById('fixtures-favorites-toggle');
-    const selected = Boolean(state.fixturesFavoritesOnly);
-    button?.setAttribute('aria-pressed', String(selected));
-    button?.classList.toggle('is-active', selected);
+    // Ngôi sao cạnh nút lọc: hiện khi người dùng đã chọn đội yêu thích thuộc giải này
+    const selected = lgFavoritesActive();
+    const star = document.getElementById('fixtures-favorites-star');
+    if (star) {
+      star.hidden = !lgFavoriteTeamNames().length;
+      star.setAttribute('aria-pressed', String(selected));
+      star.classList.toggle('is-active', selected);
+    }
   }
 }
 
@@ -1783,10 +1799,17 @@ function toggleFixturesView(target = 'fixtures') {
 
 function toggleResultsView() { toggleFixturesView('results'); }
 
+// Ngôi sao bật = các đội đang chọn đúng bằng danh sách đội yêu thích của giải này
+function lgFavoritesActive() {
+  const fav = lgFavoriteTeamNames(), sel = state.fixturesSelectedTeams;
+  return fav.length > 0 && sel.length === fav.length && fav.every(name => sel.includes(name));
+}
+
 function openFixturesFavorites() {
   closeFixturesView();
-  state.fixturesFavoritesOnly = !state.fixturesFavoritesOnly;
-  lgSyncViewToggle('fixtures');
+  state.fixturesFavoritesOnly = false;
+  state.fixturesSelectedTeams = lgFavoritesActive() ? [] : lgFavoriteTeamNames();
+  updateActiveTeamsBanner('fixtures');
   resetLeagueDays('fixtures');
 }
 
@@ -1916,6 +1939,18 @@ function renderFixturesMatchesByRound() {
   container.replaceChildren(lgGroupEl(`Lịch thi đấu ${leagueName} ${currentRoundLabel}`, roundMatches.map(m => renderUpcomingMatchCardItem(m, true))));
 }
 
+// Logo + tên đội trong thẻ trận luôn là link tới trang đội (thẻ trận vẫn là link tới trang trận).
+function lgTeamSideLink(side, name, id) {
+  if (!side || id == null || id === '') return side;
+  const link = document.createElement('a');
+  link.className = side.className;
+  link.href = `/doi-bong/${toTeamSlug(name, id)}`;
+  link.title = `Xem chi tiết ${name}`;
+  link.append(...side.childNodes);
+  side.replaceWith(link);
+  return link;
+}
+
 // Thẻ trận đấu sắp diễn ra (Căn đều tuyệt đối cột VS 72px)
 // Dòng trận dùng chung mẫu thẻ trận của trang Lịch thi đấu / Kết quả (vne-match-row)
 function lgMatchRowEl(m, finished, showDate) {
@@ -1933,7 +1968,7 @@ function lgMatchRowEl(m, finished, showDate) {
   const span = (cls, text) => { const e = document.createElement('span'); e.className = cls; e.textContent = text; return e; };
   const el = lgTpl('tpl-lg-match-row');
   el.href = `/tran-dau/${toSeoSlug(homeName)}-vs-${toSeoSlug(awayName)}-${m.fixture_id}`;
-  const homeSide = el.querySelector('.vne-team-side.home'), awaySide = el.querySelector('.vne-team-side.away');
+  const homeSide = lgTeamSideLink(el.querySelector('.vne-team-side.home'), homeName, home.team_id), awaySide = lgTeamSideLink(el.querySelector('.vne-team-side.away'), awayName, away.team_id);
   let status = '';
   let score;
   if ((finished || isLive) && !isOff) {
@@ -2397,6 +2432,37 @@ function updateHubSchemaMarkup(leagueName) {
 // =========================================================================
 // SUB-PAGE 4: BẢNG XẾP HẠNG CHI TIẾT (FULL STATS & PHONG ĐỘ 5 TRẬN)
 // =========================================================================
+// Vùng xếp hạng theo giải, mùa 2026/27 (tạm cấu hình tay vì nguồn dữ liệu không có trường mô tả vùng).
+// total: số đội của bảng; chỉ tô màu và hiện chú thích khi bảng trả về đúng số đội này. type: c1 (xanh dương), el (cam), rel (đỏ).
+const LG_STANDINGS_ZONES = {
+  39: { total: 20, zones: [[1, 4, 'c1', 'Dự Champions League'], [5, 5, 'el', 'Dự Europa League'], [18, 20, 'rel', 'Xuống hạng']] },
+  140: { total: 20, zones: [[1, 4, 'c1', 'Dự Champions League'], [5, 6, 'el', 'Dự Europa League'], [18, 20, 'rel', 'Xuống hạng']] },
+  135: { total: 20, zones: [[1, 4, 'c1', 'Dự Champions League'], [5, 6, 'el', 'Dự Europa League'], [18, 20, 'rel', 'Xuống hạng']] },
+  78: { total: 18, zones: [[1, 4, 'c1', 'Dự Champions League'], [5, 6, 'el', 'Dự Europa League'], [17, 18, 'rel', 'Xuống hạng']] },
+  2: { total: 36, zones: [[1, 8, 'c1', 'Vào thẳng vòng 1/8'], [9, 24, 'el', 'Vào play-off vòng 1/8'], [25, 36, 'rel', 'Bị loại']] },
+  3: { total: 36, zones: [[1, 8, 'c1', 'Vào thẳng vòng 1/8'], [9, 24, 'el', 'Vào play-off vòng 1/8'], [25, 36, 'rel', 'Bị loại']] },
+  848: { total: 36, zones: [[1, 8, 'c1', 'Vào thẳng vòng 1/8'], [9, 24, 'el', 'Vào play-off vòng 1/8'], [25, 36, 'rel', 'Bị loại']] }
+};
+
+function lgStandingsZones(count) {
+  const config = LG_STANDINGS_ZONES[Number(state.leagueId)];
+  return config && config.total === count ? config.zones : [];
+}
+
+function lgRenderStandingsLegend(zones) {
+  const box = document.getElementById('standings-legend-container');
+  if (!box) return;
+  box.hidden = !zones.length;
+  const seen = new Set();
+  box.replaceChildren(...zones.filter(([, , type]) => !seen.has(type) && seen.add(type)).map(([, , type]) => {
+    const item = lgTpl('tpl-lg-legend-item');
+    item.querySelector('.vne-legend-color').classList.add(`lg-legend-${type}`);
+    // Gộp nhãn của các vùng cùng màu (vd 2 mức cùng xanh) thành một mục.
+    item.querySelector('[data-slot="label"]').textContent = zones.filter(zone => zone[2] === type).map(zone => zone[3]).filter((label, index, all) => all.indexOf(label) === index).join(' / ');
+    return item;
+  }));
+}
+
 function renderFullStandingsPage(standings) {
   const tbody = document.getElementById('full-standings-tbody');
   if (!tbody) return;
@@ -2406,17 +2472,17 @@ function renderFullStandingsPage(standings) {
     return;
   }
 
+  const zones = lgStandingsZones(standings.length);
+  lgRenderStandingsLegend(zones);
   tbody.replaceChildren(...standings.map((t, idx) => {
     const rank = t.rank || idx + 1;
     const calc = t.calculated || {};
     const gd = calc.goalDiff ?? (t.goals_diff ?? 0);
     const formeStr = calc.forme || t.forme || '';
 
-    // Zone highlight: Top 4 (blue), Top 5-6 (orange), Relegation (red)
-    let rankClass = '';
-    if (rank <= 4) rankClass = 'zone-c1';
-    else if (rank <= 6) rankClass = 'zone-el';
-    else if (rank > standings.length - 3) rankClass = 'zone-rel';
+    // Vùng xếp hạng theo cấu hình của giải (LG_STANDINGS_ZONES).
+    const zone = zones.find(([from, to]) => rank >= from && rank <= to);
+    const rankClass = zone ? `zone-${zone[2]}` : '';
 
     // Form badges (W = Thắng, D = Hoà, L = Bại)
     const formeMap = { W: ['forme-w', 'Thắng', 'T'], D: ['forme-d', 'Hoà', 'H'], L: ['forme-l', 'Bại', 'B'] };

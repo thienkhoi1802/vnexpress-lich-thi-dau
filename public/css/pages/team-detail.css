@@ -419,9 +419,10 @@ body.page--doi-bong .tm-topscorers-header {
   width: var(--vds-dimension-400);
   height: var(--vds-dimension-400);
   flex-shrink: 0;
-  object-fit: contain;
-  background: var(--vds-surface-100);
-  border-radius: var(--vds-radii-sm);
+  object-fit: cover;
+  object-position: center top;
+  background: var(--vds-surface-200);
+  border-radius: 50%;
 }
 
 /* Các box ghi bàn dùng chung khoảng thở và cỡ ảnh, tên cầu thủ. */
@@ -486,6 +487,7 @@ body.page--doi-bong .vne-league-banner-name {
   margin: 0;
   font-family: var(--vds-heading-font-family);
   font-size: var(--vds-typography-font-size-700);
+  font-weight: var(--vds-typography-font-weight-bold) !important;
   color: inherit;
   white-space: nowrap;
 }
@@ -511,10 +513,17 @@ body.page--doi-bong .tm-bar-tabs .vne-subnav-item {
   text-decoration: none;
   border: 0;
 }
+body.page--doi-bong .tm-bar-tabs .vne-subnav-item,
+body.page--doi-bong .tm-bar-tabs .vne-subnav-item span {
+  font-size: var(--vds-typography-font-size-300) !important;
+}
 body.page--doi-bong .tm-bar-tabs .vne-subnav-item:is(.active, :hover) {
   background: var(--vds-color-white-alpha-010);
   color: var(--vds-text-on-color-strong);
   border: 0;
+}
+body.page--doi-bong .tm-bar-tabs .vne-subnav-item.active {
+  background: var(--vds-component-button-surface-accent-rest);
 }
 body.page--doi-bong .tm-bar-tabs .vne-subnav-item:focus-visible { outline: var(--vds-border-weight-lg) solid var(--vds-border-focus); outline-offset: calc(-1 * var(--vds-border-weight-lg)); }
 body.page--doi-bong .tm-favorite-team {
@@ -533,6 +542,7 @@ body.page--doi-bong #top-widget-matches-container > .vne-widget-match-item {
   padding-block: var(--vds-spacing-2xs);
 }
 body.page--doi-bong #top-widget-matches-container .vne-widget-match-time {
+  color: var(--vds-text-subdued);
   margin-block-end: var(--vds-spacing-2xs);
 }
 body.page--doi-bong #top-widget-matches-container .vne-widget-team-row:not(:last-child) {
@@ -547,7 +557,7 @@ body.page--doi-bong .vne-league-sidebar-column > .vne-news-ad:first-child { posi
 body.page--doi-bong :is(#fixtures-main-title, #hub-main-title, #squad-main-title) {
   font-family: var(--vds-typography-font-sans-serif-100);
   font-size: var(--vds-typography-font-size-700);
-  margin-bottom: var(--vds-spacing-xs);
+  margin-bottom: 0;
 }
 body.page--doi-bong .vne-match-card-link { margin: 0; border-radius: 0; box-shadow: none; }
 body.page--doi-bong .vne-match-card-link:hover { transform: none; }
@@ -570,12 +580,12 @@ body.page--doi-bong #tab-pane-bang-xep-hang .vne-table-full { border-collapse: c
 body.page--doi-bong #tab-pane-bang-xep-hang .vne-table-full :is(th, td) { border-bottom: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-subdued); }
 body.page--doi-bong #tab-pane-bang-xep-hang .vne-table-full th { background: var(--vds-surface-100); color: var(--vds-text-regular); }
 @media (max-width: 768px) {
-  body.page--doi-bong { --tm-bar-h: calc(var(--vds-spacing-2xl) * 2); }
+  body.page--doi-bong { --tm-bar-h: calc(var(--vds-spacing-2xl) + var(--vds-dimension-500)); }
   body.page--doi-bong .vne-league-banner-inner { flex-wrap: wrap; gap: 0; align-content: flex-start; }
   body.page--doi-bong .vne-league-banner-left { height: var(--vds-spacing-2xl); flex: 1 1 100%; min-width: 0; }
   body.page--doi-bong .vne-league-banner-img { width: var(--vds-dimension-400); height: var(--vds-dimension-400); }
   body.page--doi-bong .vne-league-banner-name { overflow: hidden; text-overflow: ellipsis; }
-  body.page--doi-bong .tm-bar-tabs { flex: 0 0 100%; height: var(--vds-spacing-2xl); gap: 0; border-top: var(--vds-border-weight-md) solid var(--vds-color-white-alpha-006); }
+  body.page--doi-bong .tm-bar-tabs { flex: 0 0 100%; height: var(--vds-dimension-500); gap: 0; box-shadow: inset 0 var(--vds-border-weight-md) 0 var(--vds-color-white-alpha-006); }
   body.page--doi-bong .tm-bar-tabs .vne-subnav-item { flex: 1 0 auto; justify-content: center; padding-inline: var(--vds-spacing-2xs); }
   .tm-tab-full { display: none; }
   .tm-tab-short { display: inline; }
@@ -693,6 +703,8 @@ body.page--doi-bong #squad-groups-container { min-width: 0; }
 body.page--doi-bong .tm-day-button {
   box-sizing: border-box;
   flex: 0 0 calc(var(--vds-dimension-600) * 2);
+  width: calc(var(--vds-dimension-600) * 2) !important;
+  min-width: calc(var(--vds-dimension-600) * 2) !important;
   min-height: calc(var(--vds-dimension-600) + var(--vds-spacing-3xs));
   padding-block: var(--vds-spacing-3xs);
 }
@@ -756,43 +768,176 @@ body.page--doi-bong .tm-day-section .tm-schedule-match {
   border-inline: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular);
   border-bottom: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-subdued);
 }
-.tm-fixture-filter { position: relative; flex: 0 0 auto; }
-.tm-fixture-filter-panel {
-  position: absolute;
-  inset-inline-end: 0;
-  top: 100%;
-  z-index: 20;
-  width: max-content;
-  max-width: calc(100vw - var(--vds-spacing-md));
-  padding: var(--vds-spacing-xs);
-  border: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular);
-  border-radius: var(--vds-radii-md);
-  background: var(--vds-surface-000);
-}
-.tm-fixture-filter-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-family: var(--vds-heading-font-family);
-  gap: var(--vds-spacing-sm);
-}
-.tm-fixture-filter-options {
-  display: flex;
-  flex-direction: column;
-  max-height: 45vh;
-  overflow-y: auto;
-}
-.tm-fixture-filter-options > * { flex-shrink: 0; justify-content: flex-start; }
-.tm-fixture-filter-panel [aria-pressed="true"] { background: var(--vds-surface-100); color: var(--vds-text-accent-regular); }
-.tm-fixture-filter-panel[hidden] { display: none; }
 body.page--doi-bong :is(#tab-pane-lich-thi-dau, #tab-pane-ket-qua) .vne-hub-sidebar > .vne-news-ad:first-child { margin-top: 0; margin-bottom: var(--vds-spacing-md); }
 
-@media (max-width: 768px) {
-  .tm-fixture-filter-panel {
-    position: fixed;
-    inset: auto 0 0;
-    width: auto;
-    max-width: none;
-    padding-block-end: calc(var(--vds-spacing-xs) + env(safe-area-inset-bottom));
+
+/* Tiêu đề khối Bảng xếp hạng: desktop padding 0 + Arial; mobile padding 8px 0 + Merriweather Sans */
+@media (min-width: 769px) {
+  body.page--doi-bong #tab-pane-bang-xep-hang .tm-standings-main > .vne-subpage-header-bar:first-child {
+    padding-block: 0;
   }
+  body.page--doi-bong #tab-pane-bang-xep-hang .tm-standings-main > .vne-subpage-header-bar:first-child .vne-subpage-title {
+    font-family: var(--vds-typography-font-sans-serif-100);
+    font-size: var(--vds-typography-font-size-700);
+  }
+}
+@media (max-width: 768px) {
+  body.page--doi-bong #tab-pane-bang-xep-hang .tm-standings-main > .vne-subpage-header-bar:first-child {
+    padding-block: var(--vds-spacing-2xs);
+  }
+  body.page--doi-bong #tab-pane-bang-xep-hang .tm-standings-main > .vne-subpage-header-bar:first-child .vne-subpage-title {
+    font-family: var(--vds-heading-font-family);
+  }
+}
+
+/* Chú thích bảng xếp hạng: Arial, 12px/18px desktop, 13px/18px mobile */
+body.page--doi-bong .vne-standings-legend,
+body.page--doi-bong .vne-standings-legend .vne-legend-item {
+  font-family: var(--vds-typography-font-sans-serif-100);
+  font-size: var(--vds-typography-font-size-100);
+  line-height: var(--vds-typography-line-height-200);
+}
+@media (max-width: 768px) {
+  body.page--doi-bong .vne-standings-legend,
+  body.page--doi-bong .vne-standings-legend .vne-legend-item {
+    font-size: var(--vds-typography-font-size-200);
+    line-height: calc(var(--vds-dimension-200) + var(--vds-spacing-4xs));
+  }
+}
+
+/* Tab Đội hình: cột trái 760px | đường kẻ 1px | cột ads 300px (cùng cấu trúc trang giải). */
+@media (min-width: 1081px) {
+  body.page--doi-bong #tab-pane-doi-hinh .vne-hub-grid-layout {
+    grid-template-columns: minmax(0, 760px) 1px 300px !important;
+    column-gap: var(--vds-spacing-md) !important;
+    row-gap: 0 !important;
+    max-width: 1101px;
+    justify-content: start;
+  }
+  body.page--doi-bong #tab-pane-doi-hinh .vne-hub-sidebar {
+    width: 300px !important;
+    padding-left: 0 !important;
+  }
+  body.page--doi-bong #tab-pane-doi-hinh .vne-hub-sidebar > * { max-width: 300px; }
+  body.page--doi-bong #tab-pane-doi-hinh .vne-hub-grid-layout::before {
+    background: var(--vds-component-divider-fill-regular);
+  }
+}
+
+/* Tab Đội hình: mọi khối rộng tối đa 1100px, căn giữa. */
+body.page--doi-bong #tab-pane-doi-hinh > * {
+  max-width: 1100px;
+  margin-inline: auto;
+  box-sizing: border-box;
+}
+@media (min-width: 1081px) {
+  body.page--doi-bong #tab-pane-doi-hinh .vne-hub-grid-layout { max-width: 1100px; }
+}
+
+/* Logo đội trên banner: giữ màu gốc, đặt trên nền tròn trắng để nổi trên banner tối. */
+body.page--doi-bong .vne-league-banner-img {
+  box-sizing: border-box;
+  padding: var(--vds-spacing-3xs);
+  background: var(--vds-surface-000);
+  border-radius: var(--vds-radii-circle);
+}
+
+/* Bảng đội hình: gọn vừa cột 760px, không cuộn ngang trên desktop; chữ dữ liệu Arial, nhãn Merriweather Sans. */
+@media (min-width: 769px) {
+  body.page--doi-bong #squad-groups-container .vne-table-full :is(th, td) {
+    padding-inline: var(--vds-spacing-2xs);
+  }
+  body.page--doi-bong #squad-groups-container .vne-table-full th {
+    font-family: var(--vds-heading-font-family);
+    font-size: var(--vds-typography-font-size-100);
+    color: var(--vds-text-regular);
+  }
+  body.page--doi-bong #squad-groups-container .vne-table-full td {
+    font-family: var(--vds-typography-font-sans-serif-100);
+    font-size: var(--vds-typography-font-size-200);
+    color: var(--vds-text-regular);
+  }
+  body.page--doi-bong #squad-groups-container .vne-table-full td.td-left:nth-child(2) { white-space: normal; }
+  body.page--doi-bong #squad-groups-container .tm-sq-name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--vds-spacing-4xs) var(--vds-spacing-3xs);
+    font-family: var(--vds-heading-font-family);
+  }
+  body.page--doi-bong #squad-groups-container .vne-starter-badge { margin-left: 0; }
+  body.page--doi-bong #squad-groups-container .tm-sq-role {
+    font-family: var(--vds-typography-font-sans-serif-100);
+    font-size: var(--vds-typography-font-size-100);
+    color: var(--vds-text-subdued);
+  }
+  body.page--doi-bong #squad-groups-container :is(.tm-col-52, .tm-col-56, .tm-col-68) { width: var(--vds-dimension-500); }
+  body.page--doi-bong #squad-groups-container :is(.tm-col-72, .tm-col-76) { width: calc(var(--vds-dimension-600) + var(--vds-dimension-100)); }
+  body.page--doi-bong #squad-groups-container .vne-table-responsive { overflow-x: visible; }
+}
+
+/* Bảng đội hình: chữ dễ đọc hơn (cỡ ≥ 12px, vai trò đủ tương phản). */
+@media (min-width: 769px) {
+  body.page--doi-bong #squad-groups-container .vne-table-full td { font-size: var(--vds-typography-font-size-300); }
+  body.page--doi-bong #squad-groups-container .tm-sq-name { font-size: var(--vds-typography-font-size-400); }
+  body.page--doi-bong #squad-groups-container .tm-sq-role { color: var(--vds-text-regular-lighter); }
+  body.page--doi-bong #squad-groups-container .vne-starter-badge { font-size: var(--vds-typography-font-size-100); padding: var(--vds-spacing-4xs) var(--vds-spacing-2xs); }
+  body.page--doi-bong #squad-groups-container .vne-rating-badge { font-size: var(--vds-typography-font-size-200); font-family: var(--vds-typography-font-sans-serif-100); }
+  body.page--doi-bong #squad-groups-container .vne-jersey-circle { font-size: var(--vds-typography-font-size-100); }
+}
+
+/* Bộ lọc lịch/kết quả trang đội: cùng popover Ngày | Tuần | Vòng với trang giải (.vne-cal, .cal-seg, .cal-list-row dùng chung). */
+.tm-fixture-filter { position: relative; flex: 0 0 auto; margin-left: auto; }
+.tm-view-btn { width: var(--vds-dimension-550); height: calc(var(--vds-dimension-600) + var(--vds-spacing-3xs)); border-radius: var(--vds-radii-md); }
+.tm-fixture-filter-panel { z-index: 100001; }
+.tm-fixture-filter-heading { display: none; }
+.tm-fixture-filter-options { display: flex; flex-direction: column; gap: var(--vds-spacing-4xs); max-height: calc(var(--vds-dimension-600) * 6); overflow-y: auto; }
+.tm-fixture-filter-options > * { flex-shrink: 0; }
+.tm-fixture-filter-options.is-grid { max-height: none; overflow: visible; display: block; }
+@media (max-width: 768px) {
+  .tm-fixture-filter-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--vds-spacing-2xs); font-family: var(--vds-heading-font-family); }
+  .tm-fixture-filter-options { max-height: 45vh; }
+}
+
+/* Logo + tên đội trong thẻ trận là link tới trang đội. */
+body :is(.lg-schedule-match, .tm-schedule-match) a.vne-team-side {
+  color: inherit;
+  text-decoration: none;
+}
+body :is(.lg-schedule-match, .tm-schedule-match) a.vne-team-side:hover .vne-team-name {
+  text-decoration: underline;
+}
+
+/* Bảng xếp hạng: vạch màu ở mép trái ô hạng và chú thích, cùng kiểu trang giải. */
+body.page--doi-bong .tm-league-standings td:has(.zone-c1) {
+  border-inline-start: var(--vds-border-weight-xl) solid var(--vds-border-info-regular);
+}
+body.page--doi-bong .tm-league-standings td:has(.zone-el) {
+  border-inline-start: var(--vds-border-weight-xl) solid var(--vds-border-warning-regular);
+}
+body.page--doi-bong .tm-league-standings td:has(.zone-rel) {
+  border-inline-start: var(--vds-border-weight-xl) solid var(--vds-border-negative-regular);
+}
+body.page--doi-bong .tm-league-standings .vne-standings-legend {
+  background: none;
+  border: 0;
+}
+html body.page--doi-bong .tm-league-standings .tm-legend-c1.tm-legend-c1 { background: var(--vds-border-info-regular); }
+html body.page--doi-bong .tm-league-standings .tm-legend-el.tm-legend-el { background: var(--vds-border-warning-regular); }
+html body.page--doi-bong .tm-league-standings .tm-legend-rel.tm-legend-rel { background: var(--vds-border-negative-regular); }
+
+/* Hàng tiêu đề bảng (giải chia bảng) */
+body.page--doi-bong .tm-league-standings .tm-st-group-row th {
+  background: var(--vds-surface-100);
+  color: var(--vds-text-regular);
+  font-family: var(--vds-typography-font-sans-serif-100);
+  font-size: var(--vds-typography-font-size-200);
+  font-weight: var(--vds-typography-font-weight-bold);
+  text-align: start;
+  padding: var(--vds-spacing-2xs) var(--vds-spacing-sm);
+}
+body.page--doi-bong .tm-league-standings td:has(.zone-c1),
+body.page--doi-bong .tm-league-standings td:has(.zone-el),
+body.page--doi-bong .tm-league-standings td:has(.zone-rel) {
+  border-inline-start-width: var(--vds-border-weight-xl);
 }

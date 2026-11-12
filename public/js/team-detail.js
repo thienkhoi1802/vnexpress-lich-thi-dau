@@ -963,6 +963,8 @@ function teamFixtureDayData(target) {
     return { today, dateGroups, dates, hasMore: false };
   }
   const defaultDays = target === 'results' ? allDays : allDays.filter(day => day >= today);
+  // Lịch thi đấu hiện đủ mọi ngày theo API; chỉ Kết quả mới gọn bớt và có nút "Xem thêm".
+  if (target === 'fixtures') return { today, dateGroups, dates: defaultDays, hasMore: false };
   return {
     today, dateGroups,
     dates: expanded ? defaultDays : defaultDays.slice(0, TEAM_FIXTURE_DAY_LIMIT),
@@ -1115,6 +1117,18 @@ function renderFixturesMatchesByRound() {
 }
 
 // Thẻ trận đấu sắp diễn ra (Căn đều tuyệt đối cột VS 72px)
+// Logo + tên đội trong thẻ trận luôn là link tới trang đội (thẻ trận vẫn là link tới trang trận).
+function tmTeamSideLink(side, name, id) {
+  if (!side || id == null || id === '') return side;
+  const link = document.createElement('a');
+  link.className = side.className;
+  link.href = `/doi-bong/${toTeamSlug(name, id)}`;
+  link.title = `Xem chi tiết ${name}`;
+  link.append(...side.childNodes);
+  side.replaceWith(link);
+  return link;
+}
+
 function tmScheduleRowEl(m, finished, showDate) {
   const timestamp = (Number(m.event_timestamp) || Date.parse(m.event_date) / 1000);
   const kickoff = timestamp ? new Date(timestamp * 1000) : null;
@@ -1130,7 +1144,7 @@ function tmScheduleRowEl(m, finished, showDate) {
   const span = (cls, text) => { const e = document.createElement('span'); e.className = cls; e.textContent = text; return e; };
   const el = tmTpl('tpl-tm-match-row');
   el.href = `/tran-dau/${toSeoSlug(homeName)}-vs-${toSeoSlug(awayName)}-${m.fixture_id}`;
-  const homeSide = el.querySelector('.vne-team-side.home'), awaySide = el.querySelector('.vne-team-side.away');
+  const homeSide = tmTeamSideLink(el.querySelector('.vne-team-side.home'), homeName, home.team_id), awaySide = tmTeamSideLink(el.querySelector('.vne-team-side.away'), awayName, away.team_id);
   let status = '';
   let score;
   if ((finished || isLive) && !isOff) {
@@ -1494,15 +1508,36 @@ function renderFullStandingsPage(standings) {
     return;
   }
 
-  tbody.replaceChildren(...standings.map((t, idx) => {
+  // Giải chia bảng (vd Nations League): gom theo bảng, vùng màu tính trong từng bảng.
+  const groupNames = [...new Set(standings.map(t => t.group).filter(Boolean))];
+  const isGrouped = groupNames.length > 1;
+  const groupSize = {};
+  if (isGrouped) standings.forEach(t => { groupSize[t.group] = (groupSize[t.group] || 0) + 1; });
+  tmSyncStandingsLegend(isGrouped);
+  const ordered = isGrouped
+    ? [...standings].sort((a, b) => groupNames.indexOf(a.group) - groupNames.indexOf(b.group) || (a.rank || 0) - (b.rank || 0))
+    : standings;
+  let lastGroup = null;
+
+  tbody.replaceChildren(...ordered.flatMap((t, idx) => {
     const rank = t.rank || idx + 1;
     const calc = t.calculated || {};
+    const extraRows = [];
+    if (isGrouped && t.group !== lastGroup) {
+      lastGroup = t.group;
+      const head = tmTpl('tpl-tm-st-group-row');
+      tmSlot(head, 'name', tmGroupLabel(t.group));
+      extraRows.push(head);
+    }
     const gd = calc.goalDiff ?? (t.goals_diff ?? 0);
     const formeStr = calc.forme || t.forme || '';
 
     // Zone highlight: Top 4 (blue), Top 5-6 (orange), Relegation (red)
     let rankClass = '';
-    if (rank <= 4) rankClass = 'zone-c1';
+    if (isGrouped) {
+      if (rank === 1) rankClass = 'zone-c1';
+      else if (groupSize[t.group] >= 3 && rank === groupSize[t.group]) rankClass = 'zone-rel';
+    } else if (rank <= 4) rankClass = 'zone-c1';
     else if (rank <= 6) rankClass = 'zone-el';
     else if (rank > standings.length - 3) rankClass = 'zone-rel';
 
@@ -1534,8 +1569,27 @@ function renderFullStandingsPage(standings) {
     tmSlot(row, 'gd', gd > 0 ? `+${gd}` : gd).classList.add(gd > 0 ? 'is-pos' : gd < 0 ? 'is-neg' : 'is-zero');
     tmSlot(row, 'pts', calc.points ?? (t.points ?? 0));
     row.querySelector('.forme-list').replaceChildren(...(formeEls.length ? formeEls : [tmTpl('tpl-tm-forme-empty')]));
-    return row;
+    return [...extraRows, row];
   }));
+}
+
+// "League A - Group B" -> "Bảng B · League A"
+function tmGroupLabel(group) {
+  const m = /^(.*?)\s*-\s*Group\s+(\S+)$/i.exec(group || '');
+  return m ? `Bảng ${m[2]} · ${m[1]}` : String(group || '');
+}
+
+// Chú thích đúng với kiểu bảng: giải chia bảng chỉ có nhất bảng / cuối bảng.
+function tmSyncStandingsLegend(isGrouped) {
+  const items = document.querySelectorAll('#standings-legend-container .vne-legend-item');
+  if (items.length < 3) return;
+  const labels = isGrouped
+    ? ['Nhất bảng / Đi tiếp hoặc thăng hạng', null, 'Cuối bảng / Xuống hạng hoặc play-off']
+    : ['Vòng bảng Champions League / Top đầu', 'Dự Europa League / Play-off', 'Nhóm cuối bảng / Xuống hạng'];
+  items.forEach((item, i) => {
+    item.hidden = labels[i] === null;
+    if (labels[i]) item.lastElementChild.textContent = labels[i];
+  });
 }
 
 function renderFullTopScorersPage(scorers) {
@@ -1859,6 +1913,112 @@ function closeTeamFixtureFilter(target) {
   teamFilterElement(target, 'toggle').setAttribute('aria-expanded', 'false');
 }
 
+let tmFilterMonth = '';
+let tmWeekGrid = false;
+
+function tmEl(tag, props = {}, ...children) {
+  const el = document.createElement(tag);
+  for (const [key, value] of Object.entries(props)) {
+    if (value === null || value === undefined || value === false) continue;
+    if (key === 'class') el.className = value;
+    else el.setAttribute(key, value === true ? '' : value);
+  }
+  for (const child of children) if (child) el.append(child);
+  return el;
+}
+
+function tmOffsetDay(day, delta) {
+  const date = new Date(`${day}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + delta);
+  return date.toISOString().slice(0, 10);
+}
+
+function tmShiftMonth(key, delta) {
+  const [year, month] = key.split('-').map(Number);
+  return new Date(Date.UTC(year, month - 1 + delta, 1)).toISOString().slice(0, 7);
+}
+
+function stepTeamFixtureMonth(delta) {
+  tmFilterMonth = tmShiftMonth(tmFilterMonth, Number(delta));
+  setTeamFixtureFilterMode(teamFixtureFilterMode);
+}
+
+// Lưới tháng cho tab Ngày (chọn ngày) và tab Tuần (chọn tuần chứa ngày đó), cùng giao diện trang giải/trang Lịch thi đấu.
+function tmFilterGrid(target, mode, today, days, view) {
+  const results = target === 'results';
+  const hasDay = new Set(days);
+  const sorted = [...days].sort();
+  const isWeek = mode === 'week';
+  const [year, month] = tmFilterMonth.split('-').map(Number);
+  const first = `${tmFilterMonth}-01`;
+  const lastDay = tmOffsetDay(`${tmShiftMonth(tmFilterMonth, 1)}-01`, -1);
+  const minMonth = (sorted[0] || today).slice(0, 7);
+  const maxMonth = (sorted.at(-1) || today).slice(0, 7);
+  const rows = [];
+  for (let monday = tmFixtureWeek(first); monday <= lastDay; monday = tmOffsetDay(monday, 7)) {
+    const weekDays = Array.from({ length: 7 }, (_, index) => tmOffsetDay(monday, index));
+    const weekHas = weekDays.some(day => hasDay.has(day));
+    rows.push(tmEl('div', { class: `cal-row${isWeek ? ' week-pick' : ''}` }, ...weekDays.map(day => {
+      const has = hasDay.has(day);
+      const disabled = isWeek ? !weekHas : !has;
+      const selected = isWeek ? false : view.mode === 'date' && view.value === day;
+      const inRange = isWeek && view.mode === 'week' && view.value === monday;
+      const cls = ['cal-day', day.slice(0, 7) === tmFilterMonth ? '' : 'out', day === today ? 'today' : '', has ? 'has-match' : 'no-match',
+        selected ? 'selected' : '', inRange ? 'in-range' : '', disabled ? 'is-disabled' : ''].filter(Boolean).join(' ');
+      const button = tmEl('button', {
+        type: 'button', class: cls, disabled, 'data-date': day,
+        'aria-label': `${formatFullVietnameseDate(day)}${has ? ', có trận' : ', không có trận'}`,
+        'aria-pressed': selected ? 'true' : null,
+        'data-action': 'applyTeamFixtureFilter', 'data-arg': isWeek ? monday : day
+      }, tmEl('span'));
+      button.firstElementChild.textContent = String(Number(day.slice(8)));
+      return button;
+    })));
+  }
+  const nearest = results ? [...sorted].reverse().find(day => day !== today) : sorted.find(day => day !== today);
+  const link = (day, text) => {
+    const button = tmEl('button', { type: 'button', class: 'cal-link', 'data-action': 'applyTeamFixtureFilter', 'data-arg': day });
+    button.textContent = text;
+    return button;
+  };
+  const shortDate = day => `${Number(day.slice(8))}/${Number(day.slice(5, 7))}`;
+  const nav = (delta, label, glyph, disabled) => {
+    const button = tmEl('button', { type: 'button', class: 'cal-nav', 'data-action': 'stepTeamFixtureMonth', 'data-arg': String(delta), 'aria-label': label, disabled });
+    button.textContent = glyph;
+    return button;
+  };
+  const title = tmEl('div', { class: 'cal-title', 'aria-live': 'polite' });
+  title.textContent = `Tháng ${month}/${year}`;
+  const dow = tmEl('div', { class: 'cal-dow' });
+  ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].forEach((name, index) => {
+    const cell = tmEl('span', { class: index > 4 ? 'we' : '' });
+    cell.textContent = name;
+    dow.append(cell);
+  });
+  const foot = tmEl('div', { class: `cal-foot${isWeek ? '' : ' cal-day-foot'}` });
+  if (isWeek) {
+    const back = tmEl('button', { type: 'button', class: 'cal-link', 'data-action': 'setTeamFixtureWeekGrid', 'data-arg': 'false' });
+    back.textContent = '‹ Về danh sách tuần';
+    foot.append(back);
+    const hint = tmEl('span', { class: 'cal-hint' });
+    hint.textContent = 'Chọn một ngày để xem cả tuần chứa ngày đó';
+    foot.append(hint);
+  } else {
+    if (hasDay.has(today)) foot.append(link(today, 'Hôm nay'));
+    else if (nearest) foot.append(link(nearest, `Ngày có trận gần nhất · ${shortDate(nearest)}`));
+    const hint = tmEl('span', { class: 'cal-hint cal-empty-hint' }, tmEl('span', { class: 'cal-empty-day-key', 'aria-hidden': 'true' }));
+    hint.firstElementChild.textContent = '12';
+    hint.append('Ngày không có trận');
+    foot.append(hint);
+  }
+  return [
+    tmEl('div', { class: 'cal-head' }, nav(-1, 'Tháng trước', '‹', tmFilterMonth <= minMonth), title, nav(1, 'Tháng sau', '›', tmFilterMonth >= maxMonth)),
+    dow,
+    tmEl('div', { class: 'cal-grid' }, ...rows),
+    foot
+  ];
+}
+
 function setTeamFixtureFilterMode(mode) {
   const target = activeTeamMatchTarget();
   if (!target) return;
@@ -1867,35 +2027,91 @@ function setTeamFixtureFilterMode(mode) {
   const view = teamMatchViews[target];
   const results = target === 'results';
   for (const button of panel.querySelectorAll('[data-action="setTeamFixtureFilterMode"]')) {
-    button.setAttribute('aria-pressed', String(button.dataset.arg === mode));
+    const active = button.dataset.arg === mode;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(active));
   }
   const today = tmFixtureDay(Date.now());
-  const allDays = Object.keys(tmFixtureGroups(today, target)).sort();
-  const days = results ? allDays.reverse() : [...allDays.filter(day => day >= today), ...allDays.filter(day => day < today).reverse()];
-  const shortDate = day => day.split('-').reverse().join('/');
-  let choices;
-  if (mode === 'round') {
-    const { keys } = results ? getLeagueResultRounds(state.data?.pastMatches) : getFixturesRounds(getLeagueFutureMatches());
-    choices = keys.map(round => [round, formatRoundName(round)]);
-  } else if (mode === 'week') {
-    choices = [...new Set(days.map(tmFixtureWeek))].map(week => {
-      const end = new Date(`${week}T00:00:00Z`);
-      end.setUTCDate(end.getUTCDate() + 6);
-      return [week, `${shortDate(week)} – ${shortDate(end.toISOString().slice(0, 10))}`];
-    });
-  } else {
-    choices = days.map(day => [day, formatFullVietnameseDate(day)]);
+  const days = Object.keys(tmFixtureGroups(today, target)).sort().filter(day => results ? day <= today : day >= today);
+  const options = teamFilterElement(target, 'options');
+  const showGrid = mode === 'date' || mode === 'week' && tmWeekGrid;
+  options.classList.toggle('is-grid', showGrid);
+  const shortDate = day => `${Number(day.slice(8))}/${Number(day.slice(5, 7))}`;
+  const row = (arg, main, sub, side, selected, empty) => {
+    const button = tmEl('button', {
+      type: 'button', class: `cal-list-row${selected ? ' selected' : ''}${empty ? ' is-empty' : ''}`,
+      'aria-pressed': String(Boolean(selected)), 'data-action': 'applyTeamFixtureFilter', 'data-arg': arg
+    }, tmEl('span', { class: 'cal-list-main' }, tmEl('strong'), tmEl('span')), side);
+    button.querySelector('strong').textContent = main;
+    button.querySelector('.cal-list-main > span').textContent = sub;
+    return button;
+  };
+  if (showGrid) {
+    if (!tmFilterMonth) {
+      const anchor = view.mode === 'date' && view.value ? view.value : view.mode === 'week' && view.value ? view.value
+        : (results ? days.at(-1) : days.find(day => day >= today)) || today;
+      tmFilterMonth = anchor.slice(0, 7);
+    }
+    options.replaceChildren(...tmFilterGrid(target, mode, today, days, view));
+    return;
   }
-  teamFilterElement(target, 'options').replaceChildren(...choices.map(([value, label]) => {
-    const option = tmTpl('tpl-tm-fixture-option');
-    option.dataset.arg = value;
-    const selected = mode === 'round'
-      ? state[`${target}ViewMode`] === 'round' && state[results ? 'selectedResultsRound' : 'selectedFixturesRound'] === value
-      : view.mode === mode && view.value === value;
-    option.setAttribute('aria-pressed', String(selected));
-    option.textContent = label;
-    return option;
-  }));
+  const groups = tmFixtureGroups(today, target);
+  const allDays = Object.keys(groups).sort().filter(day => results ? day <= today : day >= today);
+  if (mode === 'week') {
+    const count = day => (groups[day] || []).length;
+    const thisWeek = tmFixtureWeek(today);
+    const list = [];
+    if (allDays.length) {
+      const lo = tmFixtureWeek(allDays[0]);
+      const hi = tmFixtureWeek(allDays.at(-1));
+      if (results) for (let monday = hi; monday >= lo && list.length < 80; monday = tmOffsetDay(monday, -7)) list.push(monday);
+      else for (let monday = thisWeek; monday <= hi && list.length < 80; monday = tmOffsetDay(monday, 7)) list.push(monday);
+    }
+    const rows = list.map(monday => {
+      const sunday = tmOffsetDay(monday, 6);
+      const total = allDays.filter(day => day >= monday && day <= sunday).reduce((sum, day) => sum + count(day), 0);
+      const offset = Math.round((Date.parse(monday) - Date.parse(thisWeek)) / 604800000);
+      const label = offset === 0 ? 'Tuần này' : offset === 1 ? 'Tuần sau' : offset === 2 ? 'Tuần kế tiếp' : offset > 2 ? `${offset} tuần nữa`
+        : offset === -1 ? 'Tuần trước' : `${-offset} tuần trước`;
+      const side = tmEl('span', { class: 'cal-list-meta' });
+      side.textContent = total ? `${total} trận` : 'Không có trận';
+      return row(monday, label, `${shortDate(monday)} – ${shortDate(sunday)}`, side, view.mode === 'week' && view.value === monday, !total);
+    });
+    const link = tmEl('button', { type: 'button', class: 'cal-link', 'data-action': 'setTeamFixtureWeekGrid', 'data-arg': 'true' });
+    link.textContent = 'Chọn tuần khác trong lịch';
+    options.replaceChildren(tmEl('div', { class: 'cal-list', role: 'list' }, ...rows), tmEl('div', { class: 'cal-foot' }, link));
+    return;
+  }
+  const rounds = {};
+  for (const day of allDays) for (const { match, timestamp } of groups[day]) {
+    if (!match.round || !String(match.round).trim()) continue;
+    const item = rounds[match.round] ||= { key: match.round, from: day, to: day, first: timestamp };
+    if (day < item.from) item.from = day;
+    if (day > item.to) item.to = day;
+    item.first = Math.min(item.first, timestamp);
+  }
+  const list = Object.values(rounds).sort((a, b) => results ? b.first - a.first : a.first - b.first);
+  if (!list.length) {
+    const hint = tmEl('div', { class: 'cal-hint' });
+    hint.textContent = 'Chưa có thông tin vòng đấu.';
+    options.replaceChildren(hint);
+    return;
+  }
+  const badge = { live: 'Đang diễn ra', next: 'Sắp tới', done: 'Đã kết thúc' };
+  const selectedRound = state[results ? 'selectedResultsRound' : 'selectedFixturesRound'];
+  options.replaceChildren(tmEl('div', { class: 'cal-list cal-round-list', role: 'list' }, ...list.map(item => {
+    const status = results && item.to < today ? 'done' : item.from <= today ? 'live' : 'next';
+    const side = tmEl('span', { class: `cal-badge ${status}` });
+    side.textContent = badge[status];
+    return row(item.key, formatRoundName(item.key), item.from === item.to ? shortDate(item.from) : `${shortDate(item.from)} – ${shortDate(item.to)}`,
+      side, state[`${target}ViewMode`] === 'round' && selectedRound === item.key, false);
+  })));
+}
+
+function setTeamFixtureWeekGrid(on) {
+  tmWeekGrid = String(on) === 'true';
+  tmFilterMonth = '';
+  setTeamFixtureFilterMode('week');
 }
 
 function applyTeamFixtureFilter(value) {
@@ -1932,9 +2148,11 @@ function toggleTeamFixtureFilter() {
     return;
   }
   panel.hidden = false;
+  tmFilterMonth = '';
+  tmWeekGrid = false;
   teamFilterElement(target, 'toggle').setAttribute('aria-expanded', 'true');
   setTeamFixtureFilterMode(state[`${target}ViewMode`] === 'round' ? 'round' : teamMatchViews[target].mode);
-  panel.querySelector('[data-action="setTeamFixtureFilterMode"][aria-pressed="true"]')?.focus();
+  panel.querySelector('.cal-seg-btn.active')?.focus();
 }
 
 document.addEventListener('keydown', event => {

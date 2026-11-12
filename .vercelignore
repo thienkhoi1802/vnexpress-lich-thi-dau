@@ -14,3 +14,6 @@ lich-thi-dau-html
 public/mobile-preview.html
 public/dev-preview-btn.js
 .worktrees
+public/design-system.html
+public/js/design-system.js
+public/css/pages/design-system.css

@@ -10,8 +10,8 @@
   <link rel="stylesheet" href="/vds-0.5.0/tokens/vds.css">
   <link rel="stylesheet" href="/vds-0.5.0/components/vds-components.css">
   <link rel="stylesheet" href="/css/style.css?v=35">
-  <link rel="stylesheet" href="/css/vds-adaptations.css?v=311">
-  <link rel="stylesheet" href="/css/pages/team-detail.css?v=11">
+  <link rel="stylesheet" href="/css/vds-adaptations.css?v=323">
+  <link rel="stylesheet" href="/css/pages/team-detail.css?v=34">
   <script src="/vds-0.5.0/components/vds-components.js" defer></script>
   <script src="/vds/vds-helper.js?v=4"></script>
   <!-- Lucide icons fallback -->
@@ -216,19 +216,19 @@
       <nav class="vne-rounds-filter-nav tm-fixture-controls" aria-label="Bộ lọc lịch thi đấu">
         <div class="vne-rounds-pills-scroll" id="fixtures-rounds-pills-container"></div>
         <div class="tm-fixture-filter">
-          <vds-button-touch id="tm-fixture-filter-toggle" variant="contained" icon="Filter__Regular" aria-label="Bộ lọc lịch thi đấu" aria-haspopup="dialog" aria-expanded="false" aria-controls="tm-fixture-filter-panel" data-action="toggleTeamFixtureFilter"></vds-button-touch>
-          <div id="tm-fixture-filter-panel" class="tm-fixture-filter-panel" role="dialog" aria-labelledby="tm-fixture-filter-title" hidden>
+          <button type="button" class="vne-calendar-btn tm-view-btn" id="tm-fixture-filter-toggle" title="Bộ lọc lịch thi đấu" aria-label="Bộ lọc lịch thi đấu" aria-haspopup="dialog" aria-expanded="false" aria-controls="tm-fixture-filter-panel" data-action="toggleTeamFixtureFilter"><vds-icon name="Filter__Regular__16" size="16"></vds-icon></button>
+          <div id="tm-fixture-filter-panel" class="vne-cal tm-fixture-filter-panel" role="dialog" aria-labelledby="tm-fixture-filter-title" hidden>
             <div class="tm-fixture-filter-heading">
               <strong id="tm-fixture-filter-title">Bộ lọc lịch thi đấu</strong>
               <vds-button-touch icon="Dismiss__Regular" aria-label="Đóng bộ lọc" data-action="toggleTeamFixtureFilter"></vds-button-touch>
             </div>
-            <div class="vne-mode-toggle-group" role="group" aria-label="Chế độ xem lịch thi đấu">
-              <vds-button variant="ghost" size="sm" data-action="setTeamFixtureFilterMode" data-arg="date">Ngày</vds-button>
-              <vds-button variant="ghost" size="sm" data-action="setTeamFixtureFilterMode" data-arg="week">Tuần</vds-button>
-              <vds-button variant="ghost" size="sm" data-action="setTeamFixtureFilterMode" data-arg="round">Vòng</vds-button>
+            <div class="cal-seg" role="group" aria-label="Chế độ xem lịch thi đấu">
+              <button type="button" class="cal-seg-btn" data-action="setTeamFixtureFilterMode" data-arg="date">Ngày</button>
+              <button type="button" class="cal-seg-btn" data-action="setTeamFixtureFilterMode" data-arg="week">Tuần</button>
+              <button type="button" class="cal-seg-btn" data-action="setTeamFixtureFilterMode" data-arg="round">Vòng</button>
             </div>
             <div class="tm-fixture-filter-options" id="tm-fixture-filter-options"></div>
-            <vds-button variant="ghost" size="sm" data-action="resetTeamFixtureFilter">Đặt lại</vds-button>
+            <div class="cal-reset-row"><button type="button" class="cal-reset" data-action="resetTeamFixtureFilter">Đặt lại</button></div>
           </div>
         </div>
       </nav>
@@ -286,20 +286,20 @@
           <nav class="vne-rounds-filter-nav tm-fixture-controls" aria-label="Bộ lọc kết quả">
             <div class="vne-rounds-pills-scroll" id="hub-rounds-pills-container"></div>
             <div class="tm-fixture-filter">
-              <vds-button-touch id="tm-results-filter-toggle" variant="contained" icon="Filter__Regular" aria-label="Bộ lọc kết quả" aria-haspopup="dialog" aria-expanded="false" aria-controls="tm-results-filter-panel" data-action="toggleTeamFixtureFilter"></vds-button-touch>
-              <div id="tm-results-filter-panel" class="tm-fixture-filter-panel" role="dialog" aria-labelledby="tm-results-filter-title" hidden>
-                <div class="tm-fixture-filter-heading">
-                  <strong id="tm-results-filter-title">Bộ lọc kết quả</strong>
-                  <vds-button-touch icon="Dismiss__Regular" aria-label="Đóng bộ lọc" data-action="toggleTeamFixtureFilter"></vds-button-touch>
-                </div>
-                <div class="vne-mode-toggle-group" role="group" aria-label="Chế độ xem kết quả">
-                  <vds-button variant="ghost" size="sm" data-action="setTeamFixtureFilterMode" data-arg="date">Ngày</vds-button>
-                  <vds-button variant="ghost" size="sm" data-action="setTeamFixtureFilterMode" data-arg="week">Tuần</vds-button>
-                  <vds-button variant="ghost" size="sm" data-action="setTeamFixtureFilterMode" data-arg="round">Vòng</vds-button>
-                </div>
-                <div class="tm-fixture-filter-options" id="tm-results-filter-options"></div>
-                <vds-button variant="ghost" size="sm" data-action="resetTeamFixtureFilter">Đặt lại</vds-button>
-              </div>
+              <button type="button" class="vne-calendar-btn tm-view-btn" id="tm-results-filter-toggle" title="Bộ lọc kết quả" aria-label="Bộ lọc kết quả" aria-haspopup="dialog" aria-expanded="false" aria-controls="tm-results-filter-panel" data-action="toggleTeamFixtureFilter"><vds-icon name="Filter__Regular__16" size="16"></vds-icon></button>
+          <div id="tm-results-filter-panel" class="vne-cal tm-fixture-filter-panel" role="dialog" aria-labelledby="tm-results-filter-title" hidden>
+            <div class="tm-fixture-filter-heading">
+              <strong id="tm-results-filter-title">Bộ lọc kết quả</strong>
+              <vds-button-touch icon="Dismiss__Regular" aria-label="Đóng bộ lọc" data-action="toggleTeamFixtureFilter"></vds-button-touch>
+            </div>
+            <div class="cal-seg" role="group" aria-label="Chế độ xem kết quả">
+              <button type="button" class="cal-seg-btn" data-action="setTeamFixtureFilterMode" data-arg="date">Ngày</button>
+              <button type="button" class="cal-seg-btn" data-action="setTeamFixtureFilterMode" data-arg="week">Tuần</button>
+              <button type="button" class="cal-seg-btn" data-action="setTeamFixtureFilterMode" data-arg="round">Vòng</button>
+            </div>
+            <div class="tm-fixture-filter-options" id="tm-results-filter-options"></div>
+            <div class="cal-reset-row"><button type="button" class="cal-reset" data-action="resetTeamFixtureFilter">Đặt lại</button></div>
+          </div>
             </div>
           </nav>
           <!-- Container kết quả (Rendered dynamically: Gom nhóm theo ngày hoặc Gom nhóm theo vòng) -->
@@ -330,7 +330,6 @@
           <div class="vne-sidebar-widget-card" id="widget-mini-topscorers">
             <div class="vne-widget-header">
               <div class="vne-widget-title">
-                <vds-icon class="tm-icon-warning" name="Crown__Regular__16" size="16" aria-hidden="true"></vds-icon>
                 <span>Vua phá lưới</span>
               </div>
               <span class="vne-widget-badge">Mùa 2026/2027</span>
@@ -518,13 +517,13 @@
     <div class="vne-score-box upcoming"><time data-slot="time"></time></div>
   </template>
   <template id="tpl-tm-fixture-option">
-    <vds-button variant="ghost" size="sm" data-action="applyTeamFixtureFilter"></vds-button>
+    <button type="button" class="cal-list-row" data-action="applyTeamFixtureFilter"><span class="cal-list-main"><strong data-slot="label"></strong></span></button>
   </template>
   <template id="tpl-tm-fixture-empty">
     <vds-alert-inline context="info"></vds-alert-inline>
   </template>
   <template id="tpl-tm-day-button">
-    <vds-button variant="contained-bordered" size="sm" class="tm-day-button" data-action="selectFixturesDate"><span class="tm-day-label"><span data-slot="weekday"></span><span class="date-day-sub" data-slot="date"></span></span></vds-button>
+    <vds-button variant="contained-bordered" size="sm" class="tm-day-button vne-date-item-btn" data-action="selectFixturesDate"><span class="tm-day-label"><span data-slot="weekday"></span><span class="date-day-sub" data-slot="date"></span></span></vds-button>
   </template>
   <template id="tpl-tm-day-section">
     <section class="tm-day-section"><header class="tm-day-header"><h3 class="vds-text-heading-sm"></h3></header><div data-slot="matches"></div></section>
@@ -586,6 +585,9 @@
   <template id="tpl-tm-sb-scorer-row">
     <tr><td class="col-rank"><span class="vne-scorer-rank" data-slot="rank"></span></td><td class="col-player"><div class="vne-player-cell"><span class="vne-player-name" data-slot="name"></span></div></td><td class="col-team"><div class="vne-team-cell"><img class="vne-team-logo" alt="" data-fallback="https://is.vnecdn.net/objects/teams/42.png?v=1"> <a class="vne-team-name vne-team-link tm-link-plain" data-slot="team"></a></div></td><td class="col-goals" data-slot="goals"></td></tr>
   </template>
+  <template id="tpl-tm-st-group-row">
+    <tr class="tm-st-group-row"><th class="td-left" colspan="11" data-slot="name"></th></tr>
+  </template>
   <template id="tpl-tm-full-st-row">
     <tr><td><span class="rank-box" data-slot="rank"></span></td><td class="td-left"><div class="vne-full-team-cell"><img class="vne-full-team-logo" alt="" data-fallback="https://is.vnecdn.net/objects/teams/42.png?v=1"> <a class="vne-full-team-name vne-team-link tm-link-plain" data-slot="team"></a></div></td><td data-slot="played"></td><td data-slot="win"></td><td data-slot="draw"></td><td data-slot="lose"></td><td data-slot="gf"></td><td data-slot="ga"></td><td class="tm-gd" data-slot="gd"></td><td><span class="vne-pts-badge" data-slot="pts"></span></td><td><div class="forme-list"></div></td></tr>
   </template>
@@ -639,7 +641,7 @@
   <template id="tpl-header-search-result"><a class="ltd-search-result"><img class="ltd-search-logo" alt="" loading="lazy"><span><span data-slot="name"></span> <span class="ltd-search-country" data-slot="country"></span></span></a></template>
   <script src="/js/header.js?v=4"></script>
   <script src="/js/footer.js?v=2"></script>
-  <script src="/js/team-detail.js?v=17"></script>
+  <script src="/js/team-detail.js?v=24"></script>
 
   <!-- =========================================================================
        MODAL POP-UP: CHỌN ĐỘI BÓNG (DÙNG CHUNG CHO LỊCH THI ĐẤU & KẾT QUẢ)

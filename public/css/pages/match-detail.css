@@ -1175,3 +1175,51 @@ body.page--tran-dau #md-timeline-container:has(> .md-tl-hidden):not(.md-tl-open)
   background: linear-gradient(to top, var(--vds-surface-000), transparent);
   opacity: 1;
 }
+
+/* Trận liên quan: đường kẻ xám giữa tiêu đề "Trận tiếp theo của …" và hàng trận. */
+body.page--tran-dau #md-pane-tran-lien-quan .md-related-team > .vne-md-recent-team-subhead {
+  border-bottom: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular) !important;
+}
+
+/* Bảng xếp hạng trong chi tiết trận: chú thích dạng các hàng phẳng (vùng xếp hạng, T/H/B, BT/BB/+/-), không khung. */
+body.page--tran-dau #md-standings .md-standings-notes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vds-spacing-2xs);
+  margin: 0;
+  padding: var(--vds-spacing-xs) var(--vds-spacing-sm);
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-size: var(--vds-typography-font-size-200);
+}
+body.page--tran-dau #md-standings .md-standings-notes :is(.md-standings-zone-note, .md-standings-note-title) { display: none; }
+body.page--tran-dau #md-standings .md-standings-notes :is(.md-standings-zones:not([hidden]), .md-standings-form-key) {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--vds-spacing-3xs) var(--vds-spacing-sm);
+}
+body.page--tran-dau #md-standings .md-standings-notes .md-standings-abbreviations {
+  padding-block-start: 0;
+  border-block-start: 0;
+}
+
+/* Bảng tóm tắt (Phong độ/xếp hạng) bản desktop: logo đội cao 20px, số dùng Arial (mobile đã có ở khối ≤768px). */
+@media (min-width: 769px) {
+  body.page--tran-dau #tran-dau #md-news-tab-list .vne-md-sum-table .vne-md-sum-logo {
+    width: calc(var(--vds-dimension-200) + var(--vds-spacing-3xs));
+    height: calc(var(--vds-dimension-200) + var(--vds-spacing-3xs));
+  }
+  body.page--tran-dau #tran-dau #md-news-tab-list .vne-md-sum-table :is(th, td):not(:nth-child(2)) {
+    font-family: var(--vds-typography-font-sans-serif-100);
+  }
+}
+
+/* Chú thích T/H/B: ô nhỏ 16px. */
+body.page--tran-dau #md-pane-bang-xep-hang #md-standings .md-standings-notes .vne-md-form-badge {
+  width: var(--vds-dimension-200) !important;
+  height: var(--vds-dimension-200) !important;
+  font-size: var(--vds-typography-font-size-100) !important;
+  line-height: 1 !important;
+}

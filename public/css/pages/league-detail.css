@@ -105,11 +105,17 @@ html body a.lg-nodeco.lg-nodeco { text-decoration: none; }
 a.vne-match-row, a.vne-match-row:hover, a.vne-match-row:visited { color: inherit; text-decoration: none; }
 
 #top-widget-matches-container > .vne-widget-match-item {
-  padding: var(--vds-spacing-xs);
+  min-height: 0;
+  padding: var(--vds-spacing-2xs) var(--vds-spacing-xs);
 }
 
 body.page--giai-dau .vne-top-schedule-widget .vne-widget-match-time {
   color: var(--vds-text-subdued);
+  margin-block-end: var(--vds-spacing-2xs);
+}
+
+body.page--giai-dau .vne-top-schedule-widget .vne-widget-team-row:not(:last-child) {
+  margin-block-end: var(--vds-spacing-3xs);
 }
 
 body.page--giai-dau .lg-controls-context {
@@ -672,7 +678,9 @@ body.page--giai-dau .vne-league-banner { top: 0; }
 body.page--giai-dau .vne-league-banner[data-league-theme] {
   background: linear-gradient(to right, var(--vds-color-accent-800), var(--vds-color-accent-1000));
 }
-body.page--giai-dau .vne-league-banner[data-league-theme] .vne-league-banner-img {
+/* Logo giữ nguyên màu; chỉ logo tối chìm trên nền đỏ đô mới tạm trắng hoá (chờ logo nền tối). */
+body.page--giai-dau .vne-league-banner[data-league-theme="premier-league"] .vne-league-banner-img,
+body.page--giai-dau .vne-league-banner[data-league-theme="ligue-1"] .vne-league-banner-img {
   filter: brightness(0) invert(1);
 }
 
@@ -880,9 +888,10 @@ body.page--giai-dau .lg-topscorers-header {
   width: var(--vds-dimension-400);
   height: var(--vds-dimension-400);
   flex-shrink: 0;
-  object-fit: contain;
-  background: var(--vds-surface-100);
-  border-radius: var(--vds-radii-sm);
+  object-fit: cover;
+  object-position: center top;
+  background: var(--vds-surface-200);
+  border-radius: 50%;
 }
 
 /* Các box ghi bàn dùng chung khoảng thở và cỡ ảnh, tên cầu thủ. */
@@ -1124,3 +1133,106 @@ body.page--giai-dau .lg-full-scorers .lg-fullscorer-goals.lg-fullscorer-goals {
     border: var(--vds-border-weight-md) solid var(--vds-border-subdued);
   }
 }
+
+/* Tiêu đề khối Bảng xếp hạng: desktop padding 0 + Arial; mobile padding 8px 0 + Merriweather Sans */
+@media (min-width: 769px) {
+  body.page--giai-dau #tab-pane-bang-xep-hang .lg-standings-main > .vne-subpage-header-bar:first-child {
+    padding-block: 0;
+  }
+}
+@media (max-width: 768px) {
+  body.page--giai-dau #tab-pane-bang-xep-hang .lg-standings-main > .vne-subpage-header-bar:first-child {
+    padding-block: var(--vds-spacing-2xs);
+  }
+  body.page--giai-dau #tab-pane-bang-xep-hang .lg-standings-main > .vne-subpage-header-bar:first-child .vne-subpage-title {
+    font-family: var(--vds-heading-font-family);
+  }
+}
+
+/* Chú thích bảng xếp hạng: Arial, 12px/18px desktop, 13px/18px mobile */
+body.page--giai-dau .lg-league-standings .vne-standings-legend,
+body.page--giai-dau .lg-league-standings .vne-standings-legend .vne-legend-item {
+  font-family: var(--vds-typography-font-sans-serif-100);
+  font-size: var(--vds-typography-font-size-100);
+  line-height: var(--vds-typography-line-height-200);
+}
+@media (max-width: 768px) {
+  body.page--giai-dau .lg-league-standings .vne-standings-legend,
+  body.page--giai-dau .lg-league-standings .vne-standings-legend .vne-legend-item {
+    font-size: var(--vds-typography-font-size-200);
+    line-height: calc(var(--vds-dimension-200) + var(--vds-spacing-4xs));
+  }
+}
+
+/* Chú thích vùng xếp hạng: ẩn hẳn khi giải chưa có cấu hình vùng. */
+body.page--giai-dau .lg-league-standings .vne-standings-legend[hidden] { display: none; }
+
+/* Thẻ đội đã chọn (lọc theo đội): logo lớn, cách tên 2px, dấu × cách mép phải rộng hơn, căn giữa theo chiều dọc. */
+body.page--giai-dau .lg-team-tag { padding-inline-end: var(--vds-spacing-sm); }
+body.page--giai-dau .lg-team-tag .vds-button__label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--vds-spacing-4xs);
+}
+body.page--giai-dau .lg-team-tag .vne-selected-team-tag-logo {
+  width: var(--vds-dimension-300);
+  height: var(--vds-dimension-300);
+  flex: 0 0 auto;
+  object-fit: contain;
+}
+/* Dấu × trong vòng tròn; hover đổi sang accent như chip đội ở trang Lịch thi đấu. */
+body.page--giai-dau .lg-team-tag .vds-button__label > span[aria-hidden="true"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: calc(var(--vds-dimension-300) * 5 / 6);
+  height: calc(var(--vds-dimension-300) * 5 / 6);
+  margin-inline-start: var(--vds-spacing-3xs);
+  border-radius: var(--vds-radii-circle);
+  background: var(--vds-surface-200);
+  color: var(--vds-text-subdued);
+  line-height: 1;
+  transition: background-color 100ms ease-out, color 100ms ease-out;
+}
+body.page--giai-dau .lg-team-tag:is(:hover, :focus-visible) .vds-button__label > span[aria-hidden="true"] {
+  background: var(--vds-component-button-surface-accent-rest);
+  color: var(--vds-text-on-color-strong);
+}
+
+/* Tạm ẩn "Đội yêu thích" và "Quản lý" ở hàng lọc; bỏ rule này để hiện lại. */
+body.page--giai-dau #fixtures-favorites-toggle,
+body.page--giai-dau #fixtures-favorites-manage {
+  display: none !important;
+}
+
+/* Logo + tên đội trong thẻ trận là link tới trang đội. */
+body :is(.lg-schedule-match, .tm-schedule-match) a.vne-team-side {
+  color: inherit;
+  text-decoration: none;
+}
+body :is(.lg-schedule-match, .tm-schedule-match) a.vne-team-side:hover .vne-team-name {
+  text-decoration: underline;
+}
+
+/* Ngôi sao đội yêu thích cạnh nút lọc: sáng khi đang lọc theo đội yêu thích. */
+body.page--giai-dau .lg-fav-star[hidden] { display: none; }
+body.page--giai-dau .lg-fav-star.is-active {
+  background: var(--vds-component-button-surface-accent-rest);
+  border-color: var(--vds-component-button-surface-accent-rest);
+  color: var(--vds-icon-fill-on-color-regular);
+}
+body.page--giai-dau .lg-fav-star.is-active::after { content: none; }
+
+/* Toast thêm/bỏ đội yêu thích: giữa phía trên, nổi trên popover/bottom sheet bộ lọc. */
+.lg-fav-toast {
+  position: fixed;
+  top: var(--vds-spacing-sm);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100003;
+  width: max-content;
+  max-width: calc(100vw - var(--vds-spacing-sm) * 2);
+}
+.lg-fav-toast[hidden] { display: none; }
