@@ -12,8 +12,8 @@
   <link rel="stylesheet" href="/vds-0.5.0/components/vds-components.css">
   <link rel="stylesheet" href="/css/style.css?v=35">
   <link rel="stylesheet" href="/css/vds-adaptations.css?v=323">
-  <link rel="stylesheet" href="/css/pages/match-detail.css?v=103">
-  <link rel="stylesheet" href="/css/header.css?v=12">
+  <link rel="stylesheet" href="/css/pages/match-detail.css?v=117">
+  <link rel="stylesheet" href="/css/header.css?v=13">
   <script src="/vds-0.5.0/components/vds-components.js" defer></script>
   <script src="/vds/vds-helper.js?v=4"></script>
   <!-- Lucide icons fallback -->
@@ -612,13 +612,72 @@
     <div class="vne-md-tl-milestone-row vne-md-tl-mark"><div class="vne-md-tl-milestone-badge"><span class="vne-md-tl-milestone-text" data-slot="text"></span></div></div>
   </template>
   <template id="tpl-md-cm-row">
-    <div class="vne-md-cm-row"><span class="vne-md-cm-min" data-slot="min"></span><p data-slot="text"></p></div>
+    <p class="vne-md-cm-row"><strong class="vne-md-cm-min" data-slot="min"></strong> <span data-slot="text"></span></p>
+  </template>
+  <template id="tpl-md-cm-title">
+    <h3 class="vne-md-cm-title vds-text-article-title-primary-bold-md"></h3>
+  </template>
+  <div class="vne-md-abar" id="md-abar" hidden>
+    <div class="vne-md-abar-in">
+      <a class="vne-md-abar-logo" href="/" aria-label="VnExpress"><vds-logo name="Logo__VnExpress__Logomark__Standard"></vds-logo></a>
+      <span class="vne-md-abar-title vds-text-microcopy-label-bold-md" id="md-abar-title"></span>
+      <div class="vne-md-abar-actions">
+        <button type="button" class="vne-md-recap-share-btn" aria-label="Chia sẻ Facebook" data-action="mdRecapShare" data-arg="facebook"><vds-icon name="Social__Facebook__Monotone"></vds-icon></button>
+        <button type="button" class="vne-md-recap-share-btn" aria-label="Chia sẻ X" data-action="mdRecapShare" data-arg="x"><vds-icon name="Social__XTwitter__Monotone"></vds-icon></button>
+        <button type="button" class="vne-md-recap-share-btn" aria-label="Chia sẻ LinkedIn" data-action="mdRecapShare" data-arg="linkedin"><vds-icon name="Social__LinkedIn__Monotone"></vds-icon></button>
+        <vds-button-touch variant="contained" icon="Bookmark__Regular" aria-label="Lưu bài" data-action="mdRecapSave" data-arg="@this"></vds-button-touch>
+        <button type="button" class="vne-md-abar-cmt" aria-label="Xem ý kiến" data-action="mdOpenComments"><vds-icon name="Chat__Filled__24"></vds-icon><span class="vne-md-abar-count">93</span></button>
+        <vds-button-touch variant="contained" icon="Print__Regular" aria-label="In bài" data-action="mdPrint"></vds-button-touch>
+      </div>
+    </div>
+  </div>
+  <div class="vne-md-cmt" id="md-comments" role="dialog" aria-modal="true" aria-labelledby="md-cmt-title" hidden>
+    <vds-button-touch class="vne-md-cmt-close" variant="touch" icon="Dismiss__Regular" aria-label="Đóng ý kiến" data-action="mdCloseComments"></vds-button-touch>
+    <div class="vne-md-cmt-in">
+      <div class="vne-md-cmt-head"><h2 class="vne-md-cmt-title vds-text-article-title-primary-bold-md" id="md-cmt-title">Ý kiến (93)</h2><p class="vne-md-cmt-rule vds-text-microcopy-helper-regular-md">Vui lòng tuân thủ quy định khi chia sẻ quan điểm</p></div>
+      <vds-input-text-field label="Chia sẻ ý kiến của bạn" label-hidden icon="Emoji__Regular" id="md-cmt-input"></vds-input-text-field>
+      <vds-tabs class="vne-md-cmt-tabs"><vds-tab selected data-action="mdCommentSort" data-arg="hot">Quan tâm nhất</vds-tab><vds-tab data-action="mdCommentSort" data-arg="new">Mới nhất</vds-tab></vds-tabs>
+      <div class="vne-md-cmt-list" id="md-cmt-list"></div>
+    </div>
+  </div>
+  <template id="tpl-md-cmt-item">
+    <article class="vne-md-cmt-item"><span class="vne-md-cmt-avatar" data-slot="avatar" aria-hidden="true"></span><div class="vne-md-cmt-main"><p class="vne-md-cmt-text"><strong data-slot="name"></strong> <span data-slot="text"></span></p><div class="vne-md-cmt-meta"><span><vds-icon name="Comment__Regular__16"></vds-icon> Thích · <span data-slot="likes"></span></span><span>Trả lời</span><time data-slot="time"></time></div><p class="vne-md-cmt-replies" data-slot="replies"></p></div></article>
+  </template>
+  <template id="tpl-md-live-sort">
+    <div class="vne-md-live-sort" role="radiogroup" aria-label="Sắp xếp diễn biến"><vds-selection-item-chip role="radio" size="sm" selected data-action="mdLiveSort" data-arg="new">Mới nhất</vds-selection-item-chip><vds-selection-item-chip role="radio" size="sm" data-action="mdLiveSort" data-arg="old">Cũ nhất</vds-selection-item-chip></div>
+  </template>
+  <template id="tpl-md-live-block">
+    <section class="vne-md-live-block"><header class="vne-md-live-head"><span class="vne-md-live-time" data-slot="time"></span><h4 class="vne-md-live-title vds-text-article-title-primary-bold-sm" data-slot="title"></h4></header><div class="vne-md-live-body" data-slot="body"></div></section>
+  </template>
+  <template id="tpl-md-live-video">
+    <figure class="vne-md-recap-figure vne-md-live-video"><div class="vne-md-recap-photo"><img data-slot="img" alt="" loading="lazy"><span class="vne-md-live-play"><vds-icon name="Play__Filled__32"></vds-icon></span></div><figcaption class="vne-md-recap-caption" data-slot="caption"></figcaption></figure>
   </template>
   <template id="tpl-md-cm-live">
     <div class="vne-md-cm-live"><i></i></div>
   </template>
+  <template id="tpl-md-recap-figure">
+    <figure class="vne-md-recap-figure">
+      <div class="vne-md-recap-photo">
+        <img data-slot="img" alt="" loading="lazy">
+        <span class="vne-md-recap-share" data-slot="share"><vds-icon name="Social__Facebook__Monotone"></vds-icon><vds-icon name="Social__XTwitter__Monotone"></vds-icon></span>
+      </div>
+      <figcaption class="vne-md-recap-caption" data-slot="caption"></figcaption>
+    </figure>
+  </template>
+  <template id="tpl-md-recap-byline">
+    <div class="vne-md-recap-byline">
+      <p class="vne-md-recap-author"><span data-slot="author"></span></p>
+      <div class="vne-md-recap-actions">
+        <vds-button variant="contained-bordered" size="md" icon-left="Bookmark__Regular" aria-pressed="false" data-action="mdRecapSave" data-arg="@this">Lưu</vds-button>
+        <div class="vne-md-recap-share-row"><span class="vne-md-recap-share-label">Chia sẻ</span><button type="button" class="vne-md-recap-share-btn" aria-label="Chia sẻ Facebook" data-action="mdRecapShare" data-arg="facebook"><vds-icon name="Social__Facebook__Monotone"></vds-icon></button><button type="button" class="vne-md-recap-share-btn" aria-label="Chia sẻ X" data-action="mdRecapShare" data-arg="x"><vds-icon name="Social__XTwitter__Monotone"></vds-icon></button><vds-button-touch variant="contained" icon="Mail__Regular" aria-label="Gửi email" data-action="mdRecapShare" data-arg="mail"></vds-button-touch><vds-button-touch variant="contained" icon="Link__Regular" aria-label="Sao chép liên kết" data-action="mdRecapShare" data-arg="copy"></vds-button-touch></div>
+      </div>
+    </div>
+  </template>
+  <template id="tpl-md-recap-ad">
+    <aside class="vne-md-recap-ad" aria-label="Quảng cáo"><strong>InArticle</strong><span>670x270, 480x270</span></aside>
+  </template>
   <template id="tpl-md-recap-title">
-    <h3 class="vne-md-recap-title"></h3>
+    <h3 class="vne-md-recap-title vds-text-article-title-primary-bold-md"></h3>
   </template>
   <template id="tpl-md-roster-more">
     <vds-button class="md-roster-more" variant="ghost" size="md" full-width data-action="toggleMatchRoster" data-arg="@this" aria-expanded="false"><span class="md-roster-more-content"><span data-slot="label">Xem thêm</span><span data-slot="icon"></span></span></vds-button>
@@ -709,7 +768,9 @@
   <script src="/js/header.js?v=5"></script>
   <script src="/js/footer.js?v=2"></script>
   <script src="/js/core/channels.js?v=1"></script>
-  <script src="/js/match-detail.js?v=108"></script>
+  <script src="/js/match-recap-article.js?v=1"></script>
+  <script src="/js/match-live-blog.js?v=1"></script>
+  <script src="/js/match-detail.js?v=117"></script>
   <!-- Công cụ nội bộ: chỉ nạp ở localhost (file dev-preview-btn.js không deploy, không lên GitHub) -->
   <script>if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { var s = document.createElement('script'); s.src = '/dev-preview-btn.js'; document.head.appendChild(s); }</script>
 </body>

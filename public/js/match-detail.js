@@ -2244,7 +2244,10 @@ function mdRenderCmRecap(match, kind, fx) {
   if (elapsed > 45) lines.push({ m: 45, k: 'whistle', t: 'Hết hiệp 1. Hai đội về phòng thay đồ nghỉ giải lao.' });
   if (kind === 'finished') lines.push({ m: 90, k: 'whistle', t: `Hết giờ. ${finalH === finalA ? 'Hai đội chia điểm' : (finalH > finalA ? H : A) + ' giành chiến thắng'} với tỷ số ${finalH} - ${finalA}.` });
   lines.sort((a, b) => a.m - b.m || (a.k === 'whistle' ? -1 : 0));
-  cm.replaceChildren(...lines.slice().reverse().map(l => {
+  const liveBlog = window.MD_LIVE_BLOG;
+  if (liveBlog) {
+    cm.replaceChildren(mdLiveBlocks(liveBlog, false));
+  } else cm.replaceChildren(...lines.slice().reverse().map(l => {
     const row = mdTpl('tpl-md-cm-row');
     row.classList.add(`is-${l.k}`);
     mdSlot(row, 'min', l.m ? l.m + "'" : '0\'');
@@ -2255,6 +2258,13 @@ function mdRenderCmRecap(match, kind, fx) {
     const live = mdTpl('tpl-md-cm-live');
     live.append(`Đang cập nhật trực tiếp · phút ${elapsed}'`);
     cm.prepend(live);
+  }
+  const cmTitle = mdTpl('tpl-md-cm-title');
+  cmTitle.textContent = `${H} ${finalH} - ${finalA} ${A}: Tường thuật ${kind === 'live' ? 'trực tiếp' : 'trận đấu'}`;
+  cm.prepend(cmTitle);
+  if (liveBlog) {
+    const sortBar = mdTpl('tpl-md-live-sort');
+    cmTitle.after(sortBar);
   }
 
   // Tổng thuật
@@ -2272,7 +2282,38 @@ function mdRenderCmRecap(match, kind, fx) {
   paras.push(kind === 'finished' ? 'Kết quả này giúp hai đội cập nhật vị trí trên bảng xếp hạng. Xem thêm diễn biến và thống kê chi tiết ở các tab bên cạnh.' : 'Tổng thuật sẽ được hoàn thiện khi trận đấu kết thúc. Theo dõi diễn biến từng phút ở tab Tường thuật.');
   const recapTitle = mdTpl('tpl-md-recap-title');
   recapTitle.textContent = `${H} ${finalH} - ${finalA} ${A}: ${kind === 'finished' ? 'Tổng thuật trận đấu' : 'Tổng thuật tạm thời'}`;
-  rc.replaceChildren(recapTitle, ...paras.map(t => { const p = document.createElement('p'); p.textContent = t; return p; }));
+  const art = window.MD_RECAP_ARTICLE;
+  const recapNodes = [];
+  if (art) {
+    recapTitle.textContent = art.title;
+    const lead = document.createElement('p');
+    lead.className = 'vne-md-recap-text vne-md-recap-lead vds-text-article-paragraph-standard-bold-lg';
+    lead.textContent = `${art.location} - ${art.lead}`;
+    recapNodes.push(lead);
+    let first = true;
+    art.blocks.forEach(b => {
+      if (b.type === 'img') {
+        const fig = mdTpl('tpl-md-recap-figure');
+        const img = fig.querySelector('[data-slot="img"]');
+        img.setAttribute('src', b.src);
+        img.setAttribute('alt', b.caption);
+        if (!first) fig.querySelector('[data-slot="share"]')?.remove();
+        first = false;
+        mdSlot(fig, 'caption', b.caption);
+        recapNodes.push(fig);
+      } else {
+        const p = document.createElement('p');
+        p.className = 'vne-md-recap-text vds-text-article-paragraph-standard-regular-lg';
+        p.textContent = b.text;
+        recapNodes.push(p);
+      }
+    });
+  }
+  recapNodes.splice(Math.min(10, recapNodes.length), 0, mdTpl('tpl-md-recap-ad'));
+  const byline = mdTpl('tpl-md-recap-byline');
+  mdSlot(byline, 'author', art ? art.author : 'VnExpress tổng hợp');
+  recapNodes.push(byline);
+  rc.replaceChildren(recapTitle, ...recapNodes);
 }
 
 
@@ -2325,3 +2366,153 @@ function mdEnrichGoals(data, kind, fx) {
     if (ht && (m.halftimeText === undefined || /0 - 0/.test(m.halftimeText))) ht.textContent = `Hiệp một: ${h1} - ${g1.length - h1}`;
   }
 }
+
+
+/* Tổng thuật: Lưu + Chia sẻ (Facebook, X, email, sao chép liên kết) */
+function mdRecapShareData() {
+  return { url: location.href.split('#')[0], title: document.title.replace(/\s*-\s*VnExpress.*$/, '') };
+}
+function mdRecapShare(kind) {
+  const d = mdRecapShareData(), u = encodeURIComponent(d.url), t = encodeURIComponent(d.title);
+  if (kind === 'copy') {
+    const done = () => {
+      const b = document.querySelector('#md-recap [data-arg="copy"]');
+      if (!b) return;
+      b.setAttribute('aria-label', 'Đã sao chép liên kết');
+      setTimeout(() => b.setAttribute('aria-label', 'Sao chép liên kết'), 1600);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(d.url).then(done, () => {});
+    else {
+      const ta = document.createElement('textarea'); ta.value = d.url; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (_) { /* bỏ qua */ }
+      ta.remove();
+    }
+    return;
+  }
+  if (kind === 'mail') { location.href = `mailto:?subject=${t}&body=${u}`; return; }
+  if (kind === 'linkedin') { window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${u}`, '_blank', 'noopener,noreferrer,width=600,height=500'); return; }
+  const href = kind === 'facebook' ? `https://www.facebook.com/sharer/sharer.php?u=${u}`
+    : `https://twitter.com/intent/tweet?url=${u}&text=${t}`;
+  window.open(href, '_blank', 'noopener,noreferrer,width=600,height=500');
+}
+function mdRecapSave(btn) {
+  const on = btn.getAttribute('aria-pressed') !== 'true';
+  btn.setAttribute('aria-pressed', String(on));
+  btn.toggleAttribute('selected', on);
+  const key = 'md-recap-saved:' + location.pathname;
+  try { on ? localStorage.setItem(key, '1') : localStorage.removeItem(key); } catch (_) { /* bỏ qua */ }
+}
+
+
+/* Tường thuật: các khối diễn biến (ảnh, video) theo bài VnExpress */
+function mdLiveBlocks(blog, oldestFirst) {
+  const wrap = document.createElement('div');
+  wrap.className = 'vne-md-live-list';
+  wrap.id = 'md-live-list';
+  (oldestFirst ? blog.slice().reverse() : blog).forEach(b => {
+    const el = mdTpl('tpl-md-live-block');
+    const head = el.querySelector('.vne-md-live-head');
+    mdSlot(el, 'time', b.time);
+    mdSlot(el, 'title', b.title);
+    if (!b.time && !b.title) head.remove();
+    else {
+      if (!b.time) el.querySelector('[data-slot="time"]').remove();
+      if (!b.title) el.querySelector('[data-slot="title"]').remove();
+    }
+    const body = el.querySelector('[data-slot="body"]');
+    b.blocks.forEach(x => {
+      if (x.type === 'p') {
+        const p = document.createElement('p');
+        p.className = 'vne-md-recap-text vds-text-article-paragraph-standard-regular-lg';
+        p.textContent = x.text;
+        body.append(p);
+      } else {
+        const fig = mdTpl(x.type === 'video' ? 'tpl-md-live-video' : 'tpl-md-recap-figure');
+        const img = fig.querySelector('[data-slot="img"]');
+        img.setAttribute('src', x.src);
+        img.setAttribute('alt', x.caption || '');
+        fig.querySelector('[data-slot="share"]')?.remove();
+        if (x.caption) mdSlot(fig, 'caption', x.caption); else fig.querySelector('figcaption')?.remove();
+        body.append(fig);
+      }
+    });
+    wrap.append(el);
+  });
+  return wrap;
+}
+function mdLiveSort(order) {
+  const list = document.getElementById('md-live-list');
+  if (!list || !window.MD_LIVE_BLOG) return;
+  list.replaceWith(mdLiveBlocks(window.MD_LIVE_BLOG, order === 'old'));
+  document.querySelectorAll('#md-commentary .vne-md-live-sort [role="radio"]').forEach(c => {
+    const on = c.getAttribute('data-arg') === order;
+    c.setAttribute('aria-checked', String(on));
+    c.setAttribute('tabindex', on ? '0' : '-1');
+    c.classList.toggle('vds-selection-item-chip--selected', on);
+  });
+}
+
+
+/* Thanh tiêu đề bài khi cuộn ở tab Tường thuật / Tổng thuật + khung ý kiến */
+const MD_COMMENTS = [
+  { name: 'Độc giả A', text: 'Đội tuyển có thêm nhiều gương mặt trẻ, nhìn lối chơi khá thú vị.', likes: 43, time: '23h trước', replies: 12, hot: 3 },
+  { name: 'Độc giả B', text: 'Hy vọng HLV Kim tiếp tục trao cơ hội cho các tân binh ở trận tới.', likes: 34, time: '22h trước', replies: 4, hot: 2 },
+  { name: 'Độc giả C', text: 'Hàng công chơi hiệu quả, cần cải thiện thêm khâu dứt điểm.', likes: 28, time: '23h trước', replies: 11, hot: 1 },
+];
+function mdRenderComments(order) {
+  const list = document.getElementById('md-cmt-list');
+  if (!list) return;
+  const data = MD_COMMENTS.slice().sort((a, b) => order === 'new' ? a.time.localeCompare(b.time) : b.likes - a.likes);
+  list.replaceChildren(...data.map(c => {
+    const el = mdTpl('tpl-md-cmt-item');
+    mdSlot(el, 'avatar', c.name.slice(-1));
+    mdSlot(el, 'name', c.name);
+    mdSlot(el, 'text', c.text);
+    mdSlot(el, 'likes', c.likes);
+    mdSlot(el, 'time', c.time);
+    mdSlot(el, 'replies', `${c.replies} trả lời`);
+    return el;
+  }));
+}
+function mdOpenComments() {
+  const box = document.getElementById('md-comments');
+  if (!box) return;
+  mdRenderComments('hot');
+  box.hidden = false;
+  document.body.classList.add('is-scroll-locked');
+}
+function mdCloseComments() {
+  const box = document.getElementById('md-comments');
+  if (box) box.hidden = true;
+  document.body.classList.remove('is-scroll-locked');
+}
+function mdCommentSort(order) { mdRenderComments(order); }
+function mdPrint() { window.print(); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') mdCloseComments(); });
+document.addEventListener('click', e => { if (e.target && e.target.id === 'md-comments') mdCloseComments(); });(function () {
+  const bar = document.getElementById('md-abar');
+  if (!bar) return;
+  let lastY = window.scrollY, down = true;
+  const update = () => {
+    const y = window.scrollY;
+    if (Math.abs(y - lastY) > 4) { down = y > lastY; lastY = y; }
+    const tab = mdState.activeTab;
+    const pane = document.getElementById(`md-pane-${tab}`);
+    const inRange = (tab === 'tuong-thuat' || tab === 'tong-thuat') && pane && pane.getBoundingClientRect().top < -40;
+    // Cuộn xuống: chỉ thanh tiêu đề bài; cuộn lên: menu header mặc định
+    const show = !!inRange && down;
+    bar.hidden = !show;
+    document.body.classList.toggle('md-abar-on', show);
+    if (!show) return;
+    const t = document.getElementById('md-abar-title');
+    if (t && !t.textContent) t.textContent = (window.MD_RECAP_ARTICLE && window.MD_RECAP_ARTICLE.title) || document.title;
+    ['tuong-thuat', 'tong-thuat'].forEach(k => {
+      const el = document.getElementById(`md-abar-tab-${k}`);
+      if (el) { el.setAttribute('aria-selected', String(k === tab)); el.setAttribute('tabindex', k === tab ? '0' : '-1'); }
+    });
+  };
+  window.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+  document.addEventListener('click', () => requestAnimationFrame(update));
+  update();
+})();

@@ -678,10 +678,14 @@ body.page--giai-dau .vne-league-banner { top: 0; }
 body.page--giai-dau .vne-league-banner[data-league-theme] {
   background: linear-gradient(to right, var(--vds-color-accent-800), var(--vds-color-accent-1000));
 }
-/* Logo giữ nguyên màu; chỉ logo tối chìm trên nền đỏ đô mới tạm trắng hoá (chờ logo nền tối). */
-body.page--giai-dau .vne-league-banner[data-league-theme="premier-league"] .vne-league-banner-img,
-body.page--giai-dau .vne-league-banner[data-league-theme="ligue-1"] .vne-league-banner-img {
-  filter: brightness(0) invert(1);
+/* Giữ màu logo gốc trên nền tròn trắng trong banner. */
+body.page--giai-dau .vne-league-banner .vne-league-banner-img {
+  filter: none;
+  background: var(--vds-surface-000);
+  border-radius: var(--vds-radii-circle);
+  padding: var(--vds-dimension-050);
+  box-sizing: border-box;
+  object-fit: contain;
 }
 
 body.page--giai-dau .vne-league-banner[data-league-theme] .vne-league-banner-name,

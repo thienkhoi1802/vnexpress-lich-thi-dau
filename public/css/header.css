@@ -42,9 +42,8 @@
   }
   .ltd-site-header .vne-header-left { flex: 0 0 auto; }
   .ltd-header-actions { flex: 0 1 auto; min-width: 0; margin-left: auto; }
-  .ltd-header-search-desktop { display: flex; flex: 0 1 calc(var(--vds-dimension-500) * 5); width: calc(var(--vds-dimension-500) * 5); min-width: 0; }
-  .ltd-header-search-desktop > .vds-input-text-field { flex: 1; }
-  .ltd-header-search-mobile { display: none; }
+  .ltd-header-search-desktop { display: none; }
+  .ltd-header-search-mobile { display: inline-flex; }
   .ltd-header-search-desktop input { cursor: pointer; }
 }
 .ltd-header-action-separator {

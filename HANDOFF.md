@@ -1,85 +1,60 @@
-# HANDOFF — đọc file này TRƯỚC (bản gọn, ~7 KB)
+# HANDOFF — đọc file này TRƯỚC
 
-> Mục tiêu: AI mới (ChatGPT/Codex, Claude, Antigravity) nắm đủ ngữ cảnh trong vài phút mà không nạp cả đống nhật ký.
-> **Không đọc `docs/handoff-archive.md` trừ khi cần tra lịch sử** — nó ~168 KB, chỉ dùng `grep -n "từ khoá"` rồi `sed -n 'a,bp'`.
-> Cập nhật lần cuối: 12/11/2026 (phiên 4). Khi chốt nhóm/bàn giao: sửa mục "Trạng thái hiện tại" + "Việc đang chờ" bên dưới, KHÔNG nối thêm nhật ký dài vào file này (nhật ký → `docs/handoff-archive.md`, mục 9, nếu thật cần).
-
----
+> Cập nhật: 12/11/2026, bàn giao sau nhóm tinh chỉnh desktop v2 và logo banner giải.
+> Đọc tiếp `AGENTS.md` khi mới tiếp nhận. Không đọc toàn bộ `docs/handoff-archive.md` (~168 KB); chỉ grep lịch sử khi cần. Git giữ lịch sử, file này giữ trạng thái hiện tại.
 
 ## 1. Trạng thái hiện tại
 
-- **Git:** nhánh `fix/sol-run-bo-qua-briefs`, mốc bàn giao 12/11/2026 (phiên 3) “Bàn giao: danh mục logo kênh, BXH trận theo bảng, sửa link đội/tìm kiếm”. Mốc trước `03a4b6c`. Chưa push. Deploy production bằng `vercel deploy --prod --yes` từ thư mục gốc; Production hiện tại: `dpl_9sJoAcQjeLtZw9Pf9uFnxQHXzGs6` (12/11/2026, https://vnexpress-lich-thi-dau.vercel.app/; `/mobile-preview.html`, `/design-system.html`, `/channel-logos.html` phải 404). Local `npm start` → localhost:3000/3001 (kiểm cổng trước; không `pkill node server.js`, chỉ kill theo cổng).
-- **Phiên 3 (12/11/2026):**
-  - **Logo kênh:** `public/js/core/channels.js` là nguồn duy nhất tên kênh → logo (`window.vnChannels.resolve`), dùng ở `app.js` và `match-detail.js`; kênh ngoài danh mục hiện tên chữ (hết logo VTV giả). Trang xem danh mục nội bộ `/channel-logos.html` (+ `js/channel-logos.js`, `css/pages/channel-logos.css`, trong `.vercelignore`). **`k-plus`, `on-sports`, `vtvcab`, `sctv` trong `public/img/channels/` vẫn là logo tạm (ô màu + chữ)**: người dùng sẽ tự thay file chuẩn.
-  - **Trận → Bảng xếp hạng:** tiêu đề chỉ có logo + tên giải; tên bảng nằm ở ô đầu bảng (“Group A” → “Bảng A”, `data-slot="rank-head"`); cột “Kết quả gần đây” ôm sát huy hiệu (mobile bỏ `min-width` 720px của bảng).
-  - **Trận/Đội/Giải:** tên đội trong hàng trận trang trận là link `/doi-bong/<slug>` (`mdTeamSideLink`, hover mới gạch chân); căn lại cột tỷ số hàng Phong độ; mobile ẩn “x/5 thắng”, thu padding đầu hộp Phong độ. Trang đội/giải: bỏ nút “Xem thêm/Mở rộng” (hiện đủ ngày), hàng sidebar lịch bấm được, banner giải trang đội là link về trang đội, avatar cầu thủ khi API có `photo`, bỏ icon + padding ngang 0 ở tiêu đề “Vua phá lưới”.
-  - **Tìm kiếm header:** bỏ tên quốc gia trong gợi ý, “Xem tất cả” Arial 14px (`header.css?v=12`, `header.js?v=5`).
-- **Phiên 4 (12/11/2026) — Bộ lọc v2 trang Lịch thi đấu/Kết quả (chỉ desktop), ĐANG LÀ MẶC ĐỊNH:** cột trái 200px (tìm kiếm + Giải + Đội, đếm trận/live/ngày tiếp theo, sao yêu thích, phím `/` ↑↓ Enter Esc) + danh sách bên phải, trong khung 760px. Chỉ bật khi cột chính ≥ ~1060px (container query `ltd-col`); hẹp hơn và mobile vẫn dùng hàng chip giải cũ. Cờ: `html[data-filter-layout="classic"|"v2"]` do `js/core/filter-layout.js` đặt (đồng bộ trong `<head>`), `?filter=classic|v2` đổi và nhớ trong localStorage `ltd_filter_layout`. **Quay lại bản cũ cho mọi người:** `DEFAULT_LAYOUT = 'classic'` trong `filter-layout.js`; mốc git bản cũ: tag `ban-filter-hien-tai` (= 369f631). File mới: `js/home-rail.js`, `css/pages/home-rail.css`, `js/core/filter-layout.js`; sửa `index.html` (aside `#ltd-rail`, `<template tpl-rail-*>`, `.ltd-schedule-body`) và `app.js` (gọi `window.ltdRailRender?.()` ở `renderSidebarFilters`, `setScheduleActiveDate`, `loadScheduleFixtures`, `toggleFavTeam`). **Chưa kiểm:** trận đang live trong rail, bấm sao (tránh ghi `vne_fav_teams` của người dùng), screen reader, Safari/Firefox. `.ltd-search-country` là CSS chết.
-- Phiên 1–2 (12/11/2026: trang đội, trang giải, BXH chia bảng, sao yêu thích, ẩn Dự đoán, sidebar lịch đội): chi tiết ở `docs/handoff-archive.md` (mục cuối). Quy tắc lên/xuống hạng BXH giải chia bảng do AI tự đặt, chờ xác nhận.
-- **Đã kiểm:** `node --check`, `git diff --check`, đo style/DOM bằng JS trên localhost:3001 (BXH Croatia, chú thích trận Chelsea–Leeds, tag/sao/toast). **Chưa kiểm UI:** mobile của các thay đổi trên, hover/màu sao và ×, click link đội, dark mode (ngoài phạm vi).
-- **Cache:** league-detail.css/js `101/54`, team-detail.css/js `69/34`, match-detail.css/js `103/108`, home.css `147`, app.js `194`, home-rail.css/js `7/4`, filter-layout.js `2`, header.css/js `12/5`, channels.js `1` (đối chiếu HTML trước khi sửa).
-- **Lưu ý test:** không ghi/xoá localStorage `vne_fav_teams` của trình duyệt người dùng khi kiểm thử.
+- **Git:** nhánh `fix/sol-run-bo-qua-briefs`. Bàn giao lần này gom đúng cây làm việc hiện tại (gồm phần có sẵn trước phiên), commit tiêu đề “Bàn giao: tinh chỉnh lịch thi đấu, bộ lọc yêu thích và logo giải”. Mốc trước `c4a9093`. Không push, không đổi branch.
+- **Production:** phiên này KHÔNG deploy. Deployment ghi nhận từ bàn giao trước: `dpl_9sJoAcQjeLtZw9Pf9uFnxQHXzGs6`, https://vnexpress-lich-thi-dau.vercel.app/ (chưa xác minh lại). Source local không đồng nghĩa production. Preview đã chạy tại localhost:3003; kiểm cổng trước khi chạy server, không `pkill node server.js`.
+- **Desktop v2 đang là mặc định:** cột trái 200px, danh sách trận bên phải; chỉ hiện ở desktop khi container `ltd-col` ≥700px (~màn ≥1060px). Mobile/hẹp vẫn dùng bộ lọc cũ. Cờ `html[data-filter-layout]`, `?filter=classic|v2`, localStorage `ltd_filter_layout`; rollback mặc định bằng `DEFAULT_LAYOUT = 'classic'` trong `js/core/filter-layout.js`. Tag bản cũ `ban-filter-hien-tai` (=369f631).
+- **Có trong source — chỉnh ở phiên này:**
+  - `home-rail.css`: desktop v2 tên đội 14px, logo 24×24px; chữ trong hộp giải/trận không đậm; tên giải 16px. Line trạng thái cao 24px, cách phải chữ giờ 8px; ẩn khi `data-nostatus`/cột trống. Tiêu đề ngày 16px, khoảng giữa các khối ngày 24px; tiêu đề cách thông báo 12px. Line active cột trái sát mép, không bo đầu. Search cột trái nền trắng, Arial, viền xám nhẹ, giữ focus VDS.
+  - `home.css`: tiêu đề “Gợi ý đội bóng — chạm để theo dõi” Arial 15px không đậm; line cạnh quảng cáo dùng cùng border/token với line bên trái (tránh nền 1px nhìn đậm hơn).
+  - `app.js` + `index.html`: lọc một đội trong Lịch thi đấu/chế độ Ngày, nếu không có live/upcoming từ hôm nay thì không chọn trận quá khứ; hiện “Không có lịch thi đấu tiếp theo của đội [tên].” (`tpl-schedule-team-no-next`). Nút trong khung, căn giữa, `toggleFavoritesFilter` kích hoạt Đội yêu thích, không mở popup. Tab Kết quả giữ nguyên.
+  - `header.css`: ẩn ô tìm kiếm dài, dùng nút kính lúp VDS có sẵn trên desktop; giữ handler cũ. Bump CSS ở index/giải/đội/trận/cầu thủ, không đụng article.
+  - `league-detail.css`: **người dùng đã chốt logo nguyên bản trên nền tròn trắng** cho banner giải; bỏ filter trắng hoá PL/Ligue 1, đệm 4px, object-fit contain. Không còn chờ logo nền tối để gỡ filter.
+- **Phần có sẵn chưa commit khi bắt đầu phiên, được giữ và gom mốc:**
+  - `home-rail.js/css`, `app.js`, `index.html`: danh sách con Đội yêu thích, xem thêm/thu gọn, chọn riêng đội, fallback logo bóng đá, nhãn theo dõi và khoảng cách cột.
+  - `match-detail.html/js/css`: tổng thuật, tường thuật dạng khối ảnh/video, sắp xếp, chia sẻ/lưu/in, giao diện bình luận demo. File mới `js/match-recap-article.js`, `js/match-live-blog.js`, 12 ảnh `img/recap/` (~3.3 MB). Đây là dữ liệu nội dung tĩnh/demo, không mặc định coi đã nối API/CMS hay nghiệm thu chức năng.
+- **Đã kiểm cú pháp/whitespace:** `node --check` cho app.js, home-rail.js, match-detail.js, match-live-blog.js, match-recap-article.js; `git diff --check` đạt khi bàn giao. `npm test` là placeholder, không dùng làm bằng chứng.
+- **Đã kiểm UI từng phần trên preview desktop:** font/kích thước/line/search nói trên; thông báo Việt Nam không có lịch tới; nút chuyển Đội yêu thích (`aria-pressed=true`); logo banner không filter, nền trắng. Không coi đó là kiểm toàn ứng dụng. Người dùng cũng thao tác cùng preview nên URL/bộ lọc có thể đổi giữa các lần đo.
+- **Chưa kiểm:** mobile của nhóm thay đổi; hồi quy đủ các trạng thái live/upcoming/finished và bộ lọc; tổng thuật/tường thuật/bình luận có sẵn; hành vi kính lúp trên tất cả trang. Preview có lỗi một số ảnh CDN bị chặn và 404 `AppIcon__Marathon.svg`/`AppIcon__NgoiSao.svg` (không sửa ngoài phạm vi).
+- **Cache thực tế lúc bàn giao:** home.css `150`, app.js `196`, home-rail.css/js `40/15`, league-detail.css/js `102/54`, match-detail.css/js `117/117`, match-recap-article.js/match-live-blog.js `1/1`, header.css/js `13/5`, team-detail.css/js `69/34`, filter-layout.js `2`, channels.js `1`. Luôn đối chiếu HTML trước khi sửa.
 
 ## 2. Việc đang chờ / câu hỏi mở
 
-1. Người dùng sẽ gửi logo nền tối cho Ngoại hạng Anh và Ligue 1 (banner giải); khi có, gỡ filter trắng hoá ở `league-detail.css` (rule `data-league-theme="premier-league"|"ligue-1"`). Logo Champions League mới chờ file/URL. Lỗi sticky quảng cáo Tổng quan giải chờ thông tin tái hiện (trang đội đã bỏ sticky, trang giải chưa).
-2. Xác nhận quy tắc màu BXH giải chia bảng (Nations League: có play-off/hạng 3 xuống hạng?). Chú thích trận hiện luôn hiện 3 hàng, kể cả giải không có vùng màu.
-3. Hiện lại “Đội yêu thích”/“Quản lý” ở trang giải và khối “Dự đoán tỷ số” (đang ẩn) khi người dùng báo. Mobile của box Lịch thi đấu sidebar/nút yêu thích/toast chưa kiểm.
-4. Xem thêm Kết quả trang chủ tăng 7 ngày nhưng API giới hạn 62 ngày; chưa giao sửa. Chưa nghiệm thu `mdStatsLayout()`/`SHOWCASE_UCL_STANDINGS`; chưa đối chiếu mốc dự cúp các giải khác. Chưa rõ `server.js` có cắt `upcomingMatches` của đội không.
+1. Không tự làm các việc dưới đây khi chưa giao. Logo Champions League mới còn chờ file/URL; PL/Ligue 1 đã giải quyết bằng logo gốc + vòng trắng. Sticky quảng cáo Tổng quan giải chờ thông tin tái hiện.
+2. Xác nhận quy tắc màu BXH giải chia bảng (Nations League play-off/hạng 3 xuống hạng?). Chú thích trận vẫn luôn 3 hàng, kể cả giải không có vùng màu. Chưa nghiệm thu `mdStatsLayout()`/`SHOWCASE_UCL_STANDINGS` hoặc mốc dự cúp các giải khác.
+3. Hiện lại Đội yêu thích/Quản lý ở trang giải, khối Dự đoán tỷ số chỉ khi người dùng báo. Mobile box lịch sidebar/nút yêu thích/toast còn chưa kiểm.
+4. Xem thêm Kết quả trang chủ tăng 7 ngày nhưng API giới hạn 62 ngày; chưa giao sửa. Chưa rõ server có cắt `upcomingMatches` của đội không. Case không có lịch tiếp theo hiện căn cứ dữ liệu API trả về, không khẳng định ngoài khoảng API.
+5. Nhóm tổng thuật/tường thuật demo cần kiểm riêng khi được giao (đúng trận, dữ liệu tĩnh, ảnh/video, lưu/chia sẻ, bình luận). Không suy ra nghiệm thu từ commit bàn giao.
+6. Logo kênh `k-plus`, `on-sports`, `vtvcab`, `sctv` vẫn tạm, người dùng tự thay. Avatar cầu thủ cần photo API thật; id trong `buildFullTeamSquad` không phải tất cả là api-sports id. `.ltd-search-country` CSS chết; header.js còn lọc country. Hai lỗi console trang trận ghi nhận từ trước chưa chẩn đoán.
 
-5. **Chưa kiểm UI phiên 3:** mobile của hầu hết thay đổi (BXH trận, pill kênh, hàng Phong độ), pill kênh trên trận sắp diễn ra thật, tiêu đề BXH khi tên giải dài. 2 lỗi console trên trang trận có từ trước, chưa xem nội dung. Avatar cầu thủ cần `photo` từ API (id đội hình trong `buildFullTeamSquad` ~server.js 2317 không phải id api-sports thật). `.ltd-search-country` trong `header.css` không còn dùng; `header.js` dòng ~29 vẫn lọc theo `item.country`.
+## 3. Ràng buộc và cách làm nhanh
 
-## 3. Ràng buộc cứng (người dùng đã chốt)
+- Chỉ sửa đúng yêu cầu. “pt” trong các yêu cầu UI phiên này đã được hiểu là **px**. Người dùng yêu cầu tăng tốc: dùng selector gửi sẵn, patch nhỏ, gộp thao tác độc lập, không đọc lại cả dự án, báo ngắn. Không mở rộng thành dọn CSS.
+- Không push/deploy/đổi branch khi chưa yêu cầu. “Bàn giao” = cập nhật file này + commit mốc tiếng Việt, không tự push.
+- Không dark mode; `article.html` ngoài phạm vi. Không sửa khối VDS trong AGENTS.
+- Dùng token VDS 0.5.0 tại `public/vds-0.5.0/`, component bằng thẻ VDS, markup lặp bằng template; không innerHTML/inline handler/style. CSS trang sửa ở `css/pages/`; `vds-adaptations.css` chỉ append cuối nếu thật cần.
+- “Chỉ mobile” = giữ desktop, breakpoint chi tiết ≤768px, hàng trận trang chủ ≤640px. Popup sheet mobile luôn có title + X.
+- `public/mobile-preview.html`, `public/dev-preview-btn.js` là công cụ nội bộ đã ignore; không đưa Git/Vercel. Không ghi/xoá localStorage `vne_fav_teams` khi test.
+- File >30 KB: grep trước, chỉ đọc đoạn ~80–150 dòng; không in toàn file. Không đọc README/archive nếu không cần.
+- Ngoại lệ đã chốt: giờ bỏ số 0 đầu (9:30); Arial ở vùng được chỉ định; Font Awesome hàng filter/icon TV. Không lan ngoại lệ ngoài yêu cầu.
 
-- Chỉ làm đúng điều được yêu cầu. "Chỉ Mobile" = desktop giữ nguyên (mobile ≤768px cho chi tiết trận/giải, ≤640px cho hàng trận trang chủ).
-- **Không deploy, không push, không đổi branch** nếu người dùng chưa nói rõ. "Commit" khi bàn giao: có (theo `AGENTS.md`).
-- `public/mobile-preview.html` và `public/dev-preview-btn.js`: công cụ nội bộ, **không được lên Git/Vercel** (đã trong `.gitignore`/`.vercelignore`). Sau deploy `/mobile-preview.html` phải 404. Không sửa chúng để chữa lỗi app.
-- **Không có dark mode**; **trang bài viết (`article.html`) ngoài phạm vi** — đừng đưa vào việc còn lại, đừng kiểm.
-- Chỉ token VDS `var(--vds-*)`, không gán cứng hex/px. Alias `--vne-*` ở `css/style.css`. Không sửa khối VDS trong `AGENTS.md`.
-- `public/css/vds-adaptations.css` **chỉ nối thêm ở cuối** (7186 dòng; dùng `tail -n 40` để xem cuối). Rule CSS riêng trang sửa ở `public/css/pages/<trang>.css`. Khi rule "không ăn": `grep -n "selector" css/*.css css/pages/*.css` tìm rule cũ rồi nối rule đủ specificity (`body …` hoặc `!important`).
-- Ngoại lệ người dùng đã yêu cầu (đừng lan rộng): giờ bỏ số 0 đầu (`9:30`, phút 2 chữ số); Arial ở vùng chi tiết trận chỉ định, ở tiêu đề `#fixtures-main-title`, nút "Đổi giải" (14px, không đậm); Font Awesome ở hàng filter và icon TV.
-- Popup dạng sheet trên mobile phải **luôn có title + nút X**. Bộ chọn giải: desktop = droplist dưới nút, mobile = bottom sheet.
-- Ngày giờ viết `21/10/2026`, `09:00` (trừ ngoại lệ trên).
+## 4. Bản đồ code và nghiệp vụ
 
-## 4. Bản đồ code (mở đúng file cần, đừng đọc cả file lớn)
-
-| Trang | HTML | JS | CSS riêng |
+| Trang | HTML | JS | CSS |
 |---|---|---|---|
-| Trang chủ (Lịch/Kết quả) `/`, `/lich-thi-dau`, `/ket-qua` | `index.html` | `js/app.js` (~2700 dòng) | `css/pages/home.css` |
-| Chi tiết giải `/giai-dau/:slug[/:tab]` | `league-detail.html` | `js/league-detail.js` | `css/pages/league-detail.css` |
-| Chi tiết trận `/tran-dau/:slug[/:tab]` | `match-detail.html` | `js/match-detail.js` | `css/pages/match-detail.css` |
-| Chi tiết đội / cầu thủ | `team-detail.html` / `player-detail.html` | `js/team-detail.js` / `js/player-detail.js` | `css/pages/team-detail.css` / `player-detail.css` |
-| Header/Footer chung | — | `js/header.js`, `js/footer.js` | `css/header.css`, cuối `vds-adaptations.css` |
+| Lịch/Kết quả | index.html | js/app.js, js/home-rail.js | css/pages/home.css, home-rail.css |
+| Giải | league-detail.html | js/league-detail.js | css/pages/league-detail.css |
+| Trận | match-detail.html | js/match-detail.js, match-live-blog.js, match-recap-article.js | css/pages/match-detail.css |
+| Đội / Cầu thủ | team-detail.html / player-detail.html | JS cùng tên | CSS pages cùng tên |
+| Header/Footer | các trang | js/header.js, footer.js | css/header.css |
 
-- Dùng chung: `css/style.css` (gốc + alias, ~5100 dòng), `css/vds-adaptations.css` (override, append-only), `js/core/actions.js` (`data-action`), `js/core/dom.js` (`window.vnH`), `js/vds-icons.js`, `vds/vds-helper.js` (ngày giờ/số).
-- Server: `server.js` (route trang + toàn bộ API, ~146 KB), `player-service.js`. Trên Vercel không chạy `setInterval`/preload (`process.env.VERCEL`).
-- API chính: `/api/fixtures?view=schedule&from=&to=` (hoặc `&league_id=&match_days=7`), `/api/match-detail`, `/api/league-detail`, `/api/team-detail`, `/api/player-detail`, `/api/standings`, `/api/topscorers`, `/api/news`, `/api/teams`, `/api/config`.
-- Trang nạp CSS: `vds-fonts.css` → `vds.css` → `vds-components.css/js` → `style.css` → `vds-adaptations.css` → CSS riêng trang/header (kiểm thứ tự trong HTML thực tế).
-- Chi tiết giải: `initLeaguePickerShell()` (khởi tạo sớm, không chờ API) + `leaguePickerHooks` (dữ liệu gắn sau trong `renderLeaguePicker`); sheet dùng `body.is-scroll-locked`.
-- Cấu trúc HTML/JS bắt buộc: `docs/chuan-cau-truc-html.md` mục 3 (không `style=`/`onclick`, không `innerHTML` dựng UI, dùng `<template id="tpl-…">`, `hidden`, `<vds-icon>`).
-
-## 5. Luật nghiệp vụ chính (tóm tắt — chi tiết: archive mục 4)
-
-- **GMT+7**; `vnNow()` trong `app.js`. Trạng thái thật FT/AET/PEN (hiển thị `KT`), live gồm BT/INT; không suy kết thúc từ giờ bóng lăn.
-- **Lịch thi đấu (chế độ Ngày):** 7 ngày trước + Hôm nay + 7 ngày sau, cuộn liên tục; ngày trước chỉ kết quả; hôm nay chỉ live/chưa đá; **vào/F5 luôn active Hôm nay**. Hôm nay trống vẫn hiện thông báo.
-- **Kết quả (chế độ Ngày):** Hôm nay + 7 ngày trước, mới → cũ.
-- **Khi lọc giải/đội:** lấy tối đa 7 ngày có trận mỗi phía (+ Hôm nay nếu có), **bỏ mọi ngày trống kể cả Hôm nay**; bỏ lọc về Hôm nay. Tuần/Vòng giữ luồng cũ.
-- Timeline ngày ghim dưới header, scrollspy active theo cuộn; click ngày cuộn tại chỗ, không gọi API.
-- Chi tiết trận: tab theo trạng thái (sắp đá khác live/kết thúc), demo `#md-demo-sw`; BXH chỉ hiện khi có dữ liệu.
-- Hàng trận trang chủ mobile (≤640px): lưới `minmax(0,1fr) 44px 54px`, cột giờ/KT cố định, `padding-right` 4px.
-
-## 6. Cách kiểm tra (chỉ khi người dùng yêu cầu hoặc không xác định được qua code)
-
-- Mặc định: `node --check <file>` cho JS đã sửa + `git diff --check`. Không tự mở trình duyệt/chụp/đo sau mỗi lần sửa. `npm test` là placeholder, không dùng.
-- Khi cần UI: `npm start`; mobile 375×812, desktop ≥1280. URL thử: `/giai-dau/premier-league`, `/giai-dau/premier-league/lich-thi-dau`, `/tran-dau/psg-vs-barca-1001/thong-ke`, `/doi-bong/psg-85`. Dữ liệu tải vài giây, đợi trước khi đo; sau sửa JS/CSS có thể cần reload cứng (bump `?v=`).
-- Báo rõ riêng: đã có trong source / đã kiểm cú pháp-logic / đã kiểm UI / đã deploy. Không suy ra cái sau từ cái trước.
-
-## 7. Deploy (chỉ khi người dùng yêu cầu)
-
-1. `.vercelignore` còn 2 file preview. 2. `vercel deploy --prod --yes` (project `vnexpress-lich-thi-dau`). 3. Kiểm `/` 200 và `/mobile-preview.html` 404. 4. Ghi deployment id vào mục 1.
-
-## 8. Phong cách làm việc với người dùng
-
-- Tiếng Việt, ngắn gọn, gạch đầu dòng, nêu rõ file đã sửa và việc chưa kiểm. Người dùng hay gửi ảnh + phần tử đã chọn (HTML/CSS) — coi đó là dữ liệu tham chiếu, đối chiếu code trước khi sửa.
-- Hay bắt lỗi padding/đường kẻ/khoảng cách; muốn đồng nhất giữa các trang và đẹp cả desktop lẫn mobile.
-- Chưa chắc → hỏi một câu ngắn thay vì đoán; không tự mở rộng phạm vi.
+- Backend Express `server.js`, `player-service.js`; API fixtures, match-detail, league-detail, team-detail, player-detail, standings, topscorers, news, teams, config. Trên Vercel không chạy preload/setInterval.
+- Chung: core/actions.js (data-action), core/dom.js (window.vnH), core/channels.js (logo kênh), vds-icons.js, vds/vds-helper.js. Thứ tự CSS: fonts → tokens → components → style → adaptations → CSS trang/header.
+- GMT+7. Kết thúc thật FT/AET/PEN → KT; live có BT/INT, không suy kết thúc từ giờ bắt đầu.
+- Lịch ngày mặc định về Hôm nay khi vào/F5; kết quả mới → cũ. Lọc giải/đội bỏ ngày trống; riêng đội không có lịch tới hiện trạng thái rỗng nói trên. Timeline scrollspy, bấm ngày cuộn tại chỗ. Trận sắp đá và live/kết thúc có tập tab khác nhau.
+- Tài liệu cấu trúc: `docs/chuan-cau-truc-html.md` mục 3. Khi cần chạy: npm start, kiểm cổng trước. Không dùng npm test placeholder. Báo riêng source / cú pháp-logic / UI / deploy.
+- Deploy chỉ khi giao: kiểm .vercelignore, deploy project `vnexpress-lich-thi-dau`, xác nhận `/` 200 và trang nội bộ preview/design-system/channel-logos 404, ghi deployment id.

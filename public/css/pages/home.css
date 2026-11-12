@@ -137,6 +137,13 @@ html body .ltd-news-error.ltd-news-error { padding: var(--vds-spacing-sm); text-
 
 .ltd-date-label { display: flex; flex-direction: column; align-items: center; }
 body:has(.ltd-schedule-day) { overflow-anchor: none; }
+@media (min-width: 769px) {
+  body.page--lich-thi-dau .page-layout > .vne-news-layout::before {
+    width: 0;
+    background: transparent;
+    border-inline-start: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular);
+  }
+}
 .ltd-date-tab { flex-shrink: 0; }
 body.page--lich-thi-dau .ltd-controls #date-slider-container > .ltd-date-tab {
   box-sizing: border-box;
@@ -158,6 +165,7 @@ body.page--lich-thi-dau .ltd-controls #date-slider-container > .ltd-date-tab {
 .ltd-schedule-day-header h2 { margin: 0; }
 .ltd-schedule-day-header > span { white-space: nowrap; }
 .ltd-today-context { width: 100%; }
+.ltd-team-no-next-action { display: flex; justify-content: center; margin-block-start: var(--vds-dimension-150); }
 .ltd-schedule-day-notice:has(.ltd-today-context) { padding-top: 0; }
 .ltd-schedule-message { width: 100%; padding: var(--vds-spacing-xs); border: var(--vds-component-divider-thickness-regular) solid var(--vds-component-divider-fill-regular); border-radius: var(--vds-radii-md); background: var(--vds-surface-000); box-sizing: border-box; }
 .ltd-schedule-message .vds-alert-inline { align-items: flex-start; font: var(--vds-font-article-paragraph-standard-regular-sm); }
@@ -186,6 +194,11 @@ body.page--lich-thi-dau .ltd-controls #league-tabs .ltd-team-search { border-rad
 .ltd-team-filter-section-header vds-button-inline, .ltd-team-filter-section-header .vds-button-inline { font-size: var(--vds-typography-font-size-300); }
 .ltd-team-filter-section-header { display: flex; align-items: center; justify-content: space-between; gap: var(--vds-spacing-xs); padding-block: var(--vds-spacing-2xs); }
 .ltd-team-filter-section-header h3 { margin: 0; }
+#ltd-team-filter-pick {
+  font-family: var(--vds-typography-font-sans-serif-100);
+  font-size: var(--vds-typography-font-size-400);
+  font-weight: var(--vds-typography-font-weight-regular);
+}
 .ltd-team-filter-section-header [hidden] { display: none; }
 .ltd-team-filter-rows { margin: 0; padding: 0; list-style: none; }
 .ltd-team-filter-row { display: flex; align-items: center; gap: var(--vds-spacing-2xs); border-bottom: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-subdued); }

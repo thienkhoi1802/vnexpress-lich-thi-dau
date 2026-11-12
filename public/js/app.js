@@ -1117,8 +1117,8 @@ function teamFilterRow(team) {
   star.setAttribute('icon', favorite ? 'Star__Filled' : 'Star__Regular');
   star.setAttribute('data-arg', id);
   star.setAttribute('aria-pressed', String(favorite));
-  star.setAttribute('aria-label', `${favorite ? 'Bỏ yêu thích' : 'Lưu yêu thích'} ${team.name}`);
-  star.title = `${favorite ? 'Bỏ yêu thích' : 'Lưu yêu thích'} ${team.name}`;
+  star.setAttribute('aria-label', `${favorite ? 'Bỏ theo dõi' : 'Theo dõi'} ${team.name}`);
+  star.title = `${favorite ? 'Bỏ theo dõi' : 'Theo dõi'} ${team.name}`;
   return row;
 }
 
@@ -3268,7 +3268,9 @@ async function loadScheduleFixtures(requestId) {
     if (requestId !== fixturesRequestId) return;
     const filtered = filterScheduleMatches(all);
     state.schedule.todayFinished = filtered.some(match => match.schedule_day === TODAY_DATE && match.schedule_kind === 'finished');
-    const matches = filtered;
+    const noNextTeamMatch = state.currentMode === 'future' && state.rangeType === 'day' && state.selectedTeam &&
+      !filtered.some(match => schedulePending(match) && match.schedule_day >= TODAY_DATE);
+    const matches = noNextTeamMatch ? [] : filtered;
     const initial = state.schedule.initial;
     if (initial && state.rangeType === 'day') state.selectedDate = TODAY_DATE;
     state.schedule.initial = false;
@@ -3369,9 +3371,11 @@ function scheduleEmptyDay(matches, day) {
   const next = matches.find(match => match.schedule_day > day && schedulePending(match));
   const filtered = hasMatchFilter() || state.searchQuery;
   const statusLead = state.matchStatus === 'live' ? 'Hiện không có trận nào đang diễn ra.' : state.matchStatus === 'soon' ? 'Không có trận nào bắt đầu trong 2 giờ tới.' : '';
-  const lead = statusLead || (filtered ? 'Hôm nay không có trận đấu phù hợp.' : 'Hôm nay không có trận đấu.');
+  const favLead = favoritesFilterActive() ? 'Các đội bạn theo dõi không có trận hôm nay.' : '';
+  const lead = statusLead || favLead || (filtered ? 'Hôm nay không có trận đấu phù hợp.' : 'Hôm nay không có trận đấu.');
   const message = day === TODAY_DATE
     ? `${lead}${next ? ` Trận tiếp theo diễn ra vào ngày ${fmtDM(next.schedule_day)}.` : filtered ? '' : ' Chưa có lịch thi đấu trong 7 ngày tới.'}`
+    : favoritesFilterActive() ? 'Các đội bạn theo dõi không có trận trong ngày này.'
     : filtered ? 'Không có trận phù hợp trong ngày này.' : 'Không có trận đấu trong ngày này.';
   return H('div', { class: 'ltd-schedule-empty' }, scheduleTodayNotice(message));
 }
@@ -3408,7 +3412,12 @@ function renderScheduleMatches(focusDate = null) {
       scheduleSections[0].append(H('vds-button', { id: 'ltd-more-results', class: 'ltd-more-results', variant: 'contained-bordered', size: 'md', 'icon-right': 'Chevron__Down__Regular', 'full-width': true, 'data-action': 'moreResults' }, 'Xem thêm kết quả'));
     }
     applyPastCollapse();
-    if (!scheduleSections.length) {
+    if (!scheduleSections.length && state.currentMode === 'future' && state.selectedTeam) {
+      const empty = tpl('tpl-schedule-team-no-next');
+      const teamName = state.selectedTeamMeta?.name || currentFilterLabel();
+      slot(empty, 'message', `Không có lịch thi đấu tiếp theo của đội ${teamName}.`);
+      container.append(empty);
+    } else if (!scheduleSections.length) {
       container.append(H('div', { class: 'ltd-schedule-empty' },
         scheduleTodayNotice(state.currentMode === 'past' ? 'Chưa có kết quả phù hợp với bộ lọc đã chọn.' : state.favMode
           ? 'Chưa có lịch thi đấu hoặc kết quả của các đội đã chọn.'
