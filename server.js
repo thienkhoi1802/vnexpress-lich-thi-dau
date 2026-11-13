@@ -125,7 +125,9 @@ const HOT_TEAMS = [
   { id: 85, name: 'PSG', country: 'Pháp', logo: 'https://is.vnecdn.net/objects/teams/85.png?v=1', leagueId: 61 },
   { id: 2939, name: 'Al-Nassr', country: 'Ả Rập Xê Út', logo: 'https://is.vnecdn.net/objects/teams/2939.png?v=1', leagueId: 307 },
   { id: 16035, name: 'Inter Miami', country: 'Mỹ', logo: 'https://is.vnecdn.net/objects/teams/16035.png?v=1', leagueId: 253 },
-  { id: 4212, name: 'Thể Công - Viettel', country: 'Việt Nam', logo: 'https://is.vnecdn.net/objects/teams/4212.png?v=1', leagueId: 340 }
+  { id: 4212, name: 'Thể Công - Viettel', country: 'Việt Nam', logo: 'https://is.vnecdn.net/objects/teams/4212.png?v=1', leagueId: 340 },
+  { id: 47, name: 'Tottenham', country: 'Anh', logo: 'https://is.vnecdn.net/objects/teams/47.png?v=1', leagueId: 39 },
+  { id: 530, name: 'Atlético Madrid', country: 'Tây Ban Nha', logo: 'https://is.vnecdn.net/objects/teams/530.png?v=1', leagueId: 140 },
 ];
 
 const FEATURED_TEAMS = {
@@ -1137,13 +1139,15 @@ async function sendScheduleFixtures(req, res) {
   const { from, to, league_id } = req.query;
   const results = req.query.view === 'results';
   const upcomingDays = req.query.match_days === 'upcoming' && req.query.league_id === undefined && req.query.team_ids === undefined;
-  const byMatchDays = req.query.match_days === '7' || upcomingDays;
+  const unlimitedDays = req.query.match_days === 'all'; // toàn bộ ngày có trận (quá khứ của Kết quả + tương lai), bộ lọc đội/giải là tuỳ chọn
+  const filterGiven = req.query.team_ids !== undefined || league_id !== undefined;
+  const byMatchDays = req.query.match_days === '7' || upcomingDays || unlimitedDays;
   const teamIds = typeof req.query.team_ids === 'string' && /^\d+(,\d+)*$/.test(req.query.team_ids)
     ? req.query.team_ids.split(',').map(Number) : [];
   const validTeams = teamIds.length > 0 && teamIds.length <= 100 && teamIds.every(id => Number.isSafeInteger(id) && id > 0);
   const validMatchFilter = req.query.team_ids !== undefined
     ? validTeams && league_id === undefined : LEAGUES.some(league => league.id === Number(league_id));
-  if ((req.query.match_days !== undefined || req.query.team_ids !== undefined) && (!byMatchDays || (!upcomingDays && !validMatchFilter))) {
+  if ((req.query.match_days !== undefined || req.query.team_ids !== undefined) && (!byMatchDays || (!upcomingDays && !(unlimitedDays && !filterGiven) && !validMatchFilter))) {
     return res.status(400).json({ error: 'Chọn đội hoặc giải hợp lệ và tối đa 7 ngày có trận ở mỗi phía.' });
   }
   const validDate = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
@@ -1187,9 +1191,9 @@ async function sendScheduleFixtures(req, res) {
       const selected = new Set([
         ...(upcomingDays
           ? dates.filter(day => day === new Date(Date.parse(today) - 864e5).toISOString().slice(0, 10))
-          : dates.filter(day => day < today).slice(-7)),
+          : dates.filter(day => day < today).slice(unlimitedDays && results ? 0 : -7)),
         ...dates.filter(day => day === today),
-        ...(upcomingDays ? dates.filter(day => day > today) : dates.filter(day => day > today).slice(0, 7))
+        ...(upcomingDays || unlimitedDays ? dates.filter(day => day > today) : dates.filter(day => day > today).slice(0, 7))
       ]);
       matches = matches.filter(match => selected.has(match.schedule_day));
     }
@@ -1199,7 +1203,7 @@ async function sendScheduleFixtures(req, res) {
     return res.json({
       from: byMatchDays ? dates[0] || today : from,
       to: byMatchDays ? dates.at(-1) || today : to,
-      matchDays: byMatchDays && !upcomingDays ? 7 : undefined,
+      matchDays: byMatchDays && !upcomingDays && !unlimitedDays ? 7 : undefined,
       complete: true, totalMatches: matches.length, days, matches
     });
   } catch (err) {

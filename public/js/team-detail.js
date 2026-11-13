@@ -335,6 +335,7 @@ function tmShowFavToast(message) {
 function toggleTeamPageFavorite() {
   const id = Number(state.data?.team?.id);
   if (!Number.isFinite(id) || id <= 0) return;
+  if (window.vneAuth && !window.vneAuth.loggedIn) { window.vneAuth.requireLogin(() => toggleTeamPageFavorite(), 'favorites'); return; }
   const favorites = readTeamPageFavorites();
   const next = favorites.includes(id) ? favorites.filter(favorite => favorite !== id) : [...favorites, id];
   try {

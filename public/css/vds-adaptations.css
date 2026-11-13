@@ -7294,3 +7294,21 @@ body.page--lich-thi-dau .ltd-schedule-day-header:has(+ .ltd-schedule-notice) {
 body.page--lich-thi-dau .vne-schedule-toolbar .vne-date-nav-bar .vne-date-slider .ltd-date-tab.vne-date-item-btn .date-day-sub {
   font-size: var(--vds-typography-font-size-300) !important;
 }
+
+/* Hàng trận trang chủ: tên đội dài xuống tối đa 2 dòng, không cắt bằng "...". */
+body.page--lich-thi-dau #matches-main-container .ltd-match .vne-team-name {
+  display: block !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+
+/* Cụm "KT" + giờ ở hàng trận: hai dòng chữ cách nhau 2px */
+body.page--lich-thi-dau .ltd-match .vne-match-time-status:has(> .vne-match-kickoff) { gap: var(--vds-spacing-4xs); }
+body.page--lich-thi-dau .ltd-match .vne-match-time-status:has(> .vne-match-kickoff) > .vne-match-status-label { min-height: 0; height: auto; line-height: 1; }
+body.page--lich-thi-dau .ltd-match .vne-match-time-status > .vne-match-kickoff { margin-top: 0 !important; line-height: 1.2 !important; }
+
+/* Logo giải ở tiêu đề nhóm trận (trang Lịch thi đấu): 28px */
+body.page--lich-thi-dau .vne-league-group-header .vne-league-logo { width: var(--vds-dimension-350) !important; height: var(--vds-dimension-350) !important; }

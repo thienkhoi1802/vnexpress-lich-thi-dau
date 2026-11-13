@@ -1601,6 +1601,7 @@ function toggleViewFavTeam(teamId) {
   if (!Number.isFinite(id)) return;
   const current = lgFavTeamIds();
   const removing = current.includes(id);
+  if (!removing && window.vneAuth && !window.vneAuth.loggedIn) { window.vneAuth.requireLogin(() => toggleViewFavTeam(id), 'favorites'); return; }
   lgSaveFavTeamIds(removing ? current.filter(item => item !== id) : [...current, id]);
   const teamName = getLeagueAllTeams().find(team => Number(team.id) === id)?.name || 'đội';
   lgShowFavToast(`Đã ${removing ? 'bỏ theo dõi' : 'theo dõi'} ${teamName}`);

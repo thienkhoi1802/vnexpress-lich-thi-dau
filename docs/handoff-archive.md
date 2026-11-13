@@ -704,3 +704,14 @@ Khi bàn giao hoặc kết thúc phiên thật sự (không phải mỗi lượt
   - Tab Tổng quan: ẩn thanh trận phía trên; sidebar có box “Lịch thi đấu” 300px (1 trận đã đá + 2 trận sắp tới, nút “Xem thêm” → `/doi-bong/<slug>/lich-thi-dau`) đặt dưới quảng cáo. Hàng trận tái dùng `tmScheduleRowEl`, style theo hàng trận trang chủ mobile (logo 24px, tỷ số xếp dọc cùng hàng với đội + mũi tên đội dẫn, nhãn KT nhạt căn phải không kẻ phải, đường kẻ dưới cả hàng cuối). CSS nằm cuối `team-detail.css`.
   - Quảng cáo trang đội: cùng màu seashell, **không sticky** (desktop, mọi tab). Nút “Đội yêu thích” trên banner: active = nền trong suốt, nội dung chìm 60%, toast `vds-alert-toast` mỗi lần thêm/bỏ.
   - **Tạm ẩn khối “Dự đoán tỷ số”** ở trang đội + trang giải (`hidden` trên `.vne-prediction-card`; bỏ `hidden` để hiện lại).
+
+
+## Bàn giao 13/11/2026 (chuyển từ HANDOFF.md)
+
+- **Phiên 13/11/2026 (đã có trong source, đã deploy):** Đội yêu thích cột trái: nút + ở tiêu đề nhóm, chế độ "Sửa danh sách" (≥4 đội; kéo thả/phím mũi tên đổi thứ tự lưu `state.favTeams`, xoá), toast hoàn tác `#ltd-rail-toast` (`home-rail.js`); đội con không sáng khi lọc cả nhóm; mục cha xám khi chọn riêng một đội; cột trái cuộn về đầu khi chọn đội yêu thích; tab Lịch thi đấu có "Hôm qua" (thanh ngày + lịch popup chỉ khoá trước hôm qua); chữ tab 16px, dòng ngày 14px, logo rail đệm 4px, nút Sửa Arial. Chỉ kiểm logic trên preview (favorites dựng trong bộ nhớ); chưa kiểm kéo thả chuột, mobile. Production `dpl_5i72AAKFmEavYZWRa388hBAiVz3z`. Cache: home-rail.css/js `48/22`, app.js `199`, vds-adaptations.css `324`, home.css `151`.
+- **Có trong source — chỉnh ở phiên 12/11:**
+  - `home-rail.css`: desktop v2 tên đội 14px, logo 24×24px; chữ trong hộp giải/trận không đậm; tên giải 16px. Line trạng thái cao 24px, cách phải chữ giờ 8px; ẩn khi `data-nostatus`/cột trống. Tiêu đề ngày 16px, khoảng giữa các khối ngày 24px; tiêu đề cách thông báo 12px. Line active cột trái sát mép, không bo đầu. Search cột trái nền trắng, Arial, viền xám nhẹ, giữ focus VDS.
+  - `home.css`: tiêu đề “Gợi ý đội bóng — chạm để theo dõi” Arial 15px không đậm; line cạnh quảng cáo dùng cùng border/token với line bên trái (tránh nền 1px nhìn đậm hơn).
+  - `app.js` + `index.html`: lọc một đội trong Lịch thi đấu/chế độ Ngày, nếu không có live/upcoming từ hôm nay thì không chọn trận quá khứ; hiện “Không có lịch thi đấu tiếp theo của đội [tên].” (`tpl-schedule-team-no-next`). Nút trong khung, căn giữa, `toggleFavoritesFilter` kích hoạt Đội yêu thích, không mở popup. Tab Kết quả giữ nguyên.
+  - `header.css`: ẩn ô tìm kiếm dài, dùng nút kính lúp VDS có sẵn trên desktop; giữ handler cũ. Bump CSS ở index/giải/đội/trận/cầu thủ, không đụng article.
+  - `league-detail.css`: **người dùng đã chốt logo nguyên bản trên nền tròn trắng** cho banner giải; bỏ filter trắng hoá PL/Ligue 1, đệm 4px, object-fit contain. Không còn chờ logo nền tối để gỡ filter.
