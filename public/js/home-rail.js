@@ -17,6 +17,9 @@
   const expanded = { leagues: false, teams: false, favs: false };
   const base = { key: '', matches: null, promise: null };
   let query = '';
+  let editMode = false; // chế độ Sửa danh sách Đội yêu thích (xoá, kéo thả đổi thứ tự)
+  let undoItems = [];
+  let toastTimer = 0;
   let frame = 0;
 
   /* ---------- Dữ liệu nền: toàn bộ trận của chế độ đang xem (không theo bộ lọc) ---------- */
@@ -187,7 +190,7 @@
   function teamRow(team, stats, favRow) {
     const id = Number(team.id);
     const { sub, live, label } = teamSub(stats.teams.get(scheduleTeamId(id)));
-    const item = railItem({ name: team.name, sub: sub || team.country, live, logo: team.logo, pressed: teamPressed(id), action: favRow ? 'railPickFavTeam' : 'railPickTeam', arg: id,
+    const item = railItem({ name: team.name, sub: sub || team.country, live, logo: team.logo, pressed: teamPressed(id) && !(favRow && favoritesFilterActive()), action: favRow ? 'railPickFavTeam' : 'railPickTeam', arg: id,
       label: [team.name, label || sub || team.country].filter(Boolean).join(', ') });
     const fav = isFavTeam(id);
     const star = tpl('tpl-rail-star');
@@ -212,13 +215,23 @@
 
   /* ---------- Từng khối ---------- */
   function renderQuick(stats) {
-    const favs = favTeamPool().filter(team => isFavTeam(team.id));
+    // Theo đúng thứ tự người dùng sắp xếp (state.favTeams), không theo thứ tự danh sách đội của hệ thống
+    const pool = new Map(favTeamPool().map(team => [Number(team.id), team]));
+    const favs = state.favTeams.map(id => pool.get(Number(id))).filter(Boolean);
+    if (!favs.length) editMode = false;
     const favNames = favs.map(team => team.name).join(', ');
     const liveSub = stats.totals.live ? { sub: `${stats.totals.live} trận đang diễn ra`, live: true } : { sub: `Mọi giải · ${dayLabel(stats.day)}` };
+    const favItem = railItem({ name: favs.length ? 'Đội yêu thích' : 'Thêm đội yêu thích', sub: favs.length ? favNames : 'Chọn đội để theo dõi', icon: favs.length ? 'Star__Filled__16' : 'Add__Regular__16', count: favs.length || null,
+      pressed: favoritesFilterActive(), action: 'railPickFav', label: favs.length ? `Đội yêu thích: ${favNames}` : 'Thêm đội yêu thích để theo dõi' });
+    // Đang chọn riêng một đội yêu thích: mục cha giữ trạng thái "chứa mục đang chọn" (nền xám + line xám)
+    favItem.querySelector('.ltd-rail-btn').classList.toggle('is-parent-active', favs.length > 0 && !favoritesFilterActive() && favs.some(team => teamPressed(team.id)));
+    if (favs.length) {
+      favItem.append(tpl('tpl-rail-head-add'));
+      favItem.classList.add('has-head-add');
+    }
     document.getElementById('ltd-rail-quick').replaceChildren(
       railItem({ name: isPast() ? 'Tất cả kết quả' : 'Tất cả trận', ...liveSub, icon: 'List__Regular__16', count: stats.totals.day, pressed: filterIdle(), action: 'railPickAll' }),
-      railItem({ name: favs.length ? 'Đội yêu thích' : 'Thêm đội yêu thích', sub: favs.length ? favNames : 'Chọn đội để theo dõi', icon: favs.length ? 'Star__Filled__16' : 'Add__Regular__16', count: favs.length || null,
-        pressed: favoritesFilterActive(), action: 'railPickFav', label: favs.length ? `Đội yêu thích: ${favNames}` : 'Thêm đội yêu thích để theo dõi' }),
+      favItem,
       ...(favs.length && (favoritesFilterActive() || favs.some(team => teamPressed(team.id))) ? [favSubList(favs, stats)] : []));
   }
 
@@ -226,14 +239,43 @@
   function favSubList(favs, stats) {
     const box = tpl('tpl-rail-fav-sub');
     const collapsible = favs.length > LIMIT.favs + 1; // chỉ ẩn khi còn ≥ 2 đội, tránh nút "Xem thêm 1 đội"
-    const visible = expanded.favs || !collapsible ? favs : favs.slice(0, LIMIT.favs);
-    box.querySelector('[data-slot="list"]').replaceChildren(...visible.map(team => teamRow(team, stats, true)));
-    const more = box.querySelector('.ltd-rail-more');
-    const hiddenCount = favs.length - LIMIT.favs;
-    more.hidden = !collapsible;
-    more.setAttribute('aria-expanded', String(expanded.favs));
-    slot(more, 'more', expanded.favs ? 'Thu gọn' : `Xem thêm ${hiddenCount} đội`);
+    const more = box.querySelector('.ltd-rail-more:not(.ltd-rail-edit)');
+    const edit = box.querySelector('.ltd-rail-edit');
+    const list = box.querySelector('[data-slot="list"]');
+    if (editMode) {
+      list.replaceChildren(...favs.map(editRow));
+      list.classList.add('is-editing');
+      more.hidden = true;
+    } else {
+      const visible = expanded.favs || !collapsible ? favs : favs.slice(0, LIMIT.favs);
+      list.replaceChildren(...visible.map(team => teamRow(team, stats, true)));
+      const hiddenCount = favs.length - LIMIT.favs;
+      more.hidden = !collapsible;
+      more.setAttribute('aria-expanded', String(expanded.favs));
+      slot(more, 'more', expanded.favs ? 'Thu gọn' : `Xem thêm ${hiddenCount} đội`);
+    }
+    // Nút Sửa chỉ hiện khi nhóm có nhiều đội (hoặc đang ở chế độ Sửa để còn nút Xong)
+    edit.hidden = !(editMode || favs.length > LIMIT.favs);
+    edit.setAttribute('aria-pressed', String(editMode));
+    edit.querySelector('vds-icon').setAttribute('name', editMode ? 'Check__Regular__16' : 'Edit__Regular__16');
+    slot(edit, 'edit', editMode ? 'Xong' : 'Sửa danh sách');
     return box;
+  }
+
+  function editRow(team) {
+    const id = Number(team.id);
+    const row = tpl('tpl-rail-edit-row');
+    row.dataset.id = String(id);
+    const image = row.querySelector('[data-slot="logo"]');
+    if (team.logo) { image.setAttribute('data-fallback-fn', 'railLogoFallback'); image.src = team.logo; }
+    else { image.replaceWith(H('vds-icon', { name: 'SportSoccer__Regular__16', size: '16', 'aria-hidden': 'true' })); row.querySelector('[data-slot="logo-box"]').classList.add('is-icon'); }
+    slot(row, 'name', team.name).title = team.name;
+    row.querySelector('[data-slot="handle"]').setAttribute('aria-label', `Đổi thứ tự ${team.name}`);
+    const remove = row.querySelector('[data-slot="remove"]');
+    remove.setAttribute('data-arg', String(id));
+    remove.setAttribute('aria-label', `Bỏ theo dõi ${team.name}`);
+    remove.title = remove.getAttribute('aria-label');
+    return row;
   }
 
   function renderGroup(kind, all, rowFn, isSelected, stats, unit) {
@@ -301,11 +343,14 @@
     if (!state.allTeams && !state.allTeamsLoading && !state.allTeamsError && state.favTeams.some(id => !(state.config.hotTeams || []).some(team => Number(team.id) === Number(id)))) {
       ensureAllTeams().then(ltdRailRender);
     }
+    if (railToTop) { railToTop = false; rail.querySelector('.ltd-rail-scroll')?.scrollTo({ top: 0, behavior: 'instant' }); }
     if (revealPending) { revealPending = false; revealActive(); }
   }
 
   // Giữ mục đang chọn trong tầm nhìn của cột trái (chỉ cuộn trong cột, không cuộn trang)
   let revealPending = false;
+  // Chọn đội trong cụm Đội yêu thích: đưa cột trái về đầu để thấy mục cha cùng đội đang chọn (không bị cuộn lệch)
+  let railToTop = false;
   function revealActive() {
     const scroller = rail.querySelector('.ltd-rail-scroll');
     const active = scroller?.querySelector('.ltd-rail-group .ltd-rail-btn.is-active');
@@ -324,32 +369,69 @@
   function afterPick() {
     revealPending = true;
     if (query) setQuery('');
-    scrollToScheduleTop();
+    // Cuộn tức thì: danh sách mới có thể ngắn hơn, cuộn mượt sẽ bị ngắt và cột trái dính bị đẩy lên
+    scrollToScheduleTop(true);
   }
 
-  function railPickAll() { clearFilters(); afterPick(); }
-  function railPickFav() { toggleFavoritesFilter(); afterPick(); }
-  function railPickLeague(id) {
+  function railPickAll() { scrollToScheduleTop(true); clearFilters(); afterPick(); }
+  function railPickFav() { scrollToScheduleTop(true); toggleFavoritesFilter(); afterPick(); }
+  function railPickLeague(id) { scrollToScheduleTop(true);
     if (leaguePressed(id)) clearFilters();
     else { lastLeagueClick = { id: undefined, at: 0 }; selectLeagueTab(Number(id)); }
     afterPick();
   }
-  function railPickTeam(id) {
+  function railPickTeam(id) { scrollToScheduleTop(true);
     if (teamPressed(id)) clearTeamFilter();
     else applyTeamIds([Number(id)]);
     afterPick();
   }
   // Trong danh sách yêu thích: chọn một đội; bấm lại đội đó thì quay về tất cả đội yêu thích
-  function railPickFavTeam(id) {
+  function railPickFavTeam(id) { scrollToScheduleTop(true); railToTop = true;
     if (teamPressed(id)) applyTeamIds(state.favTeams);
     else applyTeamIds([Number(id)]);
     afterPick();
   }
   function railAddFav() { openTeamFilter('pick'); }
+  function teamName(id) { return favTeamPool().find(team => Number(team.id) === Number(id))?.name || 'đội'; }
+  function showToast(message, items) {
+    const toast = document.getElementById('ltd-rail-toast');
+    if (!toast) return;
+    undoItems = items;
+    toast.replaceChildren(
+      H('vds-alert-toast', { context: 'positive' }, message),
+      ...(items.length ? [H('vds-button-inline', { 'data-action': 'railUndoFav' }, 'Hoàn tác')] : [])
+    );
+    toast.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideToast, 6000);
+  }
+  function hideToast() {
+    clearTimeout(toastTimer);
+    const toast = document.getElementById('ltd-rail-toast');
+    if (toast) toast.hidden = true;
+    undoItems = [];
+  }
+  function railUndoFav() {
+    const items = undoItems.slice().sort((a, b) => a.index - b.index);
+    hideToast();
+    items.forEach(({ id, index }) => {
+      if (state.favTeams.includes(id)) return;
+      state.favTeams.splice(Math.min(index, state.favTeams.length), 0, id);
+    });
+    saveFavTeams(state.favTeams);
+    renderLeagueTabs();
+    // Đang lọc theo cả nhóm (đã lọc lại sau khi xoá): lọc lại theo danh sách đầy đủ để cụm không bị đóng
+    if (editMode && state.favTeams.length) applyTeamIds(state.favTeams);
+    ltdRailRender();
+  }
   function railToggleFav(id) {
     // Bỏ theo dõi một đội khi cụm Đội yêu thích đang mở: thu gọn cụm (thoát bộ lọc yêu thích)
-    const collapse = isFavTeam(id) && !query && (favoritesFilterActive() || teamPressed(id));
+    const wasFav = isFavTeam(id);
+    const index = state.favTeams.indexOf(Number(id));
+    const name = teamName(id);
+    const collapse = wasFav && !query && (favoritesFilterActive() || teamPressed(id));
     toggleFavTeam(id);
+    if (wasFav) showToast(`Đã bỏ theo dõi ${name}`, [{ id: Number(id), index }]);
     if (collapse) {
       // Chỉ bỏ lọc đội: giữ nguyên ngày, trạng thái, phạm vi và vị trí cuộn (không đặt lại như bấm Tất cả trận)
       expanded.favs = false;
@@ -363,6 +445,80 @@
     }
     ltdRailRender();
   }
+
+  /* ---------- Chế độ Sửa: xoá + kéo thả đổi thứ tự ---------- */
+  function railToggleEdit() {
+    editMode = !editMode;
+    render();
+    rail.querySelector('.ltd-rail-edit')?.focus({ preventScroll: true });
+  }
+  function railRemoveFav(id) {
+    const wasFavFilter = favoritesFilterActive();
+    const index = state.favTeams.indexOf(Number(id));
+    const name = teamName(id);
+    toggleFavTeam(id);
+    showToast(`Đã bỏ theo dõi ${name}`, [{ id: Number(id), index }]);
+    if (!state.favTeams.length) {
+      editMode = false;
+      expanded.favs = false;
+      state.selectedTeams = [];
+      state.selectedTeam = null;
+      state.selectedTeamMeta = null;
+      state.favMode = false;
+      renderSidebarFilters();
+      loadFixtures();
+      return;
+    }
+    if (wasFavFilter) applyTeamIds(state.favTeams); // lọc lại theo danh sách còn lại
+    ltdRailRender();
+  }
+  function moveFav(id, toIndex) {
+    const from = state.favTeams.indexOf(Number(id));
+    const to = Math.max(0, Math.min(state.favTeams.length - 1, toIndex));
+    if (from < 0 || from === to) return;
+    const [moved] = state.favTeams.splice(from, 1);
+    state.favTeams.splice(to, 0, moved);
+    saveFavTeams(state.favTeams);
+    ltdRailRender();
+  }
+  let dragId = null;
+  const rowOf = event => event.target.closest?.('.ltd-rail-edit-row');
+  rail.addEventListener('dragstart', event => {
+    const row = rowOf(event);
+    if (!row) return;
+    dragId = Number(row.dataset.id);
+    row.classList.add('is-dragging');
+    event.dataTransfer.effectAllowed = 'move';
+    event.dataTransfer.setData('text/plain', String(dragId));
+  });
+  rail.addEventListener('dragover', event => {
+    const row = rowOf(event);
+    if (!row || dragId == null) return;
+    event.preventDefault();
+    rail.querySelectorAll('.is-drop-target').forEach(el => el.classList.remove('is-drop-target'));
+    if (Number(row.dataset.id) !== dragId) row.classList.add('is-drop-target');
+  });
+  rail.addEventListener('drop', event => {
+    const row = rowOf(event);
+    if (!row || dragId == null) return;
+    event.preventDefault();
+    const id = dragId;
+    dragId = null;
+    moveFav(id, state.favTeams.indexOf(Number(row.dataset.id)));
+  });
+  rail.addEventListener('dragend', () => {
+    dragId = null;
+    rail.querySelectorAll('.is-dragging, .is-drop-target').forEach(el => el.classList.remove('is-dragging', 'is-drop-target'));
+  });
+  // Bàn phím: đứng ở tay cầm, mũi tên lên/xuống đổi thứ tự
+  rail.addEventListener('keydown', event => {
+    const handle = event.target.closest?.('.ltd-rail-handle');
+    if (!handle || (event.key !== 'ArrowUp' && event.key !== 'ArrowDown')) return;
+    event.preventDefault();
+    const id = Number(handle.closest('.ltd-rail-edit-row').dataset.id);
+    moveFav(id, state.favTeams.indexOf(id) + (event.key === 'ArrowUp' ? -1 : 1));
+    rail.querySelector(`.ltd-rail-edit-row[data-id="${id}"] .ltd-rail-handle`)?.focus({ preventScroll: true });
+  });
   function railToggleMore(kind) {
     expanded[kind] = !expanded[kind];
     render();
@@ -435,6 +591,6 @@
 
   desktop.addEventListener('change', ltdRailRender);
   window.addEventListener('resize', () => { if (isOn() && !rail.querySelector('.ltd-rail-item')) ltdRailRender(); });
-  Object.assign(window, { ltdRailRender, railPickAll, railPickFav, railPickLeague, railPickTeam, railPickFavTeam, railAddFav, railToggleFav, railToggleMore });
+  Object.assign(window, { ltdRailRender, railPickAll, railPickFav, railPickLeague, railPickTeam, railPickFavTeam, railAddFav, railToggleFav, railToggleMore, railToggleEdit, railRemoveFav, railUndoFav });
   ltdRailRender();
 })();

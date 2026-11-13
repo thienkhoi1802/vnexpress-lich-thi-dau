@@ -1752,11 +1752,11 @@ function renderRangePresets() {
 }
 
 // Khi đổi ngày/tuần lúc thanh timeline đang sticky: tự cuộn về đầu danh sách trận
-function scrollToScheduleTop() {
+function scrollToScheduleTop(instant) {
   const box = document.getElementById('matches-main-container');
   if (!box) return;
   const target = box.getBoundingClientRect().top + window.scrollY - scheduleScrollOffset();
-  if (window.scrollY > target + 4) window.scrollTo({ top: Math.max(0, target), behavior: 'smooth' });
+  if (window.scrollY > target + 4) window.scrollTo({ top: Math.max(0, target), behavior: instant ? 'auto' : 'smooth' });
 }
 
 function applyRangePreset(key) {
@@ -2193,7 +2193,7 @@ function renderCalendar() {
 
 function isCalDayDisabled(day, days) {
   if (state.currentMode === 'past' && day > TODAY_DATE) return true;
-  if (state.currentMode === 'live' && day < TODAY_DATE) return true;
+  if ((state.currentMode === 'live' || state.currentMode === 'future') && day < addDaysIso(TODAY_DATE, -1)) return true;
   return days !== null && !days.has(day);
 }
 
@@ -2209,7 +2209,7 @@ function calGridBody(tab) {
   const nearest = nearestMatchDay();
   const curM = TODAY_DATE.slice(0, 7);
   const isPast = state.currentMode === 'past';
-  const prevOff = state.cal.month <= shiftMonthKey(curM, -12);
+  const prevOff = state.cal.month <= shiftMonthKey(state.currentMode === 'future' ? addDaysIso(TODAY_DATE, -1).slice(0, 7) : curM, state.currentMode === 'future' ? 0 : -12);
   const nextOff = isPast ? state.cal.month >= curM : state.cal.month >= shiftMonthKey(curM, 12);
 
   const weeks = [];
@@ -2257,7 +2257,7 @@ function calRoundKey(lid) { return `${state.currentMode === 'past' ? 'past' : 'f
 function calWeekListBody() {
   const isPast = state.currentMode === 'past';
   const counts = calCounts();
-  const offs = isPast ? [0, -1, -2, -3, -4, -5] : [-2, -1, 0, 1, 2, 3, 4, 5];
+  const offs = isPast ? [0, -1, -2, -3, -4, -5] : [0, 1, 2, 3, 4, 5];
   const rows = offs.map(o => {
     const w = computeRangeFor('week', o);
     let n = null;
@@ -2720,7 +2720,7 @@ function scheduleViewKey() {
 
 function scheduleDayAvailable(day) {
   if (hasMatchFilter()) return state.allFixtures.some(match => match.schedule_day === day);
-  return state.currentMode !== 'future' || day === TODAY_DATE || state.allFixtures.some(match => match.schedule_day === day);
+  return state.currentMode !== 'future' || day === TODAY_DATE || day === addDaysIso(TODAY_DATE, -1) || state.allFixtures.some(match => match.schedule_day === day);
 }
 
 function scheduleDayDates() {

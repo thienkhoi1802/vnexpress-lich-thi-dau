@@ -7289,3 +7289,8 @@ body .vne-schedule-toolbar .vne-calendar-btn {
 body.page--lich-thi-dau .ltd-schedule-day-header:has(+ .ltd-schedule-notice) {
   border-bottom: 0 !important;
 }
+
+/* Nút chọn ngày trang chủ: dòng ngày 14px (đồng bộ với dòng thứ). */
+body.page--lich-thi-dau .vne-schedule-toolbar .vne-date-nav-bar .vne-date-slider .ltd-date-tab.vne-date-item-btn .date-day-sub {
+  font-size: var(--vds-typography-font-size-300) !important;
+}

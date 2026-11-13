@@ -13,10 +13,10 @@
   <link rel="stylesheet" href="/vds-0.5.0/components/vds-components.css">
   <!-- 2. CSS dự án: nền cũ → ghi đè VDS → CSS riêng trang chủ (cấu trúc mới) -->
   <link rel="stylesheet" href="/css/style.css?v=35">
-  <link rel="stylesheet" href="/css/vds-adaptations.css?v=323">
-  <link rel="stylesheet" href="/css/pages/home.css?v=150">
+  <link rel="stylesheet" href="/css/vds-adaptations.css?v=324">
+  <link rel="stylesheet" href="/css/pages/home.css?v=151">
   <link rel="stylesheet" href="/css/header.css?v=13">
-  <link rel="stylesheet" href="/css/pages/home-rail.css?v=40">
+  <link rel="stylesheet" href="/css/pages/home-rail.css?v=48">
 
   <script src="/js/core/filter-layout.js?v=2"></script>
   <script src="/vds-0.5.0/components/vds-components.js" defer></script>
@@ -256,6 +256,7 @@
       </div>
     </div>
   </main>
+  <div id="ltd-rail-toast" class="ltd-rail-toast" role="status" aria-live="polite" hidden></div>
 
   <!-- =====================================================================
        FOOTER (dùng chung) — nội dung do /js/footer.js dựng
@@ -523,7 +524,18 @@
     <li class="ltd-rail-fav-sub" id="ltd-rail-favs">
       <ul class="ltd-rail-list" data-slot="list"></ul>
       <button type="button" class="ltd-rail-more" data-action="railToggleMore" data-arg="favs" aria-expanded="false" hidden><span data-slot="more"></span><vds-icon name="Chevron__Down__Regular__12" size="12" aria-hidden="true"></vds-icon></button>
-      <button type="button" class="ltd-rail-more ltd-rail-add" data-action="railAddFav"><vds-icon name="Add__Regular__12" size="12" aria-hidden="true"></vds-icon><span>Thêm đội</span></button>
+      <button type="button" class="ltd-rail-more ltd-rail-edit" data-action="railToggleEdit" aria-pressed="false" hidden><vds-icon name="Edit__Regular__16" size="16" aria-hidden="true"></vds-icon><span data-slot="edit"></span></button>
+    </li>
+  </template>
+  <template id="tpl-rail-head-add">
+    <button type="button" class="ltd-rail-head-add" data-action="railAddFav" aria-label="Thêm đội yêu thích" title="Thêm đội yêu thích"><vds-icon name="Add__Regular__16" size="16" aria-hidden="true"></vds-icon></button>
+  </template>
+  <template id="tpl-rail-edit-row">
+    <li class="ltd-rail-item ltd-rail-edit-row" draggable="true">
+      <button type="button" class="ltd-rail-handle" data-slot="handle" title="Kéo để đổi thứ tự (hoặc dùng phím mũi tên lên/xuống)"><vds-icon name="ReOrderDots__Vertical__Regular__16" size="16" aria-hidden="true"></vds-icon></button>
+      <span class="ltd-rail-logo" data-slot="logo-box"><img alt="" width="20" height="20" loading="lazy" decoding="async" data-slot="logo" data-fallback="hide"></span>
+      <span class="ltd-rail-name" data-slot="name"></span>
+      <button type="button" class="ltd-rail-remove" data-action="railRemoveFav" data-slot="remove"><vds-icon name="Dismiss__Regular__16" size="16" aria-hidden="true"></vds-icon></button>
     </li>
   </template>
   <template id="tpl-rail-star">
@@ -552,8 +564,8 @@
   <script src="/js/core/dom.js?v=1"></script>
   <script src="/js/core/channels.js?v=1"></script>
   <script src="/js/footer.js?v=2"></script>
-  <script src="/js/app.js?v=196"></script>
-  <script src="/js/home-rail.js?v=15"></script>
+  <script src="/js/app.js?v=199"></script>
+  <script src="/js/home-rail.js?v=22"></script>
   <!-- Công cụ nội bộ: chỉ nạp ở localhost (file dev-preview-btn.js không deploy, không lên GitHub) -->
   <script>if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { var s = document.createElement('script'); s.src = '/dev-preview-btn.js'; document.head.appendChild(s); }</script>
 </body>

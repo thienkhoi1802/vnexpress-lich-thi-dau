@@ -215,6 +215,8 @@
   .ltd-rail-btn:hover { background: var(--vds-surface-100); }
   .ltd-rail-btn:focus-visible { outline: var(--vds-border-weight-lg) solid var(--vds-border-focus); outline-offset: calc(var(--vds-border-weight-lg) * -1); }
   .ltd-rail-btn.is-active { background: var(--vds-surface-accent); }
+  .ltd-rail-btn.is-parent-active { background: var(--vds-surface-100); }
+  .ltd-rail-btn.is-parent-active::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: var(--vds-border-weight-xl); border-radius: 0; background: var(--vds-component-divider-fill-regular); }
   /* Kết quả đầu khi đang gõ: Enter sẽ chọn mục này */
   .ltd-rail-search:focus-within ~ .ltd-rail-scroll .ltd-rail-btn.is-hinted:not(.is-active) { background: var(--vds-surface-100); box-shadow: inset 0 0 0 var(--vds-border-weight-md) var(--vds-border-subdued); }
   .ltd-rail-btn.is-active::before {
@@ -232,11 +234,10 @@
     place-items: center;
     width: var(--vds-dimension-300);
     height: var(--vds-dimension-300);
-    margin-inline-end: var(--vds-spacing-3xs);
+    margin-inline-end: var(--vds-spacing-2xs);
     color: var(--vds-icon-fill-subdued);
   }
-  .ltd-rail-logo img { width: var(--vds-dimension-200); height: var(--vds-dimension-200); object-fit: contain; }
-  .ltd-rail-logo:not(.is-icon) img { width: calc(var(--vds-dimension-200) + var(--vds-dimension-050)); height: calc(var(--vds-dimension-200) + var(--vds-dimension-050)); }
+  .ltd-rail-logo img { box-sizing: border-box; width: var(--vds-dimension-300); height: var(--vds-dimension-300); padding: var(--vds-spacing-3xs); object-fit: contain; }
   .ltd-rail-btn.is-active .ltd-rail-logo { color: var(--vds-icon-fill-accent-regular); }
 
   .ltd-rail-text { display: grid; min-width: 0; }
@@ -402,3 +403,78 @@
     width: var(--vds-border-weight-xl);
     background: var(--vds-border-accent-regular);
   }
+
+/* Đội yêu thích: nút + ở tiêu đề nhóm, chế độ Sửa (xoá, kéo thả), toast hoàn tác */
+@media (min-width: 769px) {
+  .ltd-rail-item.has-head-add .ltd-rail-btn { padding-inline-end: calc(var(--vds-dimension-400) + var(--vds-spacing-2xs)); }
+  .ltd-rail-head-add {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: var(--vds-spacing-3xs);
+    margin-block: auto;
+    display: grid;
+    place-items: center;
+    width: var(--vds-dimension-400);
+    height: var(--vds-dimension-400);
+    padding: 0;
+    border: 0;
+    border-radius: var(--vds-radii-lg);
+    background: transparent;
+    color: var(--vds-icon-fill-subdued);
+    cursor: pointer;
+  }
+  .ltd-rail-head-add:hover { background: var(--vds-surface-200); color: var(--vds-icon-fill-strong); }
+  .ltd-rail-head-add:focus-visible { outline: var(--vds-border-weight-lg) solid var(--vds-border-focus); outline-offset: calc(var(--vds-border-weight-lg) * -1); }
+  .ltd-rail-btn.is-active ~ .ltd-rail-head-add { color: var(--vds-icon-fill-accent-regular); }
+
+  .ltd-rail-fav-sub .ltd-rail-edit { justify-content: flex-start; gap: var(--vds-spacing-3xs); border-top: 1px solid var(--vds-component-divider-fill-regular); border-radius: 0; }
+  .ltd-rail-fav-sub .ltd-rail-edit[hidden] { display: none; }
+
+  .ltd-rail-edit-row {
+    display: grid;
+    grid-template-columns: var(--vds-dimension-300) var(--vds-dimension-300) 1fr var(--vds-dimension-400);
+    align-items: center;
+    column-gap: var(--vds-spacing-2xs);
+    min-height: var(--vds-dimension-550);
+    padding-inline: var(--vds-spacing-2xs) var(--vds-spacing-3xs);
+    background: var(--vds-surface-000);
+  }
+  .ltd-rail-edit-row .ltd-rail-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ltd-rail-handle,
+  .ltd-rail-remove {
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: var(--vds-radii-lg);
+    background: transparent;
+    color: var(--vds-icon-fill-subdued);
+    cursor: pointer;
+  }
+  .ltd-rail-handle { width: var(--vds-dimension-300); height: var(--vds-dimension-400); cursor: grab; }
+  .ltd-rail-remove { width: var(--vds-dimension-400); height: var(--vds-dimension-400); }
+  .ltd-rail-handle:hover,
+  .ltd-rail-remove:hover { background: var(--vds-surface-200); color: var(--vds-icon-fill-strong); }
+  .ltd-rail-handle:focus-visible,
+  .ltd-rail-remove:focus-visible { outline: var(--vds-border-weight-lg) solid var(--vds-border-focus); outline-offset: calc(var(--vds-border-weight-lg) * -1); }
+  .ltd-rail-edit-row.is-dragging { opacity: 0.4; }
+  .ltd-rail-edit-row.is-drop-target { box-shadow: inset 0 var(--vds-border-weight-xl) 0 var(--vds-border-accent-regular); }
+}
+.ltd-rail-toast {
+  position: fixed;
+  inset-block-end: var(--vds-spacing-sm);
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  width: max-content;
+  max-width: calc(100vw - var(--vds-spacing-sm) * 2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--vds-spacing-3xs);
+}
+.ltd-rail-toast > vds-button-inline { background: var(--vds-surface-000); }
+.ltd-rail-toast[hidden] { display: none; }
+
+.ltd-rail-fav-sub .ltd-rail-edit,
+.ltd-rail-fav-sub .ltd-rail-edit span { font-family: var(--vds-typography-font-sans-serif-100); }

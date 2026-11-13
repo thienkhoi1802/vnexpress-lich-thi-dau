@@ -41,6 +41,8 @@
   font: var(--vds-font-microcopy-label-bold-md);
   text-decoration: none;
 }
+.ltd-controls .ltd-mode-tab,
+.ltd-controls .ltd-mode-tab .vds-button__label { font-size: var(--vds-typography-font-size-500); }
 .ltd-controls .ltd-mode-tab.active,
 .ltd-controls .ltd-mode-tab.active:hover {
   color: var(--vds-text-regular);
