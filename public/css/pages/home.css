@@ -686,7 +686,7 @@ body.page--lich-thi-dau #sis_right.vne-news-ad {
 .ltd-fav-row.is-dragging { background: var(--vds-surface-100); outline: var(--vds-border-weight-md) solid var(--vds-border-accent-regular); outline-offset: -1px; }
 
 /* Trận có đội yêu thích: nền ấm nhẹ + vạch accent + ★ cạnh tên đội; nhóm ghim "Đội yêu thích" ở đầu ngày */
-.ltd-match-item.is-fav-team .ltd-match { background: var(--vds-surface-warning); box-shadow: inset var(--vds-border-weight-lg) 0 0 var(--vds-border-accent-regular); }
+.ltd-match-item.is-fav-team .ltd-match { background: var(--vds-surface-100); box-shadow: inset var(--vds-border-weight-lg) 0 0 var(--vds-border-accent-regular); }
 .vne-team-name.is-fav::before { content: "\2605"; margin-inline-end: var(--vds-spacing-4xs); color: var(--vds-icon-fill-accent-regular); }
 .vne-team-name.is-fav { font-weight: var(--vds-typography-font-weight-extra-bold) !important; color: var(--vds-text-strong); }
 .ltd-fav-group-icon { color: var(--vds-icon-fill-accent-regular); flex-shrink: 0; }
@@ -745,3 +745,23 @@ body.page--lich-thi-dau .ltd-fav-group > .vne-league-group-header {
 }
 body.page--lich-thi-dau .ltd-fav-group > .vne-league-group-header .vne-league-name { color: var(--vds-text-on-color-strong) !important; }
 body.page--lich-thi-dau .ltd-fav-group > .vne-league-group-header .ltd-fav-group-icon { color: var(--vds-icon-fill-on-color-regular); }
+
+/* Quản lý yêu thích: hàng chip lọc giải dính đầu vùng cuộn khi kéo xuống danh sách đội */
+.ltd-fav-manager .ltd-team-filter-section > .ltd-team-filter-chips {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding-block-start: var(--vds-spacing-2xs);
+  background: var(--vds-surface-000);
+}
+
+/* Quản lý yêu thích: thu gọn ô tìm kiếm và switch Đội | Giải (khoảng cách 8px, nút cao 32px) */
+.ltd-fav-manager .ltd-team-filter-search { padding-block: var(--vds-spacing-2xs); }
+.ltd-fav-manager .ltd-fav-manager-tabs { margin-block: var(--vds-spacing-2xs); }
+.ltd-fav-manager .ltd-fav-tab { height: var(--vds-component-button-height-sm); min-height: 0; }
+
+/* Danh sách đang theo dõi thu gọn: hàng ẩn phải thật sự biến mất (display của hàng đang là flex) */
+.ltd-fav-manager .ltd-team-filter-row[hidden] { display: none; }
+
+/* Tên đội trong hàng trận Lịch thi đấu / Kết quả: chữ đậm */
+body.page--lich-thi-dau #matches-main-container .ltd-match .vne-team-side .vne-team-name { font-family: Arial, Helvetica, sans-serif; font-weight: var(--vds-typography-font-weight-regular); }

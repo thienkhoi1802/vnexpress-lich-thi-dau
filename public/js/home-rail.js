@@ -669,6 +669,16 @@
     return section;
   }
 
+  // Danh sách đang theo dõi: quá 3 mục thì chỉ hiện 3, có nút Xem thêm / Thu gọn.
+  // Hàng ẩn vẫn nằm trong DOM (thuộc tính hidden) để thứ tự kéo thả luôn gồm đủ mục.
+  const FOLD_LIMIT = 3;
+  function foldFavList(section, key, open, noun) {
+    const rows = [...section.querySelectorAll('ul > li')];
+    if (rows.length <= FOLD_LIMIT) return;
+    if (!open) rows.slice(FOLD_LIMIT).forEach(row => { row.hidden = true; });
+    section.append(H('vds-button', { class: 'ltd-fav-manage-more', variant: 'uncontained', size: 'md', 'full-width': true, 'icon-right': open ? 'Chevron__Up__Regular' : 'Chevron__Down__Regular', 'data-fav-act': 'fold', 'data-fav-fold': key, 'aria-expanded': String(open) }, open ? 'Thu gọn' : `Xem thêm ${rows.length - FOLD_LIMIT} ${noun}`));
+  }
+
   // Logo: không có ảnh thì dùng chữ cái đầu trong vòng tròn (không dùng khiên có dấu tích dễ bị hiểu là "đã xác minh")
   function managerLogo(row, item, name) {
     if (item.logo) { setTeamFilterLogo(row, item.logo); return; }
@@ -677,7 +687,7 @@
   }
 
   // Tìm + lọc theo giải: dùng chung bộ tìm của app.js (searchEntities, teamSearchRank, leagueSearchRank)
-  const mgr = { tab: 'team', query: '', league: null, moreTeams: false, moreLeagues: false };
+  const mgr = { tab: 'team', query: '', league: null, moreTeams: false, moreLeagues: false, foldTeams: false, foldLeagues: false };
   const SHOWN_TEAMS = 8, SHOWN_LEAGUES = 6;
   function managerAddRow(kind, item) {
     const row = tpl('tpl-fav-manage-add-row');
@@ -737,17 +747,15 @@
     const favSet = new Set(state.favTeams.map(Number));
     candidates = candidates.filter(team => !favSet.has(Number(team.id)));
     const filtering = Boolean(q) || mgr.league !== null;
-    candidates = candidates.slice(0, 30);
-    const teamCap = mgr.moreTeams || filtering ? 30 : SHOWN_TEAMS;
-    const shownTeams = candidates.slice(0, teamCap);
+    // Hiện đủ đội, không còn nút "Xem thêm"
+    const shownTeams = candidates;
     const addTeams = managerSection('Thêm đội yêu thích', shownTeams.map(team => managerAddRow('team', team)), filtering ? 'Không tìm thấy đội phù hợp.' : 'Đang tải danh sách đội…', 'teams', candidates.length - shownTeams.length);
 
     // 4. Thêm giải yêu thích
     let leagueList = allLeagues;
     leagueList = leagueList.filter(league => !isFavLeague(league.id));
     if (q) leagueList = searchEntities(leagueList, q, leagueSearchRank);
-    const leagueCap = mgr.moreLeagues || q ? leagueList.length : SHOWN_LEAGUES;
-    const shownLeagues = leagueList.slice(0, leagueCap);
+    const shownLeagues = leagueList;
     const addLeagues = managerSection('Thêm giải yêu thích', shownLeagues.map(league => managerAddRow('league', league)), 'Không tìm thấy giải phù hợp.', 'leagues', leagueList.length - shownLeagues.length);
 
     // 5. Danh sách đang theo dõi: kéo để sắp xếp
@@ -755,6 +763,8 @@
     const leagues = favLeagues.map(id => allLeagues.find(league => Number(league.id) === id)).filter(Boolean);
     const teamSection = managerSection(`Đội đang theo dõi · ${teams.length}/${LIMIT.favs}`, teams.map(team => managerRow('team', team)), 'Chưa theo dõi đội nào.', null, 0, 'Kéo biểu tượng chấm để đổi thứ tự. Đội đầu tiên hiện trên cùng ở cột trái.');
     const leagueSection = managerSection(`Giải đang theo dõi · ${leagues.length}/${LIMIT.favs}`, leagues.map(league => managerRow('league', league)), 'Chưa theo dõi giải nào. Giải yêu thích luôn nằm đầu danh sách giải.', null, 0, 'Kéo biểu tượng chấm để đổi thứ tự. Giải đầu tiên hiện trên cùng ở cột trái.');
+    foldFavList(teamSection, 'teams', mgr.foldTeams, 'đội');
+    foldFavList(leagueSection, 'leagues', mgr.foldLeagues, 'giải');
     teamSection.querySelector('ul').classList.add('is-sortable');
     leagueSection.querySelector('ul').classList.add('is-sortable');
     // Tự chuyển tab khi đang tìm mà tab hiện tại không có kết quả còn tab kia có
@@ -777,8 +787,8 @@
     manager.hidden = false;
     document.body.classList.add('is-scroll-locked');
     mgr.query = '';
-    mgr.moreTeams = mgr.moreLeagues = false;
-    mgr.tab = 'team';
+    mgr.moreTeams = mgr.moreLeagues = mgr.foldTeams = mgr.foldLeagues = false;
+    mgr.tab = kind === 'league' ? 'league' : 'team';
     mgr.league = state.selectedLeague && (state.config.leagues || []).some(l => Number(l.id) === Number(state.selectedLeague)) ? Number(state.selectedLeague) : null;
     const searchField = document.getElementById('ltd-fav-manager-search');
     if (searchField) searchField.value = '';
@@ -823,12 +833,16 @@
     if (chip) {
       mgr.league = chip.dataset.favChip === '' ? null : Number(chip.dataset.favChip);
       managerChips();
-      managerBody.scrollTop = 0;
       renderManager();
       return;
     }
     const control = event.target.closest?.('[data-fav-act], [data-fav-add], [data-action="favManagerClose"]');
     if (!control) return;
+    if (control.dataset.favAct === 'fold') {
+      if (control.dataset.favFold === 'teams') mgr.foldTeams = !mgr.foldTeams; else mgr.foldLeagues = !mgr.foldLeagues;
+      renderManager();
+      return;
+    }
     if (control.dataset.favAct === 'more') {
       if (control.dataset.favMore === 'teams') mgr.moreTeams = true; else mgr.moreLeagues = true;
       renderManager();

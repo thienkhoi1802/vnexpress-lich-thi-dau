@@ -6,9 +6,10 @@
 ## 1. Trạng thái hiện tại
 
 - **Git:** nhánh `fix/sol-run-bo-qua-briefs`; mốc cuối phiên 13/11 “Bàn giao: box Đội yêu thích và Trận nổi bật…” gom toàn bộ cây làm việc (gồm auth, featured-teams, sửa nhỏ các trang giải/đội/trận/cầu thủ). Mốc trước `1b3aa0f`. Không push, không đổi branch.
-- **Production:** deployment cuối `vnexpress-lich-thi-5v0rw822c` (https://vnexpress-lich-thi-dau.vercel.app/). **Production CHƯA có** các thay đổi phiên cuối ghi ở mục “Phiên 13/11 (cuối)” — chỉ có trong source. Preview localhost:3000/3003; kiểm cổng trước khi chạy server, không `pkill node server.js`.
+- **Production:** deployment cuối `dpl_5xMi4etykGvf3f9mkDsL7aE4Z8T2` (`vnexpress-lich-thi-q05rbsn22`, https://vnexpress-lich-thi-dau.vercel.app/), đã gồm toàn bộ mục “Phiên 13/11 (cuối)” và các tinh chỉnh sau đó. `/` và `/lich-thi-dau` 200; design-system/mobile-preview/channel-logos 404. Preview localhost:3000/3003; kiểm cổng trước khi chạy server, không `pkill node server.js`.
 - **Desktop v2 đang là mặc định:** cột trái 200px, danh sách trận bên phải; chỉ hiện ở desktop khi container `ltd-col` ≥700px (~màn ≥1060px). Mobile/hẹp vẫn dùng bộ lọc cũ. Cờ `html[data-filter-layout]`, `?filter=classic|v2`, localStorage `ltd_filter_layout`; rollback mặc định bằng `DEFAULT_LAYOUT = 'classic'` trong `js/core/filter-layout.js`. Tag bản cũ `ban-filter-hien-tai` (=369f631).
-- **Phiên 13/11 (cuối) — CHỈ có trong source, chưa deploy:**
+- **Phiên 13/11 (cuối) — đã deploy:**
+  - Tinh chỉnh sau mốc trước (home-rail.js 54, home.css 176): popup quản lý chip sticky + không cuộn lên đầu khi bấm chip, bánh răng “Giải đấu” mở tab Giải, hiện đủ giải/đội (không “Xem thêm” ở danh sách thêm), danh sách đang theo dõi >3 mục thì Xem thêm/Thu gọn, ô tìm kiếm/tab gọn lại; hàng đội yêu thích nền xám thay vàng; tên đội trong hàng trận dùng Arial Regular (thử bold 700/800 rồi trả lại). Chưa kiểm trình duyệt/mobile cho nhóm này.
   - Lịch thi đấu/Kết quả, mỗi ngày (xem tổng hợp hoặc chỉ lọc một giải): (1) box “Đội yêu thích” (trận có đội user theo dõi, theo giờ), (2) box “Trận nổi bật” (≥1 đội thuộc 72 đội phổ biến với người Việt, gồm Việt Nam/U23, trừ trận đã ở box 1), (3) các khối giải còn lại. Lọc theo đội/tìm kiếm/chế độ yêu thích giữ hành vi cũ (đội yêu thích ghim đầu trong khối giải). Code: `renderTimelineView` + `leagueGroupEl` (app.js), danh sách 72 id + `isFeaturedMatch` ở `js/featured-teams.js` (`window.VneFeatured`, nạp trước app.js).
   - Giao diện box: “Đội yêu thích” header gradient đỏ đậm (accent-800→1000, chữ/icon trắng, class `ltd-fav-group`); “Trận nổi bật” header gradient xanh blue (blue-700→900) + viền xanh bao quanh (`ltd-featured-group`), icon Sparkle. Cả hai box ghim không còn ghi tên giải ở cột trái (cột trống → ẩn cùng đường kẻ xám); trận live/KT vẫn giữ cột trạng thái.
   - Tab Lịch thi đấu chỉ hiện “Hôm qua” khi hôm qua có trận (`scheduleDayDates`/`scheduleDayAvailable`).
@@ -25,7 +26,7 @@
 
 ## 2. Việc đang chờ / câu hỏi mở
 
-0. **Chờ người dùng nói “publish”** để deploy phiên cuối (box Đội yêu thích/Trận nổi bật, ẩn Hôm qua, switch popup). Đề xuất chưa được duyệt, không tự làm: bảng nhóm 72 đội ở server (7 nhóm), chip gợi ý theo nhóm trong popup quản lý, dải “Trận nổi bật” ở trang giải; lệch id Inter Miami (9568 trong danh sách vs 16035 trong `HOT_TEAMS`).
+0. Đã publish phiên cuối. Đề xuất chưa được duyệt, không tự làm: bảng nhóm 72 đội ở server (7 nhóm), chip gợi ý theo nhóm trong popup quản lý, dải “Trận nổi bật” ở trang giải; lệch id Inter Miami (9568 trong danh sách vs 16035 trong `HOT_TEAMS`).
 1. Không tự làm các việc dưới đây khi chưa giao. Logo Champions League mới còn chờ file/URL; PL/Ligue 1 đã giải quyết bằng logo gốc + vòng trắng. Sticky quảng cáo Tổng quan giải chờ thông tin tái hiện.
 2. Xác nhận quy tắc màu BXH giải chia bảng (Nations League play-off/hạng 3 xuống hạng?). Chú thích trận vẫn luôn 3 hàng, kể cả giải không có vùng màu. Chưa nghiệm thu `mdStatsLayout()`/`SHOWCASE_UCL_STANDINGS` hoặc mốc dự cúp các giải khác.
 3. Hiện lại Đội yêu thích/Quản lý ở trang giải, khối Dự đoán tỷ số chỉ khi người dùng báo. Mobile box lịch sidebar/nút yêu thích/toast còn chưa kiểm.
