@@ -32,6 +32,10 @@
   border-radius: var(--vds-radii-lg);
   background: var(--vds-surface-200);
 }
+.ltd-mode-tabs:has([data-title-mode="live"]:not([hidden])) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ltd-mode-tabs [data-title-mode="live"][hidden] { display: none; }
+body.ltd-live-mode .vne-date-nav-bar { display: none; }
+body.ltd-live-mode #matches-main-container { padding-block-start: var(--vds-spacing-md); }
 .ltd-controls .ltd-mode-tab {
   min-width: 0;
   width: 100%;
@@ -71,9 +75,30 @@
 /* 3. Danh sách trận ------------------------------------------------------- */
 /* Tiêu đề nhóm giải là h2 nằm trong link: bỏ lề mặc định của h2 */
 .ltd-league-group .vne-league-name { margin: 0; }
+.ltd-league-group .vne-group-more-btn {
+  font-family: var(--vds-typography-font-sans-serif-100);
+}
 .ltd-league-group a.vne-league-info-left { color: inherit; text-decoration: none; cursor: pointer; }
-.ltd-league-group .vne-view-detail-link { font-family: var(--vds-typography-font-sans-serif-100); }
+.ltd-league-group .vne-league-group-header .vne-view-detail-link {
+  font-family: var(--vds-typography-font-sans-serif-100);
+  font-size: var(--vds-typography-font-size-300) !important;
+}
 .ltd-match[data-status="finished"] .vne-match-time-status :is(.vne-match-status-label, .vne-match-status-sub) { color: var(--vds-text-subdued); }
+body.page--lich-thi-dau .ltd-match .vne-match-status-label.live {
+  align-items: flex-start;
+  font-size: var(--vds-typography-font-size-100);
+}
+body.page--lich-thi-dau .ltd-match .vne-match-status-label.live .live-dot-pulse {
+  width: var(--vds-spacing-3xs);
+  height: var(--vds-spacing-3xs);
+  flex: 0 0 auto;
+  margin-top: var(--vds-spacing-4xs);
+}
+.ltd-match .ltd-live-caption {
+  display: block;
+  margin-inline-start: calc(var(--vds-spacing-3xs) * -2);
+  text-align: left;
+}
 
 /* Danh sách có thứ tự: bỏ đánh số/lề mặc định */
 .ltd-match-list { list-style: none; margin: 0; padding: 0; }
@@ -563,11 +588,18 @@ body.page--lich-thi-dau .ltd-controls .ltd-mode-tab.active:hover { background: v
   }
   body.page--lich-thi-dau .ltd-controls.is-schedule-controls.is-filters-hidden .ltd-filter-bar { transform: translateY(-100%); opacity: 0; pointer-events: none; }
   body.page--lich-thi-dau .ltd-controls.is-schedule-controls::after {
-    content: ""; position: absolute; inset-inline: 0; top: 100%; height: var(--vds-border-weight-md);
-    background: var(--vds-component-divider-fill-regular); pointer-events: none; z-index: 2;
-    transform: translateY(calc(var(--ltd-filter-h) + var(--vds-spacing-3xs))); transition: transform 0.2s ease;
+    content: ""; position: absolute; inset-inline: 0; top: 100%;
+    box-sizing: border-box;
+    height: calc(var(--ltd-filter-h) + var(--vds-spacing-3xs) + var(--vds-border-weight-md));
+    border-bottom: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular);
+    background: var(--vds-surface-000);
+    pointer-events: none;
+    z-index: 0;
+    transition: height 0.2s ease;
   }
-  body.page--lich-thi-dau .ltd-controls.is-schedule-controls.is-filters-hidden::after { transform: translateY(0); height: calc(var(--vds-spacing-3xs) + var(--vds-border-weight-md)); background: linear-gradient(to bottom, var(--vds-surface-000) var(--vds-spacing-3xs), var(--vds-component-divider-fill-regular) var(--vds-spacing-3xs)); }
+  body.page--lich-thi-dau .ltd-controls.is-schedule-controls.is-filters-hidden::after {
+    height: calc(var(--vds-spacing-3xs) + var(--vds-border-weight-md));
+  }
 }
 
 /* Lấp khoảng hở 4px giữa hàng lọc giải và đường kẻ bằng nền trắng (nội dung cuộn bên dưới không lộ ra) */
@@ -599,10 +631,22 @@ body.page--lich-thi-dau #league-tabs :is(.vne-league-tab.active .vne-tab-x, .ltd
 }
 body.page--lich-thi-dau .ltd-match[data-status="finished"] .vne-match-time-status :is(.vne-match-status-label, .vne-match-status-sub) {
   color: var(--vds-text-subdued-lighter);
+  font-size: var(--vds-typography-font-size-100);
 }
 body.page--lich-thi-dau .ltd-match .vne-score-box,
 body.page--lich-thi-dau .ltd-match .vne-score-box :is(.vne-score-main, .vne-score-num, .vne-score-dash, .vne-score-vs, time) {
   font-family: var(--vds-typography-font-sans-serif-100) !important;
+}
+
+body.page--lich-thi-dau .ltd-match :is(.vne-score-box.upcoming, .vne-score-box.upcoming time, .vne-match-kickoff) {
+  font-weight: var(--vds-typography-font-weight-bold) !important;
+}
+body.page--lich-thi-dau #matches-main-container .ltd-match[data-status="upcoming"] .vne-score-box time,
+body.page--lich-thi-dau #matches-main-container .ltd-match:is([data-status="finished"], [data-status="live"]) .vne-score-box :is(.vne-score-num, .vne-score-dash, .vne-score-pen) {
+  font-weight: var(--vds-typography-font-weight-bold) !important;
+}
+body.page--lich-thi-dau #matches-main-container .ltd-match:is([data-status="upcoming"], [data-status="finished"]) .vne-score-box :is(time, .vne-score-num, .vne-score-dash, .vne-score-pen) {
+  color: var(--vds-text-strong) !important;
 }
 
 @media (max-width: 640px) {
@@ -612,10 +656,6 @@ body.page--lich-thi-dau .ltd-match .vne-score-box :is(.vne-score-main, .vne-scor
   }
   body.page--lich-thi-dau .ltd-match .vne-team-side.is-lose .vne-team-name {
     color: var(--vds-text-regular) !important;
-  }
-  body.page--lich-thi-dau .ltd-match[data-status="finished"] .vne-score-box :is(.vne-score-num, .vne-score-pen) {
-    color: var(--vds-text-regular) !important;
-    font-weight: var(--vds-typography-font-weight-medium) !important;
   }
   body.page--lich-thi-dau .ltd-match:not([data-nostatus]) .vne-score-num.is-lead::after {
     /* Đầu mũi tên chạm vạch ngăn từ phía cột tỷ số. */
@@ -685,9 +725,8 @@ body.page--lich-thi-dau #sis_right.vne-news-ad {
 .ltd-fav-row { cursor: default; }
 .ltd-fav-row.is-dragging { background: var(--vds-surface-100); outline: var(--vds-border-weight-md) solid var(--vds-border-accent-regular); outline-offset: -1px; }
 
-/* Trận có đội yêu thích: nền ấm nhẹ + vạch accent + ★ cạnh tên đội; nhóm ghim "Đội yêu thích" ở đầu ngày */
-.ltd-match-item.is-fav-team .ltd-match { background: var(--vds-surface-100); box-shadow: inset var(--vds-border-weight-lg) 0 0 var(--vds-border-accent-regular); }
-.vne-team-name.is-fav::before { content: "\2605"; margin-inline-end: var(--vds-spacing-4xs); color: var(--vds-icon-fill-accent-regular); }
+/* Trận có đội yêu thích: nền riêng và nhóm ghim "Đội yêu thích" ở đầu ngày */
+.ltd-match-item.is-fav-team .ltd-match { background: var(--vds-surface-100); }
 .vne-team-name.is-fav { font-weight: var(--vds-typography-font-weight-extra-bold) !important; color: var(--vds-text-strong); }
 .ltd-fav-group-icon { color: var(--vds-icon-fill-accent-regular); flex-shrink: 0; }
 
@@ -708,6 +747,10 @@ body.page--lich-thi-dau #sis_right.vne-news-ad {
 .ltd-fav-initial { display: inline-grid; place-items: center; width: var(--vds-dimension-350); height: var(--vds-dimension-350); flex-shrink: 0; border-radius: 50%; background: var(--vds-surface-100); color: var(--vds-text-subdued); font-weight: var(--vds-typography-font-weight-bold); font-size: var(--vds-typography-font-size-200); }
 .ltd-fav-manage-hint { margin: 0; padding-block-end: var(--vds-spacing-2xs); color: var(--vds-text-subdued); }
 .ltd-fav-manage-more { margin-block: var(--vds-spacing-2xs); width: 100%; min-height: var(--vds-dimension-550); }
+.ltd-fav-manage-more .vds-button__label {
+  font-family: var(--vds-typography-font-sans-serif-100);
+  font-size: var(--vds-typography-font-size-300);
+}
 .ltd-fav-manager .ltd-team-filter-chips { padding-inline: 0; padding-block-end: var(--vds-spacing-2xs); }
 
 /* Quản lý yêu thích: chuyển Đội | Giải dạng nút switch (cùng kiểu Lịch thi đấu | Kết quả) */
@@ -725,26 +768,32 @@ body.page--lich-thi-dau #sis_right.vne-news-ad {
 .ltd-fav-manager .ltd-fav-tab.active:hover { background: var(--vds-component-button-surface-accent-rest); color: var(--vds-text-on-color-strong); border-color: transparent; }
 .ltd-fav-manager .ltd-fav-tab:focus-visible { outline: var(--vds-component-focus-border-weight) solid var(--vds-border-focus); outline-offset: var(--vds-spacing-4xs); }
 
-/* Nhóm "Trận nổi bật": header gradient xanh blue (blue-700 → blue-900), viền xanh bao quanh cả nhóm */
-body.page--lich-thi-dau .ltd-featured-group {
-  border: var(--vds-border-weight-lg) solid var(--vds-border-info-regular);
+body.page--lich-thi-dau :is(.ltd-featured-group, .ltd-fav-group) {
+  border: var(--vds-border-weight-lg) solid var(--vds-border-info-regular) !important;
   border-radius: var(--vds-radii-md);
   overflow: hidden;
 }
+body.page--lich-thi-dau .ltd-fav-group {
+  border-color: var(--vds-border-accent-regular) !important;
+}
+body.page--lich-thi-dau .ltd-fav-group > .vne-league-group-header .vne-league-name {
+  font-size: var(--vds-typography-font-size-300) !important;
+}
+body.page--lich-thi-dau :is(.ltd-featured-group, .ltd-fav-group) > .vne-league-group-header :is(.vne-league-name, .ltd-fav-group-icon) {
+  color: var(--vds-color-white) !important;
+}
+
+/* Nhóm "Trận nổi bật": header gradient xanh */
 body.page--lich-thi-dau .ltd-featured-group > .vne-league-group-header {
-  background: linear-gradient(90deg, var(--vds-color-blue-700) 0%, var(--vds-color-blue-800) 55%, var(--vds-color-blue-900) 100%) !important;
+  background: linear-gradient(270deg, var(--vds-color-blue-700) 0%, var(--vds-color-blue-800) 55%, var(--vds-color-blue-900) 100%) !important;
   border-color: var(--vds-color-blue-800);
 }
-body.page--lich-thi-dau .ltd-featured-group > .vne-league-group-header .vne-league-name { color: var(--vds-text-on-color-strong) !important; }
-.ltd-featured-group .ltd-fav-group-icon { color: var(--vds-icon-fill-on-color-regular); }
 
-/* Nhóm "Đội yêu thích": gradient đỏ đậm (accent-800 → accent-1000), chữ và icon sáng trên nền tối */
+/* Nhóm "Đội yêu thích": gradient đỏ từ đậm sang sáng, chữ và icon sáng trên nền tối */
 body.page--lich-thi-dau .ltd-fav-group > .vne-league-group-header {
-  background: linear-gradient(90deg, var(--vds-color-accent-800) 0%, var(--vds-color-accent-900) 55%, var(--vds-color-accent-1000) 100%) !important;
+  background: linear-gradient(270deg, var(--vds-color-accent-800) 0%, var(--vds-color-accent-900) 55%, var(--vds-color-accent-1000) 100%) !important;
   border-color: var(--vds-color-accent-900);
 }
-body.page--lich-thi-dau .ltd-fav-group > .vne-league-group-header .vne-league-name { color: var(--vds-text-on-color-strong) !important; }
-body.page--lich-thi-dau .ltd-fav-group > .vne-league-group-header .ltd-fav-group-icon { color: var(--vds-icon-fill-on-color-regular); }
 
 /* Quản lý yêu thích: hàng chip lọc giải dính đầu vùng cuộn khi kéo xuống danh sách đội */
 .ltd-fav-manager .ltd-team-filter-section > .ltd-team-filter-chips {
@@ -763,5 +812,15 @@ body.page--lich-thi-dau .ltd-fav-group > .vne-league-group-header .ltd-fav-group
 /* Danh sách đang theo dõi thu gọn: hàng ẩn phải thật sự biến mất (display của hàng đang là flex) */
 .ltd-fav-manager .ltd-team-filter-row[hidden] { display: none; }
 
-/* Tên đội trong hàng trận Lịch thi đấu / Kết quả: chữ đậm */
-body.page--lich-thi-dau #matches-main-container .ltd-match .vne-team-side .vne-team-name { font-family: Arial, Helvetica, sans-serif; font-weight: var(--vds-typography-font-weight-regular); }
+/* Thu gọn hàng trận trên desktop. */
+@media (min-width: 769px) {
+  body.page--lich-thi-dau #matches-main-container .ltd-match.vne-match-row {
+    min-height: var(--vds-dimension-700);
+  }
+}
+
+body.page--lich-thi-dau #matches-main-container .ltd-match .vne-team-side .vne-team-name {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: var(--vds-typography-font-size-400) !important;
+  font-weight: var(--vds-typography-font-weight-bold) !important;
+}

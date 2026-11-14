@@ -7312,3 +7312,12 @@ body.page--lich-thi-dau .ltd-match .vne-match-time-status > .vne-match-kickoff {
 
 /* Logo giải ở tiêu đề nhóm trận (trang Lịch thi đấu): 28px */
 body.page--lich-thi-dau .vne-league-group-header .vne-league-logo { width: var(--vds-dimension-350) !important; height: var(--vds-dimension-350) !important; }
+
+/* Giờ và ngày của trận sắp diễn ra cùng căn giữa trong ô. */
+.vne-match-row .vne-score-box.upcoming.has-date {
+  align-items: center !important;
+  text-align: center;
+}
+.vne-match-row .vne-score-box.upcoming.has-date > :is(time, .vne-score-date) {
+  text-align: center;
+}

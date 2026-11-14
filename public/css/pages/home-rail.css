@@ -43,8 +43,8 @@
   html[data-filter-layout="v2"] body.page--lich-thi-dau #matches-main-container .vne-match-row.ltd-match {
     grid-template-columns: var(--vds-dimension-1000) minmax(0, 1fr) var(--vds-dimension-500) !important;
   }
-  /* Hàng chưa có giờ/trạng thái bên trái (data-nostatus): cột trái bằng cột phải để trận nằm giữa hàng */
-  html[data-filter-layout="v2"] body.page--lich-thi-dau #matches-main-container .vne-match-row.ltd-match[data-nostatus] {
+  /* Trận live, đã kết thúc và hàng không có trạng thái dùng chung trục giữa. */
+  html[data-filter-layout="v2"] body.page--lich-thi-dau #matches-main-container .vne-match-row.ltd-match:is([data-nostatus], [data-status="finished"], [data-status="live"]) {
     grid-template-columns: var(--vds-dimension-500) minmax(0, 1fr) var(--vds-dimension-500) !important;
   }
   html[data-filter-layout="v2"] body.page--lich-thi-dau #matches-main-container .vne-match-row.ltd-match .vne-match-time-status {
@@ -60,6 +60,9 @@
   }
   html[data-filter-layout="v2"] body.page--lich-thi-dau #matches-main-container .vne-match-time-status > * {
     width: auto;
+  }
+  html[data-filter-layout="v2"] body.page--lich-thi-dau #matches-main-container .vne-match-row.ltd-match:is([data-status="finished"], [data-status="live"]) .vne-match-time-status {
+    width: var(--vds-dimension-400) !important;
   }
   html[data-filter-layout="v2"] body.page--lich-thi-dau #matches-main-container .vne-league-group,
   html[data-filter-layout="v2"] body.page--lich-thi-dau #matches-main-container .vne-league-group * {
@@ -284,6 +287,10 @@
     color: var(--vds-icon-fill-subdued);
   }
   .ltd-rail-logo img { box-sizing: border-box; width: var(--vds-dimension-300); height: var(--vds-dimension-300); padding: 0; object-fit: contain; }
+  .ltd-rail-logo :is(.ltd-team-filter-logo-placeholder, .ltd-fav-initial) {
+    width: var(--vds-dimension-300);
+    height: var(--vds-dimension-300);
+  }
   /* Hàng dùng icon (Tất cả trận, Đội yêu thích...): icon 16px nằm giữa ô 28px, khoảng cách tới chữ 2px */
   .ltd-rail-btn:has(> .ltd-rail-logo.is-icon) { grid-template-columns: calc(var(--vds-dimension-300) + var(--vds-spacing-4xs)) minmax(0, 1fr) auto; }
   .ltd-rail-logo.is-icon { margin-inline-end: var(--vds-spacing-4xs); }
@@ -359,6 +366,7 @@
     opacity: 0;
     transition: opacity 0.15s ease, background-color 0.15s ease;
   }
+  .ltd-rail-star > :is(vds-icon, svg) { transform: scale(0.875); }
   .ltd-rail-link:hover,
   .ltd-rail-star:hover { background: var(--vds-surface-200); color: var(--vds-icon-fill-strong); }
   .ltd-rail-link:focus-visible,
@@ -594,6 +602,11 @@
 /* Đội/giải đang chọn: nền đỏ nhạt + vạch đỏ */
 :is(.ltd-rail-fav-sub, #ltd-rail-leagues) .ltd-rail-btn.is-active { background: var(--vds-surface-accent); }
 :is(.ltd-rail-fav-sub, #ltd-rail-leagues) .ltd-rail-btn.is-active::before { background: var(--vds-border-accent-regular); }
+
+/* Bỏ vạch dọc bên trái các mục con của Đội bóng và Giải đấu */
+.ltd-rail-fav-sub::before,
+#ltd-rail-leagues::before,
+:is(.ltd-rail-fav-sub, #ltd-rail-leagues) :is(.ltd-rail-btn, .ltd-rail-more)::before { display: none; }
 
 /* Tên giải: Arial, cùng kiểu tên đội */
 #ltd-rail-leagues .ltd-rail-list .ltd-rail-name { font-family: var(--vds-typography-font-sans-serif-100); }

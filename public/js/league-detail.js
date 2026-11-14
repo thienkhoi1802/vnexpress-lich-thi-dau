@@ -599,7 +599,8 @@ function lgNewsHeroEl(hero) {
   el.querySelectorAll('a').forEach(a => a.setAttribute('href', url));
   const img = el.querySelector('img'); img.src = hero.thumbnail; img.alt = hero.title;
   lgSlot(el, 'title', hero.title); lgSlot(el, 'lead', hero.description); lgSlot(el, 'time', hero.timeAgo);
-  lgSlot(el, 'comments', `💬 ${Math.floor(Math.random() * 50 + 10)}`);
+  if (hero.source === 'vnexpress-category') el.querySelector('[data-slot="comments"]').remove();
+  else lgSlot(el, 'comments', `💬 ${Math.floor(Math.random() * 50 + 10)}`);
   return el;
 }
 
@@ -664,7 +665,11 @@ function renderNewsSection() {
   const totalPages = Math.ceil(allNews.length / perPage) || 1;
   if (pagination) {
     const btns = [lgPageBtn('‹ Trước', false, page <= 1 ? null : page - 1)];
-    for (let p = 1; p <= totalPages; p++) btns.push(lgPageBtn(String(p), p === page, p));
+    const firstPage = Math.max(1, Math.min(page - 2, totalPages - 4));
+    const lastPage = Math.min(totalPages, firstPage + 4);
+    if (firstPage > 1) btns.push(lgPageBtn('1', false, 1));
+    for (let p = firstPage; p <= lastPage; p++) btns.push(lgPageBtn(String(p), p === page, p));
+    if (lastPage < totalPages) btns.push(lgPageBtn(String(totalPages), false, totalPages));
     btns.push(lgPageBtn('Sau ›', false, page >= totalPages ? null : page + 1));
     pagination.replaceChildren(...btns);
   }
@@ -676,7 +681,8 @@ function renderNewsCardHtml(item) {
   el.querySelectorAll('a').forEach(a => a.setAttribute('href', getArticleUrl(item.link)));
   const img = el.querySelector('img'); img.src = item.thumbnail; img.alt = item.title;
   lgSlot(el, 'title', item.title); lgSlot(el, 'lead', item.description); lgSlot(el, 'time', item.timeAgo);
-  lgSlot(el, 'comments', `💬 ${Math.floor(Math.random() * 70 + 5)}`);
+  if (item.source === 'vnexpress-category') el.querySelector('[data-slot="comments"]').remove();
+  else lgSlot(el, 'comments', `💬 ${Math.floor(Math.random() * 70 + 5)}`);
   return el;
 }
 
@@ -729,16 +735,19 @@ function renderMiniTopScorers(scorers, tbodyId = 'detail-scorers-tbody', moreId 
   tbody.replaceChildren(...scorers.slice(0, 5).map((player, idx) => {
     const row = lgTpl('tpl-lg-mini-scorer-row');
     lgSlot(row, 'rank', idx + 1);
-    lgSlot(row, 'name', player.player_name);
+    lgSlot(row, 'name', player.player_name || player.name || 'Cầu thủ');
     const photo = row.querySelector('[data-slot="photo"]');
     const playerId = Number(player.player_id);
     if (Number.isSafeInteger(playerId) && playerId > 0) {
       photo.src = `https://media.api-sports.io/football/players/${playerId}.png`;
       photo.hidden = false;
     }
-    const link = lgSlot(row, 'team', player.team_name);
-    link.href = `/doi-bong/${toTeamSlug(player.team_name, player.team_id)}`;
-    lgSlot(row, 'goals', player.goals?.total ?? player.goals ?? 0);
+    const teamName = player.team_name || player.team?.name || '';
+    const link = lgSlot(row, 'team', teamName);
+    link.href = `/doi-bong/${toTeamSlug(teamName, player.team_id || player.team?.id)}`;
+    const rawGoals = player.goals?.total ?? player.goals;
+    const goals = typeof rawGoals === 'string' && /^\d+$/.test(rawGoals.trim()) ? Number(rawGoals) : rawGoals;
+    lgSlot(row, 'goals', Number.isSafeInteger(goals) && goals >= 0 ? goals : 'Đang cập nhật');
     return row;
   }));
 }
@@ -1121,28 +1130,6 @@ function lgResultsNewsEl(item) {
   return renderNewsCardHtml(item);
 }
 
-function lgFillSidebarScorers(container) {
-  const topscorers = state.data?.topscorers || [];
-  if (topscorers.length === 0) {
-    container.replaceChildren(lgMsg('lg-sidebar-msg', 'Đang cập nhật danh sách ghi bàn...'));
-    return;
-  }
-  const table = lgTpl('tpl-lg-sb-scorers');
-  table.querySelector('tbody').replaceChildren(...topscorers.slice(0, 5).map((sc, idx) => {
-    const tName = sc.team_name || sc.team?.name || '';
-    const pName = sc.player_name || sc.name || 'Cầu thủ';
-    const row = lgTpl('tpl-lg-sb-scorer-row');
-    lgSlot(row, 'rank', idx + 1);
-    lgSlot(row, 'name', pName).title = pName;
-    const img = row.querySelector('img'); img.src = sc.logo_team || sc.team?.logo || 'https://is.vnecdn.net/objects/teams/42.png?v=1'; img.alt = tName;
-    const link = lgSlot(row, 'team', tName);
-    link.href = `/doi-bong/${toTeamSlug(tName, sc.team_id || sc.team?.id)}`; link.title = `Xem chi tiết ${tName}`;
-    lgSlot(row, 'goals', sc.goals?.total ?? sc.goals ?? 0);
-    return row;
-  }));
-  container.replaceChildren(table);
-}
-
 function leagueToday() {
   return new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10);
 }
@@ -1329,6 +1316,12 @@ function renderLeagueDayMatches(target) {
     container.replaceChildren(lgEmptyState(target === 'results' ? 'Chưa có kết quả trận đấu.' : 'Chưa có lịch thi đấu phù hợp.'));
     return;
   }
+  const teamId = id => Number(state.data?.teamIdAliases?.[id] || id);
+  const favoriteIds = new Set(lgFavTeamIds().map(teamId));
+  const matchPriority = match => {
+    if (favoriteIds.has(teamId(match.home_team?.team_id)) || favoriteIds.has(teamId(match.away_team?.team_id))) return 0;
+    return window.VneFeatured?.isFeaturedMatch(match, teamId, true) ? 1 : 2;
+  };
   container.replaceChildren(...dates.map(day => {
     const section = lgTpl('tpl-lg-day-section');
     section.dataset.leagueDay = day;
@@ -1339,10 +1332,28 @@ function renderLeagueDayMatches(target) {
     const rows = groups[day] || [];
     const content = section.querySelector('[data-slot="matches"]');
     if (rows.length) {
-      content.replaceChildren(...rows.map(match => {
+      const buckets = [[], [], []];
+      rows.forEach(match => {
         const status = match.status_short || match.status;
-        return lgMatchRowEl(match, ['FT', 'AET', 'PEN', 'AWD', 'WO', 'Match Finished'].includes(status) || match.status === 'Match Finished', false);
-      }));
+        const row = lgMatchRowEl(match, ['FT', 'AET', 'PEN', 'AWD', 'WO', 'Match Finished'].includes(status) || match.status === 'Match Finished', false);
+        buckets[matchPriority(match)].push(row);
+      });
+      const highlights = [
+        ['favorite', 'Đội yêu thích', 'Star__Filled__20'],
+        ['featured', 'Trận nổi bật', 'Sparkle__Filled__20']
+      ].flatMap(([type, title, icon], index) => {
+        if (!buckets[index].length) return [];
+        const group = lgTpl('tpl-lg-fixture-highlight');
+        const groupHeading = group.querySelector('h4');
+        group.dataset.kind = type;
+        groupHeading.id = `${heading.id}-${type}`;
+        groupHeading.textContent = title;
+        group.setAttribute('aria-labelledby', groupHeading.id);
+        group.querySelector('vds-icon').setAttribute('name', icon);
+        group.lastElementChild.replaceChildren(...buckets[index]);
+        return [group];
+      });
+      content.replaceChildren(...highlights, ...buckets[2]);
     } else {
       let message = day === today
         ? target === 'results' ? 'Hôm nay chưa có kết quả trận đấu.' : 'Hôm nay không có trận đấu.'
@@ -1556,6 +1567,12 @@ function lgFavoriteTeamNames() {
 
 function lgRefreshFavoritesFilter() {
   lgSyncViewToggle('fixtures');
+  lgSyncViewToggle('results');
+  if (state.activeTab === 'lich-thi-dau' && state.fixturesViewMode === 'date') {
+    renderLeagueDayMatches('fixtures');
+  } else if (state.activeTab === 'ket-qua' && state.resultsViewMode === 'date') {
+    renderLeagueDayMatches('results');
+  }
 }
 
 const lgSelectedTeams = target => state[`${target}SelectedTeams`] || [];
@@ -1640,8 +1657,8 @@ function lgTeamListNodes() {
       lgNode('button', { type: 'button', class: 'cal-link', 'data-action': 'toggleViewFavTeams' },
         favs.every(team => selected.has(team.name)) ? 'Bỏ chọn' : 'Chọn tất cả')));
     nodes.push(...favs.map(team => lgTeamRow(team, selected.has(team.name), true)));
-  } else if (!query && !favIds.length) {
-    nodes.push(lgNode('div', { class: 'cal-hint lg-team-note' }, 'Chưa có đội yêu thích. Bấm ngôi sao cạnh đội để lưu; danh sách đồng bộ với trang chủ.'));
+  } else if (!query) {
+    nodes.push(lgNode('div', { class: 'cal-hint lg-team-note' }, 'Bạn chưa theo dõi đội nào trong giải này. Bấm ngôi sao cạnh đội để lưu.'));
   }
   if (others.length) {
     if (favs.length) nodes.push(lgNode('div', { class: 'lg-team-group' }, lgNode('span', {}, 'Tất cả đội')));
@@ -1731,15 +1748,15 @@ function searchViewTeams(value) {
 function lgSyncViewToggle(target) {
   const active = (state[`${target}View`]?.type || 'default') !== 'default' || lgSelectedTeams(target).length > 0;
   document.getElementById(`${target}-view-toggle`)?.classList.toggle('is-active', active);
-  if (target === 'fixtures') {
-    // Ngôi sao cạnh nút lọc: hiện khi người dùng đã chọn đội yêu thích thuộc giải này
-    const selected = lgFavoritesActive();
-    const star = document.getElementById('fixtures-favorites-star');
-    if (star) {
-      star.hidden = !lgFavoriteTeamNames().length;
-      star.setAttribute('aria-pressed', String(selected));
-      star.classList.toggle('is-active', selected);
-    }
+  const star = document.getElementById(`${target}-favorites-star`);
+  if (star) {
+    const favorites = lgFavoriteTeamNames();
+    const selected = lgFavoritesActive(target, favorites);
+    const label = favorites.length ? 'Chỉ hiện trận của đội yêu thích' : 'Chọn đội bóng trong giải';
+    star.setAttribute('aria-label', label);
+    star.title = label;
+    star.setAttribute('aria-pressed', String(selected));
+    star.classList.toggle('is-active', selected);
   }
 }
 
@@ -1810,17 +1827,24 @@ function toggleFixturesView(target = 'fixtures') {
 function toggleResultsView() { toggleFixturesView('results'); }
 
 // Ngôi sao bật = các đội đang chọn đúng bằng danh sách đội yêu thích của giải này
-function lgFavoritesActive() {
-  const fav = lgFavoriteTeamNames(), sel = state.fixturesSelectedTeams;
+function lgFavoritesActive(target, fav) {
+  const sel = lgSelectedTeams(target);
   return fav.length > 0 && sel.length === fav.length && fav.every(name => sel.includes(name));
 }
 
-function openFixturesFavorites() {
+function openLeagueFavorites(target = 'fixtures') {
+  const favorites = lgFavoriteTeamNames();
+  if (!favorites.length) {
+    const star = document.getElementById(`${target}-favorites-star`);
+    if (lgView.open && lgView.opener === star) closeFixturesView(true);
+    else openFixturesView(target, star, 'team');
+    return;
+  }
   closeFixturesView();
-  state.fixturesFavoritesOnly = false;
-  state.fixturesSelectedTeams = lgFavoritesActive() ? [] : lgFavoriteTeamNames();
-  updateActiveTeamsBanner('fixtures');
-  resetLeagueDays('fixtures');
+  if (target === 'fixtures') state.fixturesFavoritesOnly = false;
+  state[`${target}SelectedTeams`] = lgFavoritesActive(target, favorites) ? [] : favorites;
+  updateActiveTeamsBanner(target);
+  resetLeagueDays(target);
 }
 
 function manageFixturesFavorites() {
@@ -1859,7 +1883,7 @@ function resetFixturesView() {
 }
 
 document.addEventListener('click', event => {
-  if (lgView.open && event.target.isConnected && !event.target.closest('.lg-view-wrap, #fixtures-favorites-toggle, #fixtures-favorites-manage')) closeFixturesView();
+  if (lgView.open && event.target.isConnected && !event.target.closest('.lg-view-wrap, .lg-fav-star, #fixtures-favorites-toggle, #fixtures-favorites-manage')) closeFixturesView();
 });
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && lgView.open) closeFixturesView(true);
@@ -2390,8 +2414,7 @@ function renderResultsNews(leagueName) {
 
 // Render Top Scorers Widget (100% Real API Data)
 function renderHubSidebarScorers() {
-  const container = document.getElementById('hub-sidebar-scorers-body');
-  if (container) lgFillSidebarScorers(container);
+  renderMiniTopScorers(state.data?.topscorers, 'hub-sidebar-scorers-body', 'hub-topscorers-more');
 }
 
 // Update JSON-LD Schema Markup Dynamically from Real Matches

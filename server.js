@@ -622,6 +622,88 @@ function selectLeagueNews(allNews, league) {
   });
 }
 
+const BUNDESLIGA_NEWS_URL = 'https://vnexpress.net/the-thao/bundesliga/tin-tuc';
+let bundesligaNews = { items: [], expires: 0 };
+let bundesligaNewsRequest;
+
+function decodeNewsEntities(value) {
+  const entities = { amp: '&', quot: '"', apos: "'", nbsp: ' ', lt: '<', gt: '>', hellip: '…', ndash: '–', mdash: '—' };
+  return value.replace(/&(#x[\da-f]+|#\d+|[a-z]+);/gi, (original, entity) => {
+    if (!entity.startsWith('#')) return Object.hasOwn(entities, entity) ? entities[entity] : original;
+    const hex = entity[1].toLowerCase() === 'x';
+    const code = parseInt(entity.slice(hex ? 2 : 1), hex ? 16 : 10);
+    return code <= 0x10ffff ? String.fromCodePoint(code) : original;
+  });
+}
+
+function parseBundesligaNews(html) {
+  const text = value => decodeNewsEntities(value.replace(/<[^>]*>/g, '')).replace(/\s+/g, ' ').trim();
+  const items = [];
+  for (const [article] of html.matchAll(/<article\b[^>]*\bclass="item-news\b[^"]*"[^>]*>[\s\S]*?<\/article>/gi)) {
+    const heading = article.match(/<h[23]\b[^>]*\bclass="title-news\b[^"]*"[^>]*>[\s\S]*?<a\b[^>]*\bhref="(https:\/\/vnexpress\.net\/[^"#?]+-(\d+)\.html)"[^>]*>([\s\S]*?)<\/a>/i);
+    if (!heading) continue;
+    const title = text(heading[3]);
+    if (!title) continue;
+    const description = article.match(/<p\b[^>]*\bclass="description\b[^"]*"[^>]*>\s*<a\b[^>]*>([\s\S]*?)<\/a>/i)?.[1] || '';
+    const image = article.match(/<img\b[^>]*>/i)?.[0] || '';
+    const thumbnail = image.match(/\sdata-src="(https:\/\/[^"]+)"/i)?.[1] || image.match(/\ssrc="(https:\/\/[^"]+)"/i)?.[1] || '';
+    items.push({ id: Number(heading[2]), title, link: heading[1], description: text(description), thumbnail: decodeNewsEntities(thumbnail), category: 'Bundesliga', timeAgo: '', source: 'vnexpress-category' });
+  }
+  return items;
+}
+
+async function fetchBundesligaNewsPage(page) {
+  const url = page === 1 ? BUNDESLIGA_NEWS_URL : `${BUNDESLIGA_NEWS_URL}-p${page}`;
+  const response = await fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(5000) });
+  if (response.status === 404 || (response.status >= 300 && response.status < 400)) return null;
+  if (!response.ok) throw new Error(`HTTP ${response.status} on page ${page}`);
+  const html = await response.text();
+  const items = parseBundesligaNews(html);
+  if (!items.length) throw new Error(`No articles recognized on page ${page}`);
+  const hasNext = /class="[^"]*\bnext-page\b/i.test(html);
+  return { items, hasNext };
+}
+
+async function refreshBundesligaNews() {
+  const items = new Map();
+  let complete = false;
+  try {
+    const first = await fetchBundesligaNewsPage(1);
+    if (!first) throw new Error('Bundesliga news index unavailable');
+    first.items.forEach(item => items.set(item.id, item));
+    complete = !first.hasNext;
+    // Fetch in small batches so archive pagination does not block on each page in turn.
+    for (let page = 2; !complete && page <= 49; page += 4) {
+      const batch = await Promise.allSettled(Array.from({ length: 4 }, (_, index) => fetchBundesligaNewsPage(page + index)));
+      for (const result of batch) {
+        if (result.status === 'rejected') throw result.reason;
+        const entry = result.value;
+        const previousSize = items.size;
+        entry?.items.forEach(item => { if (!items.has(item.id)) items.set(item.id, item); });
+        complete = !entry || !entry.hasNext || items.size === previousSize;
+        if (complete) break;
+      }
+    }
+  } catch (error) {
+    console.error('Error fetching Bundesliga news:', error.message);
+  }
+  const merged = new Map(items);
+  if (!complete) bundesligaNews.items.forEach(item => { if (!merged.has(item.id)) merged.set(item.id, item); });
+  bundesligaNews = { items: [...merged.values()], expires: Date.now() + (complete ? CACHE_TTL : 60000) };
+  return bundesligaNews.items;
+}
+
+async function getLeagueNews(league) {
+  if (league.slug === 'bundesliga') {
+    if (Date.now() >= bundesligaNews.expires) {
+      bundesligaNewsRequest ||= refreshBundesligaNews().finally(() => { bundesligaNewsRequest = null; });
+      await bundesligaNewsRequest;
+    }
+    if (bundesligaNews.items.length) return bundesligaNews.items;
+  }
+  return selectLeagueNews(await getFootballNews(), league);
+}
+
 app.get('/api/league-detail', async (req, res) => {
   const { slug, league_id } = req.query;
   let league;
@@ -637,11 +719,11 @@ app.get('/api/league-detail', async (req, res) => {
   const leagueId = league.id;
   
   // Parallel fetch
-  const [fixtures, rawStandings, topscorers, allNews] = await Promise.all([
+  const [fixtures, rawStandings, topscorers, leagueNews] = await Promise.all([
     getLeagueFixtures(leagueId),
     getLeagueStandings(leagueId),
     getLeagueTopscorers(leagueId),
-    getFootballNews()
+    getLeagueNews(league)
   ]);
 
   // Enrich fixtures with league info
@@ -708,11 +790,10 @@ app.get('/api/league-detail', async (req, res) => {
     };
   });
 
-  const leagueNews = selectLeagueNews(allNews, league);
-
   res.json({
     league,
     allLeagues: LEAGUES,
+    teamIdAliases: FEATURED_TEAMS.aliases,
     topMatches,
     predictionMatches,
     upcomingMatches,
@@ -1264,7 +1345,7 @@ app.get('/api/fixtures', async (req, res) => {
     const matchDate = m.event_date ? m.event_date.split('T')[0] : '';
     const matchTs = m.event_timestamp || Math.floor(new Date(m.event_date).getTime() / 1000);
     const isFinished = ['FT', 'AET', 'PEN', 'Match Finished'].includes(m.status_short) || m.status === 'Match Finished';
-    const isLive = ['1H', '2H', 'HT', 'LIVE', 'ET', 'P'].includes(m.status_short);
+    const isLive = ['1H', '2H', 'HT', 'LIVE', 'ET', 'BT', 'P', 'INT'].includes(m.status_short);
     const isUpcoming = ['NS', 'Not Started', 'TBD', 'PST'].includes(m.status_short) || (!isFinished && !isLive);
 
     if (mode === 'future') {

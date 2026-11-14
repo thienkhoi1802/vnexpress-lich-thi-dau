@@ -153,6 +153,9 @@ Khối này nằm ngoài khối VDS. Mọi việc giao diện vẫn phải theo 
 - Sửa nhỏ: sửa → kiểm phần bị ảnh hưởng → báo ngắn. Không bắt cập nhật HANDOFF/README hoặc commit riêng từng yêu cầu.
 - Kiểm tra gọn: `node --check <file>` cho JS đã sửa và `git diff --check`; logic kiểm trường hợp liên quan khi cần. Không tự mở trình duyệt, chụp/xem lại màn hình, đo computed style hoặc kiểm desktop/mobile sau mỗi lần sửa. Chỉ kiểm bằng trình duyệt khi người dùng yêu cầu hoặc cần tái hiện lỗi không thể xác định qua code. Quy tắc này thay các yêu cầu kiểm UI/đo trước–sau cũ trong tài liệu dự án. Kiểm đã đạt thì dừng, chỉ chạy lại khi có thay đổi hoặc lỗi liên quan. `npm test` là placeholder, không dùng làm bằng chứng.
 
+- Khi cần kiểm giao diện bằng trình duyệt, ưu tiên skill `agent-browser`. Đọc `agent-browser skills get core` trước khi thao tác, dùng session riêng và chỉ lấy kết quả cần kiểm. Với lỗi hiển thị, chụp đúng vùng liên quan.
+- Khi cần tra quyết định, lý do hoặc kết quả kiểm tra từ phiên trước, tự dùng skill `recall` của AgentMemory với `project: "all-new-ltd-full"`. Nếu MCP chưa kết nối, kiểm `agentmemory status` và chạy `agentmemory` nếu máy chủ local chưa hoạt động. Dùng `HANDOFF.md` và Git để đối chiếu trạng thái hiện tại. Khi chốt một quyết định có giá trị cho phiên sau, dùng skill `remember` cùng phạm vi dự án để lưu ghi chú ngắn.
+
 ### Khi chốt nhóm thay đổi hoặc bàn giao
 1. Chốt một nhóm thay đổi có ý nghĩa: **sửa lại** mục 1 "Trạng thái hiện tại" và mục 2 "Việc đang chờ" trong `HANDOFF.md` (ghi đè, không nối nhật ký). Giữ `HANDOFF.md` ≤ ~10 KB; nhật ký/chi tiết dài chuyển sang `docs/handoff-archive.md` (chỉ để tra cứu). Không chép toàn bộ output/log.
 2. Khi người dùng nói "bàn giao", kết thúc phiên hoặc chuyển AI/tài khoản: cập nhật `HANDOFF.md` (mục 1–2: file dở, lỗi còn lại, bước tiếp, deployment id nếu có), **commit một mốc** tiêu đề tiếng Việt; **không push** nếu người dùng chưa nói. Không coi mỗi lượt trả lời là kết thúc phiên.
@@ -170,3 +173,17 @@ Khối này nằm ngoài khối VDS. Mọi việc giao diện vẫn phải theo 
 - Chỉ đọc, không sửa file.
 - Mỗi finding gồm: `file:dòng`, mức độ (cao / trung / thấp), độ tin cậy 0–1, bằng chứng, đề xuất sửa.
 - Ưu tiên: sai logic, edge case, bảo mật, lệch so với khối VDS. Bỏ qua chuyện văn phong nếu không ảnh hưởng đến hành vi.
+
+## graphify
+
+This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
+
+When the user types `/graphify`, use the installed graphify skill or instructions before doing anything else.
+
+Rules:
+- When graphify-out/graph.json exists, run `graphify query "<question>"` before your first grep, search or source-file read for a codebase question, and put this rule in every subagent prompt that explores code. Read raw files only for lines the graph or an earlier read already located. Use `graphify path "<A>" "<B>"` for relationships and `graphify explain "<concept>"` for focused concepts. These return a scoped subgraph, usually much smaller than GRAPH_REPORT.md or raw grep output.
+- Dirty graphify-out/ files are expected after hooks or incremental updates; dirty graph files are not a reason to skip graphify. Only skip graphify if the task is about stale or incorrect graph output, or the user explicitly says not to use it.
+- If graphify-out/wiki/index.md exists, use it for broad navigation instead of raw source browsing.
+- Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
+- After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
+- A committed graphify-out/graph.json is rewritten whole on every build, so a large diff to it in a pull request is expected. Do not flag it as churn or suggest skipping the graph rebuild or its hooks.

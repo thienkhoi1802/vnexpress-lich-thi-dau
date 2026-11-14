@@ -421,6 +421,10 @@ function renderSidebarSchedule() {
     plain.replaceChildren(...side.childNodes);
     side.replaceWith(plain);
   }));
+  rows.forEach(row => {
+    const date = row.querySelector('.vne-score-date');
+    if (date) date.textContent = date.textContent.replace(/\/\d{4}$/, '');
+  });
   list.replaceChildren(...(rows.length ? rows : [tmMsg('tm-widget-empty', 'Chưa có lịch thi đấu.')]));
 }
 

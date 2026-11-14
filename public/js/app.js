@@ -236,6 +236,7 @@ async function initApp() {
       return;
     }
     if (document.visibilityState === 'visible' && state.currentMode !== 'past' && state.config) {
+      if (state.currentMode === 'live') { loadFixtures(); return; }
       renderMatches();
     }
   }, 30000);
@@ -3116,13 +3117,14 @@ function switchMode(mode, updateUrl = true, evt = null, focusDate = null) {
   }
 
   updateModeUI(mode, updateUrl);
-  if (['future', 'past'].includes(mode)) window.scrollTo({ top: 0, behavior: 'instant' });
+  window.scrollTo({ top: 0, behavior: 'instant' });
   generateDateTabs();
   loadFixtures();
 }
 
 // Update UI and URL according to current mode
 function updateModeUI(mode, updateUrl = true) {
+  document.body.classList.toggle('ltd-live-mode', mode === 'live');
   document.getElementById('ltd-controls').classList.toggle('is-schedule-controls', ['future', 'past'].includes(mode));
   resetScheduleControls();
   window.history.scrollRestoration = ['future', 'past'].includes(mode) ? 'manual' : 'auto';
@@ -3178,7 +3180,7 @@ window.addEventListener('popstate', (e) => {
 
 // Load Fixtures and Results from API
 function isLiveMatch(match) {
-  return ['1H', '2H', 'HT', 'LIVE', 'ET', 'P'].includes(match.status_short);
+  return LIVE_STATUS_CODES.includes(match.status_short);
 }
 
 // ---- Tab "Hôm nay": khung giờ bóng lăn theo giờ độc giả đang xem (GMT+7) ----
@@ -3212,6 +3214,7 @@ async function loadLivePreview(params) {
   try {
     const liveParams = new URLSearchParams(params);
     liveParams.set('mode', 'live');
+    if (state.currentMode === 'live') liveParams.delete('date');
     return await fetchTeamFilterFixtures(liveParams);
   } catch (error) {
     console.error('Error fetching live matches:', error);
@@ -3644,15 +3647,14 @@ async function loadFixtures() {
 
 // Check real live matches count for header badge
 async function checkLiveMatches() {
-  if (state.currentMode === 'future' && state.schedule.matches) {
-    document.getElementById('live-count-badge').textContent = state.schedule.matches.filter(match => match.schedule_kind === 'live').length;
-    return;
-  }
   try {
     const res = await fetch('/api/fixtures?mode=live');
+    if (!res.ok) throw new Error('Không thể tải số trận live');
     const data = await res.json();
     const count = data.totalMatches || 0;
     document.getElementById('live-count-badge').innerText = count;
+    const tab = document.querySelector('.ltd-mode-tabs [data-title-mode="live"]');
+    if (tab) tab.hidden = count === 0 && state.currentMode !== 'live';
   } catch (e) {
     document.getElementById('live-count-badge').innerText = state.liveMatches.length;
   }
@@ -3714,10 +3716,7 @@ function renderMatches() {
       (match.event_timestamp || Date.parse(match.event_date) / 1000) > nowTs
     )
     : state.currentMode === 'live'
-      ? state.allFixtures.filter(match => !isLiveMatch(match)).sort((first, second) =>
-        (first.event_timestamp || Date.parse(first.event_date) / 1000) -
-        (second.event_timestamp || Date.parse(second.event_date) / 1000)
-      )
+      ? []
       : state.allFixtures;
   const totalMatches = matches.length + state.liveMatches.length;
 
@@ -3751,6 +3750,8 @@ function renderMatches() {
         mergeByLeaguePriority(state.liveMatches, matches.filter(m => dayOf(m) === viewDay)),
         mergeByLeaguePriority([], matches.filter(m => dayOf(m) !== viewDay))
       ].filter(list => list.length)
+    : state.currentMode === 'live'
+    ? [[...state.liveMatches].sort((a, b) => matchTs(b) - matchTs(a))]
     : [state.liveMatches, matches].filter(sectionMatches => sectionMatches.length);
   container.replaceChildren();
   sections.forEach(sectionMatches => {
@@ -3863,7 +3864,7 @@ function renderTimelineView(grouped, container = document.getElementById('matche
       if (keep.length) rest[key] = { ...group, matches: keep };
     });
     if (pinned.length) {
-      pinned.sort((a, b) => matchTs(a) - matchTs(b));
+      pinned.sort((a, b) => state.currentMode === 'live' ? matchTs(b) - matchTs(a) : matchTs(a) - matchTs(b));
       grouped = { FAV: { league: { id: 'fav', name: 'Đội yêu thích', vnName: 'Đội yêu thích', pinned: true }, round: '', matches: pinned }, ...rest };
     }
   } else if (favIds.size) {
@@ -3886,10 +3887,22 @@ function renderTimelineView(grouped, container = document.getElementById('matche
       if (keep.length) rest[key] = { ...group, matches: keep };
     });
     if (featured.length) {
-      featured.sort((a, b) => matchTs(a) - matchTs(b));
+      featured.sort((a, b) => state.currentMode === 'live' ? matchTs(b) - matchTs(a) : matchTs(a) - matchTs(b));
       const { FAV: favGroup, ...others } = rest;
       grouped = { ...(favGroup ? { FAV: favGroup } : {}), FEATURED: { league: { id: 'featured', name: 'Trận nổi bật', vnName: 'Trận nổi bật', pinned: true, featured: true, icon: 'Sparkle__Filled__20' }, round: '', matches: featured }, ...others };
     }
+  }
+
+  if (state.currentMode === 'live') {
+    const { FAV: favGroup, FEATURED: featuredGroup, ...others } = grouped;
+    const remaining = Object.values(others).flatMap(group =>
+      group.matches.map(match => ({ match, group })))
+      .sort((a, b) => matchTs(b.match) - matchTs(a.match));
+    const ordered = {};
+    remaining.forEach(({ match, group }, index) => {
+      ordered[`live-${index}`] = { ...group, matches: [match] };
+    });
+    grouped = { ...(favGroup ? { FAV: favGroup } : {}), ...(featuredGroup ? { FEATURED: featuredGroup } : {}), ...ordered };
   }
 
   const groups = Object.values(grouped).map(group => {
@@ -3912,7 +3925,7 @@ function renderTimelineView(grouped, container = document.getElementById('matche
       // Cột trạng thái (bên phải trên mobile)
       let statusNodes;
       if (isLive) {
-        statusNodes = [H('div', { class: 'vne-match-status-label live' }, H('span', { class: 'live-dot-pulse' }), H('span', null, `${ms.label}${/^\d+'$/.test(ms.label) ? ' LIVE' : ''}`)),
+        statusNodes = [H('div', { class: 'vne-match-status-label live' }, H('span', { class: 'live-dot-pulse' }), H('span', null, ms.label, /^\d+'$/.test(ms.label) ? H('span', { class: 'ltd-live-caption' }, 'LIVE') : null)),
           dateTag ? part('vne-match-status-sub', dateTag) : null, channelPill];
       } else if (isFinished) {
         statusNodes = [part('vne-match-status-label', ms.label), part('vne-match-status-sub vne-match-kickoff', (formatMatchItemTime(m.event_date).split(', ')[1] || '').replace(/^0(?=\d:)/, '')),

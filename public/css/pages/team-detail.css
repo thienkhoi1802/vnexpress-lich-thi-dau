@@ -394,6 +394,8 @@ body.page--doi-bong .tm-topscorers-header {
 .tm-topscorers-table th:last-child { text-align: right; width: var(--vds-dimension-500); }
 .tm-topscorers-table th:last-child,
 .tm-topscorers-table td:last-child { padding-right: var(--vds-spacing-xs); }
+
+.tm-league-standings .vne-table-full :is(th, td):last-child { text-align: end; }
 .tm-topscorers-name { font-weight: var(--vds-typography-font-weight-semi-bold); overflow-wrap: anywhere; }
 .tm-topscorers-team {
   display: inline-block;
@@ -412,6 +414,10 @@ body.page--doi-bong .tm-topscorers-header {
   font-size: var(--vds-typography-font-size-500);
 }
 .tm-topscorers-footer { padding: var(--vds-spacing-2xs) var(--vds-spacing-xs); text-align: center; }
+.tm-topscorers-footer .vds-button__label {
+  font-family: var(--vds-typography-font-sans-serif-100);
+  font-size: var(--vds-typography-font-size-300);
+}
 
 .tm-topscorers-player { display: flex; align-items: center; gap: var(--vds-spacing-2xs); }
 .tm-topscorers-info { min-width: 0; line-height: var(--vds-typography-line-height-100); }
@@ -421,7 +427,7 @@ body.page--doi-bong .tm-topscorers-header {
   flex-shrink: 0;
   object-fit: cover;
   object-position: center top;
-  background: var(--vds-surface-200);
+  background: var(--vds-surface-300);
   border-radius: 50%;
 }
 
@@ -996,7 +1002,7 @@ html body.page--doi-bong .tm-sidebar-schedule .vne-team-name {
   white-space: nowrap;
   text-align: left;
   font-family: var(--vds-heading-font-family);
-  font-size: var(--vds-typography-font-size-200);
+  font-size: var(--vds-typography-font-size-400) !important;
   font-weight: 400;
 }
 html body.page--doi-bong .tm-sidebar-schedule .vne-team-side.is-lose .vne-team-name { color: var(--vds-text-regular-lighter); }
@@ -1048,7 +1054,14 @@ html body.page--doi-bong .tm-sidebar-schedule .vne-match-time-status { padding-l
 html body.page--doi-bong .tm-sidebar-schedule .vne-score-box { align-items: center !important; justify-content: center; gap: var(--vds-spacing-3xs); padding: 0 var(--vds-spacing-sm) 0 0 !important; }
 html body.page--doi-bong .tm-sidebar-schedule .vne-score-box :is(.vne-score-num, .vne-score-dash) { font-family: var(--vds-typography-font-sans-serif-100) !important; font-size: var(--vds-typography-font-size-400) !important; font-weight: var(--vds-typography-font-weight-medium) !important; color: var(--vds-text-regular) !important; position: relative; }
 html body.page--doi-bong .tm-sidebar-schedule .vne-match-row:not([data-nostatus]) .vne-score-num.is-lead::after { content: ""; position: absolute; left: calc(100% + var(--vds-spacing-2xs)); top: 50%; transform: translate(0, -50%); width: 0; height: 0; border-top: 5px solid transparent; border-bottom: 5px solid transparent; border-right: 6px solid currentColor; }
-html body.page--doi-bong .tm-sidebar-schedule .vne-score-box.upcoming { flex-direction: column; align-items: flex-end !important; padding-right: 0 !important; }
+html body.page--doi-bong .tm-sidebar-schedule .vne-score-box.upcoming { flex-direction: column; padding-right: 0 !important; }
+html body.page--doi-bong .tm-sidebar-schedule .vne-match-row .vne-score-box.upcoming.has-date {
+  align-items: flex-end !important;
+}
+html body.page--doi-bong .tm-sidebar-schedule .vne-match-row .vne-score-box.upcoming.has-date > :is(time, .vne-score-date) {
+  text-align: right;
+}
+html body.page--doi-bong .tm-sidebar-schedule .vne-score-box.upcoming:not(.has-date) { align-items: flex-end !important; }
 
 /* Tỷ số xếp dọc, mỗi số cùng hàng với đội của nó; cột trạng thái bỏ kẻ phải, chữ căn phải. */
 html body.page--doi-bong .tm-sidebar-schedule .vne-score-box:not(.upcoming) { flex-direction: column !important; gap: var(--vds-spacing-4xs) !important; align-items: center !important; padding: 0 var(--vds-spacing-sm) 0 0 !important; }

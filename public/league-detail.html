@@ -12,8 +12,8 @@
   <link rel="stylesheet" href="/vds-0.5.0/components/vds-components.css">
   <link rel="stylesheet" href="/css/style.css?v=35">
   <link rel="stylesheet" href="/css/auth.css?v=3">
-  <link rel="stylesheet" href="/css/vds-adaptations.css?v=323">
-  <link rel="stylesheet" href="/css/pages/league-detail.css?v=102">
+  <link rel="stylesheet" href="/css/vds-adaptations.css?v=331">
+  <link rel="stylesheet" href="/css/pages/league-detail.css?v=107">
   <link rel="stylesheet" href="/css/header.css?v=13">
   <script src="/vds-0.5.0/components/vds-components.js" defer></script>
   <script src="/js/auth.js?v=4" defer></script>
@@ -225,7 +225,7 @@
       <section class="vne-results-hero-section lg-hero-spaced lg-fixtures-heading" aria-labelledby="fixtures-main-title">
         <h2 class="vne-results-main-h1" id="fixtures-main-title">Lịch thi đấu bóng đá Ngoại hạng Anh 2026/2027</h2>
         <div class="lg-row-gap">
-          <vds-button id="fixtures-favorites-toggle" variant="ghost" size="sm" icon-left="Star__Regular" aria-pressed="false" data-action="openFixturesFavorites">Đội yêu thích</vds-button>
+          <vds-button id="fixtures-favorites-toggle" variant="ghost" size="sm" icon-left="Star__Regular" aria-pressed="false" data-action="openLeagueFavorites">Đội yêu thích</vds-button>
           <vds-button id="fixtures-favorites-manage" variant="uncontained" size="sm" data-action="manageFixturesFavorites" aria-haspopup="dialog" aria-controls="fixtures-view-popover">Quản lý</vds-button>
         </div>
       </section>
@@ -241,7 +241,7 @@
           <!-- Rendered dynamically: Ngày (Mặc định) hoặc Vòng đấu -->
         </div>
         <div class="lg-fixtures-actions">
-          <button type="button" class="vne-calendar-btn lg-view-btn lg-fav-star" id="fixtures-favorites-star" title="Chỉ hiện trận của đội yêu thích" aria-label="Chỉ hiện trận của đội yêu thích" aria-pressed="false" data-action="openFixturesFavorites" hidden><vds-icon name="Star__Regular__16" size="16"></vds-icon></button>
+          <button type="button" class="vne-calendar-btn lg-view-btn lg-fav-star" id="fixtures-favorites-star" title="Chọn đội bóng trong giải" aria-label="Chọn đội bóng trong giải" aria-pressed="false" data-action="openLeagueFavorites" aria-haspopup="dialog" aria-controls="fixtures-view-popover" aria-expanded="false"><vds-icon name="Star__Regular__16" size="16"></vds-icon></button>
           <div class="vne-cal-wrap lg-view-wrap">
             <button type="button" class="vne-calendar-btn lg-view-btn" id="fixtures-view-toggle" title="Bộ lọc: đội bóng, ngày, tuần, vòng" aria-label="Bộ lọc: đội bóng, ngày, tuần, vòng" aria-haspopup="dialog" aria-expanded="false" aria-controls="fixtures-view-popover" data-action="toggleFixturesView"><vds-icon name="Filter__Regular__16" size="16"></vds-icon></button>
             <div class="vne-cal lg-view-popover" id="fixtures-view-popover" role="dialog" aria-label="Bộ lọc" hidden></div>
@@ -310,6 +310,7 @@
                 <!-- Rendered dynamically: Ngày -->
               </div>
               <div class="lg-fixtures-actions">
+                <vds-button-touch size="sm" icon="Star__Regular" class="vne-calendar-btn lg-view-btn lg-fav-star" id="results-favorites-star" title="Chọn đội bóng trong giải" aria-label="Chọn đội bóng trong giải" aria-pressed="false" data-action="openLeagueFavorites" data-arg="results" aria-haspopup="dialog" aria-controls="results-view-popover" aria-expanded="false"></vds-button-touch>
                 <div class="vne-cal-wrap lg-view-wrap">
                   <button type="button" class="vne-calendar-btn lg-view-btn" id="results-view-toggle" title="Bộ lọc: đội bóng, ngày, tuần, vòng" aria-label="Bộ lọc: đội bóng, ngày, tuần, vòng" aria-haspopup="dialog" aria-expanded="false" aria-controls="results-view-popover" data-action="toggleResultsView"><vds-icon name="Filter__Regular__16" size="16"></vds-icon></button>
                   <div class="vne-cal lg-view-popover" id="results-view-popover" role="dialog" aria-label="Bộ lọc" hidden></div>
@@ -343,17 +344,16 @@
           <aside class="vne-news-ad ad-slot" aria-label="Quảng cáo"><span>ADS (300×600)</span></aside>
 
           <!-- Widget 2: Vua phá lưới (Top Scorers) -->
-          <div class="vne-sidebar-widget-card" id="widget-mini-topscorers">
-            <div class="vne-widget-header">
-              <div class="vne-widget-title">
-                <span>Vua phá lưới</span>
-              </div>
-              <span class="vne-widget-badge">Mùa 2026/2027</span>
-            </div>
-            <div class="vne-widget-body" id="hub-sidebar-scorers-body">
-              <!-- Rendered dynamically -->
-            </div>
-          </div>
+          <section class="vne-sidebar-scorers-card lg-topscorers" aria-labelledby="hub-topscorers-title">
+            <header class="lg-topscorers-header">
+              <h2 id="hub-topscorers-title" class="vds-text-heading-sm">Vua phá lưới</h2>
+            </header>
+            <table class="lg-topscorers-table" aria-labelledby="hub-topscorers-title">
+              <thead><tr><th scope="col">#</th><th scope="col">Cầu thủ / CLB</th><th scope="col">Bàn</th></tr></thead>
+              <tbody id="hub-sidebar-scorers-body"></tbody>
+            </table>
+            <div class="lg-topscorers-footer"><vds-button id="hub-topscorers-more" variant="uncontained" size="sm" icon-right="Chevron__Right__Regular" href="#lg-full-scorers">Xem tất cả</vds-button></div>
+          </section>
         </aside>
       </div>
 
@@ -512,6 +512,15 @@
   <template id="tpl-lg-day-section">
     <section class="lg-day-section"><header class="lg-day-header"><h3 class="vds-text-heading-sm"></h3></header><div data-slot="matches"></div></section>
   </template>
+  <template id="tpl-lg-fixture-highlight">
+    <section class="lg-fixture-highlight">
+      <header class="lg-fixture-highlight-header">
+        <vds-icon size="20" aria-hidden="true"></vds-icon>
+        <h4 class="vds-text-microcopy-label-bold-md"></h4>
+      </header>
+      <div></div>
+    </section>
+  </template>
   <template id="tpl-lg-day-empty">
     <div class="lg-day-empty" role="status"><vds-icon class="lg-day-empty-icon" name="Info__Regular__20" size="20" aria-hidden="true"></vds-icon><p class="vds-text-article-paragraph-standard-regular-md" data-slot="message"></p></div>
   </template>
@@ -526,12 +535,6 @@
   </template>
   <template id="tpl-lg-score-upcoming">
     <div class="vne-score-box upcoming"><time data-slot="time"></time></div>
-  </template>
-  <template id="tpl-lg-sb-scorers">
-    <table class="vne-table-mini"><thead><tr><th class="lg-col-28">#</th><th>Cầu thủ</th><th>CLB</th><th class="lg-col-38-center">Bàn</th></tr></thead><tbody></tbody></table>
-  </template>
-  <template id="tpl-lg-sb-scorer-row">
-    <tr><td class="col-rank"><span class="vne-scorer-rank" data-slot="rank"></span></td><td class="col-player"><div class="vne-player-cell"><span class="vne-player-name" data-slot="name"></span></div></td><td class="col-team"><div class="vne-team-cell"><img class="vne-team-logo" alt="" data-fallback="https://is.vnecdn.net/objects/teams/42.png?v=1"> <a class="vne-team-name vne-team-link lg-link-plain" data-slot="team"></a></div></td><td class="col-goals" data-slot="goals"></td></tr>
   </template>
   <template id="tpl-lg-full-st-row">
     <tr><td><span class="rank-box" data-slot="rank"></span></td><td class="td-left"><div class="vne-full-team-cell"><img class="vne-full-team-logo" alt="" data-fallback="https://is.vnecdn.net/objects/teams/42.png?v=1"> <a class="vne-full-team-name vne-team-link lg-link-plain" data-slot="team"></a></div></td><td data-slot="played"></td><td data-slot="win"></td><td data-slot="draw"></td><td data-slot="lose"></td><td data-slot="gf"></td><td data-slot="ga"></td><td class="lg-gd" data-slot="gd"></td><td><span class="vne-pts-badge" data-slot="pts"></span></td><td><div class="forme-list"></div></td></tr>
@@ -563,7 +566,8 @@
   <template id="tpl-header-search-result"><a class="ltd-search-result"><img class="ltd-search-logo" alt="" loading="lazy"><span><span data-slot="name"></span></span></a></template>
   <script src="/js/header.js?v=5"></script>
   <script src="/js/footer.js?v=2"></script>
-  <script src="/js/league-detail.js?v=55"></script>
+  <script src="/js/featured-teams.js?v=2"></script>
+  <script src="/js/league-detail.js?v=63"></script>
 
   <!-- =========================================================================
        MODAL POP-UP: CHỌN ĐỘI BÓNG (DÙNG CHUNG CHO LỊCH THI ĐẤU & KẾT QUẢ)

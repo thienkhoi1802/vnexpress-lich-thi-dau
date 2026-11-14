@@ -119,7 +119,7 @@
   }
   window.railLogoFallback = railLogoFallback;
 
-  function railItem({ name, sub, logo, icon, count, pressed, action, arg, live, label, chevron }) {
+  function railItem({ name, sub, logo, icon, count, pressed, action, arg, live, label, chevron, isTeam }) {
     const item = tpl('tpl-rail-item');
     const button = item.querySelector('.ltd-rail-btn');
     button.setAttribute('data-action', action);
@@ -130,6 +130,8 @@
     if (icon) {
       image.replaceWith(H('vds-icon', { name: icon, size: '16', 'aria-hidden': 'true' }));
       item.querySelector('[data-slot="logo-box"]').classList.add('is-icon');
+    } else if (isTeam) {
+      managerLogo(item, { logo }, name);
     } else if (logo) {
       image.setAttribute('data-fallback-fn', 'railLogoFallback');
       image.src = logo;
@@ -152,7 +154,7 @@
 
   function leagueSub(stat) {
     if (!stat) return { sub: '' };
-    if (stat.live) return { sub: `${stat.live} trận đang diễn ra`, live: true };
+    if (stat.live) return { sub: '' };
     if (!isPast() && !stat.day && stat.next) return { sub: `Trận tới: ${dayLabel(stat.next)}` };
     if (isPast() && !stat.day && stat.last) return { sub: `Gần nhất: ${dayLabel(stat.last)}` };
     return { sub: '' };
@@ -215,7 +217,7 @@
   function teamRow(team, stats, favRow) {
     const id = Number(team.id);
     const { sub, live, label } = teamSub(stats.teams.get(scheduleTeamId(id)));
-    const item = railItem({ name: team.name, sub: sub || team.country, live, logo: team.logo, pressed: teamPressed(id) && !(favRow && favoritesFilterActive()), action: favRow ? 'railPickFavTeam' : 'railPickTeam', arg: id,
+    const item = railItem({ name: team.name, sub: sub || team.country, live, logo: team.logo, isTeam: true, pressed: teamPressed(id) && !(favRow && favoritesFilterActive()), action: favRow ? 'railPickFavTeam' : 'railPickTeam', arg: id,
       label: [team.name, label || sub || team.country].filter(Boolean).join(', ') });
     const fav = isFavTeam(id);
     const star = tpl('tpl-rail-star');
@@ -250,7 +252,7 @@
     const pool = new Map(favTeamPool().map(team => [Number(team.id), team]));
     const favs = state.favTeams.map(id => pool.get(Number(id))).filter(Boolean);
     const favNames = favs.map(team => team.name).join(', ');
-    const liveSub = stats.totals.live ? { sub: `${stats.totals.live} trận đang diễn ra`, live: true } : { sub: `Mọi giải · ${dayLabel(stats.day)}` };
+    const liveSub = stats.totals.live ? {} : { sub: `Mọi giải · ${dayLabel(stats.day)}` };
     // Đội gợi ý nằm chung cụm Đội yêu thích (tối đa LIMIT.favs đội cả yêu thích lẫn gợi ý); bấm ngôi sao thì đội lên danh sách yêu thích
     const suggested = teamPool().slice(0, Math.max(0, LIMIT.favs - favs.length));
     if (state.selectedTeam != null && !favs.some(team => teamPressed(team.id)) && !suggested.some(team => teamPressed(team.id))) {

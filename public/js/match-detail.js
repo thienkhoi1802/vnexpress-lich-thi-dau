@@ -953,15 +953,25 @@ function renderStandingsTab(standings, groupTitle, tables) {
   }
   const league = mdState.data?.league;
   const isLaLiga = mdIsLaLiga(league);
-  container.replaceChildren(...groups.map((table, index) => {
+  const match = mdState.data?.match;
+  const matchTeamIds = new Set([match?.home_team?.team_id, match?.away_team?.team_id]
+    .filter(id => id != null).map(String));
+  const matchingGroups = [];
+  const otherGroups = [];
+  for (const table of groups) {
+    const containsMatchTeam = table.rows.some(row => row.isHome || row.isAway || matchTeamIds.has(String(row.team_id)));
+    (containsMatchTeam ? matchingGroups : otherGroups).push(table);
+  }
+  const byTitle = new Intl.Collator('vi', { numeric: true, sensitivity: 'base' });
+  otherGroups.sort((a, b) => byTitle.compare(a.title || groupTitle || '', b.title || groupTitle || ''));
+  const sections = [...matchingGroups, ...otherGroups].map((table, index) => {
     const section = mdTpl('tpl-md-standings-table');
     const tableTitle = table.title || groupTitle || 'Bảng xếp hạng';
     const leagueName = isLaLiga ? 'Giải Bóng đá Vô địch Quốc gia Tây Ban Nha' : league?.vnName || league?.name || '';
     const showGroup = groups.length > 1 || /^(?:group|bảng|nhóm|vòng)(?:\s|$)/i.test(tableTitle);
     const title = isLaLiga && !showGroup ? leagueName : tableTitle;
-    // Tiêu đề chỉ có tên giải; tên bảng ("Group A" → "Bảng A") nằm trong ô đầu bảng.
-    const groupMatch = showGroup ? title.match(/(?:group|bảng|nhóm)\s+(\S+)\s*$/i) : null;
-    const groupLabel = groupMatch ? `Bảng ${groupMatch[1]}` : (showGroup ? title : 'Thứ hạng');
+    // Giữ tên hạng đấu để phân biệt các bảng trùng chữ cái.
+    const groupLabel = showGroup ? title.replace(/(^|\s)(?:group|bảng|nhóm)\s+(\S+)\s*$/i, '$1Bảng $2') : 'Thứ hạng';
     const mobileTitle = leagueName || title;
     const heading = section.querySelector('.md-standings-title');
     mdSlot(section, 'title', title);
@@ -972,8 +982,13 @@ function renderStandingsTab(standings, groupTitle, tables) {
     if (leagueLogo && leagueLogoSrc) leagueLogo.src = leagueLogoSrc;
     else if (leagueLogo) leagueLogo.hidden = true;
     section.classList.toggle('has-group', showGroup);
-    heading.id = `md-standings-title-${index}`;
-    section.setAttribute('aria-labelledby', heading.id);
+    if (index === 0 && (matchingGroups.length || groups.length === 1)) {
+      heading.id = `md-standings-title-${index}`;
+      section.setAttribute('aria-labelledby', heading.id);
+    } else {
+      heading.remove();
+      section.setAttribute('aria-label', `Bảng xếp hạng ${title}`);
+    }
     mdSlot(section, 'caption', `Bảng xếp hạng ${title}`);
     const hint = section.querySelector('[data-slot="hint"]');
     hint.id = `md-standings-hint-${index}`;
@@ -993,8 +1008,15 @@ function renderStandingsTab(standings, groupTitle, tables) {
         badge.replaceWith(symbol);
       });
     }
+    if (groups.length > 1 && index >= matchingGroups.length) {
+      section.querySelector('.md-standings-notes').remove();
+    }
     return section;
-  }));
+  });
+  if (groups.length > 1 && otherGroups.length) {
+    sections.splice(matchingGroups.length, 0, mdTpl('tpl-md-standings-other-title'));
+  }
+  container.replaceChildren(...sections);
 }
 
 const STANDINGS_LIMIT = 5;
@@ -1666,7 +1688,6 @@ function mdOrderAndCollapse(box) {
   const grid = document.getElementById('md-scorers-grid');
   if (!grid) return;
   let busy = false;
-  const setLabel = (b, open) => mdSetLabel(b, open ? 'Thu gọn' : 'Xem thêm', `Chevron__${open ? 'Up' : 'Down'}__Regular__16`);
   function collapse() {
     if (busy) return; busy = true;
     try {
@@ -1685,10 +1706,13 @@ function mdOrderAndCollapse(box) {
       if (!btn) {
         btn = document.createElement('button');
         btn.type = 'button'; btn.id = 'md-sc-more'; btn.className = 'vne-md-sc-more';
-        setLabel(btn, false);
+        const open = grid.classList.contains('md-sc-open');
+        mdSetLabel(btn, open ? 'Thu gọn' : 'Xem thêm', 'Chevron__Down__Regular__16', 'vne-md-sc-arrow');
+        btn.setAttribute('aria-controls', grid.id);
+        btn.setAttribute('aria-expanded', String(open));
         btn.addEventListener('click', () => {
           const open = grid.classList.toggle('md-sc-open');
-          setLabel(btn, open);
+          btn.firstChild.textContent = open ? 'Thu gọn' : 'Xem thêm';
           btn.setAttribute('aria-expanded', String(open));
         });
         grid.after(btn);

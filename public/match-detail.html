@@ -12,8 +12,8 @@
   <link rel="stylesheet" href="/vds-0.5.0/components/vds-components.css">
   <link rel="stylesheet" href="/css/style.css?v=35">
   <link rel="stylesheet" href="/css/auth.css?v=3">
-  <link rel="stylesheet" href="/css/vds-adaptations.css?v=323">
-  <link rel="stylesheet" href="/css/pages/match-detail.css?v=117">
+  <link rel="stylesheet" href="/css/vds-adaptations.css?v=331">
+  <link rel="stylesheet" href="/css/pages/match-detail.css?v=123">
   <link rel="stylesheet" href="/css/header.css?v=13">
   <script src="/vds-0.5.0/components/vds-components.js" defer></script>
   <script src="/js/auth.js?v=4" defer></script>
@@ -474,6 +474,9 @@
   <template id="tpl-md-st-row">
     <tr><td class="td-rank-colored" data-slot="rank"></td><td class="td-team-cell"><div class="vne-md-inline-team"><img src="" alt="" data-fallback="https://is.vnecdn.net/objects/teams/42.png?v=1"><a href="" class="vne-team-link" data-slot="team"></a></div></td><td data-slot="played"></td><td data-slot="win"></td><td data-slot="draw"></td><td data-slot="lose"></td><td data-slot="gf"></td><td data-slot="ga"></td><td data-slot="gd"></td><td class="td-pts-bold" data-slot="points"></td><td><div class="vne-md-form-group"></div></td></tr>
   </template>
+  <template id="tpl-md-standings-other-title">
+    <h2 class="md-standings-title md-standings-other-title vds-text-heading-xs">Các bảng khác</h2>
+  </template>
   <template id="tpl-md-standings-table">
     <section class="md-standings-section">
       <h2 class="md-standings-title"><img class="md-standings-league-logo" src="" alt="" data-fallback="https://is.vnecdn.net/objects/leagues/39.png?v=1"><span class="md-standings-group-title" data-slot="title"></span><span class="md-standings-league-title" data-slot="league-title"></span></h2>
@@ -772,7 +775,7 @@
   <script src="/js/core/channels.js?v=1"></script>
   <script src="/js/match-recap-article.js?v=1"></script>
   <script src="/js/match-live-blog.js?v=1"></script>
-  <script src="/js/match-detail.js?v=117"></script>
+  <script src="/js/match-detail.js?v=120"></script>
   <!-- Công cụ nội bộ: chỉ nạp ở localhost (file dev-preview-btn.js không deploy, không lên GitHub) -->
   <script>if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { var s = document.createElement('script'); s.src = '/dev-preview-btn.js'; document.head.appendChild(s); }</script>
 </body>

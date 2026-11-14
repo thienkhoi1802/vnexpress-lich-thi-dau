@@ -1,38 +1,23 @@
 # HANDOFF — đọc file này TRƯỚC
 
-> Cập nhật: 13/11/2026 (cuối phiên), box Đội yêu thích / Trận nổi bật trong Lịch thi đấu & Kết quả, popup quản lý yêu thích dạng switch, đăng nhập (auth).
-> Đọc tiếp `AGENTS.md` khi mới tiếp nhận. Không đọc toàn bộ `docs/handoff-archive.md` (~168 KB); chỉ grep lịch sử khi cần. Git giữ lịch sử, file này giữ trạng thái hiện tại.
+> Cập nhật: 14/11/2026. Đọc tiếp `AGENTS.md`. Tra lịch sử bằng Git hoặc tìm đúng đoạn trong `docs/handoff-archive.md`.
 
 ## 1. Trạng thái hiện tại
 
-- **Git:** nhánh `fix/sol-run-bo-qua-briefs`; mốc cuối phiên 13/11 “Bàn giao: box Đội yêu thích và Trận nổi bật…” gom toàn bộ cây làm việc (gồm auth, featured-teams, sửa nhỏ các trang giải/đội/trận/cầu thủ). Mốc trước `1b3aa0f`. Không push, không đổi branch.
-- **Production:** deployment cuối `dpl_5xMi4etykGvf3f9mkDsL7aE4Z8T2` (`vnexpress-lich-thi-q05rbsn22`, https://vnexpress-lich-thi-dau.vercel.app/), đã gồm toàn bộ mục “Phiên 13/11 (cuối)” và các tinh chỉnh sau đó. `/` và `/lich-thi-dau` 200; design-system/mobile-preview/channel-logos 404. Preview localhost:3000/3003; kiểm cổng trước khi chạy server, không `pkill node server.js`.
-- **Desktop v2 đang là mặc định:** cột trái 200px, danh sách trận bên phải; chỉ hiện ở desktop khi container `ltd-col` ≥700px (~màn ≥1060px). Mobile/hẹp vẫn dùng bộ lọc cũ. Cờ `html[data-filter-layout]`, `?filter=classic|v2`, localStorage `ltd_filter_layout`; rollback mặc định bằng `DEFAULT_LAYOUT = 'classic'` trong `js/core/filter-layout.js`. Tag bản cũ `ban-filter-hien-tai` (=369f631).
-- **Phiên 13/11 (cuối) — đã deploy:**
-  - Tinh chỉnh sau mốc trước (home-rail.js 54, home.css 176): popup quản lý chip sticky + không cuộn lên đầu khi bấm chip, bánh răng “Giải đấu” mở tab Giải, hiện đủ giải/đội (không “Xem thêm” ở danh sách thêm), danh sách đang theo dõi >3 mục thì Xem thêm/Thu gọn, ô tìm kiếm/tab gọn lại; hàng đội yêu thích nền xám thay vàng; tên đội trong hàng trận dùng Arial Regular (thử bold 700/800 rồi trả lại). Chưa kiểm trình duyệt/mobile cho nhóm này.
-  - Lịch thi đấu/Kết quả, mỗi ngày (xem tổng hợp hoặc chỉ lọc một giải): (1) box “Đội yêu thích” (trận có đội user theo dõi, theo giờ), (2) box “Trận nổi bật” (≥1 đội thuộc 72 đội phổ biến với người Việt, gồm Việt Nam/U23, trừ trận đã ở box 1), (3) các khối giải còn lại. Lọc theo đội/tìm kiếm/chế độ yêu thích giữ hành vi cũ (đội yêu thích ghim đầu trong khối giải). Code: `renderTimelineView` + `leagueGroupEl` (app.js), danh sách 72 id + `isFeaturedMatch` ở `js/featured-teams.js` (`window.VneFeatured`, nạp trước app.js).
-  - Giao diện box: “Đội yêu thích” header gradient đỏ đậm (accent-800→1000, chữ/icon trắng, class `ltd-fav-group`); “Trận nổi bật” header gradient xanh blue (blue-700→900) + viền xanh bao quanh (`ltd-featured-group`), icon Sparkle. Cả hai box ghim không còn ghi tên giải ở cột trái (cột trống → ẩn cùng đường kẻ xám); trận live/KT vẫn giữ cột trạng thái.
-  - Tab Lịch thi đấu chỉ hiện “Hôm qua” khi hôm qua có trận (`scheduleDayDates`/`scheduleDayAvailable`).
-  - Popup quản lý yêu thích: tab Đội | Giải thành nút switch giống Lịch thi đấu | Kết quả (`home-rail.js syncManagerTabs`, `aria-pressed`).
-  - Có sẵn trong cây (từ phiên trước, chưa nghiệm thu): đăng nhập `js/auth.js` + `css/auth.css`, sửa nhỏ `server.js` và các trang giải/đội/trận/cầu thủ.
-  - Đã kiểm: `node --check`, `git diff --check`; trên preview desktop với `state.favTeams` đặt trong bộ nhớ (lọc La Liga: Đội yêu thích → Trận nổi bật → La Liga; style gradient/viền đo bằng computed style; cột trạng thái trống rộng 0). Cache: home.css `169`, app.js `219`, featured-teams.js `2`, home-rail.js/css `50/88`, auth.css/js `3/4`, vds-adaptations.css `330`.
-  - **Chưa kiểm:** mobile (≤640/≤768) của box mới; xem tổng hợp có đội yêu thích (5 ngày đầu không có trận của đội thử); tab Kết quả đầy đủ; Ngoại hạng Anh sẽ có khoảng nửa số trận vào “Trận nổi bật”; bàn phím với switch mới; đăng nhập.
-- **Phiên 12–13/11 trước đó (chi tiết đã chuyển `docs/handoff-archive.md`, mục “Bàn giao 13/11/2026”):** Đội yêu thích cột trái (nút +, Sửa, toast hoàn tác), tab Hôm qua, tinh chỉnh rail/font/line, thông báo đội không có lịch tới, logo banner giải nguyên bản trên nền tròn trắng (đã chốt), kính lúp header.
-- **Phần có sẵn trước phiên 12/11 (đã gom mốc):** danh sách con Đội yêu thích ở rail; trang trận có tổng thuật/tường thuật/bình luận demo (`js/match-recap-article.js`, `js/match-live-blog.js`, `img/recap/` ~3.3 MB) — dữ liệu tĩnh, không coi đã nối API/CMS hay nghiệm thu.
-- **Đã kiểm cú pháp/whitespace:** `node --check` cho app.js, home-rail.js, match-detail.js, match-live-blog.js, match-recap-article.js; `git diff --check` đạt khi bàn giao. `npm test` là placeholder, không dùng làm bằng chứng.
-- **Đã kiểm UI từng phần trên preview desktop:** font/kích thước/line/search nói trên; thông báo Việt Nam không có lịch tới; nút chuyển Đội yêu thích (`aria-pressed=true`); logo banner không filter, nền trắng. Không coi đó là kiểm toàn ứng dụng. Người dùng cũng thao tác cùng preview nên URL/bộ lọc có thể đổi giữa các lần đo.
-- **Chưa kiểm:** mobile của nhóm thay đổi; hồi quy đủ các trạng thái live/upcoming/finished và bộ lọc; tổng thuật/tường thuật/bình luận có sẵn; hành vi kính lúp trên tất cả trang. Preview có lỗi một số ảnh CDN bị chặn và 404 `AppIcon__Marathon.svg`/`AppIcon__NgoiSao.svg` (không sửa ngoài phạm vi).
-- **Cache các file khác (lúc 12/11):** league-detail.css/js `102/54`, match-detail.css/js `117/117`, header.css/js `13/5`, team-detail.css/js `69/34`, filter-layout.js `2`. Luôn đối chiếu HTML trước khi sửa.
+- **Git:** nhánh `fix/sol-run-bo-qua-briefs`, mốc trước `3c9da1d`. Mốc bàn giao gom bản ứng dụng đang chạy và cấu hình Graphify của dự án. Không push, không đổi nhánh.
+- **Production:** `dpl_GP86iuvKriH2cU8fVuhMDu1QTnxT` tại https://vnexpress-lich-thi-dau.vercel.app/, trạng thái READY. Đã kiểm HTTP 200 cho trang chủ, Lịch thi đấu, Live, Lịch thi đấu V-League, Kết quả Ngoại hạng Anh và trang tin tức chi tiết trận. Preview nội bộ, design-system và channel-logos trả 404. Đã đối chiếu HTML production nạp league-detail.js v63, match-detail.css v123 và match-detail.js v120.
+- **Trang chủ:** tab Live chỉ hiện khi có trận trực tiếp, mở ở đầu danh sách; ưu tiên Đội yêu thích, Trận nổi bật rồi các trận khác, giờ mới đến cũ theo nhóm. Cột trái bỏ số trận live; cập nhật avatar mặc định, icon sao, kiểu chữ và trạng thái hàng trận.
+- **Chi tiết giải:** cả Lịch thi đấu và Kết quả dùng chung thứ tự mỗi ngày Đội yêu thích → Trận nổi bật → trận còn lại. Nút sao luôn hiện; chưa có đội yêu thích trong giải thì mở tab Đội trong popup lọc, có đội yêu thích thì bật/tắt lọc. Box ghi bàn dùng mẫu chung; ô Bàn thiếu hoặc lỗi hiện “Đang cập nhật”. Tin Bundesliga lấy từ chuyên mục VnExpress, 20 bài mỗi trang.
+- **Chi tiết trận và đội:** đồng bộ trạng thái KT ở Phong độ, chỉnh chữ box thống kê và mũi tên nút Xem thêm; chỉnh căn phải phong độ trong BXH, ngày/giờ và typography sidebar trang đội. Tổng thuật, tường thuật và bình luận có dữ liệu demo từ trước.
+- **Desktop v2:** mặc định cột trái 200px khi container `ltd-col` ≥700px. Mobile/hẹp dùng bộ lọc cũ. Cờ `html[data-filter-layout]`, `?filter=classic|v2`; tag cũ `ban-filter-hien-tai` (=369f631).
+- **Đã kiểm:** cú pháp các JS sửa, `git diff --check`; kiểm logic thứ tự nhóm, bộ lọc sao, ô số bàn lỗi và nút mở/thu gọn. Đã kiểm HTML render của các nhóm ở Champions League và Ngoại hạng Anh trên localhost với đội yêu thích mô phỏng. Graphify đã cập nhật.
 
 ## 2. Việc đang chờ / câu hỏi mở
 
-0. Đã publish phiên cuối. Đề xuất chưa được duyệt, không tự làm: bảng nhóm 72 đội ở server (7 nhóm), chip gợi ý theo nhóm trong popup quản lý, dải “Trận nổi bật” ở trang giải; lệch id Inter Miami (9568 trong danh sách vs 16035 trong `HOT_TEAMS`).
-1. Không tự làm các việc dưới đây khi chưa giao. Logo Champions League mới còn chờ file/URL; PL/Ligue 1 đã giải quyết bằng logo gốc + vòng trắng. Sticky quảng cáo Tổng quan giải chờ thông tin tái hiện.
-2. Xác nhận quy tắc màu BXH giải chia bảng (Nations League play-off/hạng 3 xuống hạng?). Chú thích trận vẫn luôn 3 hàng, kể cả giải không có vùng màu. Chưa nghiệm thu `mdStatsLayout()`/`SHOWCASE_UCL_STANDINGS` hoặc mốc dự cúp các giải khác.
-3. Hiện lại Đội yêu thích/Quản lý ở trang giải, khối Dự đoán tỷ số chỉ khi người dùng báo. Mobile box lịch sidebar/nút yêu thích/toast còn chưa kiểm.
-4. Xem thêm Kết quả trang chủ tăng 7 ngày nhưng API giới hạn 62 ngày; chưa giao sửa. Chưa rõ server có cắt `upcomingMatches` của đội không. Case không có lịch tiếp theo hiện căn cứ dữ liệu API trả về, không khẳng định ngoài khoảng API.
-5. Nhóm tổng thuật/tường thuật demo cần kiểm riêng khi được giao (đúng trận, dữ liệu tĩnh, ảnh/video, lưu/chia sẻ, bình luận). Không suy ra nghiệm thu từ commit bàn giao.
-6. Logo kênh `k-plus`, `on-sports`, `vtvcab`, `sctv` vẫn tạm, người dùng tự thay. Avatar cầu thủ cần photo API thật; id trong `buildFullTeamSquad` không phải tất cả là api-sports id. `.ltd-search-country` CSS chết; header.js còn lọc country. Hai lỗi console trang trận ghi nhận từ trước chưa chẩn đoán.
+- Chưa kiểm giao diện production, đăng nhập/tài khoản thật, popup sao và các chỉnh sửa mới nhất trong trình duyệt. Chưa chạy hồi quy đầy đủ desktop/mobile cho các trang và trạng thái live/sắp đá/kết thúc.
+- Chờ file/URL logo Champions League mới và bước tái hiện sticky quảng cáo ở Tổng quan giải. Logo PL/Ligue 1 dùng logo gốc với vòng trắng.
+- Chờ xác nhận màu vùng BXH các giải chia bảng. Chưa nghiệm thu `mdStatsLayout()` / `SHOWCASE_UCL_STANDINGS` và các luồng tổng thuật, tường thuật, bình luận demo.
+- Đề xuất chưa duyệt: phân nhóm đội phổ biến ở server, chip gợi ý trong popup và xử lý chênh ID Inter Miami. Preview từng ghi nhận lỗi ảnh CDN và 404 một số icon VDS.
 
 ## 3. Ràng buộc và cách làm nhanh
 
