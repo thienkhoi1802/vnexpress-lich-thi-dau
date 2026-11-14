@@ -146,6 +146,7 @@ const state = {
 
 // ---------------- Đội của tôi (theo dõi đội yêu thích, lưu localStorage) ----------------
 const FAV_STORAGE_KEY = 'vne_fav_teams';
+const FAV_TEAM_LIMIT = 10;
 function isScheduleView() {
   return state.currentMode === 'future' && state.rangeType !== 'date' || state.currentMode === 'past' && state.rangeType === 'day';
 }
@@ -162,10 +163,27 @@ state.favTeams = loadFavTeams();
 // Đội yêu thích đổi ở trang giải đấu (tab khác): tải lại danh sách
 window.addEventListener('storage', event => {
   if (event.key !== FAV_STORAGE_KEY && event.key !== null) return;
+  const updateGroup = mobileScheduleFavorites() && favoritesFilterActive();
   state.favTeams = loadFavTeams();
+  if (updateGroup && (state.selectedTeams.length !== state.favTeams.length || state.favTeams.some(id => !state.selectedTeams.includes(id)))) {
+    applyTeamIds(state.favTeams, { keepDate: true, favoriteGroup: true });
+    return;
+  }
   if (typeof renderLeagueTabs === 'function') renderLeagueTabs();
 });
 function isFavTeam(id) { return state.favTeams.includes(Number(id)); }
+function mobileScheduleFavorites() {
+  return state.currentMode === 'future' && filterIsMobile();
+}
+
+function favoriteAddedMessage(message) {
+  if (!mobileScheduleFavorites() || window.vneAuth?.loggedIn) return message;
+  try {
+    if (localStorage.getItem('vne_guest_favorites_notice')) return message;
+    localStorage.setItem('vne_guest_favorites_notice', '1');
+    return `${message}. Đã lưu trên trình duyệt này.`;
+  } catch (e) { return message; }
+}
 function applyFavFilter(list) {
   if (!state.favMode) return list;
   const ids = new Set(state.selectedTeams.map(scheduleTeamId));
@@ -189,17 +207,27 @@ function refreshFavMatches() {
   renderMatches();
   window.scrollTo({ top });
 }
-function toggleFavTeam(teamId) {
+function toggleFavTeam(teamId, { notify = true } = {}) {
   const id = Number(teamId);
   if (!Number.isFinite(id) || id <= 0) return;
-  // Lưu đội yêu thích cần đăng nhập: mở popup, đăng nhập xong thì thêm đội đó
-  if (window.vneAuth && !window.vneAuth.loggedIn) { window.vneAuth.requireLogin(() => toggleFavTeam(id), 'favorites'); return; }
+  // Khách có thể lưu yêu thích trực tiếp trên Lịch thi đấu mobile.
+  if (!mobileScheduleFavorites() && window.vneAuth && !window.vneAuth.loggedIn) { window.vneAuth.requireLogin(() => toggleFavTeam(id), 'favorites'); return; }
   const removing = isFavTeam(id);
+  const index = state.favTeams.indexOf(id);
+  const updateGroup = mobileScheduleFavorites() && favoritesFilterActive();
+  if (filterIsMobile() && !removing && state.favTeams.length >= FAV_TEAM_LIMIT) {
+    if (state.teamFilterOpen) showUndoToast(`Đã đủ ${FAV_TEAM_LIMIT} đội yêu thích. Bỏ bớt một đội để thêm đội mới.`, [], 'warning');
+    return;
+  }
   state.favTeams = removing ? state.favTeams.filter(x => x !== id) : [...state.favTeams, id];
   saveFavTeams(state.favTeams);
   refreshFavMatches();
-  if (state.teamFilterOpen) showUndoToast(`Đã ${removing ? 'bỏ theo dõi' : 'theo dõi'} ${favTeamPool().find(team => Number(team.id) === id)?.name || 'đội'}`, removing ? [id] : []);
-  renderLeagueTabs();
+  if (notify && state.teamFilterOpen) {
+    const message = `Đã ${removing ? 'bỏ theo dõi' : 'theo dõi'} ${favTeamPool().find(team => Number(team.id) === id)?.name || 'đội'}`;
+    showUndoToast(removing ? message : favoriteAddedMessage(message), removing ? [id] : [], 'positive', { index, updateGroup });
+  }
+  if (updateGroup) applyTeamIds(state.favTeams, { keepDate: true, favoriteGroup: true });
+  else renderLeagueTabs();
   window.ltdRailRender?.();
   if (state.teamFilterOpen) renderTeamFilter(teamId, 'star');
   if (document.getElementById('modal-filter-picker').classList.contains('open')) renderFilterPickerOptions();
@@ -299,7 +327,9 @@ function setupEventListeners() {
     if ((event.metaKey || event.ctrlKey) && !event.altKey && !event.shiftKey && ['k', 'd'].includes(event.key.toLowerCase())) {
       event.preventDefault();
       if (state.teamFilterOpen) {
-        document.getElementById('ltd-team-filter-search').select();
+        const id = window.isFavoriteManagerInFilter?.() ? 'ltd-fav-manager-search' : 'ltd-team-filter-search';
+        const field = document.getElementById(id);
+        if (field?.offsetParent) { field.focus(); field.select(); }
         return;
       }
       const modal = document.getElementById('modal-filter-picker');
@@ -389,7 +419,9 @@ function setupEventListeners() {
 
   document.getElementById('ltd-team-filter').addEventListener('cancel', event => {
     event.preventDefault();
-    if (filterIsMobile() && state.teamFilterMode !== 'search') teamFilterBack(); else closeTeamFilter();
+    if (window.isFavoriteManagerInFilter?.()) closeTeamFilter();
+    else if (filterIsMobile() && state.teamFilterMode !== 'search' && !(mobileScheduleFavorites() && state.teamFilterMode === 'favorites')) teamFilterBack();
+    else closeTeamFilter();
   });
 
 }
@@ -469,15 +501,23 @@ function renderLeagueTabs() {
   const container = document.getElementById('league-tabs');
   if (!container || !state.config) return;
 
-  const featuredLeagues = [
+  const defaultLeagues = [
     { id: 39, label: 'Ngoại hạng Anh', short: 'NHA' },
     { id: 2, label: 'C1' },
     { id: 340, label: 'V-League' },
     { id: 140, label: 'La Liga' }
+  ];
+  const savedLeagueIds = filterIsMobile() ? window.getFavoriteLeagueIds?.() || [] : [];
+  const featuredLeagues = [
+    ...savedLeagueIds.map(id => defaultLeagues.find(item => item.id === id) || {
+      id, label: state.config.leagues.find(league => Number(league.id) === id)?.vnName
+    }),
+    ...defaultLeagues.filter(item => !savedLeagueIds.includes(item.id))
   ].map(item => ({
     ...item,
+    saved: savedLeagueIds.includes(item.id),
     league: state.config.leagues.find(league => league.id === item.id)
-  })).filter(item => item.league);
+  })).filter(item => item.league).map(item => ({ ...item, label: item.label || item.league.name }));
   const featuredIds = new Set(featuredLeagues.map(item => item.id));
   const otherLeagues = state.config.leagues.filter(league => !featuredIds.has(league.id));
   const selectedOther = otherLeagues.find(league => league.id === state.selectedLeague);
@@ -507,11 +547,29 @@ function renderLeagueTabs() {
   searchButton.setAttribute('aria-expanded', String(state.teamFilterOpen));
   const [favTab, searchTab] = [...quick.children];
   const featuredTabs = featuredLeagues.map(item => H('button', { type: 'button', class: `vne-league-tab ${state.selectedLeague === item.id ? 'active' : ''}`, 'aria-label': item.label, 'aria-pressed': String(!state.favMode && state.selectedTeam === null && state.selectedLeague === item.id), 'data-league-id': String(item.id), 'data-action': 'selectLeagueTab', 'data-arg': String(item.id) },
-    leagueLogo(item), ' ', H('span', { class: 'vne-lg-full' }, item.label), H('span', { class: 'vne-lg-short', 'aria-hidden': 'true' }, item.short || item.label), state.selectedLeague === item.id ? tabX() : null));
+    leagueLogo(item), ' ', H('span', { class: 'vne-lg-full' }, item.label), H('span', { class: 'vne-lg-short', 'aria-hidden': 'true' }, item.short || item.label),
+    item.saved ? H('span', { class: 'ltd-mobile-saved-league-name vds-text-microcopy-label-regular-sm', 'aria-hidden': 'true' }, item.short || item.label) : null,
+    state.selectedLeague === item.id ? tabX() : null));
   const moreTab = H('button', { type: 'button', class: `vne-league-tab vne-league-more ${selectedOther ? 'active' : ''}`, 'aria-label': selectedOther ? selectedOther.vnName || selectedOther.name : 'Giải khác', 'data-league-id': selectedOther ? String(selectedOther.id) : 'other', 'data-action': 'toggleLeagueMore', 'aria-haspopup': 'dialog', 'aria-expanded': String(!!state.leagueMoreOpen), 'aria-controls': 'league-more-pop' },
     selectedOther ? [hideImg(selectedOther.logo), H('span', { class: 'vne-league-more-name ltd-filter-label' }, selectedOther.vnName || selectedOther.name)] : H('span', { class: 'ltd-filter-label' }, 'Giải khác'), ' ',
     selectedOther ? tabX() : H('vds-icon', { name: 'Chevron__Down__Regular__12', size: '12', 'aria-hidden': 'true' }));
-  const favNode = favTab;
+  if (filterIsMobile()) {
+    const team = mobileSelectedFavoriteTeam();
+    const active = favActive || Boolean(team);
+    const label = team ? team.name : favActive ? `Đội yêu thích · ${favCount} đội` : 'Đội yêu thích';
+    const mobileFav = H('vds-button', {
+      class: 'ltd-mobile-fav-toggle', size: 'md', variant: active ? 'accent-subdued' : 'contained-bordered',
+      'icon-left': active ? null : 'Star__Regular', 'icon-right': favCount ? 'Chevron__Down__Regular' : null,
+      'data-action': 'openMobileFavoriteFilter', 'aria-haspopup': 'dialog', 'aria-controls': 'ltd-team-filter',
+      'aria-expanded': String(state.teamFilterOpen && ['pick', 'favorites'].includes(state.teamFilterMode))
+    }, H('span', { class: 'ltd-mobile-fav-label' }, label));
+    const clear = active ? H('vds-button-touch', {
+      variant: 'contained', icon: 'Dismiss__Regular', 'aria-label': 'Bỏ lọc đội yêu thích',
+      'data-action': 'clearMobileFavoriteFilter'
+    }) : null;
+    favTab.replaceWith(H('div', { class: 'ltd-mobile-fav-control' }, mobileFav, clear));
+  }
+  const favNode = quick.firstElementChild;
   const teamStrip = document.getElementById('ltd-team-strip');
   container.replaceChildren(...spaced([allTab, favNode, teamStrip, ...featuredTabs, moreTab]));
   document.getElementById('ltd-filter-anchor').replaceChildren(searchTab);
@@ -618,7 +676,7 @@ function renderTeamStrip() {
   if (!strip) return;
   const popup = document.getElementById('ltd-team-overflow');
   const restoreFocus = popup?.contains(document.activeElement);
-  const ids = activeTeamFilterIds().map(Number);
+  const ids = filterIsMobile() && (favoritesFilterActive() || mobileSelectedFavoriteTeam()) ? [] : activeTeamFilterIds().map(Number);
   const status = state.matchStatus;
   if (ids.length <= 3) teamStripMoreOpen = false;
   if (popup) {
@@ -679,7 +737,7 @@ function syncLeagueTabActiveState() {
 function revealActiveLeagueTab() {
   requestAnimationFrame(() => {
     const nav = document.getElementById('league-tabs');
-    const chip = nav && nav.querySelector('.vne-league-tab.active, .vne-fav-group.active');
+    const chip = nav && nav.querySelector('.vne-league-tab.active, .vne-fav-group.active, .ltd-mobile-fav-control:has([data-action="clearMobileFavoriteFilter"])');
     if (!chip || nav.scrollWidth <= nav.clientWidth + 1) return;
     const pad = 16, n = nav.getBoundingClientRect(), c = chip.getBoundingClientRect();
     let dx = 0;
@@ -691,6 +749,7 @@ function revealActiveLeagueTab() {
 
 function otherLeagueList() {
   const featured = new Set([39, 2, 340, 140]);
+  if (filterIsMobile()) window.getFavoriteLeagueIds?.().forEach(id => featured.add(id));
   return (state.config?.leagues || []).filter(l => !featured.has(l.id));
 }
 
@@ -792,23 +851,57 @@ document.addEventListener('click', (event) => {
 window.addEventListener('resize', () => positionLeagueMore());
 window.addEventListener('scroll', () => positionLeagueMore(), { passive: true });
 
+let mobileFavoriteFocusDate = null;
 let teamFilterTrigger = null;
 let teamFilterHadScrollLock = false;
 let teamFilterFavsAtOpen = null;
+// Giữ ý định lọc cả nhóm, kể cả khi nhóm chỉ còn một đội.
+let mobileFavoriteGroup = null;
 
 function activeTeamFilterIds() {
   return state.favMode ? state.selectedTeams : state.selectedTeam ? [Number(state.selectedTeam)] : [];
 }
 
 function favoritesFilterActive() {
+  if (mobileScheduleFavorites()) return state.selectedTeams === mobileFavoriteGroup && state.selectedTeams.length > 0;
   const ids = activeTeamFilterIds().map(Number);
   return state.favTeams.length > 0 && ids.length === state.favTeams.length && state.favTeams.every(id => ids.includes(id));
+}
+
+function mobileSelectedFavoriteTeam() {
+  return !favoritesFilterActive() && state.selectedTeam && isFavTeam(state.selectedTeam)
+    ? state.selectedTeamMeta || favTeamPool().find(team => Number(team.id) === state.selectedTeam)
+    : null;
+}
+
+function openMobileFavoriteFilter() {
+  if (mobileScheduleFavorites()) {
+    openTeamFilter('favorites');
+    if (state.teamFilterOpen && !state.favTeams.length) window.openMobileFavManager?.();
+    return;
+  }
+  openTeamFilter(state.favTeams.length ? 'favorites' : 'pick');
+}
+
+function clearMobileFavoriteFilter() {
+  applyTeamIds([], { keepDate: true });
+  requestAnimationFrame(() => document.querySelector('.ltd-mobile-fav-toggle')?.focus({ preventScroll: true }));
+}
+
+function pickMobileFavoriteTeam(teamId) {
+  const ids = teamId === null ? state.favTeams : [teamId];
+  closeTeamFilter();
+  applyTeamIds(ids, { keepDate: true, favoriteGroup: teamId === null });
 }
 
 function toggleFavoritesFilter() {
   if (!state.config) return;
   if (!state.favTeams.length) { openTeamFilter('pick'); return; }
-  if (favoritesFilterActive()) clearTeamFilter();
+  const active = favoritesFilterActive();
+  if (filterIsMobile()) {
+    applyTeamIds(active ? [] : state.favTeams, { keepDate: true, favoriteGroup: !active });
+    document.querySelector('.ltd-mobile-fav-toggle')?.focus({ preventScroll: true });
+  } else if (active) clearTeamFilter();
   else applyTeamIds(state.favTeams);
 }
 
@@ -844,15 +937,18 @@ function openTeamFilter(mode) {
   const dialog = document.getElementById('ltd-team-filter');
   dialog.hidden = false;
   document.body.classList.add('is-scroll-locked');
+  document.getElementById('ltd-team-filter-list').scrollTop = 0;
   renderTeamFilter();
   dialog.showModal();
+  document.querySelector('.ltd-mobile-fav-toggle')?.setAttribute('aria-expanded', String(['pick', 'favorites'].includes(mode)));
   document.querySelector('.ltd-team-search')?.setAttribute('aria-expanded', 'true');
-  document.getElementById('ltd-team-filter-search').focus({ preventScroll: true });
+  if (!filterIsMobile()) document.getElementById('ltd-team-filter-search').focus({ preventScroll: true });
   ensureAllTeams();
 }
 
 function closeTeamFilter() {
   if (!state.teamFilterOpen) return;
+  window.detachFavoriteManager?.();
   state.teamFilterOpen = false;
   const dialog = document.getElementById('ltd-team-filter');
   dialog.close();
@@ -860,13 +956,16 @@ function closeTeamFilter() {
   if (!teamFilterHadScrollLock) document.body.classList.remove('is-scroll-locked');
   document.querySelector('.ltd-team-search')?.setAttribute('aria-expanded', 'false');
   const trigger = teamFilterTrigger?.isConnected ? teamFilterTrigger : document.querySelector('.ltd-team-search');
-  trigger?.focus({ preventScroll: true });
+  const mobileTrigger = teamFilterTrigger?.classList.contains('ltd-mobile-fav-toggle') ? '.ltd-mobile-fav-toggle' : '.ltd-team-search';
+  if (!filterIsMobile()) trigger?.focus({ preventScroll: true });
   hideUndoToast();
   const before = teamFilterFavsAtOpen;
   teamFilterFavsAtOpen = null;
-  if (before && (before.length !== state.favTeams.length || !before.every(id => state.favTeams.includes(id)))) {
-    if (state.favTeams.length) applyTeamIds(state.favTeams); else clearTeamFilter();
+  if (!mobileScheduleFavorites() && before && (before.length !== state.favTeams.length || !before.every(id => state.favTeams.includes(id)))) {
+    if (filterIsMobile()) applyTeamIds(state.favTeams, { keepDate: true });
+    else if (state.favTeams.length) applyTeamIds(state.favTeams); else clearTeamFilter();
   } else renderLeagueTabs();
+  if (filterIsMobile()) requestAnimationFrame(() => document.querySelector(mobileTrigger)?.focus({ preventScroll: true }));
 }
 
 function closeTeamFilterOnBackdrop(event) {
@@ -923,19 +1022,22 @@ function pickSearchTeam(teamId) {
 }
 
 let undoToastTimer = 0;
+let teamFilterUndo = null;
 function hideUndoToast() {
   clearTimeout(undoToastTimer);
   const toast = document.getElementById('ltd-team-filter-toast');
   if (toast) toast.hidden = true;
   state.undoFavs = [];
+  teamFilterUndo = null;
 }
 
-function showUndoToast(message, ids) {
+function showUndoToast(message, ids, context = 'positive', removed = null) {
   const toast = document.getElementById('ltd-team-filter-toast');
   state.undoFavs = ids;
+  teamFilterUndo = removed;
   if (!toast) return;
   toast.replaceChildren(
-    H('vds-alert-toast', { context: 'positive' }, message),
+    H('vds-alert-toast', { context }, message),
     ...(ids.length ? [H('vds-button-inline', { 'data-action': 'undoUnfollow' }, 'Hoàn tác')] : [])
   );
   toast.hidden = false;
@@ -945,12 +1047,16 @@ function showUndoToast(message, ids) {
 
 function undoUnfollow() {
   const ids = state.undoFavs.map(Number).filter(id => !state.favTeams.includes(id));
+  const removed = teamFilterUndo;
   hideUndoToast();
   if (!ids.length) return;
-  state.favTeams = [...state.favTeams, ...ids];
+  if (mobileScheduleFavorites() && removed?.index >= 0) state.favTeams.splice(removed.index, 0, ...ids);
+  else state.favTeams = [...state.favTeams, ...ids];
   saveFavTeams(state.favTeams);
   refreshFavMatches();
-  renderLeagueTabs();
+  if (mobileScheduleFavorites() && (removed?.updateGroup || favoritesFilterActive())) {
+    applyTeamIds(state.favTeams, { keepDate: true, favoriteGroup: true });
+  } else renderLeagueTabs();
   renderTeamFilter();
 }
 
@@ -966,14 +1072,20 @@ function clearAllFavorites() {
 }
 
 function setTeamFilterMode(mode) {
-  const next = ['pick', 'manage', 'leagues'].includes(mode) ? mode : 'search';
+  const next = ['pick', 'manage', 'leagues', 'favorites'].includes(mode) ? mode : 'search';
   state.teamFilterMode = next;
-  document.getElementById('ltd-team-filter-title').textContent = next === 'pick' ? 'Chọn đội yêu thích' : next === 'manage' ? 'Quản lý đội yêu thích' : next === 'leagues' ? 'Giải đấu' : 'Bộ lọc';
-  document.getElementById('ltd-team-filter-footer').hidden = next === 'search' || next === 'leagues';
-  document.getElementById('ltd-team-filter-back').hidden = next === 'search';
+  const quickFavorites = next === 'favorites';
+  document.getElementById('ltd-team-filter-title').textContent = quickFavorites ? 'Lọc đội yêu thích' : next === 'pick' ? 'Chọn đội yêu thích' : next === 'manage' ? 'Quản lý đội yêu thích' : next === 'leagues' ? 'Giải đấu' : 'Bộ lọc';
+  document.getElementById('ltd-team-filter-footer').hidden = next === 'search' || next === 'leagues' || quickFavorites;
+  document.getElementById('ltd-team-filter-back').hidden = next === 'search' || quickFavorites;
   document.getElementById('ltd-team-clear-all').hidden = next !== 'manage';
-  document.querySelector('.ltd-team-filter-search').hidden = false;
-  document.getElementById('ltd-team-filter-leagues').hidden = next === 'leagues';
+  document.querySelector('.ltd-team-filter-search').hidden = quickFavorites;
+  document.getElementById('ltd-team-filter-leagues').hidden = next === 'leagues' || quickFavorites;
+  const entry = document.getElementById('ltd-mobile-favorites-entry');
+  entry.hidden = !['search', 'leagues', 'favorites'].includes(next);
+  if (quickFavorites) document.getElementById('ltd-team-filter-list').after(entry);
+  else document.querySelector('.ltd-team-filter-search').before(entry);
+  document.getElementById('ltd-team-filter').classList.toggle('ltd-quick-favorites', quickFavorites);
 }
 
 function openTeamFilterScreen(mode) {
@@ -1031,7 +1143,7 @@ function finishTeamPick() {
   const favorites = [...state.favTeams];
   const manage = state.teamFilterMode === 'manage';
   closeTeamFilter();
-  if (!manage && favorites.length) applyTeamIds(favorites);
+  if (!manage && favorites.length) applyTeamIds(favorites, { keepDate: filterIsMobile(), favoriteGroup: true });
 }
 
 function teamPickItem(team) {
@@ -1217,6 +1329,32 @@ function commitFavOrder(rowsEl, focusId) {
   });
 })();
 
+function renderMobileFavoriteOptions(list) {
+  const teams = new Map(favTeamPool().map(team => [Number(team.id), team]));
+  const all = favoritesFilterActive();
+  const option = (id, name, selected, logo) => {
+    const row = tpl('tpl-favorite-filter-option');
+    const button = row.querySelector('vds-button');
+    button.setAttribute('data-arg', String(id));
+    button.setAttribute('aria-pressed', String(selected));
+    if (selected) button.setAttribute('variant', 'accent-subdued');
+    const image = row.querySelector('img');
+    if (logo) { image.src = logo; image.hidden = false; }
+    slot(row, 'name', name);
+    return row;
+  };
+  const options = H('ul', { class: 'ltd-favorite-filter-options' });
+  if (state.favTeams.length) options.append(
+    option(null, `Tất cả đội yêu thích (${state.favTeams.length})`, all),
+    ...state.favTeams.map(id => {
+      const team = teams.get(id);
+      return option(id, team?.name || `Đội #${id}`, !all && state.selectedTeam === id, team?.logo);
+    })
+  );
+  list.replaceChildren(options.childElementCount ? options : H('vds-alert-inline', { context: 'info' }, 'Bạn chưa theo dõi đội nào.'));
+  list.setAttribute('aria-busy', 'false');
+}
+
 function renderTeamFilter(focusId, focusControl) {
   if (!state.teamFilterOpen) return;
   if (focusId == null) {
@@ -1227,6 +1365,7 @@ function renderTeamFilter(focusId, focusControl) {
     }
   }
   const list = document.getElementById('ltd-team-filter-list');
+  if (state.teamFilterMode === 'favorites') { renderMobileFavoriteOptions(list); return; }
   const scrollTop = list.scrollTop;
   const nodes = [];
   const notice = teamCatalogNotice();
@@ -1237,7 +1376,7 @@ function renderTeamFilter(focusId, focusControl) {
     const heading = slot(section, 'title', group.title);
     heading.id = `ltd-team-filter-${group.kind}`;
     section.setAttribute('aria-labelledby', heading.id);
-    section.querySelector('vds-button-inline').hidden = !(group.kind === 'favorites' && state.teamFilterMode === 'search');
+    section.querySelector('vds-button-inline').hidden = filterIsMobile() || !(group.kind === 'favorites' && state.teamFilterMode === 'search');
     const limited = ['search', 'others', 'leagueTeams'].includes(group.kind);
     const popular = group.kind === 'popular';
     const visible = popular ? group.items.slice(0, state.teamFilterPopularOpen || group.all ? group.items.length : 5) : limited ? group.items.slice(0, state.teamFilterLimit) : group.items;
@@ -1250,7 +1389,7 @@ function renderTeamFilter(focusId, focusControl) {
         'data-action': 'openTeamFilterScreen', 'data-arg': 'leagues'
       }));
     } else rows.append(...visible.map(group.row));
-    if (group.kind === 'favorites' && !state.teamFilterQuery && rows.children.length > 1) {
+    if (!filterIsMobile() && group.kind === 'favorites' && !state.teamFilterQuery && rows.children.length > 1) {
       rows.classList.add('is-sortable');
       [...rows.children].forEach(row => row.prepend(favGripButton(row)));
     }
@@ -1289,20 +1428,25 @@ function showMoreTeamFilters() {
   renderTeamFilter();
 }
 
-function applyTeamIds(list) {
+function applyTeamIds(list, { keepDate = false, favoriteGroup = false } = {}) {
   const ids = [...new Set(list.map(Number))].filter(id => Number.isFinite(id) && id > 0);
-  if (!ids.length) { clearTeamFilter(); return; }
+  if (!ids.length && !keepDate) { clearTeamFilter(); return; }
   const selected = favTeamPool().find(team => Number(team.id) === ids[0]);
   state.selectedTeams = ids;
+  mobileFavoriteGroup = favoriteGroup && mobileScheduleFavorites() ? ids : null;
   state.selectedTeam = ids.length === 1 ? ids[0] : null;
   state.selectedTeamMeta = ids.length === 1 ? selected : null;
   state.favMode = ids.length > 1;
-  state.selectedLeague = null;
+  if (ids.length) state.selectedLeague = null;
+  mobileFavoriteFocusDate = keepDate ? state.selectedDate : null;
+  if (keepDate) state.schedule.focusDate = state.selectedDate;
   state.searchQuery = '';
-  resetScheduleControls();
-  resetRange();
-  state.selectedDate = TODAY_DATE;
-  state.schedule.focusDate = TODAY_DATE;
+  if (!keepDate) {
+    resetScheduleControls();
+    resetRange();
+    state.selectedDate = TODAY_DATE;
+    state.schedule.focusDate = TODAY_DATE;
+  }
   renderSidebarFilters();
   loadFixtures();
 }
@@ -1337,6 +1481,7 @@ function selectLeagueTab(leagueId) {
   state.favMode = false;
   state.selectedTeams = [];
   state.selectedLeague = leagueId;
+  mobileFavoriteFocusDate = null;
   state.selectedTeam = null;
   renderSidebarFilters();
   loadFixtures();
@@ -1464,6 +1609,7 @@ async function ensureAllTeams() {
     state.allTeamsLoading = false;
     if (document.getElementById('modal-filter-picker').classList.contains('open')) renderFilterPickerOptions();
     if (state.teamFilterOpen) renderTeamFilter();
+    window.refreshFavoriteManager?.();
   }
 }
 
@@ -1738,6 +1884,7 @@ function mondayOf(iso) { return addDaysIso(iso, -((dowOf(iso) + 6) % 7)); }
 function fmtDM(iso) { const [, m, d] = iso.split('-'); return `${Number(d)}/${Number(m)}`; }
 
 function resetRange() {
+  mobileFavoriteFocusDate = null;
   state.schedule.pastDays = 7;
   state.cal.picked = null;
   state.rangeType = 'day';
@@ -2772,6 +2919,7 @@ function selectFarDate(dateStr) {
 }
 
 function selectDate(dateStr) {
+  if (dateStr !== mobileFavoriteFocusDate) mobileFavoriteFocusDate = null;
   state.cal.picked = dateStr;
   if (state.rangeType === 'date') state.rangeType = 'day';
   if (isScheduleView()) {
@@ -2825,7 +2973,13 @@ function scheduleViewKey() {
   return [state.currentMode, state.rangeType, state.rangeOffset, state.rangeRound || '', scheduleFilterKey()].join('|');
 }
 
+function keepMobileFavoriteDate(day) {
+  return Boolean(day) && filterIsMobile() && state.rangeType === 'day' && day === mobileFavoriteFocusDate &&
+    (mobileScheduleFavorites() || favoritesFilterActive() || mobileSelectedFavoriteTeam() || !hasMatchFilter());
+}
+
 function scheduleDayAvailable(day) {
+  if (keepMobileFavoriteDate(day)) return true;
   if (hasMatchFilter()) return state.allFixtures.some(match => match.schedule_day === day);
   return state.currentMode !== 'future' || day === TODAY_DATE || state.allFixtures.some(match => match.schedule_day === day);
 }
@@ -2835,19 +2989,21 @@ function scheduleDayDates() {
     // Mọi ngày có kết quả trong API (không giới hạn số ngày); không lọc thì luôn có thêm hôm nay
     const days = new Set(state.allFixtures.map(match => match.schedule_day));
     if (!hasMatchFilter()) days.add(TODAY_DATE);
+    if (keepMobileFavoriteDate(mobileFavoriteFocusDate)) days.add(mobileFavoriteFocusDate);
     return [...days].sort().reverse();
   }
   if (!hasMatchFilter() && state.rangeType === 'day') {
     // Hôm qua chỉ hiện khi thật sự có trận; không có thì ẩn tab
     const yesterday = addDaysIso(TODAY_DATE, -1);
     const days = state.allFixtures.map(match => match.schedule_day).filter(day => day > TODAY_DATE || day === yesterday);
-    return [...new Set([TODAY_DATE, ...days])].sort();
+    return [...new Set([TODAY_DATE, ...days, ...(keepMobileFavoriteDate(mobileFavoriteFocusDate) ? [mobileFavoriteFocusDate] : [])])].sort();
   }
   const dates = Array.from({ length: 15 }, (_, index) => addDaysIso(TODAY_DATE, index - 7));
   if (!hasMatchFilter() || state.rangeType !== 'day') return dates;
   const matchDays = new Set(state.allFixtures
     .filter(match => !state.selectedLeague || Number(match.league_id) === Number(state.selectedLeague))
     .map(match => match.schedule_day));
+  if (keepMobileFavoriteDate(mobileFavoriteFocusDate)) matchDays.add(mobileFavoriteFocusDate);
   return [...matchDays].sort();
 }
 
@@ -3474,6 +3630,11 @@ function renderScheduleNotice() {
 }
 
 function scheduleEmptyDay(matches, day) {
+  const team = keepMobileFavoriteDate(day) && mobileSelectedFavoriteTeam();
+  if (team) return H('div', { class: 'ltd-schedule-empty' },
+    scheduleTodayNotice(state.currentMode === 'past'
+      ? `${team.name} chưa có kết quả trong ngày này.`
+      : `${team.name} không có trận trong ngày này.`));
   if (state.currentMode === 'past') return H('div', { class: 'ltd-schedule-empty' },
     scheduleTodayNotice(day === TODAY_DATE ? 'Hôm nay chưa có kết quả trận đấu.' : 'Không có kết quả trận đấu trong ngày này.'));
   const next = matches.find(match => match.schedule_day > day && schedulePending(match));

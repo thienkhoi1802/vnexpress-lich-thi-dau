@@ -301,6 +301,16 @@ function readTeamPageFavorites() {
   }
 }
 
+const tmMobileBanner = matchMedia('(max-width: 768px)');
+function positionTeamPageFavorite() {
+  const button = document.getElementById('tm-favorite-team');
+  const tabs = document.querySelector('.tm-bar-tabs');
+  if (tmMobileBanner.matches) tabs.before(button);
+  else tabs.append(button);
+}
+positionTeamPageFavorite();
+tmMobileBanner.addEventListener('change', positionTeamPageFavorite);
+
 function syncTeamPageFavorite() {
   const button = document.getElementById('tm-favorite-team');
   const id = Number(state.data?.team?.id);
@@ -404,15 +414,37 @@ function renderTopMatchWidget(matches) {
   }));
 }
 
-// Box Lịch thi đấu ở sidebar Tổng quan: 1 trận gần nhất đã đá + 2 trận tiếp theo (dùng chung hàng trận của tab Lịch thi đấu).
+// Dùng cùng một box cho cột bên desktop và luồng tin mobile.
+function positionOverviewSchedule() {
+  const box = document.getElementById('tm-sidebar-schedule');
+  const list = document.getElementById('league-news-list-container');
+  const sidebar = document.querySelector('#tab-pane-tong-quan .vne-league-sidebar-column');
+  if (tmMobileBanner.matches) {
+    const articles = list.querySelectorAll(':scope > article');
+    const hero = document.getElementById('league-hero-article-container');
+    const heroCount = !hero.hidden && hero.childElementCount ? 1 : 0;
+    const anchor = articles[Math.min(articles.length, 3 - heroCount) - 1];
+    (anchor || list).after(box);
+  } else {
+    sidebar.querySelector('.vne-news-ad').after(box);
+  }
+}
+tmMobileBanner.addEventListener('change', positionOverviewSchedule);
+
+// Box Lịch thi đấu: 1 trận gần nhất đã đá + 2 trận tiếp theo.
 function renderSidebarSchedule() {
   const list = document.getElementById('tm-sidebar-schedule-list');
   if (!list) return;
   const more = document.getElementById('tm-sidebar-schedule-more');
   if (more && state.teamSlug) more.setAttribute('href', `/doi-bong/${state.teamSlug}/lich-thi-dau`);
   const ts = m => Number(m.event_timestamp) || Date.parse(m.event_date) / 1000 || 0;
-  const past = [...(state.data?.pastMatches || [])].sort((a, b) => ts(b) - ts(a)).slice(0, 1);
-  const upcoming = [...(state.data?.upcomingMatches || [])].sort((a, b) => ts(a) - ts(b)).slice(0, 2);
+  const past = (state.data?.pastMatches || [])
+    .filter(m => ['FT', 'AET', 'PEN', 'Match Finished'].includes(m.status_short || m.status))
+    .sort((a, b) => ts(b) - ts(a)).slice(0, 1);
+  const now = Date.now() / 1000;
+  const upcoming = getLeagueFutureMatches()
+    .filter(m => ts(m) > now && ['NS', 'TBD', 'Not Started', 'Time to be defined'].includes(m.status_short || m.status))
+    .sort((a, b) => ts(a) - ts(b)).slice(0, 2);
   const rows = [...past.map(m => tmScheduleRowEl(m, true, true)), ...upcoming.map(m => tmScheduleRowEl(m, false, true))];
   // Sidebar hẹp: cả hàng dẫn tới trận chi tiết, nên tên/logo đội không là link riêng (tránh link lồng nhau).
   rows.forEach(row => row.querySelectorAll('a.vne-team-side').forEach(side => {
@@ -465,6 +497,7 @@ function renderNewsSection() {
 
   if (allNews.length === 0) {
     listContainer.replaceChildren(tmMsg('tm-news-empty', 'Đang cập nhật tin tức...'));
+    positionOverviewSchedule();
     return;
   }
 
@@ -493,6 +526,7 @@ function renderNewsSection() {
       listContainer.replaceChildren(...pageItems.map(renderNewsCardHtml));
     }
   }
+  positionOverviewSchedule();
 
   // Update Range info
   const startItem = startIdx + 1;

@@ -595,13 +595,19 @@ body.page--doi-bong #tab-pane-bang-xep-hang .vne-table-full { border-collapse: c
 body.page--doi-bong #tab-pane-bang-xep-hang .vne-table-full :is(th, td) { border-bottom: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular); }
 body.page--doi-bong #tab-pane-bang-xep-hang .vne-table-full th { background: var(--vds-surface-100); color: var(--vds-text-regular); }
 @media (max-width: 768px) {
-  body.page--doi-bong { --tm-bar-h: calc(var(--vds-spacing-2xl) + var(--vds-dimension-500)); }
+  body.page--doi-bong {
+    --tm-team-row-h: var(--vds-dimension-700);
+    --tm-bar-h: calc(var(--tm-team-row-h) + var(--vds-dimension-500));
+  }
   body.page--doi-bong .vne-league-banner-inner { flex-wrap: wrap; gap: 0; align-content: flex-start; }
-  body.page--doi-bong .vne-league-banner-left { height: var(--vds-spacing-2xl); flex: 1 1 100%; min-width: 0; }
+  body.page--doi-bong .vne-league-banner-left { height: var(--tm-team-row-h); flex: 1 1 0; min-width: 0; }
+  body.page--doi-bong .vne-league-banner-inner > .tm-favorite-team { margin-inline-start: var(--vds-spacing-xs); }
   body.page--doi-bong .vne-league-banner-img { width: var(--vds-dimension-400); height: var(--vds-dimension-400); }
   body.page--doi-bong .vne-league-banner-name { overflow: hidden; text-overflow: ellipsis; }
   body.page--doi-bong .tm-bar-tabs { flex: 0 0 100%; height: var(--vds-dimension-500); gap: 0; box-shadow: inset 0 var(--vds-border-weight-md) 0 var(--vds-color-white-alpha-006); }
   body.page--doi-bong .tm-bar-tabs .vne-subnav-item { flex: 1 0 auto; justify-content: center; padding-inline: var(--vds-spacing-2xs); }
+  body.page--doi-bong .tm-bar-tabs .vne-subnav-item,
+  body.page--doi-bong .tm-bar-tabs .vne-subnav-item span { font-family: var(--vds-typography-font-sans-serif-100); }
   .tm-tab-full { display: none; }
   .tm-tab-short { display: inline; }
   body.page--doi-bong :is(.vne-league-hero-lead, .vne-league-news-lead, .vne-league-hero-footer, .vne-league-news-footer) { display: none; }
@@ -777,6 +783,17 @@ body.page--doi-bong .tm-day-header {
   border-bottom: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular);
 }
 body.page--doi-bong .tm-day-header h3 { margin: 0; }
+@media (max-width: 768px) {
+  body.page--doi-bong #fixtures-matches-container .tm-day-header {
+    padding-block-end: var(--vds-spacing-2xs);
+  }
+  body.page--doi-bong #fixtures-matches-container .tm-day-section + .tm-day-section {
+    margin-block-start: var(--vds-spacing-sm);
+  }
+  body.page--doi-bong #fixtures-matches-container .tm-day-section + .tm-day-section > .tm-day-header {
+    padding-block-start: 0;
+  }
+}
 body.page--doi-bong .tm-day-toggle { display: flex; justify-content: center; padding-block: var(--vds-spacing-xs); }
 body.page--doi-bong .tm-schedule-match { color: var(--vds-text-regular); text-decoration: none; }
 body.page--doi-bong .tm-day-section .tm-schedule-match {
@@ -970,6 +987,14 @@ body.page--doi-bong .tm-sidebar-schedule {
 body.page--doi-bong .tm-sidebar-schedule .tm-topscorers-header {
   padding: var(--vds-spacing-2xs) var(--vds-spacing-xs);
   border-bottom: calc(var(--vds-dimension-025) / 2) solid var(--vds-component-divider-fill-subdued);
+}
+@media (max-width: 768px) {
+  body.page--doi-bong .vne-league-news-column .tm-sidebar-schedule {
+    margin-block: var(--vds-spacing-sm);
+  }
+  body.page--doi-bong .vne-league-news-item:has(+ .tm-sidebar-schedule) {
+    margin-block-end: 0;
+  }
 }
 /* Sidebar lịch thi đấu: hàng trận theo đúng kiểu hàng trận trang chủ trên mobile
    (đội xếp dọc ở cột 1, tỷ số/giờ ở cột 2, trạng thái có kẻ dọc ở cột 3). */

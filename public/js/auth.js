@@ -6,6 +6,7 @@
   const USER_KEY = 'vne_auth_user';
   const DATA_KEY = 'vne_account_data';
   const FAV_KEYS = { teams: 'vne_fav_teams', leagues: 'vne_fav_leagues' };
+  const GUEST_FAV_KEY = 'vne_guest_favorites';
   const DEMO = { email: 'demo@vnexpress.net', password: 'Demo@1234', code: '123456' };
   const PROVIDERS = {
     google: { label: 'Google', logo: 'Logo__ThirdParty__Google', user: { name: 'Minh Anh', email: 'minhanh.demo@gmail.com' } },
@@ -22,24 +23,14 @@
   const ids = key => { const list = readJSON(key, []); return Array.isArray(list) ? list.map(Number).filter(Number.isFinite) : []; };
 
   const REASONS = {
-    favorites: 'Đăng nhập để lưu đội và giải yêu thích, đồng bộ trên mọi thiết bị.',
+    favorites: 'Đăng nhập để lưu đội và giải yêu thích theo tài khoản trên trình duyệt này.',
     account: ''
   };
   let reasonKey = '';
-  const FAV_LIST = ['vne_fav_teams', 'vne_fav_leagues'];
 
   let user = (() => { const saved = readJSON(USER_KEY, null); return saved && EMAIL_RE.test(saved.email || '') ? saved : null; })();
   const listeners = new Set();
   let pending = [];
-
-  // Demo: bắt đầu từ trạng thái chưa đăng nhập, không còn dữ liệu cũ; khách chưa đăng nhập không lưu yêu thích
-  try {
-    if (!localStorage.getItem('vne_demo_reset_v2')) {
-      localStorage.removeItem(DATA_KEY); localStorage.removeItem(USER_KEY); user = null;
-      localStorage.setItem('vne_demo_reset_v2', '1');
-    }
-    if (!user) FAV_LIST.forEach(key => localStorage.removeItem(key));
-  } catch (e) { /* bỏ qua */ }
 
   function h(tag, attrs = {}, ...kids) {
     const el = document.createElement(tag);
@@ -67,7 +58,6 @@
     writeJSON(DATA_KEY, data);
   }
   Storage.prototype.setItem = function (key, value) {
-    if (!user && this === window.localStorage && FAV_LIST.includes(key)) return;
     rawSet.call(this, key, value);
     if (user && this === window.localStorage && (key === FAV_KEYS.teams || key === FAV_KEYS.leagues)) mirrorToAccount();
   };
@@ -81,33 +71,40 @@
   }
   function mergeOnLogin() {
     const saved = readJSON(DATA_KEY, {})[user.email] || {};
-    const merge = (a, b) => [...new Set([...(Array.isArray(a) ? a : []), ...b].map(Number).filter(Number.isFinite))];
-    const teams = merge(saved.teams, ids(FAV_KEYS.teams));
-    const leagues = merge(saved.leagues, ids(FAV_KEYS.leagues));
-    rawSet.call(localStorage, FAV_KEYS.teams, JSON.stringify(teams));
-    rawSet.call(localStorage, FAV_KEYS.leagues, JSON.stringify(leagues));
+    const guest = { teams: ids(FAV_KEYS.teams), leagues: ids(FAV_KEYS.leagues) };
+    writeJSON(GUEST_FAV_KEY, guest);
+    for (const [kind, key] of Object.entries(FAV_KEYS)) {
+      const account = Array.isArray(saved[kind]) ? saved[kind] : [];
+      const merged = [...new Set([...account, ...guest[kind]].map(Number).filter(id => Number.isFinite(id) && id > 0))];
+      writeJSON(key, merged);
+    }
     mirrorToAccount();
   }
 
   /* ---------- Phiên ---------- */
   function completeLogin(account, provider) {
+    if (user) return;
     user = { email: account.email, name: account.name || nameFromEmail(account.email), provider: provider || 'email', at: Date.now() };
-    writeJSON(USER_KEY, user);
     mergeOnLogin();
+    writeJSON(USER_KEY, user);
     closeDialog();
     announce();
-    toast('positive', 'Đăng nhập thành công', `Xin chào ${user.name}. Đội và giải yêu thích của bạn đã được đồng bộ.`);
+    toast('positive', 'Đăng nhập thành công', `Xin chào ${user.name}. Danh sách yêu thích của bạn được lưu trên trình duyệt này.`);
     const callbacks = pending; pending = [];
     callbacks.forEach(fn => { try { fn(user); } catch (e) { /* bỏ qua */ } });
   }
   function logout() {
     if (!user) return;
     mirrorToAccount();
+    const guest = readJSON(GUEST_FAV_KEY, {}) || {};
     user = null;
-    try { localStorage.removeItem(USER_KEY); localStorage.removeItem(FAV_KEYS.teams); localStorage.removeItem(FAV_KEYS.leagues); } catch (e) { /* bỏ qua */ }
+    for (const [kind, key] of Object.entries(FAV_KEYS)) {
+      writeJSON(key, Array.isArray(guest[kind]) ? guest[kind] : []);
+    }
+    try { localStorage.removeItem(USER_KEY); } catch (e) { /* bỏ qua */ }
     closeMenu();
     announce();
-    toast('info', 'Đã đăng xuất', 'Bạn có thể đăng nhập lại bất cứ lúc nào để lấy lại danh sách yêu thích.');
+    toast('info', 'Đã đăng xuất', 'Bạn đang dùng danh sách yêu thích của khách trên trình duyệt này.');
   }
 
   /* ---------- Toast ---------- */
@@ -355,6 +352,13 @@
   };
   window.vneAuth = api;
 
-  const init = () => { syncHeader(); window.addEventListener('storage', event => { if (event.key === USER_KEY) { user = readJSON(USER_KEY, null); syncHeader(); } }); };
+  const init = () => {
+    syncHeader();
+    window.addEventListener('storage', event => {
+      if (event.key !== USER_KEY) return;
+      user = readJSON(USER_KEY, null);
+      announce();
+    });
+  };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
