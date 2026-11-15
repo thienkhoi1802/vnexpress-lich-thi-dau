@@ -1,16 +1,16 @@
 # HANDOFF — đọc file này TRƯỚC
 
-> Cập nhật: 14/11/2026. Đọc tiếp `AGENTS.md`. Tra lịch sử bằng Git hoặc tìm đúng đoạn trong `docs/handoff-archive.md`.
+> Cập nhật: 15/11/2026. Đọc tiếp `AGENTS.md`. Tra lịch sử bằng Git hoặc tìm đúng đoạn trong `docs/handoff-archive.md`.
 
 ## 1. Trạng thái hiện tại
 
-- **Git:** nhánh `fix/sol-run-bo-qua-briefs`, mốc nền `2523405`. Commit bàn giao hiện tại chứa bản localhost và đồ thị Graphify. Không push, không đổi nhánh.
-- **Production:** `dpl_GP86iuvKriH2cU8fVuhMDu1QTnxT` tại https://vnexpress-lich-thi-dau.vercel.app/, trạng thái READY. Đã kiểm HTTP 200 cho trang chủ, Lịch thi đấu, Live, Lịch thi đấu V-League, Kết quả Ngoại hạng Anh và trang tin tức chi tiết trận. Preview nội bộ, design-system và channel-logos trả 404. Đã đối chiếu HTML production nạp league-detail.js v63, match-detail.css v123 và match-detail.js v120.
-- **Trang chủ:** tab Live chỉ hiện khi có trận trực tiếp, mở ở đầu danh sách; ưu tiên Đội yêu thích, Trận nổi bật rồi các trận khác, giờ mới đến cũ theo nhóm. Cột trái bỏ số trận live; cập nhật avatar mặc định, icon sao, kiểu chữ và trạng thái hàng trận.
-- **Mobile Lịch thi đấu (source, chưa deploy):** khách lưu đội/giải trên trình duyệt; đăng nhập demo hợp nhất danh sách theo tài khoản và đăng xuất trả danh sách khách. Tìm theo tab Đội/Giải, phân biệt mục đã/chưa yêu thích, mặc định không kế thừa giải đang lọc. Dùng một sheet Lọc/Quản lý, nút Xem lịch giữ ngày và lọc đang chọn. Sắp xếp có lên/xuống, đưa lên đầu; bỏ theo dõi có hoàn tác. Bản demo lưu cục bộ.
+- **Git:** nhánh `fix/sol-run-bo-qua-briefs`. Bản ứng dụng và Graphify đã commit ở `cc47837`, chưa push.
+- **Production:** `dpl_139E8koTsPrq5LJhQhuqQBdAvdtp` tại https://vnexpress-lich-thi-dau.vercel.app/, trạng thái READY. Deploy từ snapshot Git `cc47837`. Trang chủ, Lịch thi đấu, Kết quả, Live và trang V-League trả HTTP 200. Preview nội bộ, script preview, design-system và channel-logos trả 404. HTML production nạp home.css v213, app.js v245 và home-rail.js v87.
+- **Trang chủ:** tab Live chỉ hiện khi ngày đang xem có trận trực tiếp. Trong tab Live, tiêu đề kèm ngày thay thanh chọn ngày. Danh sách Live ưu tiên Đội yêu thích, Trận nổi bật rồi các trận khác. Toast lọc tồn tại 5 giây trên mobile và desktop. Desktop có nền đặc che khe giữa header và thanh lịch khi cuộn.
+- **Mobile Lịch thi đấu:** ngôi sao bật bộ lọc đội đã lưu, hiện tối đa 3 logo. Nút … hiện từ 3 đội và mở danh sách còn lại cùng lối vào quản lý. Hàng giải hiện tối đa 5 giải, ưu tiên giải đã lưu, phần còn lại nằm trong popup Giải đấu khác. Sheet Bộ lọc hiện đủ Đội phổ biến. Khách lưu trên thiết bị, đăng nhập demo giữ luồng đang thao tác. Sắp xếp có lên/xuống, đưa lên đầu và hoàn tác khi bỏ theo dõi.
 - **Kiểm localhost:** Chrome 375×812 và 430×932 đã thử khách thêm và tải lại, tìm MU/Barcelona/C1/VLeague, một đội/cả nhóm, 10 đội, đưa mục cuối lên đầu, hoàn tác đúng vị trí và đăng nhập/đăng xuất demo. Desktop 1440×900 kiểm mở quản lý và yêu cầu đăng nhập, Mobile Live/Kết quả kiểm mở luồng cũ.
-- **Mobile chi tiết giải (chưa deploy):** thanh tab Arial, hai vạch phân cách ở đầu trang dùng cùng token, tên giải dài tối đa hai dòng.
-- **Mobile chi tiết đội (chưa deploy):** nút yêu thích cùng hàng tên đội (56 px), thanh tab Arial 14 px. Box Lịch thi đấu ở tab Tin tức nằm dưới tin thứ ba (tính cả tin nổi bật), cách 16 px, có một trận đã kết thúc và hai trận sắp tới nếu đủ dữ liệu; Xem thêm mở lịch của đội. Tab Lịch thi đấu dùng padding 8 px dưới tiêu đề ngày và khoảng cách 16 px giữa cụm ngày.
+- **Mobile chi tiết giải:** thanh tab Arial, hai vạch phân cách ở đầu trang dùng cùng token, tên giải dài tối đa hai dòng. Có biểu tượng thay thế khi ảnh logo đội tải lỗi.
+- **Mobile chi tiết đội:** nút yêu thích cùng hàng tên đội (56 px), thanh tab Arial 14 px. Box Lịch thi đấu ở tab Tin tức nằm dưới tin thứ ba, cách 16 px. Tab Lịch thi đấu dùng padding 8 px dưới tiêu đề ngày và khoảng cách 16 px giữa cụm ngày. Tab Đội hình có bộ lọc vị trí và hàng thống kê cầu thủ mở rộng.
 - **Kiểm Mobile chi tiết đội:** agent-browser ở 430×932 đã đo đúng vị trí và khoảng cách box tin trên Man Utd/Napoli, đã thử liên kết Xem thêm của Napoli và kiểm nút yêu thích cùng hàng tên đội Anh trước lượt tăng chiều cao.
 - **Chi tiết giải:** cả Lịch thi đấu và Kết quả dùng chung thứ tự mỗi ngày Đội yêu thích → Trận nổi bật → trận còn lại. Nút sao luôn hiện; chưa có đội yêu thích trong giải thì mở tab Đội trong popup lọc, có đội yêu thích thì bật/tắt lọc. Box ghi bàn dùng mẫu chung; ô Bàn thiếu hoặc lỗi hiện “Đang cập nhật”. Tin Bundesliga lấy từ chuyên mục VnExpress, 20 bài mỗi trang.
 - **Chi tiết trận và đội:** đồng bộ trạng thái KT ở Phong độ, chỉnh chữ box thống kê và mũi tên nút Xem thêm; chỉnh căn phải phong độ trong BXH, ngày/giờ và typography sidebar trang đội. Tổng thuật, tường thuật và bình luận có dữ liệu demo từ trước.
@@ -19,7 +19,8 @@
 
 ## 2. Việc đang chờ / câu hỏi mở
 
-- Chưa kiểm giao diện production, đăng nhập/tài khoản thật, popup sao và các chỉnh sửa mới nhất trong trình duyệt. Chưa chạy hồi quy đầy đủ desktop/mobile cho các trang và trạng thái live/sắp đá/kết thúc.
+- Đã kiểm trên localhost các luồng chính của bộ lọc đội/giải, ngưỡng logo, toast, khoảng cách nhóm ngày và cách hiện tab Live. Chưa kiểm giao diện production, đăng nhập/tài khoản thật hoặc chạy hồi quy đầy đủ desktop/mobile.
+- Bottom sheet cho nút … chọn đội mới ở mức đề xuất UX. Bản hiện tại dùng droplist.
 - Kiểm tiếp giao diện localhost ở 430×932: khoảng cách 8/16 px trong lịch Liverpool, thanh đầu trang đội sau lượt tăng chiều cao và tiêu đề dài/hai đường phân cách trên trang Copa del Rey.
 - Mobile yêu thích chờ nghiệm thu trên thiết bị thật, gồm bàn phím, thao tác chạm và cuộn sheet.
 - Chờ file/URL logo Champions League mới và bước tái hiện sticky quảng cáo ở Tổng quan giải. Logo PL/Ligue 1 dùng logo gốc với vòng trắng.
