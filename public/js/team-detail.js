@@ -330,11 +330,12 @@ function syncTeamPageFavorite() {
 }
 
 let tmFavToastTimer = 0;
-function tmShowFavToast(message) {
+function tmShowFavToast(message, context) {
   const toast = document.getElementById('tm-fav-toast');
   if (!toast) return;
   const alert = document.createElement('vds-alert-toast');
-  alert.setAttribute('context', 'positive');
+  alert.setAttribute('context', context);
+  alert.setAttribute('dismissible', '');
   alert.textContent = message;
   toast.replaceChildren(alert);
   toast.hidden = false;
@@ -345,9 +346,15 @@ function tmShowFavToast(message) {
 function toggleTeamPageFavorite() {
   const id = Number(state.data?.team?.id);
   if (!Number.isFinite(id) || id <= 0) return;
-  if (window.vneAuth && !window.vneAuth.loggedIn) { window.vneAuth.requireLogin(() => toggleTeamPageFavorite(), 'favorites'); return; }
   const favorites = readTeamPageFavorites();
-  const next = favorites.includes(id) ? favorites.filter(favorite => favorite !== id) : [...favorites, id];
+  const adding = !favorites.includes(id);
+  if (adding && !window.vneAuth?.loggedIn) {
+    window.vneAuth?.requireLogin(() => {
+      if (Number(state.data?.team?.id) === id && !readTeamPageFavorites().includes(id)) toggleTeamPageFavorite();
+    }, 'favoriteTeam');
+    return;
+  }
+  const next = adding ? [...favorites, id] : favorites.filter(favorite => favorite !== id);
   try {
     localStorage.setItem(TEAM_FAVORITES_KEY, JSON.stringify(next));
   } catch {
@@ -355,7 +362,7 @@ function toggleTeamPageFavorite() {
   }
   syncTeamPageFavorite();
   const name = state.data?.team?.name || 'đội bóng';
-  tmShowFavToast(next.includes(id) ? `Đã thêm ${name} vào đội yêu thích` : `Đã bỏ ${name} khỏi đội yêu thích`);
+  tmShowFavToast(adding ? `Đã thêm ${name} vào đội yêu thích` : `Đã bỏ ${name} khỏi đội yêu thích`, adding ? 'positive' : 'negative');
 }
 
 window.addEventListener('storage', event => {

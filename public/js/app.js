@@ -147,11 +147,6 @@ const state = {
 
 // ---------------- Đội của tôi (theo dõi đội yêu thích, lưu localStorage) ----------------
 const FAV_STORAGE_KEY = 'vne_fav_teams';
-const FAV_TEAM_LIMIT = 10;
-const GUEST_FAV_TEAM_LIMIT = 2;
-function favoriteTeamLimit() {
-  return window.vneAuth?.loggedIn ? FAV_TEAM_LIMIT : GUEST_FAV_TEAM_LIMIT;
-}
 function isScheduleView() {
   return state.currentMode === 'future' && state.rangeType !== 'date' || state.currentMode === 'past' && state.rangeType === 'day';
 }
@@ -212,31 +207,24 @@ function refreshFavMatches() {
   renderMatches();
   window.scrollTo({ top });
 }
-function toggleFavTeam(teamId, { notify = true, retryAfterLogin } = {}) {
+function toggleFavTeam(teamId, { notify = true, afterLogin = () => toggleFavTeam(teamId, { notify }) } = {}) {
   const id = Number(teamId);
   if (!Number.isFinite(id) || id <= 0) return;
   const removing = isFavTeam(id);
-  const index = state.favTeams.indexOf(id);
-  const updateGroup = favoritesFilterActive();
-  if (!removing && state.favTeams.length >= favoriteTeamLimit()) {
-    if (!window.vneAuth?.loggedIn) {
-      window.vneAuth?.requireLogin(() => {
-        if (!isFavTeam(id)) {
-          if (retryAfterLogin) retryAfterLogin();
-          else toggleFavTeam(id, { notify });
-        }
-      }, 'favorites');
-      return false;
-    }
-    if (state.teamFilterOpen) showUndoToast(`Đã đủ ${FAV_TEAM_LIMIT} đội yêu thích. Bỏ bớt một đội để thêm đội mới.`, [], 'warning');
+  if (!removing && !window.vneAuth?.loggedIn) {
+    window.vneAuth?.requireLogin(() => {
+      if (!isFavTeam(id)) afterLogin();
+    }, 'favoriteTeam');
     return false;
   }
+  const index = state.favTeams.indexOf(id);
+  const updateGroup = favoritesFilterActive();
   state.favTeams = removing ? state.favTeams.filter(x => x !== id) : [...state.favTeams, id];
   saveFavTeams(state.favTeams);
   refreshFavMatches();
   if (notify && state.teamFilterOpen) {
     const message = `Đã ${removing ? 'bỏ theo dõi' : 'theo dõi'} ${favTeamPool().find(team => Number(team.id) === id)?.name || 'đội'}`;
-    showUndoToast(removing ? message : favoriteAddedMessage(message), removing ? [id] : [], 'positive', { index, updateGroup });
+    showUndoToast(removing ? message : favoriteAddedMessage(message), removing ? [id] : [], removing ? 'negative' : 'positive', { index, updateGroup });
   }
   if (updateGroup) applyTeamIds(state.favTeams, { keepDate: true, favoriteGroup: true });
   else renderLeagueTabs();
@@ -1085,6 +1073,7 @@ function pickSearchTeam(teamId) {
 }
 
 let filterToastTimer = 0;
+document.getElementById('ltd-filter-toast').addEventListener('vds:dismiss', () => showFilterToast());
 function showFilterToast(label) {
   const toast = document.getElementById('ltd-filter-toast');
   clearTimeout(filterToastTimer);
@@ -1094,7 +1083,7 @@ function showFilterToast(label) {
   const anchor = document.querySelector(filterIsMobile()
     ? '#ltd-controls .ltd-filter-bar' : '#ltd-controls > .vne-schedule-heading');
   if (toast.parentElement !== anchor) anchor.append(toast);
-  toast.append(H('vds-alert-toast', { context: 'info', class: 'ltd-filter-toast-message' }, `Đang lọc theo ${label}`));
+  toast.append(H('vds-alert-toast', { context: 'info', dismissible: true, class: 'ltd-filter-toast-message' }, `Đang lọc theo ${label}`));
   filterToastTimer = setTimeout(() => { toast.hidden = true; toast.replaceChildren(); }, 5000);
 }
 
@@ -1105,24 +1094,23 @@ function showLeagueFilterToast(leagueId) {
 
 let undoToastTimer = 0;
 let teamFilterUndo = null;
+const teamFilterToast = document.getElementById('ltd-team-filter-toast');
+teamFilterToast.addEventListener('vds:dismiss', hideUndoToast);
+teamFilterToast.addEventListener('click', event => {
+  if (event.target.closest('.vds-alert-toast__action')) undoUnfollow();
+});
 function hideUndoToast() {
   clearTimeout(undoToastTimer);
-  const toast = document.getElementById('ltd-team-filter-toast');
-  if (toast) toast.hidden = true;
+  teamFilterToast.hidden = true;
   state.undoFavs = [];
   teamFilterUndo = null;
 }
 
 function showUndoToast(message, ids, context = 'positive', removed = null) {
-  const toast = document.getElementById('ltd-team-filter-toast');
   state.undoFavs = ids;
   teamFilterUndo = removed;
-  if (!toast) return;
-  toast.replaceChildren(
-    H('vds-alert-toast', { context }, message),
-    ...(ids.length ? [H('vds-button-inline', { 'data-action': 'undoUnfollow' }, 'Hoàn tác')] : [])
-  );
-  toast.hidden = false;
+  teamFilterToast.replaceChildren(H('vds-alert-toast', { context, dismissible: true, action: ids.length ? 'Hoàn tác' : null }, message));
+  teamFilterToast.hidden = false;
   clearTimeout(undoToastTimer);
   undoToastTimer = setTimeout(hideUndoToast, 6000);
 }
@@ -1150,7 +1138,7 @@ function clearAllFavorites() {
   refreshFavMatches();
   renderLeagueTabs();
   renderTeamFilter();
-  showUndoToast(`Đã bỏ theo dõi ${removed.length} đội`, removed);
+  showUndoToast(`Đã bỏ theo dõi ${removed.length} đội`, removed, 'negative');
 }
 
 function setTeamFilterMode(mode) {
@@ -1514,6 +1502,7 @@ function showMoreTeamFilters() {
 
 function applyTeamIds(list, { keepDate = false, favoriteGroup = false, favoriteShortcut = false, notifyFilter = false } = {}) {
   const ids = [...new Set(list.map(Number))].filter(id => Number.isFinite(id) && id > 0);
+  if (state.currentMode === 'future' && ids.length === 1 && !favoriteGroup) keepDate = false;
   if (!ids.length && !keepDate) { clearTeamFilter(); return; }
   const selected = favTeamPool().find(team => Number(team.id) === ids[0]);
   state.selectedTeams = ids;
@@ -3041,6 +3030,13 @@ function selectDate(dateStr) {
 function scheduleDateTab(date, span = null) {
   const button = tpl('tpl-schedule-date-tab');
   const label = formatDayLabel(date);
+  let kickoff = '';
+  if (state.currentMode === 'future' && state.rangeType === 'day' && state.selectedTeam && !favoriteFilterGroup) {
+    const first = state.allFixtures
+      .filter(match => match.schedule_day === date && Number.isFinite(matchTs(match)) && (match.status_short || match.status) !== 'TBD')
+      .sort((a, b) => matchTs(a) - matchTs(b))[0];
+    kickoff = (formatMatchItemTime(first?.event_date).split(', ')[1] || '').replace(/^0(?=\d:)/, '');
+  }
   const active = state.rangeType === 'day' && state.selectedDate === date;
   button.dataset.arg = date;
   button.classList.toggle('active', active);
@@ -3052,13 +3048,13 @@ function scheduleDateTab(date, span = null) {
   button.setAttribute('aria-pressed', String(active));
   if (state.rangeType === 'day' && !scheduleDayAvailable(date)) button.setAttribute('disabled', '');
   else if (state.rangeType === 'day') button.setAttribute('aria-controls', `ltd-day-${date}`);
-  button.setAttribute('aria-label', `${label.title}, ${fmtDM(date)}/${date.slice(0, 4)}`);
+  button.setAttribute('aria-label', `${label.title}, ${fmtDM(date)}/${date.slice(0, 4)}${kickoff ? `, ${kickoff}` : ''}`);
   if (active) {
     button.setAttribute('selected', 'a');
     button.setAttribute('aria-current', 'date');
   }
   slot(button, 'title', label.title);
-  slot(button, 'sub', label.sub);
+  slot(button, 'sub', kickoff ? `${label.sub} · ${kickoff}` : label.sub);
   return button;
 }
 
@@ -3478,12 +3474,14 @@ async function loadLivePreview(params) {
 
 let scheduleWindowRequest = null;
 const scheduleLeagueCache = new Map();
+const MAX_SCHEDULE_TEAM_IDS = 100;
 
 async function resultWindowMatches() {
   const params = new URLSearchParams({ view: 'results' });
   if (state.favMode || state.selectedTeam) {
-    const ids = activeTeamFilterIds();
-    params.set('team_ids', [...new Set(ids.map(scheduleTeamId))].sort((first, second) => first - second).join(','));
+    const ids = [...new Set(activeTeamFilterIds().map(scheduleTeamId))].sort((first, second) => first - second);
+    // Danh sách dài hơn giới hạn API dùng dữ liệu đầy đủ để lọc ở trình duyệt.
+    if (ids.length <= MAX_SCHEDULE_TEAM_IDS) params.set('team_ids', ids.join(','));
   } else if (state.selectedLeague) {
     params.set('league_id', state.selectedLeague);
   }
@@ -3509,7 +3507,7 @@ async function resultWindowMatches() {
 
 async function fetchScheduleMatches(from, to, leagueId = null, teamIds = null) {
   const params = new URLSearchParams(teamIds
-    ? { view: 'schedule', team_ids: teamIds.join(','), match_days: 'all' }
+    ? { view: 'schedule', match_days: 'all', ...(teamIds.length <= MAX_SCHEDULE_TEAM_IDS ? { team_ids: teamIds.join(',') } : {}) }
     : leagueId
     ? { view: 'schedule', league_id: leagueId, match_days: 'all' }
     : from == null ? { view: 'schedule', match_days: 'upcoming' }
@@ -3928,12 +3926,7 @@ function renderLiveTab() {
     const text = `Các trận đang diễn ra hôm nay, ${today.slice(8)}/${today.slice(5, 7)}`;
     if (title.textContent !== text) title.textContent = text;
   }
-  const span = activeSpan();
-  // Lịch xếp các trận vẫn đang diễn ra vào Hôm nay, kể cả trận bắt đầu đêm trước.
-  const includesToday = state.currentMode === 'live' || (span
-    ? span.from <= today && today <= span.to
-    : state.rangeType === 'day' && (state.selectedDate || today) === today);
-  const count = includesToday && liveAvailability.day === today ? liveAvailability.count : 0;
+  const count = liveAvailability.day === today ? liveAvailability.count : 0;
   document.getElementById('live-count-badge').innerText = count;
   document.querySelectorAll('#tab-live, .ltd-mode-tabs [data-title-mode="live"]').forEach(tab => {
     tab.hidden = count === 0;

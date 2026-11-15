@@ -144,6 +144,7 @@ Khối này nằm ngoài khối VDS. Chuẩn đầy đủ: `docs/chuan-cau-truc-
 Khối này nằm ngoài khối VDS. Mọi việc giao diện vẫn phải theo khối VDS ở trên. Dự án làm việc trực tiếp với AI, không có bước giao việc qua CLI (không `sol-run`, không brief, không worktree phụ). Quy trình gọn này thay các yêu cầu cũ về đọc tài liệu, ghi nhật ký và commit sau mỗi lượt sửa.
 
 ### Khi AI mới tiếp nhận hoặc đổi tài khoản
+- Khi người dùng yêu cầu bắt đầu session mới cho dự án, mở `http://localhost:3000/` trong trình duyệt. Dùng lại tab nếu trang đã mở. Nếu cổng 3000 chưa có server, chạy `rtk npm start` từ thư mục dự án và đợi trang phản hồi trước khi mở.
 - Đọc `HANDOFF.md` (bản gọn), sau đó `AGENTS.md` một lần. Không đọc `docs/handoff-archive.md`/`README.md` trừ khi yêu cầu cần tra cứu (khi đó `grep` rồi đọc đúng đoạn). Prompt khởi động: `PROMPT_TIEP_TUC.md`.
 - Chạy `git status` và `git log --oneline -5`; nếu có thay đổi chưa commit thì xem diff liên quan. HANDOFF có thể chưa chứa các sửa nhỏ gần nhất; đối chiếu code/Git trước khi tiếp tục, không ghi đè công việc dở.
 - Cài hook một lần cho mỗi bản clone: `git config core.hooksPath .githooks`.

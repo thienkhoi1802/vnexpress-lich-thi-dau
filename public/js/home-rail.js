@@ -13,7 +13,7 @@
   // Cột trái chỉ hiện khi CSS bật nó (v2 + cột chính đủ rộng, xem home-rail.css): đọc trạng thái thật từ CSS
   const desktop = window.matchMedia('(min-width: 769px)');
   const isOn = () => document.documentElement.dataset.filterLayout === 'v2' && getComputedStyle(rail).display !== 'none';
-  const LIMIT = { leagues: Infinity, teams: 5, favs: FAV_TEAM_LIMIT, shown: 3 };
+  const LIMIT = { leagues: Infinity, teams: 5, favLeagues: 10, shown: 3 };
   // Giải yêu thích: lưu localStorage, thứ tự do người dùng sắp xếp (giải yêu thích luôn nằm đầu nhóm Giải đấu)
   const FAV_LEAGUE_KEY = 'vne_fav_leagues';
   const favLeagues = readFavoriteLeagues();
@@ -266,7 +266,7 @@
     const favoriteActive = favoritesFilterActive();
     const favoriteLabel = 'Đội bóng';
     const favItem = railItem({ name: favoriteLabel, sub: favs.length ? '' : 'Bấm ★ để theo dõi đội', icon: favs.length ? 'Star__Filled__16' : 'Star__Regular__16', count: null, pressed: favoriteActive,
-      action: 'railPickFav', label: favoriteLabel });
+      action: 'railPickFav', label: favoriteLabel, chevron: true });
     const favHeading = favItem.querySelector('.ltd-rail-btn');
     favHeading.disabled = state.favTeams.length === 0;
     favHeading.classList.toggle('is-parent-active', !favoriteActive);
@@ -425,13 +425,10 @@
   function teamName(id) { return favTeamPool().find(team => Number(team.id) === Number(id))?.name || 'đội'; }
   function showToast(message, items, context = 'positive') {
     hideToast();
-    const toast = filterIsMobile() && managerVisible() ? managerToast : document.getElementById('ltd-rail-toast');
+    const toast = managerVisible() ? managerToast : document.getElementById('ltd-rail-toast');
     if (!toast) return;
     undoItems = items;
-    toast.replaceChildren(
-      H('vds-alert-toast', { context }, message),
-      ...(items.length ? [H('vds-button-inline', { 'data-action': 'railUndoFav' }, 'Hoàn tác')] : [])
-    );
+    toast.replaceChildren(H('vds-alert-toast', { context, dismissible: true, action: items.length ? 'Hoàn tác' : null }, message));
     toast.hidden = false;
     clearTimeout(toastTimer);
     toastTimer = setTimeout(hideToast, 6000);
@@ -479,10 +476,10 @@
     const index = state.favTeams.indexOf(Number(id));
     const name = teamName(id);
     const restoreFilter = wasFav && favoritesFilterActive() && state.favTeams.length === 1;
-    if (!wasFav && window.vneAuth?.loggedIn && state.favTeams.length >= LIMIT.favs) { showToast(`Đã đủ ${LIMIT.favs} đội yêu thích. Bỏ bớt một đội để thêm ${name}`, []); return; }
-    if (!toggleFavTeam(id, { retryAfterLogin: () => railToggleFav(id) })) return;
-    if (wasFav) showToast(`Đã bỏ theo dõi ${name}`, [{ id: Number(id), index, restoreFilter }]);
+    if (!toggleFavTeam(id, { notify: false, afterLogin: () => railToggleFav(id) })) return;
+    if (wasFav) showToast(`Đã bỏ theo dõi ${name}`, [{ id: Number(id), index, restoreFilter }], 'negative');
     else showToast(`Đã thêm ${name} vào đội yêu thích`, [{ id: Number(id), add: true }]);
+    if (managerVisible()) renderManager();
     ltdRailRender();
   }
 
@@ -491,20 +488,14 @@
     const was = isFavLeague(id);
     const index = favLeagues.indexOf(id);
     const name = leagueName(id);
-    if (!was && favLeagues.length >= favoriteTeamLimit()) {
-      if (!window.vneAuth?.loggedIn) {
-        window.vneAuth?.requireLogin(() => {
-          if (!isFavLeague(id)) railToggleFavLeague(id);
-          if (managerVisible()) renderManager();
-        }, 'favorites');
-      } else {
-        showToast(`Đã đủ ${LIMIT.favs} giải yêu thích. Bỏ bớt một giải để thêm ${name}`, [], 'warning');
-      }
+    if (!was && favLeagues.length >= LIMIT.favLeagues) {
+      showToast(`Đã đủ ${LIMIT.favLeagues} giải yêu thích. Bỏ bớt một giải để thêm ${name}`, [], 'warning');
       return;
     }
     if (was) favLeagues.splice(index, 1); else favLeagues.push(id);
     saveFavLeagues();
-    if (was) showToast(`Đã bỏ theo dõi ${name}`, [{ id, index, league: true }]);
+    if (!was) window.vneAuth?.maybeInviteFavoriteSync('leagues', favLeagues.length);
+    if (was) showToast(`Đã bỏ theo dõi ${name}`, [{ id, index, league: true }], 'negative');
     else showToast(favoriteAddedMessage(`Đã thêm ${name} vào giải yêu thích`), [{ id, add: true, league: true }]);
     ltdRailRender();
   }
@@ -650,6 +641,12 @@
   const managerPanel = document.getElementById('ltd-fav-manager-panel');
   const managerBody = document.getElementById('ltd-fav-manager-body');
   const managerToast = document.getElementById('ltd-fav-manager-toast');
+  for (const toast of [managerToast, document.getElementById('ltd-rail-toast')]) {
+    toast.addEventListener('vds:dismiss', hideToast);
+    toast.addEventListener('click', event => {
+      if (event.target.closest('.vds-alert-toast__action')) railUndoFav();
+    });
+  }
   const managerField = () => document.getElementById('ltd-fav-manager-search');
   const filterDialog = document.getElementById('ltd-team-filter');
   const isFavoriteManagerInFilter = () => managerPanel.parentElement === filterDialog;
@@ -657,8 +654,6 @@
   let managerFromFilter = false;
   let managerEditing = false;
   let managerReturnFocus = null;
-  // Trạng thái đăng nhập do trang chủ (VnExpress) cấp qua window.vneAuth = { loggedIn, login() }; ?auth=1 để xem thử giao diện đã đăng nhập
-  const isLoggedIn = () => window.vneAuth?.loggedIn === true || new URLSearchParams(location.search).get('auth') === '1';
 
   function managerRow(kind, item, index, items) {
     const row = tpl('tpl-fav-manage-row');
@@ -701,8 +696,9 @@
     if (hint && rows.length > 1) section.querySelector('.ltd-team-filter-section-header').after(H('p', { class: 'ltd-fav-manage-hint vds-text-article-paragraph-standard-regular-xs' }, hint));
     if (rows.length) list.append(...rows);
     else list.hidden = true;
-    slot(section, 'empty', emptyText);
-    section.querySelector('[data-slot="empty"]').hidden = rows.length > 0;
+    const empty = section.querySelector('[data-slot="empty"]');
+    empty.hidden = rows.length > 0 || !emptyText;
+    if (!empty.hidden) empty.append(emptyText);
     if (moreKey && hiddenCount > 0) {
       section.append(H('vds-button', { class: 'ltd-fav-manage-more', variant: 'uncontained', size: 'md', 'full-width': true, 'icon-right': 'Chevron__Down__Regular', 'data-fav-act': 'more', 'data-fav-more': moreKey }, `Xem thêm ${hiddenCount} ${moreKey === 'teams' ? 'đội' : 'giải'}`));
     }
@@ -785,20 +781,18 @@
       tab.setAttribute('aria-pressed', String(on));
     });
     if (mgrChips) mgrChips.hidden = mgr.tab === 'league';
-    const teamFooter = isOn() && mgr.tab === 'team';
-    managerPanel.querySelector('[data-fav-act="close"]').hidden = !teamFooter;
+    const mobile = filterIsMobile();
+    const teamFooter = !mobile && isOn() && mgr.tab === 'team';
+    managerPanel.querySelector('[data-fav-act="close"]').hidden = !mobile && !teamFooter;
     managerPanel.querySelector('[data-fav-act="apply"]').hidden = !teamFooter || state.favTeams.length === 0;
-    managerPanel.querySelector('[data-fav-act="done"]').hidden = teamFooter;
+    managerPanel.querySelector('[data-fav-act="done"]').hidden = mobile || teamFooter;
   }
 
-  const chooseFavoriteTeamHint = 'Thêm đội yêu thích bên dưới để hông bỏ lỡ lịch thi đấu, kết quả.';
-  const chooseFavoriteLeagueHint = chooseFavoriteTeamHint.replace('đội yêu thích', 'giải yêu thích');
+  const chooseFavoriteLeagueHint = 'Thêm giải yêu thích bên dưới để không bỏ lỡ lịch thi đấu, kết quả.';
   const reorderFavoriteHint = 'Kéo biểu tượng chấm để đổi thứ tự';
 
-  function appendFavoriteLogin(section, leagueTab) {
-    const button = tpl('tpl-fav-manage-login');
-    if (leagueTab) button.textContent = 'Đăng nhập để thêm giải';
-    section.querySelector('.ltd-team-filter-section-header').append(button);
+  function appendFavoriteLogin(section) {
+    section.querySelector('.ltd-team-filter-section-header').append(tpl('tpl-fav-manage-login'));
   }
 
   function renderMobileScheduleManager() {
@@ -834,9 +828,8 @@
       if (notice) nodes.push(notice);
     }
     if (!searching || matches.length) {
-      const loggedIn = isLoggedIn();
-      const title = searching ? 'Đã yêu thích' : `${leagueTab ? 'Giải' : 'Đội'} đang theo dõi · ${ids.length}/${favoriteTeamLimit()}`;
-      const emptyText = leagueTab ? chooseFavoriteLeagueHint : chooseFavoriteTeamHint;
+      const title = searching ? 'Đã yêu thích' : leagueTab ? `Giải đang theo dõi · ${ids.length}/${LIMIT.favLeagues}` : `Đội đang theo dõi · ${ids.length}`;
+      const emptyText = leagueTab ? chooseFavoriteLeagueHint : tpl('tpl-fav-manage-sync-hint');
       const section = managerSection(title, matches.map((item, index) => managerRow(kind, item, index, matches)), emptyText);
       if (!leagueTab && !searching && !managerEditing) foldFavList(section, 'teams', mgr.foldTeams, noun);
       if (!searching && (ids.length > 1 || managerEditing)) {
@@ -844,7 +837,7 @@
           'data-fav-act': 'edit', 'aria-pressed': String(managerEditing)
         }, managerEditing ? 'Xong sắp xếp' : 'Sắp xếp'));
       }
-      if (!searching && !managerEditing && !loggedIn) appendFavoriteLogin(section, leagueTab);
+      if (leagueTab && !searching && !managerEditing) appendFavoriteLogin(section);
       nodes.push(section);
     }
     if (!managerEditing && (!searching || available.length)) {
@@ -869,8 +862,6 @@
   function renderManager() {
     if (!manager || !state.config) return;
     const scrollTop = managerBody.scrollTop;
-    const loggedIn = isLoggedIn();
-    document.getElementById('ltd-fav-manager-account').hidden = !loggedIn;
     if (mobileScheduleFavorites() || isFavoriteManagerInFilter()) {
       renderMobileScheduleManager();
       window.VDS?.renderTags?.(managerPanel);
@@ -911,8 +902,8 @@
     const teams = state.favTeams.map(id => poolById.get(Number(id)) || { id, name: `Đội #${id}`, logo: '' });
     const leagues = favLeagues.map(id => allLeagues.find(league => Number(league.id) === id)).filter(Boolean);
     const reorderHint = filterIsMobile() ? null : reorderFavoriteHint;
-    const teamSection = managerSection(`Đội đang theo dõi · ${teams.length}/${favoriteTeamLimit()}`, teams.map((item, index) => managerRow('team', item, index, teams)), chooseFavoriteTeamHint, null, 0, reorderHint);
-    const leagueSection = managerSection(`Giải đang theo dõi · ${leagues.length}/${favoriteTeamLimit()}`, leagues.map((item, index) => managerRow('league', item, index, leagues)), chooseFavoriteLeagueHint, null, 0, reorderHint);
+    const teamSection = managerSection(`Đội đang theo dõi · ${teams.length}`, teams.map((item, index) => managerRow('team', item, index, teams)), tpl('tpl-fav-manage-sync-hint'), null, 0, reorderHint);
+    const leagueSection = managerSection(`Giải đang theo dõi · ${leagues.length}/${LIMIT.favLeagues}`, leagues.map((item, index) => managerRow('league', item, index, leagues)), chooseFavoriteLeagueHint, null, 0, reorderHint);
     if (!(filterIsMobile() && managerEditing)) {
       foldFavList(teamSection, 'teams', mgr.foldTeams, 'đội');
     }
@@ -933,7 +924,7 @@
     }
     syncManagerTabs();
     const leagueTab = mgr.tab === 'league';
-    if (!loggedIn) appendFavoriteLogin(leagueTab ? leagueSection : teamSection, leagueTab);
+    if (leagueTab) appendFavoriteLogin(leagueSection);
     if (!leagueTab && mgrChips) addTeamsHeader.after(mgrChips);
     managerBody.replaceChildren(...(leagueTab ? [leagueSection, addLeagues] : [teamSection, addTeams]));
     window.VDS?.renderTags?.(manager);
@@ -963,8 +954,6 @@
     mgr.league = !mobileScheduleFavorites() && (state.config.leagues || []).some(item => Number(item.id) === Number(state.selectedLeague))
       ? Number(state.selectedLeague) : null;
     managerField().value = '';
-    managerPanel.querySelector('[data-fav-act="back"]').hidden = !inFilter;
-    slot(managerPanel, 'done', mobileScheduleFavorites() ? 'Xem lịch' : 'Xong');
     managerChips();
     renderManager();
     if (!inFilter) manager.showModal();
@@ -984,11 +973,11 @@
     manager.hidden = true;
     if (!managerFromFilter) document.body.classList.remove('is-scroll-locked');
     ltdRailRender();
+    hideToast();
     if (filterIsMobile()) {
       if (managerFromFilter && state.teamFilterOpen) renderTeamFilter();
       const trigger = managerReturnFocus?.isConnected ? managerReturnFocus : document.querySelector('.ltd-team-search');
       trigger?.focus({ preventScroll: true });
-      hideToast();
     } else rail.querySelector('.ltd-rail-head-settings')?.focus({ preventScroll: true });
     managerReturnFocus = null;
   }
@@ -1067,12 +1056,6 @@
       } else applyTeamIds([id], { keepDate: filterIsMobile(), notifyFilter: true });
       return;
     }
-    if (control.dataset.favAct === 'back') {
-      detachFavoriteManager();
-      renderTeamFilter();
-      filterDialog.querySelector('[data-action="openMobileFavManager"]')?.focus({ preventScroll: true });
-      return;
-    }
     if (control.dataset.favAct === 'all-leagues') {
       mgr.league = null;
       managerChips();
@@ -1112,26 +1095,28 @@
       renderManager();
       return;
     }
-    if (control.dataset.favAct === 'toggle') {
+    if (['toggle', 'remove'].includes(control.dataset.favAct)) {
       const row = control.closest('.ltd-team-filter-row');
       const id = Number(row.dataset.favId);
-      if (row.dataset.kind === 'league') railToggleFavLeague(id);
-      else if (!toggleFavTeam(id, { retryAfterLogin: () => {
-        toggleFavTeam(id);
-        if (managerVisible()) renderManager();
-      } })) return;
-      renderManager();
+      if (row.dataset.kind === 'league') {
+        railToggleFavLeague(id);
+        renderManager();
+      } else railToggleFav(id);
       return;
     }
     if (control.matches('[data-action="favManagerClose"]')) return; // core/actions.js
     if (control.dataset.favAct === 'login') {
       // Giữ nguyên panel và bộ lọc dưới popup đăng nhập, không mở lại từ đầu.
       const scrollTop = managerBody.scrollTop;
-      window.vneAuth?.requireLogin(() => {
-        renderManager();
-        managerBody.scrollTop = scrollTop;
-        managerPanel.querySelector('[data-action="favManagerClose"]')?.focus({ preventScroll: true });
-      }, 'favorites');
+      window.vneAuth?.login({
+        reason: window.vneAuth.loggedIn ? 'account' : 'favorites',
+        switchAccount: true,
+        onSuccess: () => {
+          renderManager();
+          managerBody.scrollTop = scrollTop;
+          managerPanel.querySelector('[data-action="favManagerClose"]')?.focus({ preventScroll: true });
+        }
+      });
       return;
     }
     if (control.dataset.favAdd) {
@@ -1141,16 +1126,6 @@
       else openTeamFilter('leagues');
       return;
     }
-    if (control.dataset.favAct === 'remove') {
-      const row = control.closest('.ltd-team-filter-row');
-      const id = Number(row.dataset.favId);
-      if (row.dataset.kind === 'league') {
-        favLeagues.splice(favLeagues.indexOf(id), 1);
-        saveFavLeagues();
-        ltdRailRender();
-      } else toggleFavTeam(id);
-      renderManager();
-    }
   });
 
   function toggleMobileFavorite(kind, id) {
@@ -1158,13 +1133,9 @@
     else {
       const index = state.favTeams.indexOf(id);
       const name = teamName(id);
-      if (index < 0 && window.vneAuth?.loggedIn && state.favTeams.length >= LIMIT.favs) {
-        showToast(`Đã đủ ${LIMIT.favs} đội yêu thích. Bỏ bớt một đội để thêm đội mới.`, [], 'warning');
-        return;
-      }
       const restoreFilter = favoritesFilterActive();
-      if (!toggleFavTeam(id, { notify: !mobileScheduleFavorites(), retryAfterLogin: () => toggleMobileFavorite(kind, id) })) return;
-      showToast(index < 0 ? favoriteAddedMessage(`Đã theo dõi ${name}`) : `Đã bỏ theo dõi ${name}`, [{ id, index, add: index < 0, restoreFilter }]);
+      if (!toggleFavTeam(id, { notify: !mobileScheduleFavorites(), afterLogin: () => toggleMobileFavorite(kind, id) })) return;
+      showToast(index < 0 ? favoriteAddedMessage(`Đã theo dõi ${name}`) : `Đã bỏ theo dõi ${name}`, [{ id, index, add: index < 0, restoreFilter }], index < 0 ? 'positive' : 'negative');
     }
     if (managerVisible()) {
       renderManager();

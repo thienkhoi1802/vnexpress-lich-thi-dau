@@ -1621,10 +1621,10 @@ function lgTeamRow(team, selected, fav) {
 
 // Toast nhanh khi thêm/bỏ đội yêu thích (cùng kiểu thông báo với trang chủ)
 let lgFavToastTimer = 0;
-function lgShowFavToast(message) {
+function lgShowFavToast(message, context) {
   const toast = document.getElementById('lg-fav-toast');
   if (!toast) return;
-  toast.replaceChildren(lgNode('vds-alert-toast', { context: 'positive' }, message));
+  toast.replaceChildren(lgNode('vds-alert-toast', { context, dismissible: true }, message));
   toast.hidden = false;
   clearTimeout(lgFavToastTimer);
   lgFavToastTimer = setTimeout(() => { toast.hidden = true; }, 2500);
@@ -1636,10 +1636,16 @@ function toggleViewFavTeam(teamId) {
   if (!Number.isFinite(id)) return;
   const current = lgFavTeamIds();
   const removing = current.includes(id);
-  if (!removing && window.vneAuth && !window.vneAuth.loggedIn) { window.vneAuth.requireLogin(() => toggleViewFavTeam(id), 'favorites'); return; }
-  lgSaveFavTeamIds(removing ? current.filter(item => item !== id) : [...current, id]);
+  if (!removing && !window.vneAuth?.loggedIn) {
+    window.vneAuth?.requireLogin(() => {
+      if (!lgFavTeamIds().includes(id)) toggleViewFavTeam(id);
+    }, 'favoriteTeam');
+    return;
+  }
+  const next = removing ? current.filter(item => item !== id) : [...current, id];
+  lgSaveFavTeamIds(next);
   const teamName = getLeagueAllTeams().find(team => Number(team.id) === id)?.name || 'đội';
-  lgShowFavToast(`Đã ${removing ? 'bỏ theo dõi' : 'theo dõi'} ${teamName}`);
+  lgShowFavToast(`Đã ${removing ? 'bỏ theo dõi' : 'theo dõi'} ${teamName}`, removing ? 'negative' : 'positive');
   lgRefreshFavoritesFilter();
   lgRefreshTeamList();
 }
