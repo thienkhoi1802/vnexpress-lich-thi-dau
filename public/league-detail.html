@@ -462,7 +462,7 @@
 
   <!-- Mẫu markup lặp lại — JS nhân bản bằng lgTpl(id), điền chữ bằng lgSlot (data-slot) -->
   <template id="tpl-lg-widget-match">
-    <div class="vne-widget-match-item lg-clickable" data-action="goToMatchDetail" role="link" tabindex="0"><div class="vne-widget-match-time"><span data-slot="date"></span></div><div class="vne-widget-team-row"><div class="vne-widget-team-info"><img class="vne-widget-team-logo" alt="" data-fallback="https://is.vnecdn.net/objects/teams/42.png?v=1"><span class="vne-widget-team-name vne-team-link" data-action="goToTeamDetail" data-pass-event role="link" tabindex="0"></span></div></div><div class="vne-widget-team-row"><div class="vne-widget-team-info"><img class="vne-widget-team-logo" alt="" data-fallback="https://is.vnecdn.net/objects/teams/42.png?v=1"><span class="vne-widget-team-name vne-team-link" data-action="goToTeamDetail" data-pass-event role="link" tabindex="0"></span></div></div></div>
+    <div class="vne-widget-match-item lg-clickable" data-action="goToMatchDetail" role="link" tabindex="0"><div class="vne-widget-match-time"><span data-slot="date"></span></div><div class="vne-widget-team-row"><div class="vne-widget-team-info"><img class="vne-widget-team-logo" alt=""><span class="vne-widget-team-name vne-team-link" data-action="goToTeamDetail" data-pass-event role="link" tabindex="0"></span></div></div><div class="vne-widget-team-row"><div class="vne-widget-team-info"><img class="vne-widget-team-logo" alt=""><span class="vne-widget-team-name vne-team-link" data-action="goToTeamDetail" data-pass-event role="link" tabindex="0"></span></div></div></div>
   </template>
   <template id="tpl-lg-widget-score">
     <span class="vne-widget-match-score"></span>
@@ -480,7 +480,7 @@
     <button class="vne-page-btn"></button>
   </template>
   <template id="tpl-lg-predict">
-    <div class="vne-prediction-item lg-clickable" data-action="goToMatchDetail" role="link" tabindex="0"><div class="vne-prediction-kickoff" data-slot="kickoff"></div><div class="vne-prediction-teams-row"><span class="vne-prediction-team-name vne-team-link" data-action="goToTeamDetail" data-pass-event role="link" tabindex="0"></span><img class="vne-prediction-logo" alt="" data-fallback="https://is.vnecdn.net/objects/teams/42.png?v=1"><span class="vne-prediction-vs">VS</span><img class="vne-prediction-logo" alt="" data-fallback="https://is.vnecdn.net/objects/teams/42.png?v=1"><span class="vne-prediction-team-name vne-team-link" data-action="goToTeamDetail" data-pass-event role="link" tabindex="0"></span></div><button class="vne-btn-predict" data-action="goToMatchDetail" data-pass-event>Chi tiết</button></div>
+    <div class="vne-prediction-item lg-clickable" data-action="goToMatchDetail" role="link" tabindex="0"><div class="vne-prediction-kickoff" data-slot="kickoff"></div><div class="vne-prediction-teams-row"><span class="vne-prediction-team-name vne-team-link" data-action="goToTeamDetail" data-pass-event role="link" tabindex="0"></span><img class="vne-prediction-logo" alt=""><span class="vne-prediction-vs">VS</span><img class="vne-prediction-logo" alt=""><span class="vne-prediction-team-name vne-team-link" data-action="goToTeamDetail" data-pass-event role="link" tabindex="0"></span></div><button class="vne-btn-predict" data-action="goToMatchDetail" data-pass-event>Chi tiết</button></div>
   </template>
   <template id="tpl-lg-empty-row">
     <tr><td></td></tr>
@@ -489,7 +489,7 @@
     <tr><td class="lg-topscorers-rank" data-slot="rank"></td><td><div class="lg-topscorers-player"><img class="lg-topscorers-photo" data-slot="photo" alt="" loading="lazy" decoding="async" data-fallback="hide" hidden><div class="lg-topscorers-info"><div class="lg-topscorers-name" data-slot="name"></div><a class="lg-topscorers-team" data-slot="team"></a></div></div></td><td class="lg-topscorers-goals" data-slot="goals"></td></tr>
   </template>
   <template id="tpl-lg-modal-team">
-    <div class="vne-team-select-card" data-action="toggleModalTeam" role="button" tabindex="0"><div class="vne-team-checkbox"></div><img class="vne-team-select-logo" alt="" data-fallback="https://is.vnecdn.net/objects/teams/42.png?v=1"><span class="vne-team-select-name" data-slot="name"></span></div>
+    <div class="vne-team-select-card" data-action="toggleModalTeam" role="button" tabindex="0"><div class="vne-team-checkbox"></div><img class="vne-team-select-logo" alt=""><span class="vne-team-select-name" data-slot="name"></span></div>
   </template>
   <template id="tpl-lg-check">
     <vds-icon size="16" name="Checkmark__Regular__16" aria-hidden="true"></vds-icon>
@@ -528,7 +528,7 @@
     <section class="lg-day-section"><header class="lg-day-header"><h3 class="vds-text-heading-sm" data-slot="title"></h3></header><div></div></section>
   </template>
   <template id="tpl-lg-match-row">
-    <a class="vne-match-row lg-schedule-match"><div class="vne-match-time-status" data-slot="status"></div><div class="vne-match-teams-score"><div class="vne-team-side home"><span class="vne-team-name"></span><img class="vne-team-logo" alt="" loading="lazy" data-fallback="https://is.vnecdn.net/objects/teams/42.png?v=1"></div><div class="vne-team-side away"><img class="vne-team-logo" alt="" loading="lazy" data-fallback="https://is.vnecdn.net/objects/teams/42.png?v=1"><span class="vne-team-name"></span></div></div><div class="vne-match-action-col"><span class="vne-btn-highlight vne-match-detail-arrow" aria-hidden="true"><vds-icon name="Chevron__Right__Regular__16" size="16"></vds-icon></span></div></a>
+    <a class="vne-match-row lg-schedule-match"><div class="vne-match-time-status" data-slot="status"></div><div class="vne-match-teams-score"><div class="vne-team-side home"><span class="vne-team-name"></span><img class="vne-team-logo" alt="" loading="lazy"></div><div class="vne-team-side away"><img class="vne-team-logo" alt="" loading="lazy"><span class="vne-team-name"></span></div></div><div class="vne-match-action-col"><span class="vne-btn-highlight vne-match-detail-arrow" aria-hidden="true"><vds-icon name="Chevron__Right__Regular__16" size="16"></vds-icon></span></div></a>
   </template>
   <template id="tpl-lg-score-finished">
     <div class="vne-score-box"><span class="vne-score-num" data-slot="h"></span><span class="vne-score-dash">–</span><span class="vne-score-num" data-slot="a"></span></div>
@@ -537,7 +537,7 @@
     <div class="vne-score-box upcoming"><time data-slot="time"></time></div>
   </template>
   <template id="tpl-lg-full-st-row">
-    <tr><td><span class="rank-box" data-slot="rank"></span></td><td class="td-left"><div class="vne-full-team-cell"><img class="vne-full-team-logo" alt="" data-fallback="https://is.vnecdn.net/objects/teams/42.png?v=1"> <a class="vne-full-team-name vne-team-link lg-link-plain" data-slot="team"></a></div></td><td data-slot="played"></td><td data-slot="win"></td><td data-slot="draw"></td><td data-slot="lose"></td><td data-slot="gf"></td><td data-slot="ga"></td><td class="lg-gd" data-slot="gd"></td><td><span class="vne-pts-badge" data-slot="pts"></span></td><td><div class="forme-list"></div></td></tr>
+    <tr><td><span class="rank-box" data-slot="rank"></span></td><td class="td-left"><div class="vne-full-team-cell"><img class="vne-full-team-logo" alt=""> <a class="vne-full-team-name vne-team-link lg-link-plain" data-slot="team"></a></div></td><td data-slot="played"></td><td data-slot="win"></td><td data-slot="draw"></td><td data-slot="lose"></td><td data-slot="gf"></td><td data-slot="ga"></td><td class="lg-gd" data-slot="gd"></td><td><span class="vne-pts-badge" data-slot="pts"></span></td><td><div class="forme-list"></div></td></tr>
   </template>
   <template id="tpl-lg-forme-badge">
     <span class="forme-badge"></span>
@@ -550,7 +550,7 @@
     <span class="lg-forme-empty">-</span>
   </template>
   <template id="tpl-lg-full-sc-row">
-    <tr><td><span class="rank-box" data-slot="rank"></span></td><td class="td-left"><div class="lg-fullscorer-player"><img class="lg-fullscorer-photo" data-slot="photo" alt="" loading="lazy" decoding="async" data-fallback="hide" hidden><div class="lg-fullscorer-name" data-slot="name"></div></div></td><td class="td-left"><div class="vne-full-team-cell"><img class="vne-full-team-logo" alt="" data-fallback="https://is.vnecdn.net/objects/teams/42.png?v=1"> <a class="vne-full-team-name vne-team-link lg-fullscorer-team" data-slot="team"></a></div></td><td data-slot="nat"></td><td data-slot="pos"></td><td data-slot="apps"></td><td data-slot="assists"></td><td><span class="lg-fullscorer-goals" data-slot="goals"></span></td></tr>
+    <tr><td><span class="rank-box" data-slot="rank"></span></td><td class="td-left"><div class="lg-fullscorer-player"><img class="lg-fullscorer-photo" data-slot="photo" alt="" loading="lazy" decoding="async" data-fallback="hide" hidden><div class="lg-fullscorer-name" data-slot="name"></div></div></td><td class="td-left"><div class="vne-full-team-cell"><img class="vne-full-team-logo" alt=""> <a class="vne-full-team-name vne-team-link lg-fullscorer-team" data-slot="team"></a></div></td><td data-slot="nat"></td><td data-slot="pos"></td><td data-slot="apps"></td><td data-slot="assists"></td><td><span class="lg-fullscorer-goals" data-slot="goals"></span></td></tr>
   </template>
 
   <script src="/js/core/actions.js?v=1"></script>
@@ -567,7 +567,7 @@
   <script src="/js/header.js?v=5"></script>
   <script src="/js/footer.js?v=2"></script>
   <script src="/js/featured-teams.js?v=2"></script>
-  <script src="/js/league-detail.js?v=63"></script>
+  <script src="/js/league-detail.js?v=64"></script>
 
   <!-- =========================================================================
        MODAL POP-UP: CHỌN ĐỘI BÓNG (DÙNG CHUNG CHO LỊCH THI ĐẤU & KẾT QUẢ)

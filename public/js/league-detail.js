@@ -18,6 +18,23 @@ function getArticleUrl(link) {
 
 // Dựng DOM từ <template> trong league-detail.html (thay cho nối chuỗi HTML)
 function lgTpl(id) { return document.getElementById(id).content.firstElementChild.cloneNode(true); }
+
+window.lgTeamLogoFallback = function (img) {
+  const icon = document.createElement('vds-icon');
+  icon.className = img.className;
+  icon.setAttribute('name', 'SportSoccer__Regular__24');
+  icon.setAttribute('aria-hidden', 'true');
+  img.replaceWith(icon);
+};
+
+function lgSetTeamLogo(img, logo) {
+  if (!logo?.trim()) {
+    window.lgTeamLogoFallback(img);
+    return;
+  }
+  img.setAttribute('data-fallback-fn', 'lgTeamLogoFallback');
+  img.src = logo;
+}
 function lgFrag(id) { return document.getElementById(id).content.cloneNode(true); }
 function lgSlot(el, name, text) {
   const s = el.querySelector(`[data-slot="${name}"]`);
@@ -575,7 +592,7 @@ function renderTopMatchWidget(matches) {
 
     const rows = el.querySelectorAll('.vne-widget-team-row');
     [[rows[0], m.home_team, m.goals_home_team, penH], [rows[1], m.away_team, m.goals_away_team, penA]].forEach(([row, team, goals, pen]) => {
-      const img = row.querySelector('img'); img.src = team.logo; img.alt = team.team_name;
+      lgSetTeamLogo(row.querySelector('img'), team.logo);
       lgTeamLink(row.querySelector('.vne-widget-team-name'), team.team_name, team.team_id, true);
       if (isFinished || isLive) row.append(lgWidgetScore(goals ?? 0, isPen ? pen : null, isLive));
     });
@@ -710,7 +727,8 @@ function renderPredictionWidget(matches) {
     args(el); args(el.querySelector('.vne-btn-predict'));
     lgSlot(el, 'kickoff', formatPredictionDate(m.event_date));
     const [hl, al] = el.querySelectorAll('img');
-    hl.src = h.logo; hl.alt = h.team_name; al.src = a.logo; al.alt = a.team_name;
+    lgSetTeamLogo(hl, h.logo);
+    lgSetTeamLogo(al, a.logo);
     const [hn, an] = el.querySelectorAll('.vne-prediction-team-name');
     lgTeamLink(hn, h.team_name, h.team_id, false); lgTeamLink(an, a.team_name, a.team_id, false);
     return el;
@@ -777,7 +795,7 @@ function getLeagueAllTeams() {
   const teamsMap = new Map();
   (state.data?.standings || []).forEach(s => {
     const name = s.team_name || s.team?.name;
-    const logo = s.logo || s.team?.logo || 'https://is.vnecdn.net/objects/teams/42.png?v=1';
+    const logo = s.logo || s.team_logo || s.team?.logo;
     if (name) teamsMap.set(name, { id: s.team_id || name, name, logo });
   });
 
@@ -787,14 +805,14 @@ function getLeagueAllTeams() {
       teamsMap.set(m.home_team.team_name, {
         id: m.home_team.team_id || m.home_team.team_name,
         name: m.home_team.team_name,
-        logo: m.home_team.logo || 'https://is.vnecdn.net/objects/teams/42.png?v=1'
+        logo: m.home_team.logo
       });
     }
     if (m.away_team?.team_name && !teamsMap.has(m.away_team.team_name)) {
       teamsMap.set(m.away_team.team_name, {
         id: m.away_team.team_id || m.away_team.team_name,
         name: m.away_team.team_name,
-        logo: m.away_team.logo || 'https://is.vnecdn.net/objects/teams/40.png?v=1'
+        logo: m.away_team.logo
       });
     }
   });
@@ -918,7 +936,7 @@ function renderTeamModalGrid() {
     const el = lgTpl('tpl-lg-modal-team');
     if (isSelected) { el.classList.add('selected'); el.querySelector('.vne-team-checkbox').append(lgTpl('tpl-lg-check')); }
     el.setAttribute('data-arg', t.name);
-    const img = el.querySelector('img'); img.src = t.logo; img.alt = t.name;
+    lgSetTeamLogo(el.querySelector('img'), t.logo);
     lgSlot(el, 'name', t.name).title = t.name;
     return el;
   }));
@@ -993,7 +1011,7 @@ function updateActiveTeamsBanner(target) {
         const teamObj = allTeams.find(t => t.name === teamName);
         const tag = lgTpl('tpl-lg-team-tag');
         const img = tag.querySelector('img');
-        img.src = teamObj?.logo || 'https://is.vnecdn.net/objects/teams/42.png?v=1'; img.alt = teamName;
+        lgSetTeamLogo(img, teamObj?.logo);
         lgSlot(tag, 'name', teamName);
         const rm = tag;
         rm.setAttribute('data-arg', target); rm.setAttribute('data-arg2', teamName); rm.setAttribute('aria-label', `Bỏ chọn ${teamName}`);
@@ -2047,7 +2065,8 @@ function lgMatchRowEl(m, finished, showDate) {
   el.dataset.status = isLive ? 'live' : finished && !isOff ? 'finished' : isOff ? 'off' : 'upcoming';
   if (!status) el.setAttribute('data-nostatus', '1');
   const [hl, al] = el.querySelectorAll('img');
-  hl.src = home.logo || ''; hl.alt = homeName; al.src = away.logo || ''; al.alt = awayName;
+  lgSetTeamLogo(hl, home.logo);
+  lgSetTeamLogo(al, away.logo);
   const [hName, aName] = el.querySelectorAll('.vne-team-name');
   hName.textContent = homeName; hName.title = homeName; aName.textContent = awayName; aName.title = awayName;
   homeSide.after(score);
@@ -2530,7 +2549,7 @@ function renderFullStandingsPage(standings) {
     const row = lgTpl('tpl-lg-full-st-row');
     const rankEl = lgSlot(row, 'rank', rank);
     if (rankClass) rankEl.classList.add(rankClass);
-    const img = row.querySelector('img'); img.src = t.logo || t.team_logo; img.alt = t.team_name;
+    lgSetTeamLogo(row.querySelector('img'), t.logo || t.team_logo);
     const link = lgSlot(row, 'team', t.team_name);
     link.href = `/doi-bong/${toTeamSlug(t.team_name, t.team_id)}`; link.title = `Xem chi tiết ${t.team_name}`;
     lgSlot(row, 'played', calc.played ?? (t.all?.matchs_played ?? 0));
@@ -2567,7 +2586,7 @@ function renderFullTopScorersPage(scorers) {
       photo.src = `https://media.api-sports.io/football/players/${playerId}.png`;
       photo.hidden = false;
     }
-    const img = row.querySelector('.vne-full-team-logo'); img.src = sc.logo_team; img.alt = sc.team_name;
+    lgSetTeamLogo(row.querySelector('.vne-full-team-logo'), sc.logo_team);
     const link = lgSlot(row, 'team', sc.team_name);
     link.href = `/doi-bong/${toTeamSlug(sc.team_name, sc.team_id)}`;
     lgSlot(row, 'nat', sc.nationality || '-');

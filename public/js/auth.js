@@ -23,7 +23,7 @@
   const ids = key => { const list = readJSON(key, []); return Array.isArray(list) ? list.map(Number).filter(Number.isFinite) : []; };
 
   const REASONS = {
-    favorites: 'Đăng nhập để lưu đội và giải yêu thích theo tài khoản trên trình duyệt này.',
+    favorites: 'Danh sách yêu thích được lưu trên thiết bị này, chưa đồng bộ sang thiết bị khác.',
     account: ''
   };
   let reasonKey = '';
@@ -152,7 +152,7 @@
     if (!user) pending = [];
     dialog.close();
     dialog.hidden = true;
-    document.body.classList.remove('is-scroll-locked');
+    if (!document.querySelector('dialog[open]')) document.body.classList.remove('is-scroll-locked');
     lastFocus?.focus?.({ preventScroll: true });
   }
   function focusFirst() {

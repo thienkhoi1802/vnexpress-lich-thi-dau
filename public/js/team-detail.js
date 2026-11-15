@@ -1224,7 +1224,9 @@ function tmScheduleRowEl(m, finished, showDate) {
   const offLabel = { PST: 'Hoãn', CANC: 'Hủy', SUSP: 'Tạm hoãn', ABD: 'Bỏ dở' }[sh] || '';
   const span = (cls, text) => { const e = document.createElement('span'); e.className = cls; e.textContent = text; return e; };
   const el = tmTpl('tpl-tm-match-row');
-  el.href = `/tran-dau/${toSeoSlug(homeName)}-vs-${toSeoSlug(awayName)}-${m.fixture_id}`;
+  const matchLink = el.querySelector('.tm-match-detail-link');
+  matchLink.href = `/tran-dau/${toSeoSlug(homeName)}-vs-${toSeoSlug(awayName)}-${m.fixture_id}`;
+  matchLink.setAttribute('aria-label', `Chi tiết trận ${homeName} – ${awayName}`);
   const homeSide = tmTeamSideLink(el.querySelector('.vne-team-side.home'), homeName, home.team_id), awaySide = tmTeamSideLink(el.querySelector('.vne-team-side.away'), awayName, away.team_id);
   let status = '';
   let score;
@@ -1801,20 +1803,22 @@ function renderSquadPage() {
 
   const titleEl = document.getElementById('squad-main-title');
   if (titleEl) {
-    titleEl.innerText = `Đội hình & Danh sách cầu thủ ${team.name} 2025/2026`;
+    titleEl.textContent = `Đội hình ${team.name}`;
+    document.getElementById('squad-season').textContent = 'Mùa 2025/2026 · Dữ liệu minh họa';
   }
 
   // 1. Render 4 Quick Summary Cards
   const cardsEl = document.getElementById('squad-overview-cards');
   if (cardsEl && squad.overview) {
     cardsEl.replaceChildren(...[
-      ['Tổng nhân sự đội 1', `${squad.overview.totalPlayers} cầu thủ`, `HLV: ${squad.coach?.name || 'Đang cập nhật'}`],
-      ['Độ tuổi trung bình', `${squad.overview.avgAge} tuổi`, 'Mùa giải 2025/2026'],
-      ['Cầu thủ quốc tế / Ngoại binh', `${squad.overview.foreignPlayers} cầu thủ`, 'Đa quốc tịch'],
-      ['Giá trị đội hình ước tính', `${squad.overview.marketValue}`, `Sơ đồ chính: ${squad.formation || '4-3-3'}`]
-    ].map(([label, val, sub]) => {
+      ['Đội một', `${squad.overview.totalPlayers} cầu thủ`],
+      ['Tuổi trung bình', `${Number(squad.overview.avgAge).toLocaleString('vi-VN', { minimumFractionDigits: 1 })} tuổi`],
+      ['Ngoại binh', `${squad.overview.foreignPlayers} cầu thủ`],
+      ['Giá trị ước tính', squad.overview.marketValue]
+    ].map(([label, value]) => {
       const box = tmTpl('tpl-tm-squad-stat');
-      tmSlot(box, 'label', label); tmSlot(box, 'val', val); tmSlot(box, 'sub', sub);
+      tmSlot(box, 'label', label);
+      tmSlot(box, 'val', value);
       return box;
     }));
   }
@@ -1835,23 +1839,30 @@ function renderSquadPage() {
     MF: `Tiền vệ (${counts.MF})`,
     FW: `Tiền đạo (${counts.FW})`
   };
-  document.querySelectorAll('#squad-pos-pills-container .vne-round-pill').forEach(btn => {
-    const pos = btn.getAttribute('data-pos');
-    if (labels[pos]) btn.innerText = labels[pos];
-    btn.classList.toggle('active', pos === (state.squadPosFilter || 'ALL'));
+  document.querySelectorAll('#squad-pos-pills-container [data-value]').forEach(chip => {
+    const label = labels[chip.dataset.value];
+    if (chip.textContent !== label) chip.textContent = label;
   });
 
   renderSquadGroups();
   renderSquadVisualPitch();
-  renderSquadKeyLeaders();
 }
 
-function filterSquadByPosition(pos) {
-  state.squadPosFilter = pos || 'ALL';
-  document.querySelectorAll('#squad-pos-pills-container .vne-round-pill').forEach(btn => {
-    btn.classList.toggle('active', btn.getAttribute('data-pos') === state.squadPosFilter);
-  });
+document.getElementById('squad-pos-pills-container').addEventListener('vds:change', event => {
+  state.squadPosFilter = event.detail.value;
   renderSquadGroups();
+});
+
+function squadPlayerHref(player) {
+  const name = player.fullName || player.name;
+  const slug = name?.toLowerCase().includes('yamal') ? 'lamine-yamal-386828' : `${toSeoSlug(name)}-${player.id || player.number}`;
+  return `/cau-thu/${slug}`;
+}
+
+function toggleSquadPlayerStats(button) {
+  const details = document.getElementById(button.getAttribute('aria-controls'));
+  details.hidden = !details.hidden;
+  button.setAttribute('aria-expanded', String(!details.hidden));
 }
 
 function renderSquadGroups() {
@@ -1863,10 +1874,10 @@ function renderSquadGroups() {
   const posFilter = state.squadPosFilter || 'ALL';
 
   const groupDefs = [
-    { code: 'GK', title: 'Thủ môn (Goalkeepers)', dotClass: 'gk' },
-    { code: 'DF', title: 'Hậu vệ (Defenders)', dotClass: 'df' },
-    { code: 'MF', title: 'Tiền vệ (Midfielders)', dotClass: 'mf' },
-    { code: 'FW', title: 'Tiền đạo (Forwards)', dotClass: 'fw' }
+    { code: 'GK', title: 'Thủ môn', dotClass: 'gk' },
+    { code: 'DF', title: 'Hậu vệ', dotClass: 'df' },
+    { code: 'MF', title: 'Tiền vệ', dotClass: 'mf' },
+    { code: 'FW', title: 'Tiền đạo', dotClass: 'fw' }
   ];
 
   const activeGroups = posFilter === 'ALL'
@@ -1878,26 +1889,35 @@ function renderSquadGroups() {
     if (gPlayers.length === 0) return null;
 
     const card = tmTpl('tpl-tm-squad-group');
-    card.querySelector('.vne-pos-dot').classList.add(g.dotClass);
-    tmSlot(card, 'title', g.title);
+    card.dataset.position = g.code;
+    const heading = tmSlot(card, 'title', g.title);
+    heading.id = `squad-group-${g.code}`;
+    card.setAttribute('aria-labelledby', heading.id);
     tmSlot(card, 'count', `${gPlayers.length} cầu thủ`);
-    card.querySelector('tbody').replaceChildren(...gPlayers.map(p => {
-      const pSlug = (p.fullName && p.fullName.toLowerCase().includes('yamal')) ? 'lamine-yamal-386828' : `${toSeoSlug(p.fullName)}-${p.id || p.number}`;
+    card.querySelector('tbody').replaceChildren(...gPlayers.flatMap((p, index) => {
       const row = tmTpl('tpl-tm-squad-row');
       tmSlot(row, 'num', p.number).classList.add(g.dotClass);
       const photoUrl = typeof p.photo === 'string' && /^https:\/\//.test(p.photo) ? p.photo : '';
       if (photoUrl) { const photo = row.querySelector('[data-slot="photo"]'); photo.src = photoUrl; photo.hidden = false; }
       const link = tmSlot(row, 'name', p.fullName);
-      link.href = `/cau-thu/${pSlug}`;
+      link.href = squadPlayerHref(p);
       if (p.isStarter) { link.append(' '); link.after(tmTpl('tpl-tm-starter-badge')); } // khoảng trắng nằm trong thẻ a như bản cũ
-      tmSlot(row, 'role', p.role); tmSlot(row, 'nat', p.nationality); tmSlot(row, 'age', p.age);
-      tmSlot(row, 'height', p.height); tmSlot(row, 'foot', p.foot); tmSlot(row, 'apps', p.appearances);
-      const goalsEl = tmSlot(row, 'goals', p.goals);
-      if (p.goals > 0) goalsEl.classList.add('is-scorer');
-      tmSlot(row, 'assists', p.assists);
-      const ratingEl = tmSlot(row, 'rating', p.rating);
-      if (parseFloat(p.rating) >= 7.35) ratingEl.classList.add('high');
-      return row;
+      row.dataset.playerHref = link.getAttribute('href');
+      tmSlot(row, 'role', p.role);
+      for (const [slot, value] of [['apps', p.appearances], ['goals', p.goals], ['rating', p.rating]]) {
+        tmSlot(row, slot, value ?? '–');
+      }
+      const details = tmTpl('tpl-tm-squad-details');
+      details.id = `squad-details-${g.code}-${index}`;
+      for (const [slot, value] of Object.entries({
+        nat: p.nationality, age: p.age, height: p.height, foot: p.foot,
+        goals: p.goals, assists: p.assists, rating: p.rating
+      })) tmSlot(details, slot, value ?? '–');
+      const button = tmSlot(row, 'details-button');
+      button.setAttribute('aria-controls', details.id);
+      button.setAttribute('aria-label', `Thống kê của ${p.fullName}`);
+      button.dataset.arg = '@this';
+      return [row, details];
     }));
     return card;
   }).filter(Boolean));
@@ -1905,11 +1925,8 @@ function renderSquadGroups() {
 
 function renderSquadVisualPitch() {
   const pitchBox = document.getElementById('squad-visual-pitch-box');
-  const formBadge = document.getElementById('squad-formation-badge');
   const squad = state.data?.squad;
   if (!pitchBox || !squad) return;
-
-  if (formBadge) formBadge.innerText = squad.formation || '4-3-3';
 
   const starters = squad.starters || [];
   const fws = starters.filter(p => p.line === 3);
@@ -1920,9 +1937,18 @@ function renderSquadVisualPitch() {
   const renderRow = (list, isGk = false) => {
     const row = tmTpl('tpl-tm-pitch-row');
     row.replaceChildren(...list.map(p => {
-      const pSlug = (p.fullName && p.fullName.toLowerCase().includes('yamal')) ? 'lamine-yamal-386828' : `${toSeoSlug(p.fullName || p.name)}-${p.number}`;
       const node = tmTpl('tpl-tm-pitch-node');
-      node.href = `/cau-thu/${pSlug}`; node.title = `${p.fullName} (#${p.number})`;
+      node.href = squadPlayerHref(p);
+      node.title = `${p.fullName} (#${p.number})`;
+      node.setAttribute('aria-label', node.title);
+      const highlightRow = () => {
+        const href = node.getAttribute('href');
+        const active = node.matches(':hover, :focus-visible');
+        document.querySelectorAll('#squad-groups-container [data-player-href]').forEach(row => {
+          if (row.dataset.playerHref === href) row.classList.toggle('is-pitch-highlighted', active);
+        });
+      };
+      for (const event of ['pointerenter', 'pointerleave', 'focus', 'blur']) node.addEventListener(event, highlightRow);
       const num = tmSlot(node, 'num', p.number);
       if (isGk) num.classList.add('gk');
       tmSlot(node, 'name', p.name);
@@ -1936,39 +1962,6 @@ function renderSquadVisualPitch() {
   tmSlot(pitch, 'coach', squad.coach?.name || 'HLV CLB');
   tmSlot(pitch, 'formation', squad.formation || '4-3-3');
   pitchBox.replaceChildren(pitch);
-}
-
-function renderSquadKeyLeaders() {
-  const box = document.getElementById('squad-key-leaders-box');
-  const squad = state.data?.squad;
-  if (!box || !squad) return;
-
-  const players = [...(squad.players || [])];
-  if (players.length === 0) return;
-
-  const topScorer = [...players].sort((a, b) => b.goals - a.goals)[0];
-  const topAssister = [...players].sort((a, b) => b.assists - a.assists)[0];
-  const topRated = [...players].sort((a, b) => parseFloat(b.rating) - parseFloat(a.rating))[0];
-
-  const getSlug = (p) => (p.fullName && p.fullName.toLowerCase().includes('yamal')) ? 'lamine-yamal-386828' : `${toSeoSlug(p.fullName)}-${p.number}`;
-
-  const leader = (outerCls, label, p, valCls, val, unitCls, unit) => {
-    const el = tmTpl('tpl-tm-leader');
-    el.className = outerCls;
-    tmSlot(el, 'label', label);
-    const link = tmSlot(el, 'player', `#${p.number} ${p.fullName}`);
-    link.href = `/cau-thu/${getSlug(p)}`;
-    tmSlot(el, 'meta', `${p.role} • ${p.appearances} trận`);
-    tmSlot(el, 'val', val).className = valCls;
-    const unitEl = tmSlot(el, 'unit', unit);
-    unitEl.className = unitCls;
-    return el;
-  };
-  box.replaceChildren(
-    leader('tm-leader', 'Vua phá lưới CLB', topScorer, 'tm-leader-goals', topScorer.goals, 'tm-leader-unit', 'bàn thắng'),
-    leader('tm-leader', 'Vua kiến tạo CLB', topAssister, 'tm-leader-assists', topAssister.assists, 'tm-leader-unit', 'kiến tạo'),
-    leader('tm-leader-last', 'Điểm phong độ cao nhất', topRated, 'vne-rating-badge high', topRated.rating, 'tm-leader-unit-top', 'điểm TB')
-  );
 }
 
 // Nút trượt của box lịch thi đấu đầu trang: ẩn mũi tên ở đầu/cuối dải (như vnexpress.net)

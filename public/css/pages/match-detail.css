@@ -462,7 +462,7 @@ body.page--tran-dau #tran-dau .vne-md-sum-table .vne-md-form-group {
 .vne-md-sum-stat-bar > i { width: var(--md-summary-stat-share); }
 
 #md-news-tab-list :is(.vne-md-sum-stat-label, .vne-md-sum-stat-val) {
-  font-size: calc(var(--vds-typography-font-size-500) * 4 / 3) !important;
+  font-size: var(--vds-typography-font-size-500) !important;
   font-weight: var(--vds-typography-font-weight-regular);
 }
 

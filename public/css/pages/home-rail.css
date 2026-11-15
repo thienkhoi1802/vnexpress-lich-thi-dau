@@ -291,6 +291,10 @@
     width: var(--vds-dimension-300);
     height: var(--vds-dimension-300);
   }
+  :is(.ltd-rail-fav-sub, #ltd-rail-leagues) .ltd-rail-logo :is(img, .ltd-team-filter-logo-placeholder, .ltd-fav-initial) {
+    width: calc(var(--vds-dimension-200) + var(--vds-spacing-3xs));
+    height: calc(var(--vds-dimension-200) + var(--vds-spacing-3xs));
+  }
   /* Hàng dùng icon (Tất cả trận, Đội yêu thích...): icon 16px nằm giữa ô 28px, khoảng cách tới chữ 2px */
   .ltd-rail-btn:has(> .ltd-rail-logo.is-icon) { grid-template-columns: calc(var(--vds-dimension-300) + var(--vds-spacing-4xs)) minmax(0, 1fr) auto; }
   .ltd-rail-logo.is-icon { margin-inline-end: var(--vds-spacing-4xs); }
@@ -428,6 +432,10 @@
   #ltd-rail-quick .ltd-rail-item:not(:first-child) .ltd-rail-count:not([hidden]) { display: inline-flex; align-items: center; justify-content: center; min-width: var(--vds-dimension-300); box-sizing: border-box; }
   .ltd-rail-results .ltd-rail-star { opacity: 1; }
 
+  :is(.ltd-rail-fav-sub, #ltd-rail-leagues) .ltd-rail-list .ltd-rail-btn {
+    height: var(--vds-dimension-500);
+    min-height: 0;
+  }
   /* Thanh đỏ đội đang chọn đè đúng lên đường kẻ xám; logo cách thanh đỏ 12px */
   .ltd-rail-fav-sub .ltd-rail-btn { padding-inline-start: calc(var(--vds-border-weight-xl) + var(--vds-spacing-xs)); }
   .ltd-rail-fav-sub .ltd-rail-btn.is-active::before { inset-inline-start: 0; border-radius: 0; }
@@ -481,7 +489,9 @@
   .ltd-rail-btn.is-active ~ .ltd-rail-head-add { color: var(--vds-icon-fill-accent-regular); }
 
   .ltd-rail-fav-sub .is-sortable { cursor: grab; position: relative; }
-  .ltd-rail-fav-sub .is-sortable .ltd-rail-btn { padding-inline-start: calc(var(--vds-spacing-3xs) + var(--vds-spacing-sm) + var(--vds-spacing-3xs)); }
+  .ltd-rail-fav-sub .is-sortable .ltd-rail-btn {
+    padding-inline-start: calc(var(--vds-spacing-3xs) + var(--vds-spacing-sm) + var(--vds-spacing-3xs));
+  }
   .ltd-rail-grip { position: absolute; inset-block: 0; inset-inline-start: var(--vds-spacing-3xs); display: grid; place-items: center; width: var(--vds-spacing-sm); color: var(--vds-icon-fill-subdued); pointer-events: none; opacity: 0.6; }
   .ltd-rail-fav-sub .is-sortable:hover .ltd-rail-grip { opacity: 1; color: var(--vds-icon-fill-strong); }
   .ltd-rail-fav-sub .is-sortable.is-dragging { opacity: 0.4; }
