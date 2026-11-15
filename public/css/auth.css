@@ -5,6 +5,7 @@
 .vne-auth__close { position: absolute; inset-block-start: var(--vds-spacing-xs); inset-inline-end: var(--vds-spacing-xs); }
 .vne-auth__body { display: flex; flex-direction: column; gap: var(--vds-spacing-sm); padding: var(--vds-spacing-xl) var(--vds-spacing-lg) var(--vds-spacing-lg); }
 .vne-auth__form { display: flex; flex-direction: column; gap: var(--vds-spacing-sm); }
+.vne-auth:has(.vne-auth__lead--intro) { max-width: calc(var(--vds-dimension-500) * 11); }
 .vne-auth__logo { display: flex; justify-content: center; }
 .vne-auth__title { margin: 0; text-align: center; color: var(--vds-text-strong); }
 .vne-auth__lead { margin: 0; text-align: center; color: var(--vds-text-regular); }
@@ -42,5 +43,6 @@
 .vne-account-menu__item:hover, .vne-account-menu__item:focus-visible { background: var(--vds-surface-100); outline: none; }
 .vne-account-menu__item + .vne-account-menu__item { border-top: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular); }
 .vne-auth-toast { position: fixed; z-index: 100002; inset-block-start: var(--vds-spacing-md); inset-inline: var(--vds-spacing-md); margin-inline: auto; width: fit-content; max-width: calc(100vw - var(--vds-spacing-md) * 2); }
+@media (min-width: 769px) { .vne-auth-toast { inset-inline: auto var(--vds-spacing-md); margin-inline: 0; } }
 
 .vne-header-avatar { display: grid; place-items: center; width: var(--vds-dimension-400); height: var(--vds-dimension-400); border-radius: 50%; background: var(--vds-surface-accent); color: var(--vds-text-strong); }

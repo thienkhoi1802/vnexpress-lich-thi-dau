@@ -458,6 +458,7 @@
     height: auto;
     min-height: 0;
     padding-block: var(--vds-spacing-3xs);
+    margin-block-end: var(--vds-spacing-md);
     border-block-start: var(--vds-component-divider-thickness-regular) solid var(--vds-component-divider-fill-subdued);
   }
   .ltd-rail-fav-sub .ltd-rail-add { justify-content: flex-start; gap: 0; border-top: 1px solid var(--vds-component-divider-fill-regular); border-radius: 0; }

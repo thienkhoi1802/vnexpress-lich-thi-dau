@@ -25,7 +25,6 @@
 
   const REASONS = {
     favorites: 'Danh sách yêu thích được lưu trên thiết bị này, chưa đồng bộ sang thiết bị khác.',
-    favoriteTeam: 'Đăng nhập hoặc tạo tài khoản để lưu đội yêu thích và xem nhanh lịch thi đấu, kết quả.',
     account: ''
   };
   let reasonKey = '';
@@ -194,6 +193,23 @@
       syncInviteShown = true;
       try { sessionStorage.setItem(SYNC_INVITE_KEY, '1'); } catch { /* Giữ trạng thái trong trang hiện tại. */ }
     });
+  }
+
+  // Bước báo trước khi mở form đăng nhập: khách bấm thêm đội yêu thích.
+  const INTROS = {
+    favoriteTeam: ['Đăng nhập để lưu đội yêu thích', 'Bạn cần đăng nhập để lưu đội bóng và không bỏ lỡ lịch thi đấu, kết quả của đội.'],
+    favoriteLeague: ['Đăng nhập để lưu giải đấu yêu thích', 'Bạn cần đăng nhập để lưu giải đấu và không bỏ lỡ lịch thi đấu, kết quả của giải.']
+  };
+  function renderFavoriteIntro() {
+    const [heading, lead] = INTROS[reasonKey];
+    setBody(
+      title(heading),
+      h('p', { class: 'vne-auth__lead vne-auth__lead--intro vds-text-article-paragraph-standard-regular-sm',
+        text: lead }),
+      h('div', { class: 'vne-auth__row' },
+        h('vds-button', { variant: 'ghost', 'data-auth-close': true, text: 'Đóng' }),
+        h('vds-button', { variant: 'accent', 'data-auth-continue': true, 'autofocus': true, text: 'Đăng nhập' }))
+    );
   }
 
   function renderEmail(value = DEMO.email, error = '') {
@@ -375,7 +391,7 @@
   const api = {
     get loggedIn() { return !!user; },
     get user() { return user; },
-    login(options = {}) { if (dialog?.open || (user && !options.switchAccount)) return; options.onSuccess && pending.push(options.onSuccess); openDialog(options.reason); },
+    login(options = {}) { if (dialog?.open || (user && !options.switchAccount)) return; options.onSuccess && pending.push(options.onSuccess); openDialog(options.reason, INTROS[options.reason] ? renderFavoriteIntro : renderEmail); },
     requireLogin(callback, reason) { if (user) { callback?.(user); return true; } api.login({ reason, onSuccess: callback }); return false; },
     maybeInviteFavoriteSync,
     logout,
