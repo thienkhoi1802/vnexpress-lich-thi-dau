@@ -1579,7 +1579,9 @@ function applyTeamIds(list, { keepDate = false, favoriteGroup = false, favoriteS
   state.selectedTeamMeta = ids.length === 1 ? selected : null;
   state.favMode = ids.length > 1;
   if (ids.length) { state.selectedLeague = null; state.selectedLeagues = []; }
-  teamFilterFocusDate = keepDate ? state.selectedDate : null;
+  // Có lọc thì luôn về hôm nay rồi loadFixtures nhảy tới ngày có trận gần nhất (tương lai: từ hôm nay trở đi; kết quả: gần hôm nay nhất)
+  teamFilterFocusDate = keepDate && !ids.length ? state.selectedDate : null;
+  if (ids.length && state.rangeType === 'day') state.selectedDate = TODAY_DATE;
   if (keepDate) state.schedule.focusDate = state.selectedDate;
   if (ids.length || !keepDate) state.searchQuery = '';
   if (!keepDate) {
@@ -1625,6 +1627,7 @@ function selectLeagueTab(leagueId) {
   state.selectedTeams = [];
   state.selectedLeague = leagueId; state.selectedLeagues = [];
   teamFilterFocusDate = null;
+  if (state.rangeType === 'day') state.selectedDate = TODAY_DATE;
   state.selectedTeam = null;
   renderSidebarFilters();
   showLeagueFilterToast(leagueId);
@@ -1873,6 +1876,7 @@ function selectLeague(leagueId) {
   state.favMode = false;
   state.selectedTeams = [];
   state.selectedLeague = (state.selectedLeague === leagueId) ? null : leagueId; state.selectedLeagues = [];
+  if (state.rangeType === 'day') state.selectedDate = TODAY_DATE;
   state.selectedTeam = null; // reset team when league clicked
   renderSidebarFilters();
   showLeagueFilterToast(state.selectedLeague);
@@ -1888,6 +1892,7 @@ function filterFavoriteLeagues() {
   state.selectedTeam = null;
   state.selectedLeague = null;
   state.selectedLeagues = ids;
+  if (state.rangeType === 'day') state.selectedDate = TODAY_DATE;
   state.searchQuery = '';
   renderSidebarFilters();
   showFilterToast('các giải yêu thích');
@@ -3112,13 +3117,6 @@ function selectDate(dateStr) {
 function scheduleDateTab(date, span = null) {
   const button = tpl('tpl-schedule-date-tab');
   const label = formatDayLabel(date);
-  let kickoff = '';
-  if (state.currentMode === 'future' && state.rangeType === 'day' && state.selectedTeam && !favoriteFilterGroup) {
-    const first = state.allFixtures
-      .filter(match => match.schedule_day === date && Number.isFinite(matchTs(match)) && (match.status_short || match.status) !== 'TBD')
-      .sort((a, b) => matchTs(a) - matchTs(b))[0];
-    kickoff = (formatMatchItemTime(first?.event_date).split(', ')[1] || '').replace(/^0(?=\d:)/, '');
-  }
   const active = state.rangeType === 'day' && state.selectedDate === date;
   button.dataset.arg = date;
   button.classList.toggle('active', active);
@@ -3130,13 +3128,13 @@ function scheduleDateTab(date, span = null) {
   button.setAttribute('aria-pressed', String(active));
   if (state.rangeType === 'day' && !scheduleDayAvailable(date)) button.setAttribute('disabled', '');
   else if (state.rangeType === 'day') button.setAttribute('aria-controls', `ltd-day-${date}`);
-  button.setAttribute('aria-label', `${label.title}, ${fmtDM(date)}/${date.slice(0, 4)}${kickoff ? `, ${kickoff}` : ''}`);
+  button.setAttribute('aria-label', `${label.title}, ${fmtDM(date)}/${date.slice(0, 4)}`);
   if (active) {
     button.setAttribute('selected', 'a');
     button.setAttribute('aria-current', 'date');
   }
   slot(button, 'title', label.title);
-  slot(button, 'sub', kickoff ? `${label.sub} · ${kickoff}` : label.sub);
+  slot(button, 'sub', label.sub);
   return button;
 }
 
