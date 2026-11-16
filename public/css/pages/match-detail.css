@@ -1173,8 +1173,8 @@ body.page--tran-dau #tran-dau .md-recent-match .vne-match-kickoff[hidden] {
     font-size: var(--vds-typography-font-size-500) !important;
   }
   .md-recent-match .vne-match-kickoff:not([hidden]) .md-recent-day-only { display: inline; }
-  .md-recent-match .md-recent-date-time,
-  .md-recent-match .vne-match-time-status:has(.vne-match-kickoff:not([hidden])) > .vne-match-status-label {
+  /* Mobile: giữ nhãn "KT" phía trên, ngày kết thúc bên dưới (đồng bộ hàng Lịch thi đấu) */
+  .md-recent-match .md-recent-date-time {
     display: none;
   }
 }
@@ -1391,4 +1391,162 @@ body.page--tran-dau.md-abar-on .vne-md-dock-wrap { display: none; }
 @media (max-width: 768px) {
   body.page--tran-dau #md-pane-bang-xep-hang :is(.md-standings-section + .md-standings-section, .md-standings-section + .md-standings-other-title, .md-standings-other-title + .md-standings-section) { margin-top: var(--vds-spacing-xs) !important; }
   body.page--tran-dau #md-pane-bang-xep-hang table.vne-md-inline-table thead th.th-group-name { font-weight: 700 !important; }
+}
+
+/* BXH mobile: logo + tên giải cách mép khung 12px ngang, 8px dọc */
+@media (max-width: 768px) {
+  body.page--tran-dau #md-pane-bang-xep-hang .md-standings-section > .md-standings-title {
+    padding: var(--vds-spacing-2xs) var(--vds-spacing-xs);
+  }
+}
+
+/* Trận liên quan (mobile): cột trạng thái ẩn nên bỏ cột trống, cụm giờ/ngày nằm sát lề phải như hàng lịch thi đấu không có trạng thái */
+@media (max-width: 640px) {
+  body.page--tran-dau #md-pane-tran-lien-quan .md-related-match-item .vne-match-row { grid-template-columns: minmax(0, 1fr) 56px !important; }
+}
+
+/* Trận tiếp theo của hai đội (mobile): hai khối đội cách nhau 4px */
+@media (max-width: 768px) {
+  body.page--tran-dau #md-pane-tran-lien-quan .vne-md-recent-grid { gap: var(--vds-spacing-lg) !important; }
+}
+
+/* Đội hình (mobile, trong tab Thống kê): sân sát tiêu đề "Đội hình", bỏ padding trên 12px */
+@media (max-width: 768px) {
+  body.page--tran-dau #md-stats-section-lineups #md-pane-doi-hinh-ra-san { padding-top: var(--vds-spacing-none) !important; }
+}
+
+/* Phong độ (mobile, cả tab Thống kê và tab Phong độ): hàng tên đội + form có viền và padding xung quanh */
+@media (max-width: 768px) {
+  body.page--tran-dau #tran-dau :is(#md-stats-section-form, #md-pane-ket-qua-gan-day) .vne-md-recent-team-subhead {
+    box-sizing: border-box;
+    padding: var(--vds-spacing-xs) !important;
+    border: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular) !important;
+  }
+}
+
+/* Phong độ (mobile): hàng tên đội dính liền danh sách trận bên dưới; logo trong hàng trận nhỏ bằng Lịch thi đấu */
+@media (max-width: 768px) {
+  body.page--tran-dau #tran-dau :is(#md-stats-section-form, #md-pane-ket-qua-gan-day) .vne-md-recent-team-subhead {
+    margin-block-end: var(--vds-spacing-none) !important;
+  }
+  body.page--tran-dau #tran-dau :is(#md-stats-section-form, #md-pane-ket-qua-gan-day) .vne-md-recent-col .vne-match-row .vne-team-logo {
+    width: var(--vds-dimension-300) !important;
+    height: var(--vds-dimension-300) !important;
+  }
+}
+
+/* Trận liên quan (mobile): tiêu đề đội thành khung có viền như Phong độ, dính liền danh sách trận; hai nhóm cách nhau như Phong độ */
+@media (max-width: 768px) {
+  body.page--tran-dau #tran-dau #md-pane-tran-lien-quan .md-related-team > .vne-md-recent-team-subhead {
+    box-sizing: border-box;
+    margin-block-end: var(--vds-spacing-none) !important;
+    padding: var(--vds-spacing-xs) !important;
+    border: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular) !important;
+  }
+}
+
+/* Tab Thống kê (mobile): mỗi mục là một box bo góc, tiêu đề nền xám + đường kẻ dưới — cùng style box ở tab Tin tức */
+@media (max-width: 768px) {
+  body.page--tran-dau #tran-dau #md-pane-thong-ke .md-stats-section {
+    padding: var(--vds-spacing-none) !important;
+    border: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular) !important;
+    border-radius: var(--vds-radii-lg);
+    overflow: hidden;
+    background: var(--vds-surface-000);
+  }
+  body.page--tran-dau #tran-dau #md-pane-thong-ke .md-stats-section + .md-stats-section {
+    margin-top: var(--vds-spacing-md);
+  }
+  body.page--tran-dau #tran-dau #md-pane-thong-ke .md-stats-section:not(#md-stats-section-stats) > .md-stats-section-heading {
+    padding: var(--vds-spacing-xs) var(--vds-spacing-sm);
+    background: var(--vds-surface-200);
+    border-bottom: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular);
+  }
+  body.page--tran-dau #tran-dau #md-pane-thong-ke .md-stats-section:not(#md-stats-section-stats) .md-stats-section-title {
+    padding: var(--vds-spacing-none) !important;
+    font-size: var(--vds-typography-font-size-500);
+  }
+  body.page--tran-dau #tran-dau #md-pane-thong-ke .md-stats-section > .md-stats-section-body {
+    border: 0 !important;
+  }
+}
+
+/* Thống kê (mobile): box con nằm trong box mục nên bỏ viền/bo góc lồng nhau, chỉ giữ đường kẻ ngang */
+@media (max-width: 768px) {
+  body.page--tran-dau #tran-dau #md-pane-thong-ke .md-stats-section .vne-md-recent-group {
+    border: 0 !important;
+    border-radius: 0 !important;
+  }
+  body.page--tran-dau #tran-dau #md-pane-thong-ke .md-stats-section .vne-md-recent-team-subhead {
+    border-width: 0 0 var(--vds-border-weight-md) !important;
+  }
+}
+
+/* Thống kê (mobile): box cách thanh tab 12px; thu hẹp padding trên của box chỉ số */
+@media (max-width: 768px) {
+  body.page--tran-dau #tran-dau #md-pane-thong-ke { padding-top: var(--vds-spacing-xs); }
+  body.page--tran-dau #tran-dau #md-stats-section-stats .vne-md-stats-box { padding-top: var(--vds-spacing-2xs) !important; }
+}
+
+/* Đội hình (mobile, trong box mục): sân không bo góc; bỏ viền/bo góc lồng của cột và thẻ cầu thủ để không đè lên viền box */
+@media (max-width: 768px) {
+  body.page--tran-dau #tran-dau #md-stats-section-lineups .vne-md-pitch-wrapper {
+    border-radius: var(--vds-spacing-none) !important;
+  }
+  body.page--tran-dau #tran-dau #md-stats-section-lineups .vne-md-lineup-col {
+    border: 0 !important;
+  }
+  body.page--tran-dau #tran-dau #md-stats-section-lineups .vne-md-roster-card {
+    border: 0 !important;
+    border-radius: var(--vds-spacing-none) !important;
+  }
+}
+
+/* Bảng xếp hạng (mobile): box bo góc, thanh tiêu đề xám như thẻ Tin tức */
+@media (max-width: 768px) {
+  body.page--tran-dau #md-pane-bang-xep-hang .md-standings-section {
+    overflow: hidden;
+    border-radius: var(--vds-radii-lg);
+  }
+  body.page--tran-dau #md-pane-bang-xep-hang .md-standings-section > .md-standings-title {
+    padding: var(--vds-spacing-xs) var(--vds-spacing-sm);
+    background: var(--vds-surface-200);
+    border-bottom: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular);
+    margin-bottom: var(--vds-spacing-none);
+  }
+  body.page--tran-dau #md-pane-bang-xep-hang .md-standings-section { padding-bottom: var(--vds-spacing-none); }
+  body.page--tran-dau #md-pane-bang-xep-hang .md-standings-section > .md-standings-notes { border-width: var(--vds-border-weight-md) 0 0; }
+}
+
+/* Thống kê (mobile): Tin liên quan cách box trên 20px; box Phong độ cuối tab bớt padding dưới */
+@media (max-width: 768px) {
+  body.page--tran-dau #tran-dau .vne-md-news { margin-top: calc(var(--vds-spacing-sm) + var(--vds-spacing-3xs)); }
+  body.page--tran-dau #md-stats-section-form #md-pane-ket-qua-gan-day > .vne-md-recent-wrap { padding-block-end: var(--vds-spacing-none); }
+}
+
+/* Tin liên quan (mobile): bỏ đường kẻ xám dưới tiêu đề, thay bằng khoảng cách 16px tới danh sách */
+@media (max-width: 768px) {
+  body.page--tran-dau #tran-dau .vne-md-news-title {
+    border-bottom: 0;
+    padding-bottom: var(--vds-spacing-sm);
+  }
+}
+
+/* Tab Phong độ (mobile): mỗi đội là một box bo góc, thanh tiêu đề xám như thẻ Tin tức */
+@media (max-width: 768px) {
+  body.page--tran-dau #tran-dau .vne-md-tab-body > #md-pane-ket-qua-gan-day .vne-md-recent-grid > div {
+    overflow: hidden;
+    border: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular);
+    border-radius: var(--vds-radii-lg);
+  }
+  body.page--tran-dau #tran-dau .vne-md-tab-body > #md-pane-ket-qua-gan-day .vne-md-recent-team-subhead {
+    padding: var(--vds-spacing-xs) var(--vds-spacing-sm) !important;
+    background: var(--vds-surface-200);
+    border-width: 0 0 var(--vds-border-weight-md) !important;
+    border-top: 0 !important;
+  }
+  body.page--tran-dau #tran-dau .vne-md-tab-body > #md-pane-ket-qua-gan-day .vne-md-recent-group {
+    border: 0 !important;
+    border-radius: 0 !important;
+  }
 }

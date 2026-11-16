@@ -211,12 +211,32 @@ function updatePageTitle() {
   }
 }
 
+// Bấm tab: cuộn về đầu trang và đưa bộ lọc / chế độ xem của tab về mặc định (giống tải trang mới)
+function resetTabToDefault(tab) {
+  window.scrollTo({ top: 0, behavior: 'instant' });
+  if (tab === 'lich-thi-dau') {
+    state.fixturesViewMode = 'date';
+    state.selectedFixturesDate = 'upcoming-3';
+    state.selectedFixturesRound = null;
+    state.fixturesSelectedTeams = [];
+  } else if (tab === 'ket-qua') {
+    state.resultsViewMode = 'date';
+    state.selectedResultsDate = null;
+    state.selectedResultsRound = null;
+    state.resultsSelectedTeams = [];
+  } else if (tab === 'doi-hinh') {
+    document.querySelector('#squad-pos-pills-container [data-value="ALL"]')?.click();
+    document.getElementById('squad-list-tab')?.click();
+  }
+}
+
 // Switch between the 5 sub-pages / tabs
 function switchLeagueTab(tab, evt, updateHistory = true) {
   if (evt) evt.preventDefault();
   const previousTarget = activeTeamMatchTarget();
   if (previousTarget) closeTeamFixtureFilter(previousTarget);
   state.activeTab = tab;
+  if (updateHistory) resetTabToDefault(tab);
 
   const tabs = ['tong-quan', 'lich-thi-dau', 'ket-qua', 'bang-xep-hang', 'doi-hinh'];
   tabs.forEach(t => {
@@ -1734,7 +1754,10 @@ function renderSquadPage() {
 
   const titleEl = document.getElementById('squad-main-title');
   if (titleEl) {
-    titleEl.textContent = `Đội hình ${team.name}`;
+    const prefix = document.createElement('span');
+    prefix.className = 'tm-squad-title-prefix';
+    prefix.textContent = 'Đội hình ';
+    titleEl.replaceChildren(prefix, team.name);
     const teamLogo = document.getElementById('squad-team-logo');
     teamLogo.hidden = !team.logo;
     if (team.logo) teamLogo.src = team.logo;
@@ -2060,6 +2083,8 @@ function setTeamFixtureFilterMode(mode) {
   }
   const today = tmFixtureDay(Date.now());
   const days = Object.keys(tmFixtureGroups(today, target)).sort().filter(day => results ? day <= today : day >= today);
+  // Chỉ cho Đặt lại khi người dùng đã lọc khác mặc định (ngày đầu của dải ngày)
+  panel.querySelector('.cal-reset').disabled = state[`${target}ViewMode`] === 'date' && !view.value && state[view.selectedDay] === teamFixtureDayData(target).dates[0];
   const options = teamFilterElement(target, 'options');
   const showGrid = mode === 'date' || mode === 'week' && tmWeekGrid;
   options.classList.toggle('is-grid', showGrid);

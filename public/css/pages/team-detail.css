@@ -771,14 +771,29 @@ body.page--doi-bong .tm-day-header {
 }
 body.page--doi-bong .tm-day-header h3 { margin: 0; }
 @media (max-width: 768px) {
-  body.page--doi-bong #fixtures-matches-container .tm-day-header {
-    padding-block-end: var(--vds-spacing-2xs);
+  body.page--doi-bong :is(#fixtures-matches-container, #hub-matches-container) .tm-day-header {
+    padding-block: var(--vds-spacing-2xs) var(--vds-spacing-3xs);
   }
-  body.page--doi-bong #fixtures-matches-container .tm-day-section + .tm-day-section {
+  body.page--doi-bong :is(#fixtures-matches-container, #hub-matches-container) .tm-day-header h3 {
+    font-size: var(--vds-typography-font-size-500) !important;
+    line-height: var(--vds-dimension-300) !important;
+  }
+  body.page--doi-bong :is(#tab-pane-lich-thi-dau, #tab-pane-ket-qua) .tm-fixture-controls { padding-block: var(--vds-spacing-3xs); }
+  body.page--doi-bong :is(#fixtures-matches-container, #hub-matches-container) .tm-day-section + .tm-day-section {
     margin-block-start: var(--vds-spacing-sm);
   }
-  body.page--doi-bong #fixtures-matches-container .tm-day-section + .tm-day-section > .tm-day-header {
+  body.page--doi-bong :is(#fixtures-matches-container, #hub-matches-container) .tm-day-section + .tm-day-section > .tm-day-header {
     padding-block-start: 0;
+  }
+  /* Hàng trận gọn hơn: hai đội sát nhau, padding trên/dưới 8px */
+  body.page--doi-bong :is(#fixtures-matches-container, #hub-matches-container) .tm-schedule-match {
+    padding-block: var(--vds-spacing-2xs) !important;
+    row-gap: var(--vds-spacing-4xs);
+    grid-template-rows: repeat(2, var(--vds-dimension-300)) !important;
+  }
+  /* Tam giác nằm trước đường kẻ, đầu mũi chỉ vào số bàn */
+  body.page--doi-bong :is(#fixtures-matches-container, #hub-matches-container) .vne-score-num.is-lead::after {
+    transform: translate(-100%, -50%);
   }
 }
 body.page--doi-bong .tm-day-toggle { display: flex; justify-content: center; padding-block: var(--vds-spacing-xs); }
@@ -1320,6 +1335,10 @@ body.page--doi-bong a.vne-league-banner-left { color: inherit; text-decoration: 
   font: var(--vds-font-microcopy-label-regular-xsm);
 }
 
+/* Không chuyển tab Danh sách/Sơ đồ: luôn hiện cả hai, sơ đồ nằm dưới danh sách (mobile) hoặc ở cột phải (desktop) */
+.tm-squad-view-tabs { display: none; }
+#tab-pane-doi-hinh :is(#squad-list-panel, #squad-pitch-panel)[hidden] { display: block !important; }
+
 @media (min-width: 769px) {
   #tab-pane-doi-hinh .tm-squad-layout {
     grid-template-columns: minmax(0, var(--tm-squad-main-width)) var(--vds-border-weight-md) var(--tm-squad-ad-width);
@@ -1327,8 +1346,6 @@ body.page--doi-bong a.vne-league-banner-left { color: inherit; text-decoration: 
     max-width: calc(var(--tm-squad-main-width) + var(--tm-squad-ad-width) + var(--vds-border-weight-md) + 2 * var(--vds-spacing-sm));
   }
   .tm-squad-divider { display: block; }
-  .tm-squad-view-tabs { display: none; }
-  #tab-pane-doi-hinh :is(#squad-list-panel, #squad-pitch-panel)[hidden] { display: block !important; }
   .tm-squad-sidebar { display: flex; flex-direction: column; gap: var(--vds-spacing-md); }
   #tab-pane-doi-hinh .tm-squad-sidebar > .vne-news-ad {
     display: flex;
@@ -1342,7 +1359,6 @@ body.page--doi-bong a.vne-league-banner-left { color: inherit; text-decoration: 
   #tab-pane-doi-hinh #squad-overview-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #tab-pane-doi-hinh .vne-squad-stat-box:nth-child(odd) { border-inline-start: 0; }
   #tab-pane-doi-hinh .vne-squad-stat-box:nth-child(n+3) { border-block-start: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular); }
-  .tm-squad-view-tabs { margin-block-end: var(--vds-spacing-xs); }
   .tm-squad-filters { flex-wrap: nowrap; overflow-x: auto; }
   .tm-squad-filters > * { flex-shrink: 0; }
   .tm-squad-filters [role="radio"],
@@ -1400,3 +1416,80 @@ body.page--doi-bong .tm-standings-sidebar .tm-sched-box { margin-top: var(--vds-
 /* Box Lịch thi đấu và Bảng xếp hạng đứng liền nhau cách 12px */
 html body.page--doi-bong .tm-sidebar-schedule:has(+ .tm-sidebar-standings) { margin-bottom: var(--vds-spacing-xs); }
 html body.page--doi-bong .tm-sidebar-schedule + .tm-sidebar-standings { margin-top: 0; }
+
+/* Đội hình (mobile): gọn tiêu đề, bỏ avatar và thanh cuộn, chi tiết cầu thủ dạng lưới 2 cột */
+@media (max-width: 768px) {
+  #tab-pane-doi-hinh .tm-squad-title-prefix,
+  #tab-pane-doi-hinh .tm-sq-avatar { display: none; }
+  #tab-pane-doi-hinh .tm-squad-filters { scrollbar-width: none; }
+  #tab-pane-doi-hinh .tm-squad-filters::-webkit-scrollbar { display: none; }
+  #tab-pane-doi-hinh .tm-squad-table .tm-sq-name a { min-height: var(--vds-dimension-300); padding-block: var(--vds-spacing-none); }
+  #tab-pane-doi-hinh .tm-squad-table .tm-sq-role { margin-block-start: var(--vds-spacing-none); }
+  #tab-pane-doi-hinh .tm-squad-table td[data-slot="apps"] { font-size: var(--vds-typography-font-size-300); }
+  #tab-pane-doi-hinh .tm-squad-details > td { padding: var(--vds-spacing-none); }
+  #tab-pane-doi-hinh .tm-squad-details dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--vds-spacing-sm);
+    row-gap: var(--vds-spacing-none);
+    padding: var(--vds-spacing-none) var(--vds-spacing-sm);
+  }
+  #tab-pane-doi-hinh .tm-squad-details dl > div {
+    padding-block: var(--vds-spacing-xs);
+    border-top: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular);
+  }
+  #tab-pane-doi-hinh .tm-squad-details dl > div:nth-child(-n+2) { border-top: 0; }
+  #tab-pane-doi-hinh .tm-squad-details dt {
+    font-size: var(--vds-typography-font-size-200);
+    color: var(--vds-text-subdued);
+  }
+  #tab-pane-doi-hinh .tm-squad-details dd {
+    margin-block-start: var(--vds-spacing-4xs);
+    font-size: var(--vds-typography-font-size-300);
+    font-weight: var(--vds-typography-font-weight-semi-bold);
+    color: var(--vds-text-regular);
+  }
+}
+
+/* Bộ lọc Ngày/Tuần/Vòng (mobile): sheet nổi trên header sticky của đội khi đang mở */
+@media (max-width: 768px) {
+  body.page--doi-bong :is(#tab-pane-lich-thi-dau, #tab-pane-ket-qua) .tm-fixture-controls:has(.tm-fixture-filter-panel:not([hidden])) { z-index: 100001; }
+}
+
+/* Mobile tạm ẩn Bảng xếp hạng ở tab Đội hình */
+@media (max-width: 768px) {
+  #tab-pane-doi-hinh #tm-squad-standings { display: none !important; }
+}
+
+/* Đội hình (mobile): mỗi nhóm vị trí là một box như các box ở tab Tổng quan */
+@media (max-width: 768px) {
+  #squad-groups-container { border: 0; }
+  #tab-pane-doi-hinh .vne-squad-group-card {
+    border: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular);
+    border-radius: var(--vds-radii-md);
+    overflow: hidden;
+  }
+  #tab-pane-doi-hinh .vne-squad-group-header {
+    background: var(--vds-surface-300);
+    border-bottom: calc(var(--vds-dimension-025) / 2) solid var(--vds-component-divider-fill-subdued);
+  }
+  #tab-pane-doi-hinh .tm-squad-table tbody > tr:last-child > td { border-bottom: 0; }
+}
+
+/* Đội hình (mobile): khối số liệu có khung như các box ở tab Tổng quan */
+@media (max-width: 768px) {
+  #tab-pane-doi-hinh #squad-overview-cards {
+    border: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular);
+    border-radius: var(--vds-radii-md);
+    overflow: hidden;
+  }
+}
+
+/* BXH (mobile): khung và header bảng cùng kiểu các box ở tab Tổng quan */
+@media (max-width: 768px) {
+  body.page--doi-bong #tab-pane-bang-xep-hang .tm-league-standings {
+    border: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular);
+    border-radius: var(--vds-radii-md);
+    overflow: hidden;
+  }
+  body.page--doi-bong #tab-pane-bang-xep-hang .tm-league-standings thead th { background: var(--vds-surface-300); }
+}
