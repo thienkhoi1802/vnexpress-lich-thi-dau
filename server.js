@@ -105,29 +105,22 @@ function getTodayYmd() {
   return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
 }
 
-// Top Hot Teams (from demo-final.jpeg & popular clubs)
+// Đội hot (thứ tự do biên tập chốt): nguồn chung cho gợi ý đội yêu thích và gợi ý tra cứu đội
 const HOT_TEAMS = [
-  { id: 42, name: 'Arsenal', country: 'Anh', logo: 'https://is.vnecdn.net/objects/teams/42.png?v=1', leagueId: 39 },
-  { id: 33, name: 'Manchester United', country: 'Anh', logo: 'https://is.vnecdn.net/objects/teams/33.png?v=1', leagueId: 39 },
-  { id: 541, name: 'Real Madrid', country: 'Tây Ban Nha', logo: 'https://is.vnecdn.net/objects/teams/541.png?v=1', leagueId: 140 },
   { id: 529, name: 'Barcelona', country: 'Tây Ban Nha', logo: 'https://is.vnecdn.net/objects/teams/529.png?v=1', leagueId: 140 },
-  { id: 7471, name: 'Công An Hà Nội', country: 'Việt Nam', logo: 'https://is.vnecdn.net/objects/teams/7471.png?v=1', leagueId: 340 },
-  { id: 4210, name: 'Hà Nội FC', country: 'Việt Nam', logo: 'https://is.vnecdn.net/objects/teams/4210.png?v=1', leagueId: 340 },
-  // Extended teams (shown when clicking "Xem thêm")
-  { id: 50, name: 'Man City', country: 'Anh', logo: 'https://is.vnecdn.net/objects/teams/50.png?v=1', leagueId: 39 },
+  { id: 530, name: 'Atlético Madrid', country: 'Tây Ban Nha', logo: 'https://is.vnecdn.net/objects/teams/530.png?v=1', leagueId: 140 },
+  { id: 33, name: 'Manchester United', country: 'Anh', logo: 'https://is.vnecdn.net/objects/teams/33.png?v=1', leagueId: 39 },
   { id: 40, name: 'Liverpool', country: 'Anh', logo: 'https://is.vnecdn.net/objects/teams/40.png?v=1', leagueId: 39 },
+  { id: 42, name: 'Arsenal', country: 'Anh', logo: 'https://is.vnecdn.net/objects/teams/42.png?v=1', leagueId: 39 },
+  { id: 47, name: 'Tottenham', country: 'Anh', logo: 'https://is.vnecdn.net/objects/teams/47.png?v=1', leagueId: 39 },
   { id: 49, name: 'Chelsea', country: 'Anh', logo: 'https://is.vnecdn.net/objects/teams/49.png?v=1', leagueId: 39 },
+  { id: 50, name: 'Man City', country: 'Anh', logo: 'https://is.vnecdn.net/objects/teams/50.png?v=1', leagueId: 39 },
   { id: 157, name: 'Bayern Munich', country: 'Đức', logo: 'https://is.vnecdn.net/objects/teams/157.png?v=1', leagueId: 78 },
-  { id: 165, name: 'Borussia Dortmund', country: 'Đức', logo: 'https://is.vnecdn.net/objects/teams/165.png?v=1', leagueId: 78 },
+  { id: 489, name: 'AC Milan', country: 'Ý', logo: 'https://is.vnecdn.net/objects/teams/489.png?v=1', leagueId: 135 },
   { id: 496, name: 'Juventus', country: 'Ý', logo: 'https://is.vnecdn.net/objects/teams/496.png?v=1', leagueId: 135 },
   { id: 505, name: 'Inter Milan', country: 'Ý', logo: 'https://is.vnecdn.net/objects/teams/505.png?v=1', leagueId: 135 },
-  { id: 489, name: 'AC Milan', country: 'Ý', logo: 'https://is.vnecdn.net/objects/teams/489.png?v=1', leagueId: 135 },
   { id: 85, name: 'PSG', country: 'Pháp', logo: 'https://is.vnecdn.net/objects/teams/85.png?v=1', leagueId: 61 },
-  { id: 2939, name: 'Al-Nassr', country: 'Ả Rập Xê Út', logo: 'https://is.vnecdn.net/objects/teams/2939.png?v=1', leagueId: 307 },
-  { id: 16035, name: 'Inter Miami', country: 'Mỹ', logo: 'https://is.vnecdn.net/objects/teams/16035.png?v=1', leagueId: 253 },
-  { id: 4212, name: 'Thể Công - Viettel', country: 'Việt Nam', logo: 'https://is.vnecdn.net/objects/teams/4212.png?v=1', leagueId: 340 },
-  { id: 47, name: 'Tottenham', country: 'Anh', logo: 'https://is.vnecdn.net/objects/teams/47.png?v=1', leagueId: 39 },
-  { id: 530, name: 'Atlético Madrid', country: 'Tây Ban Nha', logo: 'https://is.vnecdn.net/objects/teams/530.png?v=1', leagueId: 140 },
+  { id: 541, name: 'Real Madrid', country: 'Tây Ban Nha', logo: 'https://is.vnecdn.net/objects/teams/541.png?v=1', leagueId: 140 }
 ];
 
 const FEATURED_TEAMS = {
@@ -2954,27 +2947,8 @@ app.get('/api/team-detail', async (req, res) => {
 
   const teamNews = [...directTeamNews, ...leagueRelatedNews, ...otherFootballNews];
 
-  // Build topscorers list: include real league topscorers + team top scorers so team's players are represented
-  let topscorers = rawTopscorers || [];
-  if (topscorers.length === 0 && squad.players) {
-    topscorers = [...squad.players]
-      .filter(p => p.goals > 0)
-      .sort((a, b) => b.goals - a.goals)
-      .slice(0, 10)
-      .map(p => ({
-        player_id: p.id,
-        player_name: p.fullName,
-        firstname: p.name,
-        lastname: '',
-        position: p.pos,
-        nationality: p.nationality,
-        team_id: foundTeam.id,
-        team_name: foundTeam.name,
-        team_logo: foundTeam.logo,
-        goals: { total: p.goals, assists: p.assists },
-        games: { appearences: p.appearances }
-      }));
-  }
+  // Chỉ dùng số liệu thật của giải (API trả top 20, có thể lẫn dòng không có bàn thắng); không dựng cầu thủ từ đội hình mẫu.
+  const topscorers = (rawTopscorers || []).filter(p => p.goals?.total > 0);
 
   res.json({
     team: {

@@ -1,0 +1,1 @@
+- 15/11: Yêu thích lưu cục bộ trước, đăng nhập sau, áp dụng cả Lịch/Live/Kết quả/desktop. Lý do: giảm ma sát, hiện chưa có backend đồng bộ.

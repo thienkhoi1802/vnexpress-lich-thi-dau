@@ -1182,7 +1182,7 @@ function setTeamFilterMode(mode) {
 function renderLeaguesFooter() {
   const footer = document.getElementById('ltd-team-filter-footer');
   footer.querySelector('.ltd-team-leagues-close').hidden = state.teamFilterMode !== 'leagues';
-  footer.querySelector('.ltd-team-leagues-apply').hidden = state.teamFilterMode !== 'leagues' || !getFavoriteLeagueIds().length;
+  footer.querySelector('.ltd-team-leagues-apply').hidden = true; // tạm ẩn: Lọc các giải yêu thích
 }
 
 function openTeamFilterScreen(mode) {
@@ -1263,7 +1263,6 @@ function teamPickItem(team) {
   return item;
 }
 
-let teamSuggestHead = null;
 let teamSuggestCache = { key: '', list: [] };
 function shuffled(list) {
   const copy = [...list];
@@ -1274,17 +1273,19 @@ function shuffled(list) {
   return copy;
 }
 
-// ~30 đội gợi ý: 10 đội đầu (nhóm ưu tiên) chỉ xáo trộn nội bộ; 20 đội sau lấy ngẫu nhiên từ các đội nổi bật còn lại và đội của các giải hạng cao
+// Đội nổi tiếng xếp sau đội hot (theo mức độ nổi tiếng): Dortmund, Napoli, Roma, Newcastle, Aston Villa, Benfica, Porto, Ajax, Leverkusen, Marseille, Lyon, Monaco, Al-Hilal, Galatasaray, Sevilla
+const FAMOUS_TEAM_IDS = [165, 492, 497, 34, 66, 211, 212, 194, 168, 81, 80, 91, 2932, 645, 536];
+
+// Gợi ý đội: toàn bộ đội hot theo đúng thứ tự biên tập, rồi các đội nổi tiếng có trong danh mục
 function suggestedTeams() {
   const hot = state.config?.hotTeams || [];
   const all = state.allTeams || [];
   const key = `${hot.length}|${all.length}`;
   if (teamSuggestCache.key === key) return teamSuggestCache.list;
-  if (!teamSuggestHead) teamSuggestHead = shuffled(hot.slice(0, 10));
-  const used = new Set(teamSuggestHead.map(team => Number(team.id)));
-  const candidates = [...hot.slice(10), ...[...all].sort((first, second) => (first.leagueTier || 99) - (second.leagueTier || 99)).slice(0, 60)]
-    .filter(team => !used.has(Number(team.id)) && used.add(Number(team.id)));
-  const list = [...teamSuggestHead, ...shuffled(candidates).slice(0, 20)];
+  const byId = new Map(all.map(team => [Number(team.id), team]));
+  const hotIds = new Set(hot.map(team => Number(team.id)));
+  const famous = FAMOUS_TEAM_IDS.filter(id => !hotIds.has(id)).map(id => byId.get(id)).filter(Boolean);
+  const list = [...hot, ...famous];
   teamSuggestCache = { key, list };
   return list;
 }
@@ -1328,7 +1329,7 @@ function teamFilterGroups() {
   const favorites = state.favTeams.map(id => poolById.get(Number(id))).filter(Boolean);
   const suggestions = suggestedTeams();
   if (state.teamFilterMode === 'pick') {
-    return [{ title: 'Gợi ý đội bóng — chạm để theo dõi', items: suggestions.slice(0, 30), kind: 'pick', row: teamPickItem, grid: true }];
+    return [{ title: 'Gợi ý đội bóng — chạm để theo dõi', items: suggestions.slice(0, 31), kind: 'pick', row: teamPickItem, grid: true }];
   }
   if (manage) {
     return [
@@ -1521,6 +1522,11 @@ function renderTeamFilter(focusId, focusControl) {
         'icon-right': 'Chevron__Right__Regular', 'aria-label': 'Xem tất cả giải đấu', 'data-action': 'openTeamFilterScreen', 'data-arg': 'leagues'
       }, 'Xem'));
     }
+    if (filterIsMobile() && group.idKey === 'leagues-fav' && group.items.length > 1) {
+      section.querySelector('.ltd-team-filter-section-header').append(H('vds-button-inline', {
+        'icon-left': 'Edit__Regular', 'data-action': 'openMobileFavSort'
+      }, 'Sắp xếp'));
+    }
     if (filterIsMobile() && group.kind === 'favorites') {
       section.querySelector('.ltd-team-filter-section-header').append(H('vds-button-inline', {
         'icon-right': 'Chevron__Right__Regular', 'aria-label': 'Quản lý đội yêu thích', 'data-action': 'openMobileFavManager'
@@ -1581,7 +1587,7 @@ function applyTeamIds(list, { keepDate = false, favoriteGroup = false, favoriteS
   if (ids.length) { state.selectedLeague = null; state.selectedLeagues = []; }
   // Có lọc thì luôn về hôm nay rồi loadFixtures nhảy tới ngày có trận gần nhất (tương lai: từ hôm nay trở đi; kết quả: gần hôm nay nhất)
   teamFilterFocusDate = keepDate && !ids.length ? state.selectedDate : null;
-  if (ids.length && state.rangeType === 'day') state.selectedDate = TODAY_DATE;
+  if (ids.length && state.rangeType === 'day') { state.selectedDate = TODAY_DATE; state.schedule.focusDate = TODAY_DATE; }
   if (keepDate) state.schedule.focusDate = state.selectedDate;
   if (ids.length || !keepDate) state.searchQuery = '';
   if (!keepDate) {
@@ -1627,7 +1633,7 @@ function selectLeagueTab(leagueId) {
   state.selectedTeams = [];
   state.selectedLeague = leagueId; state.selectedLeagues = [];
   teamFilterFocusDate = null;
-  if (state.rangeType === 'day') state.selectedDate = TODAY_DATE;
+  if (state.rangeType === 'day') { state.selectedDate = TODAY_DATE; state.schedule.focusDate = TODAY_DATE; }
   state.selectedTeam = null;
   renderSidebarFilters();
   showLeagueFilterToast(leagueId);
@@ -1876,7 +1882,7 @@ function selectLeague(leagueId) {
   state.favMode = false;
   state.selectedTeams = [];
   state.selectedLeague = (state.selectedLeague === leagueId) ? null : leagueId; state.selectedLeagues = [];
-  if (state.rangeType === 'day') state.selectedDate = TODAY_DATE;
+  if (state.rangeType === 'day') { state.selectedDate = TODAY_DATE; state.schedule.focusDate = TODAY_DATE; }
   state.selectedTeam = null; // reset team when league clicked
   renderSidebarFilters();
   showLeagueFilterToast(state.selectedLeague);
@@ -1892,7 +1898,7 @@ function filterFavoriteLeagues() {
   state.selectedTeam = null;
   state.selectedLeague = null;
   state.selectedLeagues = ids;
-  if (state.rangeType === 'day') state.selectedDate = TODAY_DATE;
+  if (state.rangeType === 'day') { state.selectedDate = TODAY_DATE; state.schedule.focusDate = TODAY_DATE; }
   state.searchQuery = '';
   renderSidebarFilters();
   showFilterToast('các giải yêu thích');
@@ -2682,8 +2688,7 @@ function calWeekListBody() {
       H('span', { class: 'cal-list-main' }, H('strong', null, weekOffsetLabel(o)), H('span', null, `${fmtDM(w.from)} – ${fmtDM(w.to)}`)),
       H('span', { class: 'cal-list-meta' }, meta));
   });
-  return [H('div', { class: 'cal-list', role: 'list' }, ...rows),
-    H('div', { class: 'cal-foot' }, H('button', { type: 'button', class: 'cal-link', 'data-action': 'setCalWeekGrid', 'data-arg': 'true' }, 'Chọn tuần khác trong lịch'))];
+  return [H('div', { class: 'cal-list', role: 'list' }, ...rows)];
 }
 
 function resetCalView() {
@@ -3738,6 +3743,8 @@ async function loadScheduleFixtures(requestId) {
         state.schedule.focusDate = dates.length ? state.selectedDate : null;
       }
     }
+    // Vừa lọc: cuộn danh sách tới ngày đang active (ngày có trận gần nhất)
+    if (hasMatchFilter() && state.rangeType === 'day' && state.schedule.focusDate) state.schedule.focusDate = state.selectedDate;
     state.schedule.loading = false;
     container.setAttribute('aria-busy', 'false');
     generateDateTabs();

@@ -7321,3 +7321,6 @@ body.page--lich-thi-dau .vne-league-group-header .vne-league-logo { width: var(-
 .vne-match-row .vne-score-box.upcoming.has-date > :is(time, .vne-score-date) {
   text-align: center;
 }
+
+.cal-combo-input { height: 40px; }
+.cal-combo-input .cal-combo-search { height: 38px; }

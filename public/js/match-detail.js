@@ -1672,6 +1672,9 @@ function mdOrderAndCollapse(box) {
     if (nsig !== sig) {
       sig = nsig;
       $('md-dock-tabs').replaceChildren(...btns.map(b => { const c = b.cloneNode(true); c.removeAttribute('id'); return c; }));
+      // Menu sticky cuộn ngang: đưa tab đang chọn vào giữa để luôn thấy
+      const dock = $('md-dock-tabs'), act = dock.querySelector('.active');
+      if (act) dock.scrollLeft += act.getBoundingClientRect().left - dock.getBoundingClientRect().left - (dock.clientWidth - act.offsetWidth) / 2;
     }
   }
   const on = () => { if (!raf) raf = requestAnimationFrame(sync); };

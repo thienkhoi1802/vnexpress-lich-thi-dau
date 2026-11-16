@@ -26,18 +26,6 @@
     tr.vne-current-team-row td:first-child {
       box-shadow: inset 3px 0 0 var(--vne-red, #9f224e);
     }
-    .vne-current-team-tag {
-      display: inline-block;
-      margin-left: 6px;
-      padding: 1px 6px;
-      border-radius: 4px;
-      font-size: 10px;
-      font-weight: 700;
-      color: var(--vne-red, #9f224e);
-      background: rgba(159, 34, 78, 0.12);
-      vertical-align: middle;
-    }
-
     /* Tab 5: Đội hình (Squad) */
     .vne-squad-summary-grid {
       display: grid;
@@ -714,7 +702,6 @@ body.page--doi-bong .tm-league-standings td:first-child {
 body.page--doi-bong .vne-mc-score-pill { background: transparent; border: 0; border-radius: 0; }
 body.page--doi-bong .vne-mc-status-badge { background: transparent; padding: 0; color: var(--vds-text-subdued); }
 body.page--doi-bong .vne-mc-score-ft { font-family: var(--vds-typography-font-sans-serif-100); }
-body.page--doi-bong #widget-mini-topscorers .vne-widget-body { padding: 0; }
 /* Bảng đội hình cuộn trong khối, không kéo rộng toàn trang. */
 body.page--doi-bong #squad-groups-container { min-width: 0; }
 @media (max-width: 768px) {
@@ -1369,3 +1356,47 @@ body.page--doi-bong a.vne-league-banner-left { color: inherit; text-decoration: 
     margin-inline-end: var(--vds-spacing-none);
   }
 }
+
+/* Tab Tổng quan (mobile): icon nhà, viền khi thường, đặc khi active */
+.tm-tab-icon-on, .vne-subnav-item.active .tm-tab-icon-off { display: none; }
+.vne-subnav-item.active .tm-tab-icon-on { display: inline-block; }
+.tm-tab-short vds-icon { vertical-align: middle; }
+.tm-tab-short :is(vds-icon, svg) { width: 20px; height: 20px; }
+.tm-tab-short { line-height: 0; }
+
+/* Box BXH rút gọn, kiểu box Lịch thi đấu. */
+body.page--doi-bong .tm-sidebar-standings:not([hidden]) { display: block; }
+.tm-sb-standings-table th:nth-child(n+3), .tm-sb-standings-table td:nth-child(n+3) { text-align: right; width: var(--vds-dimension-500); }
+.tm-sb-standings-table th:first-child, .tm-sb-standings-table td:first-child { padding-left: var(--vds-spacing-xs); }
+.tm-sb-standings-table tr:last-child td { border-bottom: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-subdued); }
+.tm-sb-st-team { display: flex; align-items: center; gap: var(--vds-spacing-2xs); min-width: 0; }
+.tm-sb-st-logo { width: var(--vds-dimension-300); height: var(--vds-dimension-300); object-fit: contain; flex: none; }
+.tm-sb-st-pts { font-weight: var(--vds-typography-font-weight-semi-bold); }
+
+/* Đội hình: trái = logo đội + tiêu đề; phải = logo giải + tên giải (link về trang giải) */
+.tm-squad-header { display: flex; align-items: center; justify-content: space-between; gap: var(--vds-spacing-xs); }
+.tm-squad-title, .tm-squad-league { display: flex; align-items: center; gap: var(--vds-spacing-2xs); min-width: 0; }
+.tm-squad-league[hidden], .tm-squad-logo[hidden] { display: none; }
+.tm-squad-logo { width: var(--vds-dimension-400); height: var(--vds-dimension-400); object-fit: contain; flex: none; }
+.tm-squad-league {
+  color: var(--vds-text-link-regular);
+  text-decoration: underline;
+  text-decoration-thickness: var(--vds-border-weight-md);
+}
+
+/* Box Lịch thi đấu ở các tab khác Tổng quan: chỉ desktop; khoảng cách trong cột BXH. */
+@media (max-width: 768px) {
+  body.page--doi-bong .tm-sched-extra { display: none; }
+}
+body.page--doi-bong .tm-standings-sidebar .tm-sched-box { margin-top: var(--vds-spacing-sm); }
+
+/* Mobile: tin ở tab Tổng quan — từ tiêu đề tới đường kẻ dưới là 16px */
+@media (max-width: 768px) {
+  body.page--doi-bong :is(.vne-league-hero-card, .vne-league-news-item) { padding-bottom: var(--vds-spacing-sm) !important; margin-bottom: var(--vds-spacing-sm) !important; }
+  body.page--doi-bong :is(.vne-league-hero-card, .vne-league-news-item) + .tm-sidebar-schedule { margin-top: 0; }
+  body.page--doi-bong :is(.vne-league-hero-title, .vne-league-news-heading) { margin-bottom: 0; }
+}
+
+/* Box Lịch thi đấu và Bảng xếp hạng đứng liền nhau cách 12px */
+html body.page--doi-bong .tm-sidebar-schedule:has(+ .tm-sidebar-standings) { margin-bottom: var(--vds-spacing-xs); }
+html body.page--doi-bong .tm-sidebar-schedule + .tm-sidebar-standings { margin-top: 0; }

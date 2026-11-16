@@ -46,3 +46,8 @@
 @media (min-width: 769px) { .vne-auth-toast { inset-inline: auto var(--vds-spacing-md); margin-inline: 0; } }
 
 .vne-header-avatar { display: grid; place-items: center; width: var(--vds-dimension-400); height: var(--vds-dimension-400); border-radius: 50%; background: var(--vds-surface-accent); color: var(--vds-text-strong); }
+
+/* Popup mời đăng nhập (đội/giải yêu thích): chữ cân dòng, hai nút bằng nhau, cách rõ khỏi đoạn mô tả */
+.vne-auth__lead--intro { text-wrap: balance; }
+.vne-auth__lead--intro + .vne-auth__row { margin-block-start: var(--vds-spacing-xs); flex-wrap: nowrap; }
+.vne-auth__lead--intro + .vne-auth__row > * { flex: 1 1 0; min-width: 0; }

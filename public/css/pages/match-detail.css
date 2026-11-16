@@ -619,7 +619,7 @@ body.page--tran-dau #tran-dau .vne-md-sum-table .vne-md-form-group {
     text-align: center;
   }
   body.page--tran-dau #md-dock-tabs .vne-md-tab-btn {
-    padding-inline: calc(var(--vds-spacing-sm) + var(--vds-spacing-3xs)) !important;
+    padding-inline: var(--vds-spacing-sm) !important;
   }
 }
 
@@ -1387,3 +1387,8 @@ body.page--tran-dau.md-abar-on .vne-md-dock-wrap { display: none; }
 .vne-md-abar .vne-md-recap-share-btn:has([data-vds-icon*="XTwitter"]) svg { width: 18px; height: 18px; }
 .vne-md-abar .vne-md-recap-share-btn:hover { background: var(--vds-component-button-surface-hover-regular, var(--vds-component-button-surface-rest-regular)); }
 .vne-md-abar .vne-md-abar-title { font-family: var(--vds-article-paragraph-standard-font-family); font-size: var(--vds-typography-font-size-500); font-weight: 700; }
+
+@media (max-width: 768px) {
+  body.page--tran-dau #md-pane-bang-xep-hang :is(.md-standings-section + .md-standings-section, .md-standings-section + .md-standings-other-title, .md-standings-other-title + .md-standings-section) { margin-top: var(--vds-spacing-xs) !important; }
+  body.page--tran-dau #md-pane-bang-xep-hang table.vne-md-inline-table thead th.th-group-name { font-weight: 700 !important; }
+}
