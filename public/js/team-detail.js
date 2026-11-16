@@ -74,7 +74,7 @@ const state = {
   squadPosFilter: 'ALL',
   data: null,
   newsPage: 1,
-  newsPerPage: 20,
+  newsPerPage: 30,
   fixturesFilterRound: 'all',
   fixturesSearchText: '',
   resultsFilterRound: 'all',
@@ -537,12 +537,20 @@ function tmNewsHeroEl(hero) {
   return el;
 }
 
-function tmPageBtn(label, active, page) {
+function tmPageBtn(page, current = false, direction) {
   const b = tmTpl('tpl-tm-page-btn');
-  b.textContent = label;
-  if (active) b.classList.add('active');
-  if (page === null) b.disabled = true;
-  else { b.setAttribute('data-action', 'changeNewsPage'); b.setAttribute('data-arg', page); }
+  b.setAttribute('data-arg', page);
+  if (direction) {
+    b.setAttribute('icon', direction === 'next' ? 'Chevron__Right__Regular' : 'Chevron__Left__Regular');
+    b.setAttribute('aria-label', direction === 'next' ? 'Trang sau' : 'Trang trước');
+  } else {
+    b.textContent = page;
+    b.setAttribute('aria-label', `Trang ${page}`);
+  }
+  if (current) {
+    b.setAttribute('variant', 'accent');
+    b.setAttribute('aria-current', 'page');
+  }
   return b;
 }
 
@@ -550,10 +558,10 @@ function renderNewsSection() {
   const allNews = state.data?.news || [];
   const heroContainer = document.getElementById('league-hero-article-container');
   const listContainer = document.getElementById('league-news-list-container');
-  const rangeInfo = document.getElementById('league-news-range-info');
   const pagination = document.getElementById('league-news-pagination');
 
   if (allNews.length === 0) {
+    if (pagination) pagination.hidden = true;
     listContainer.replaceChildren(tmMsg('tm-news-empty', 'Đang cập nhật tin tức...'));
     positionOverviewSchedule();
     return;
@@ -578,7 +586,6 @@ function renderNewsSection() {
       listContainer.replaceChildren(...restItems.map(renderNewsCardHtml));
     }
   } else {
-    // Other pages: all 20 items in list
     if (heroContainer) heroContainer.hidden = true;
     if (listContainer) {
       listContainer.replaceChildren(...pageItems.map(renderNewsCardHtml));
@@ -586,19 +593,13 @@ function renderNewsSection() {
   }
   positionOverviewSchedule();
 
-  // Update Range info
-  const startItem = startIdx + 1;
-  const endItem = Math.min(startIdx + perPage, allNews.length);
-  if (rangeInfo) {
-    rangeInfo.innerText = `Hiển thị ${startItem} - ${endItem} trên tổng số ${allNews.length} bài viết`;
-  }
-
-  // Update Pagination Controls
-  const totalPages = Math.ceil(allNews.length / perPage) || 1;
+  const totalPages = Math.ceil(allNews.length / perPage);
   if (pagination) {
-    const btns = [tmPageBtn('‹ Trước', false, page <= 1 ? null : page - 1)];
-    for (let p = 1; p <= totalPages; p++) btns.push(tmPageBtn(String(p), p === page, p));
-    btns.push(tmPageBtn('Sau ›', false, page >= totalPages ? null : page + 1));
+    pagination.hidden = totalPages <= 1;
+    const btns = [];
+    if (page > 1) btns.push(tmPageBtn(page - 1, false, 'prev'));
+    for (let p = 1; p <= totalPages; p++) btns.push(tmPageBtn(p, p === page));
+    if (page < totalPages) btns.push(tmPageBtn(page + 1, false, 'next'));
     pagination.replaceChildren(...btns);
   }
 }
@@ -616,7 +617,7 @@ function renderNewsCardHtml(item) {
 function changeNewsPage(p) {
   state.newsPage = p;
   renderNewsSection();
-  const el = document.getElementById('league-hero-article-container');
+  const el = document.getElementById(p === 1 ? 'league-hero-article-container' : 'league-news-list-container');
   if (el) el.scrollIntoView({ behavior: 'smooth' });
 }
 

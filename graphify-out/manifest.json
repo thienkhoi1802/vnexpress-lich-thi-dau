@@ -90,9 +90,9 @@
     "semantic_hash": ""
   },
   "public/js/league-detail.js": {
-    "mtime": 1794756897.227735,
-    "seen": 1794756902.380831,
-    "ast_hash": "94092988dee84b7d62ea42b9bbf99741",
+    "mtime": 1794817265.869256,
+    "seen": 1794817269.1581051,
+    "ast_hash": "17be58e0e3d789403cadbb6e857001d9",
     "semantic_hash": ""
   },
   "public/js/match-detail.js": {
@@ -120,9 +120,9 @@
     "semantic_hash": "b1ebee766fddba893f20f7d7f9ebf264"
   },
   "public/js/team-detail.js": {
-    "mtime": 1794801453.744556,
-    "seen": 1794802186.618596,
-    "ast_hash": "29cac645597fcbf5a124511dc5d3d2c8",
+    "mtime": 1794815169.542224,
+    "seen": 1794815184.8604212,
+    "ast_hash": "dac0adcb379633b55dbb51e776207d54",
     "semantic_hash": ""
   },
   "public/js/vds-icons.js": {
@@ -162,9 +162,9 @@
     "semantic_hash": "5c27369b226fcf2be8a6cfe52224e767"
   },
   "HANDOFF.md": {
-    "mtime": 1794757386.7191339,
-    "seen": 1794758005.53415,
-    "ast_hash": "8fd48375bd7eb874e7b5f19fd1b30fe8",
+    "mtime": 1794813437.493114,
+    "seen": 1794815116.139446,
+    "ast_hash": "2bbe3873281cd37e59d9ac8e31d72ac2",
     "semantic_hash": ""
   },
   "PROMPT_TIEP_TUC.md": {
@@ -336,33 +336,33 @@
     "semantic_hash": ""
   },
   "public/index.html": {
-    "mtime": 1794801665.0772505,
-    "seen": 1794802186.6186292,
-    "ast_hash": "c8d2781cdd30583dd3eb96225ec37ba3",
+    "mtime": 1794813986.9285893,
+    "seen": 1794815116.139461,
+    "ast_hash": "55198d0160d3499d45aa39b6842708f5",
     "semantic_hash": ""
   },
   "public/league-detail.html": {
-    "mtime": 1794801240.6910043,
-    "seen": 1794802186.61863,
-    "ast_hash": "fd86e1f422b09935782617c912cf2c67",
+    "mtime": 1794817265.8707132,
+    "seen": 1794817269.1581461,
+    "ast_hash": "e1183d747a4c407886ac012e4b2c15da",
     "semantic_hash": ""
   },
   "public/match-detail.html": {
-    "mtime": 1794801240.689875,
-    "seen": 1794802186.618631,
-    "ast_hash": "c8586f0b12134d2645371bb09d176a29",
+    "mtime": 1794803612.5025601,
+    "seen": 1794804194.106049,
+    "ast_hash": "fd7ec472f9f6367ee01318adb254252b",
     "semantic_hash": ""
   },
   "public/player-detail.html": {
-    "mtime": 1794801240.693783,
-    "seen": 1794802186.6186318,
-    "ast_hash": "7f0e30b4130469d62d9c636c0700d602",
+    "mtime": 1794814280.3935895,
+    "seen": 1794815116.139463,
+    "ast_hash": "2304aad2373408ce003e4bf1c2969ee4",
     "semantic_hash": ""
   },
   "public/team-detail.html": {
-    "mtime": 1794801513.9088402,
-    "seen": 1794802186.618633,
-    "ast_hash": "6953953daf8ca7aaebaafb451988f086",
+    "mtime": 1794817121.2324095,
+    "seen": 1794817269.158148,
+    "ast_hash": "b5b1341525add866d3264003ca398716",
     "semantic_hash": ""
   },
   "public/vds-0.5.0/README.md": {

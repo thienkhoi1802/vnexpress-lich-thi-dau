@@ -116,9 +116,8 @@
   html[data-filter-layout="v2"] body.page--lich-thi-dau .ltd-rail {
     display: flex;
     flex-direction: column;
-    position: sticky;
-    top: var(--ltd-rail-top);
-    max-height: calc(100vh - var(--ltd-rail-top));
+    position: static;
+    max-height: none;
     box-sizing: border-box;
     padding-block-start: var(--vds-spacing-xs);
     padding-inline-end: 0;
@@ -158,17 +157,12 @@
   .ltd-rail.is-searching .ltd-rail-kbd { display: none; }
 
   .ltd-rail-scroll {
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
+    flex: 0 0 auto;
+    overflow-y: visible;
     margin-inline-end: calc(var(--vds-spacing-2xs) * -1);
     padding-inline-end: var(--vds-spacing-2xs);
     padding-block-end: var(--vds-spacing-lg);
   }
-  .ltd-rail-scroll::-webkit-scrollbar { display: none; }
 
   /* 3. Nhóm + tiêu đề --------------------------------------------------- */
   .ltd-rail-list { margin: 0; padding: 0; list-style: none; }
@@ -208,25 +202,10 @@
     color: var(--vds-text-regular);
   }
   #ltd-rail-leagues .ltd-rail-heading::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: var(--vds-border-weight-xl); background: var(--vds-component-divider-fill-regular); }
-  /* Cuộn cột trái: 3 mục chính (Tất cả trận, Đội bóng, Giải đấu) dính lần lượt ở đầu cột, danh sách cuộn bên dưới.
-     #ltd-rail-quick không tạo hộp để 2 mục đầu dính suốt chiều cuộn (không bị giới hạn trong ul). */
+  /* Tắt cuộn riêng cột trái: các mục chảy tự nhiên theo trang, không dính đè lên danh sách con. */
   #ltd-rail-quick { display: contents; }
   #ltd-rail-quick[hidden] { display: none; }
-  #ltd-rail-quick > .ltd-rail-item:first-child,
-  #ltd-rail-quick > .ltd-rail-item.has-head-add,
-  #ltd-rail-quick > .ltd-rail-item:nth-child(2) {
-    position: sticky;
-    z-index: 3;
-    background: var(--vds-surface-000);
-  }
-  #ltd-rail-quick > .ltd-rail-item:first-child { top: 0; }
-  #ltd-rail-quick > .ltd-rail-item:nth-child(2) { top: var(--vds-dimension-550); }
   #ltd-rail-quick > li:last-child { margin-block-end: var(--vds-spacing-3xs); }
-  #ltd-rail-leagues .ltd-rail-heading {
-    position: sticky;
-    top: calc(var(--vds-dimension-550) * 2);
-    z-index: 3;
-  }
   /* Line xám bên trái phần danh sách giải, nối liền từ tiêu đề (giống danh sách đội) */
   #ltd-rail-leagues { position: relative; border-top: 0; }
   #ltd-rail-leagues::before { content: ""; position: absolute; inset-block: calc(var(--vds-spacing-2xs) + var(--vds-dimension-550)) 0; inset-inline-start: 0; width: var(--vds-border-weight-md); background: var(--vds-component-divider-fill-regular); }

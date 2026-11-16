@@ -7324,3 +7324,58 @@ body.page--lich-thi-dau .vne-league-group-header .vne-league-logo { width: var(-
 
 .cal-combo-input { height: 40px; }
 .cal-combo-input .cal-combo-search { height: 38px; }
+
+/* Desktop (≥769px): hiện box Ads đầu cột bên trên mọi kích thước desktop (khớp ≥1081px). */
+@media (min-width: 769px) {
+  .vne-league-sidebar-column > .vne-news-ad,
+  .vne-hub-sidebar > .vne-news-ad,
+  .vne-player-sidebar-col > .vne-news-ad {
+    display: flex;
+    margin-top: var(--vds-spacing-md);
+  }
+}
+
+/* Lịch thi đấu và Kết quả trên mobile: gom tiêu đề và timeline. */
+@media (max-width: 768px) {
+  body:is(.page--giai-dau, .page--doi-bong) :is(#tab-pane-lich-thi-dau, #tab-pane-ket-qua) > .vne-hub-grid-layout > .vne-hub-main-content {
+    row-gap: var(--vds-spacing-3xs);
+  }
+  body:is(.page--giai-dau, .page--doi-bong) :is(#tab-pane-lich-thi-dau, #tab-pane-ket-qua) .vne-results-hero-section {
+    margin-block: var(--vds-spacing-none);
+    padding-block: var(--vds-spacing-none);
+  }
+  body:is(.page--giai-dau, .page--doi-bong) :is(#tab-pane-lich-thi-dau, #tab-pane-ket-qua) .vne-results-hero-section + :is(#fixtures-controls, #results-controls, .tm-fixture-controls) {
+    margin-block-end: var(--vds-spacing-2xs);
+    padding-block: var(--vds-spacing-3xs);
+  }
+}
+
+/* Giữ hạng và tên đội trong tầm nhìn khi cuộn ngang BXH chi tiết trên mobile. */
+@media (max-width: 768px) {
+  body:is(.page--giai-dau, .page--doi-bong) #tab-pane-bang-xep-hang.vne-tab-pane :is(.lg-standings-main, .tm-standings-main) > .vne-subpage-header-bar:first-child {
+    gap: var(--vds-spacing-3xs);
+    padding-block: var(--vds-spacing-3xs);
+  }
+  #tab-pane-bang-xep-hang :is(.lg-league-standings, .tm-league-standings) > .vne-table-responsive > .vne-table-full {
+    table-layout: fixed;
+  }
+  #tab-pane-bang-xep-hang :is(.lg-league-standings, .tm-league-standings) .vne-table-full > thead th {
+    box-sizing: border-box;
+  }
+  #tab-pane-bang-xep-hang :is(.lg-league-standings, .tm-league-standings) .vne-table-full > thead th:first-child {
+    width: var(--vds-dimension-550);
+  }
+  #tab-pane-bang-xep-hang :is(.lg-league-standings, .tm-league-standings) .vne-table-full > :is(thead, tbody) > tr > :is(th, td):nth-child(-n+2):not([colspan]) {
+    position: sticky;
+    inset-inline-start: var(--vds-spacing-none);
+    z-index: 1;
+  }
+  #tab-pane-bang-xep-hang :is(.lg-league-standings, .tm-league-standings) .vne-table-full > :is(thead, tbody) > tr > :is(th, td):nth-child(2) {
+    inset-inline-start: var(--vds-dimension-550);
+    border-inline-end: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular);
+  }
+  #tab-pane-bang-xep-hang :is(.lg-league-standings, .tm-league-standings) .vne-full-team-name {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
