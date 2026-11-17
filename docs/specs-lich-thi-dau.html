@@ -457,11 +457,11 @@ scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
             <tr data-s><td><code>NS</code></td><td>Chưa đá</td><td>upcoming</td><td>giờ đá, vd <b>9:30</b></td><td>Chưa diễn ra + đếm ngược</td></tr>
             <tr data-s><td><code>TBD</code></td><td>Chưa chốt giờ</td><td>upcoming</td><td>Chưa rõ giờ</td><td>Chưa diễn ra</td></tr>
             <tr data-s><td><code>1H</code> <code>2H</code> <code>LIVE</code></td><td>Đang đá</td><td>live</td><td>phút, vd <b>68'</b> (không có phút: Đang đá)</td><td>Trực tiếp 68'</td></tr>
-            <tr data-s><td><code>HT</code></td><td>Nghỉ giữa hiệp</td><td>live</td><td>Nghỉ hiệp</td><td>Nghỉ giữa hiệp</td></tr>
+            <tr data-s><td><code>HT</code></td><td>Nghỉ giữa hiệp</td><td>live</td><td>Nghỉ giữa hiệp</td><td>Nghỉ giữa hiệp</td></tr>
             <tr data-s><td><code>ET</code></td><td>Hiệp phụ</td><td>live</td><td>Hiệp phụ 105'</td><td>Trực tiếp 105'</td></tr>
-            <tr data-s><td><code>BT</code></td><td>Nghỉ trước hiệp phụ</td><td>live</td><td>Nghỉ trước hiệp phụ</td><td>Trực tiếp</td></tr>
-            <tr data-s><td><code>P</code></td><td>Đang đá luân lưu</td><td>live</td><td>Đá luân lưu</td><td>Trực tiếp</td></tr>
-            <tr data-s><td><code>INT</code></td><td>Tạm ngưng giữa trận</td><td>live</td><td>Tạm ngưng</td><td>Trực tiếp</td></tr>
+            <tr data-s><td><code>BT</code></td><td>Nghỉ trước hiệp phụ</td><td>live</td><td>Nghỉ trước hiệp phụ</td><td>Nghỉ trước hiệp phụ</td></tr>
+            <tr data-s><td><code>P</code></td><td>Đang đá luân lưu</td><td>live</td><td>Đá luân lưu</td><td>Đá luân lưu</td></tr>
+            <tr data-s><td><code>INT</code></td><td>Tạm ngưng giữa trận</td><td>live</td><td>Tạm ngưng</td><td>Tạm ngưng</td></tr>
             <tr data-s><td><code>FT</code> <code>AET</code></td><td>Kết thúc (kể cả sau hiệp phụ)</td><td>finished</td><td>KT</td><td>Kết thúc</td></tr>
             <tr data-s><td><code>PEN</code></td><td>Kết thúc sau luân lưu</td><td>finished</td><td>KT + tỷ số luân lưu, vd 4–2</td><td>Kết thúc</td></tr>
             <tr data-s><td><code>AWD</code></td><td>Xử thắng/thua</td><td>finished</td><td>Xử thắng/thua</td><td>Kết thúc</td></tr>
@@ -470,12 +470,12 @@ scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
             <tr data-s><td><code>CANC</code></td><td>Hủy</td><td>off</td><td>Hủy</td><td>Hủy, ẩn giờ đá</td></tr>
             <tr data-s><td><code>SUSP</code></td><td>Tạm hoãn</td><td>off</td><td>Tạm hoãn</td><td>Tạm hoãn</td></tr>
             <tr data-s><td><code>ABD</code></td><td>Bỏ dở</td><td>off</td><td>Bỏ dở</td><td>Bỏ dở</td></tr>
-            <tr data-s><td>mã khác</td><td>Không nhận ra</td><td>off</td><td>Chưa xác định</td><td>coi như Chưa diễn ra</td></tr>
+            <tr data-s><td>mã khác</td><td>Không nhận ra</td><td>off</td><td>Chưa xác định</td><td>Chưa xác định</td></tr>
           </tbody>
         </table></div>
         <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body">
           <ul class="refs"><li><code>server.js:1142 scheduleKind</code></li><li><code>app.js:4162 matchState</code></li><li><code>app.js:584 LIVE_STATUS_CODES</code></li><li><code>match-detail.js:1333 MD_LIVE / MD_DONE / MD_OFF</code></li></ul>
-          <p>Hai nơi đặt tên khác nhau cho HT (“Nghỉ hiệp” và “Nghỉ giữa hiệp”). Xem <a href="#R-12">R-12</a>. Thử mọi mã ở <a href="#lab-status">Bộ thử: trạng thái</a>.</p>
+          <p>Hàng trận và trang trận dùng chung nhãn từ 17/11 (HT = “Nghỉ giữa hiệp”). Xem <a href="#R-12">R-12</a>. Thử mọi mã ở <a href="#lab-status">Bộ thử: trạng thái</a>.</p>
         </div></details>
       </article>
 
@@ -490,12 +490,12 @@ scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
               <tr data-s><td>Hàng trận, timeline</td><td>16/10 hoặc 5/1/2027 khi khác năm</td><td class="aud-dev"><code>vdsFormatShortDate</code>, <code>fmtDM</code></td></tr>
               <tr data-s><td>Giờ trên hàng trận</td><td>9:30</td><td class="aud-dev"><code>kickoffTime</code> (server), <code>vdsFormatMatchItemTime</code></td></tr>
               <tr data-s><td>Widget trận đầu trang giải</td><td>Hôm qua, 21:00 · Hôm nay, 2:00 · Ngày mai, 19:30 · Thứ bảy, 22/11, 22:00</td><td class="aud-dev"><code>vdsFormatFixtureWidget</code></td></tr>
-              <tr data-s><td>Phong độ ở trang trận</td><td>KT / 21/08</td><td class="aud-dev"><code>match-detail.js</code> slot <code>day</code></td></tr>
+              <tr data-s><td>Phong độ ở trang trận</td><td>KT / 21/8</td><td class="aud-dev"><code>match-detail.js</code> slot <code>day</code></td></tr>
               <tr data-s><td>Đếm ngược trận sắp đá</td><td>Còn 2 ngày 5 giờ · Còn 3 giờ 12 phút · Còn 8 phút · Sắp bắt đầu</td><td class="aud-dev"><code>match-detail.js:1379 mdCountdown</code></td></tr>
               <tr data-s><td>Tên vòng</td><td>Regular Season - 8 → Vòng 8; League Stage - 3 → Lượt 3; Round of 16 → Vòng 1/8; Quarter → Tứ kết</td><td class="aud-dev"><code>app.js roundLabel</code></td></tr>
             </tbody>
           </table></div>
-          <p class="aud-dev">Ngày ở Phong độ đang có số 0 đầu (<code>21/08</code>), còn hàng trận thường thì không (<code>5/1</code>). Xem <a href="#R-13">R-13</a>.</p>
+          <p class="aud-dev">Ngày ở mọi nơi bỏ số 0 đầu (<code>21/8</code>, <code>5/1</code>), chốt 17/11. Xem <a href="#R-13">R-13</a>.</p>
         </div>
       </article>
 
@@ -612,7 +612,7 @@ scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
         <div class="mh"><span class="pin">✦</span> Trận nổi bật</div>
         <div class="mr"><span class="st">19:00</span><span class="h">Việt Nam</span><span class="sc">–</span><span>Thái Lan</span></div>
         <div class="mh">Ngoại hạng Anh</div>
-        <div class="mr"><span class="st live">Nghỉ hiệp</span><span class="h">Fulham</span><span class="sc">0 – 0</span><span>Brentford</span></div>
+        <div class="mr"><span class="st live">Nghỉ giữa hiệp</span><span class="h">Fulham</span><span class="sc">0 – 0</span><span>Brentford</span></div>
         <div class="mr"><span class="st">22:00</span><span class="h">Everton</span><span class="sc">–</span><span>Wolves</span></div>
         <div class="more">Xem thêm 3 trận ⌄</div>
       </div>
@@ -1582,7 +1582,7 @@ vercel deploy --prod --yes     # chỉ khi được giao; sau đó kiểm / và 
   function rowLabel(sh, elapsed, pen, kind) {
     const el = elapsed ? `${elapsed}'` : '';
     if (['1H', '2H', 'LIVE'].includes(sh)) return el || 'Đang đá';
-    if (sh === 'HT') return 'Nghỉ hiệp';
+    if (sh === 'HT') return 'Nghỉ giữa hiệp';
     if (sh === 'ET') return `Hiệp phụ ${el}`.trim();
     if (sh === 'BT') return 'Nghỉ trước hiệp phụ';
     if (sh === 'P') return 'Đá luân lưu';
@@ -1604,7 +1604,7 @@ vercel deploy --prod --yes     # chỉ khi được giao; sau đó kiểm / và 
     const MD_LIVE = ['1H', '2H', 'HT', 'ET', 'BT', 'P', 'LIVE', 'INT'];
     const MD_DONE = ['FT', 'AET', 'PEN', 'AWD', 'WO'];
     const MD_OFF = { PST: 'Hoãn', CANC: 'Hủy', SUSP: 'Tạm hoãn', ABD: 'Bỏ dở' };
-    if (MD_LIVE.includes(sh)) return sh === 'HT' ? 'Nghỉ giữa hiệp' : `Trực tiếp ${elapsed ? elapsed + "'" : ''}`.trim();
+    if (MD_LIVE.includes(sh)) return ({ HT: 'Nghỉ giữa hiệp', BT: 'Nghỉ trước hiệp phụ', P: 'Đá luân lưu', INT: 'Tạm ngưng' })[sh] || `Trực tiếp ${elapsed ? elapsed + "'" : ''}`.trim();
     if (MD_DONE.includes(sh)) return 'Kết thúc';
     if (MD_OFF[sh]) return MD_OFF[sh];
     return 'Chưa diễn ra';
