@@ -507,11 +507,10 @@ function renderLeagueTabs() {
     const have = new Set(featuredLeagues.map(item => item.id));
     const fill = state.config.leagues.filter(league => !have.has(league.id)).map(league => ({ id: league.id, label: league.vnName || league.name, league }));
     featuredLeagues = [...featuredLeagues, ...fill].slice(0, 10);
-    // Giải đang lọc lên đầu dãy (sau nhóm đội yêu thích); giải ngoài top 10 thì chen vào đầu
-    const sel = featuredLeagues.find(item => item.id === state.selectedLeague)
-      || (state.selectedLeague !== null && state.config.leagues.map(league => ({ id: league.id, label: league.vnName || league.name, league }))
-        .find(item => item.id === state.selectedLeague));
-    if (sel) featuredLeagues = [sel, ...featuredLeagues.filter(item => item.id !== sel.id)].slice(0, 10);
+    // Giải đang lọc giữ nguyên vị trí (không nhảy lên đầu); chỉ giải ngoài top 10 mới chen vào đầu để còn thấy chip
+    const sel = state.selectedLeague !== null && !featuredLeagues.some(item => item.id === state.selectedLeague)
+      && state.config.leagues.map(league => ({ id: league.id, label: league.vnName || league.name, league })).find(item => item.id === state.selectedLeague);
+    if (sel) featuredLeagues = [sel, ...featuredLeagues].slice(0, 10);
   }
   const featuredIds = new Set(featuredLeagues.map(item => item.id));
   const otherLeagues = state.config.leagues.filter(league => !featuredIds.has(league.id));
@@ -3252,7 +3251,9 @@ function scheduleScrollOffset() {
     const rootStyle = getComputedStyle(document.documentElement);
     const gap = parseFloat(rootStyle.getPropertyValue('--vds-spacing-sm'));
     const cs = getComputedStyle(controls);
-    return parseFloat(cs.top) + controls.offsetHeight + (parseFloat(cs.marginBottom) || 0) + gap;
+    // Hàng lọc đã ẩn thì không còn phần treo bên dưới: không cộng marginBottom, nếu không tiêu đề ngày dừng thấp hơn thanh dính ~61px
+    const hanging = controls.classList.contains('is-filters-hidden') ? 0 : (parseFloat(cs.marginBottom) || 0);
+    return parseFloat(cs.top) + controls.offsetHeight + hanging + gap;
   }
   const bar = document.querySelector('.vne-date-nav-bar');
   const header = document.querySelector('.vne-header-wrapper');

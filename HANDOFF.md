@@ -1,11 +1,13 @@
 # HANDOFF — đọc file này TRƯỚC
 
-> Cập nhật 17/11/2026. Đọc tiếp `AGENTS.md`. Tra lịch sử bằng Git hoặc tìm đúng đoạn trong `docs/handoff-archive.md`.
+> Cập nhật 17/11/2026. **Specs: đọc `docs/SPECS-HUONG-DAN.md`.** Đọc tiếp `AGENTS.md`. Tra lịch sử bằng Git hoặc tìm đúng đoạn trong `docs/handoff-archive.md`.
 
 ## 1. Trạng thái hiện tại
 
 - **Git:** nhánh `fix/sol-run-bo-qua-briefs`, bàn giao bằng commit local, chưa push. Các file Graphify sinh cục bộ và thư mục `skills/` chưa theo dõi nằm ngoài mốc.
-- **Production:** `https://vnexpress-lich-thi-dau.vercel.app`, deployment `dpl_4Gwb49ocfYHmEbzjZnjXnp4P29Yf` (Ready). Trang chủ và Lịch thi đấu trả 200, nạp đúng CSS/JS bên dưới. Preview mobile, script preview, Design System và Channel Logos trả 404. Chưa kiểm tương tác trên production.
+- **Production:** `https://vnexpress-lich-thi-dau.vercel.app`, deployment `dpl_2zfDXeMgQyE6THfh2tmrmonMHkew` (Ready, 17/11). `/`, `/lich-thi-dau` 200; mobile-preview, design-system, channel-logos 404. Nạp `app.js` v296. Chưa kiểm tương tác mobile thật trên production.
+- **Specs (2 lớp):** (1) tài liệu `docs/specs-lich-thi-dau.html` (nguồn gốc; artifact https://claude.ai/artifact/JTKxZtV88czQjKYTFzsooJ là bản đăng); (2) công cụ DEV hover trên trang: `public/js/dev-specs.js`, `dev-specs-data.js`, `css/dev-specs.css`, bật bằng `?specs=1`. Hai lớp phải khớp mã. Chi tiết, cách sửa và đăng lại: `docs/SPECS-HUONG-DAN.md`.
+- **Vừa sửa (17/11):** mobile, chip giải đang lọc đứng nguyên chỗ (không nhảy lên đầu dãy); bấm ngày timeline khi hàng lọc đã ẩn không còn để hở ~61px dưới thanh dính (`scheduleScrollOffset`). "Xem thêm kết quả" mở Kết quả từ Hôm qua. Trạng thái trận: Nghỉ giữa hiệp/Nghỉ trước hiệp phụ/Đá luân lưu/Tạm ngưng thống nhất ở Lịch, Giải, Đội, Trận.
 - **Local:** `http://localhost:3001/lich-thi-dau`. Lịch nạp `app.js` v291, `home-rail.js` v127, `home.css` v269 và `home-rail.css` v115.
 - **Lịch:** mỗi nhóm hiện 7 trận đầu và mọi trận đang diễn ra. Xem thêm xuất hiện khi còn trận ẩn. Mobile bấm Tất cả đưa lịch về Hôm nay. Nền đặc cạnh nút Chọn lịch che phần chữ từ dải ngày.
 - **Cột trái desktop:** bấm lọc giải hoặc đội không đẩy mục lên đầu. Khách thấy 5 đội ngẫu nhiên trong danh sách nổi bật, giữ ổn định trong lần tải trang. Xem thêm mở hộp thoại Đội bóng để tìm đội. Khi đăng nhập, cột hiện 3 đội đầu theo thứ tự đã lưu. Xem thêm N đội và Thu gọn dùng vùng cuộn của cột. Hai nút quản lý hiện dùng bánh răng 20px, vùng bấm 40px.
@@ -19,6 +21,8 @@
 - Danh sách `HOT_TEAMS` trong `server.js` hiện có 14 đội. Thiếu xác nhận đội thứ 15 trước khi bổ sung.
 - Kiểm tương tác danh sách yêu thích với hơn 3 đội, luồng đăng nhập, cuộn timeline sau khi lọc trên mobile và ngưỡng hiện 7 trận. Chưa có auth hoặc đồng bộ liên thiết bị thật.
 - Các việc trước đó còn mở: logo Champions League, sticky quảng cáo ở Tổng quan giải, màu BXH giải chia bảng, dữ liệu ảnh cầu thủ và độ phủ dữ liệu đội hình thật.
+
+- Lỗi đã ghi trong Specs, chưa sửa: R-16..R-24 (tin liên quan trang trận, mùa giải lệch, chip yêu thích “…” rỗng, số 0 đầu ngày trang đội…). Công cụ Specs trên giao diện mới thử ở Lịch desktop trên production; chưa thử Giải/Đội/Trận, mobile, Safari/Firefox.
 
 ## 3. Ràng buộc và cách làm nhanh
 

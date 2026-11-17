@@ -968,6 +968,7 @@ scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
             <li>Mở rộng rồi thu gọn: 5 đội đầu giữ đúng thứ tự cũ, không đổi chỗ đội vừa bấm.</li>
             <li>Bấm lọc một đội hay giải không đẩy mục đó lên đầu danh sách.</li>
             <li>Đội đang chọn nằm ngoài danh sách gợi ý thì được chèn lên đầu danh sách gợi ý.</li>
+            <li><b>Mobile, thanh giải:</b> bấm một giải trong dãy thì chip giải đó đứng nguyên vị trí, không tự nhảy lên đầu dãy; chỉ cuộn ngang vừa đủ để chip hiện trọn (chừa lề 16px). Giải chọn từ “Giải khác” (ngoài top 10) mới được chèn lên đầu dãy để còn thấy.</li>
           </ol></div>
         </div>
         <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>home-rail.js:16 LIMIT = { teams: 5, shown: 5 }</code></li><li><code>home-rail.js:249 railSuggestedTeams</code></li><li><code>home-rail.js:281 favSubList</code></li><li><code>home-rail.js moveFav</code></li></ul></div></details>
