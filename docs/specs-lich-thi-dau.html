@@ -627,6 +627,30 @@ scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
         </div>
         <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>app.js switchMode, selectDate, toggleCalendar, selectLeague, selectTeam</code></li><li><code>home-rail.js renderQuick</code></li><li><code>league-detail.js:1845 popover Ngày/Tuần/Vòng/Đội, applyViewTeams</code></li><li><code>team-detail.js:1983 setTeamFixtureFilterMode, resetTeamFixtureFilter</code></li></ul></div></details>
       </article>
+
+      <article class="req" id="CH-10" data-s>
+        <header><span class="rid">CH-10</span><h4>Desktop và mobile khác nhau ở đâu (tổng hợp)</h4><span class="chip ok">Đã chạy</span></header>
+        <div class="body">
+          <p>Soi trên production ở khung 375×812 ngày 17/11/2026. Breakpoint: trang Lịch ≤640px (hàng trận), trang giải/đội/trận ≤768px.</p>
+          <div class="tbl"><table>
+            <thead><tr><th>Thành phần</th><th>Desktop</th><th>Mobile</th></tr></thead>
+            <tbody>
+              <tr data-s><td>Quảng cáo đầu trang</td><td>Không có masthead; ô 300×600 ở cột phải (và cột trái trang trận)</td><td><b>Ads Masthead</b> cao ~188px ở đầu mọi trang; không có ô 300×600</td></tr>
+              <tr data-s><td>Header</td><td>Logo, chuyên mục, ô tìm có phím tắt ⌘ D, tài khoản, chuông</td><td>Logo, “Thể thao | Lịch thi đấu”, icon tìm, tài khoản, chuông</td></tr>
+              <tr data-s><td>Cột lọc trái (trang Lịch)</td><td>Có (≥769px)</td><td>Không có; thay bằng nút <b>Bộ lọc</b> (icon thanh trượt) cuối hàng chip, mở sheet</td></tr>
+              <tr data-s><td>Popup, popover</td><td>Droplist hoặc popover dưới nút</td><td><b>Bottom sheet</b> toàn chiều rộng, luôn có tiêu đề + nút X, khoá cuộn trang</td></tr>
+              <tr data-s><td>Hàng trận</td><td>Một dòng: giờ · đội nhà · tỷ số · đội khách</td><td>Hai dòng đội xếp chồng, tỷ số bên phải, cột trạng thái (KT + giờ) ngoài cùng</td></tr>
+              <tr data-s><td>Thanh điều khiển trang Lịch</td><td>Dính khi cuộn</td><td>Dính khi cuộn (tab chế độ + thanh ngày + hàng chip, cao ~112px)</td></tr>
+              <tr data-s><td>Banner trang giải/đội</td><td>Tab chữ đầy đủ</td><td>Dính khi cuộn; tab Tổng quan là <b>icon nhà</b>; “Bảng xếp hạng” rút thành <b>BXH</b></td></tr>
+              <tr data-s><td>Box phụ (BXH, Top ghi bàn, Lịch)</td><td>Cột phải</td><td><b>Chèn vào luồng tin sau tin thứ 3</b> (trang 1)</td></tr>
+              <tr data-s><td>Tin tức</td><td>Tin lớn + danh sách ảnh nhỏ</td><td>Mỗi tin: ảnh toàn chiều rộng + tiêu đề</td></tr>
+              <tr data-s><td>Trang trận</td><td>Header đầy đủ, thanh tab dính</td><td>Khi cuộn: <b>header gọn</b> “Đội A cờ x – y cờ Đội B” + thanh tab dính; người ghi bàn gập, nút Xem thêm</td></tr>
+              <tr data-s><td>Nút về đầu</td><td>—</td><td>Nút tròn nổi góc phải dưới (trang Lịch): cuộn về đầu danh sách</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>app.js scrollToScheduleStart (#ltd-back-to-start)</code></li><li><code>league-detail.js:618 lgPositionOverviewWidgets</code></li><li><code>team-detail.js:427 positionOverviewSchedule</code></li><li><code>css/pages/*.css @media (max-width: 768px)</code></li></ul></div></details>
+      </article>
     </section>
 
     <!-- 04 -->
@@ -878,6 +902,37 @@ scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
           </table></div>
         </div>
         <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>app.js:4489 loadNews (newsLimit = 20)</code></li><li><code>server.js:361 getFootballNews (RSS the-thao.rss)</code></li><li><code>server.js:766 /api/news?page=&limit=</code></li></ul></div></details>
+      </article>
+
+      <article class="req" id="LTD-15" data-s>
+        <header><span class="rid">LTD-15</span><h4>Trang Lịch / Kết quả trên mobile</h4><span class="chip ok">Đã chạy</span></header>
+        <div class="body">
+          <p>Soi trên production ở khung 375×812 ngày 17/11/2026. Breakpoint: trang Lịch ≤640px (hàng trận), trang giải/đội/trận ≤768px.</p>
+          <div class="tbl"><table>
+            <thead><tr><th>Thứ tự</th><th>Vùng</th><th>Hiển thị</th><th>Hành vi</th></tr></thead>
+            <tbody>
+              <tr data-s><td>1</td><td>Ads Masthead</td><td>Khối quảng cáo đầu trang</td><td>Cuộn đi cùng trang</td></tr>
+              <tr data-s><td>2</td><td>Header</td><td>Logo · Thể thao | Lịch thi đấu · tìm · tài khoản · chuông</td><td>—</td></tr>
+              <tr data-s><td>3</td><td>Tab chế độ</td><td>Lịch thi đấu · Kết quả (Trực tiếp chỉ hiện khi có trận đang đá)</td><td>Dính khi cuộn</td></tr>
+              <tr data-s><td>4</td><td>Thanh ngày + nút lịch</td><td>Hôm qua · Hôm nay · Ngày mai… cuộn ngang; nút lịch bên phải</td><td>Dính; bấm ngày cuộn tới ngày đó</td></tr>
+              <tr data-s><td>5</td><td>Hàng chip</td><td>Danh sách · ★ · logo giải (NHA, C1, V-League, LaLiga…) · nút Bộ lọc</td><td>Dính; cuộn ngang</td></tr>
+              <tr data-s><td>6</td><td>Danh sách ngày</td><td>Tiêu đề “Hôm nay, 17/11/2026” → khối Trận nổi bật → nhóm giải (logo, tên, mũi tên sang trang giải) → hàng trận hai dòng</td><td>Mở trang ở Hôm nay (<a href="#LTD-02">LTD-02</a>)</td></tr>
+              <tr data-s><td>7</td><td>Nút Xem thêm kết quả</td><td>Cuối ngày đầu tiên của Lịch không lọc</td><td>Mở Kết quả từ Hôm qua (<a href="#LTD-03">LTD-03</a>)</td></tr>
+              <tr data-s><td>8</td><td>Tin tức bóng đá</td><td>20 tin/trang, ảnh toàn chiều rộng</td><td>Nằm sau mọi ngày đã tải (rất xa cuối trang)</td></tr>
+              <tr data-s><td>—</td><td>Nút về đầu</td><td>Nút tròn nổi góc phải dưới</td><td>Cuộn về đầu danh sách</td></tr>
+            </tbody>
+          </table></div>
+          <div class="tbl"><table>
+            <thead><tr><th>Sheet (mở từ)</th><th>Nội dung</th><th>Nút</th></tr></thead>
+            <tbody>
+              <tr data-s><td><b>Bộ lọc</b> (nút thanh trượt)</td><td>Ô “Tìm đội bóng hoặc giải đấu…”; chip Tất cả · NHA · C1 · V-League…; nhóm <b>Đội bóng</b> (3 đội + “Xem thêm 11 đội”), mỗi hàng: tên, link “Trang đội”, ☆; nhóm <b>Giải đấu</b>, mỗi hàng: tên, link “Trang giải”, ☆; tiêu đề nhóm có “Xem ›”</td><td>X đóng</td></tr>
+              <tr data-s><td><b>Tuỳ chọn xem</b> (nút lịch)</td><td>Tab Ngày · Tuần · Vòng; lưới tháng (T2…CN, tháng trước/sau), ngày đang chọn tô đỏ; link “Hôm nay”</td><td>Đặt lại; X đóng</td></tr>
+              <tr data-s><td><b>Đội bóng</b> (chip ★, khách chưa đăng nhập)</td><td>Nút quay lại; ô “Tìm đội bóng…”; chip Đề xuất · NHA · C1 · V-League…; lời nhắc “Đăng nhập để thêm đội bóng yêu thích…”; 14 đội gợi ý, mỗi hàng: “Xem thêm ›”, ☆</td><td>Đóng</td></tr>
+            </tbody>
+          </table></div>
+          <div class="ac"><h5>Tiêu chí chấp nhận (mobile 375×812)</h5><ol><li>Không có cột lọc trái; mọi lọc giải/đội đi qua sheet Bộ lọc.</li><li>Thanh tab + ngày + chip luôn dính khi cuộn, không che tiêu đề ngày đang xem.</li><li>Sheet nào cũng có tiêu đề và nút đóng; mở sheet thì trang phía sau không cuộn.</li><li>Hàng trận hiện đủ tên đội hai dòng, không cắt chữ ở 375px.</li></ol></div>
+        </div>
+        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>index.html #modal-filter-picker, #ltd-back-to-start</code></li><li><code>app.js openFilterPicker, toggleCalendar, toggleFavoritesFilter</code></li><li><code>css/pages/home.css @media (max-width: 640px)</code></li></ul></div></details>
       </article>
     </section>
 
@@ -1199,6 +1254,36 @@ scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
         </div>
         <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>match-detail.js:829 renderTimelineTab, 1535 mdTimelineTidy, 1560 MD_TL_LIMIT = 3</code></li><li><code>match-detail.js:887 renderRelatedTab (slice 0,3)</code></li><li><code>match-detail.js:955 renderStandingsTab</code></li><li><code>match-detail.js:1070 renderLineupsTab</code></li><li><code>match-detail.js:2179 mdStatsLayout</code></li><li><code>match-detail.js:2262 mdRenderCmRecap</code></li><li><code>match-detail.js:2497 MD_COMMENTS</code></li><li><code>js/match-recap-article.js (bài mẫu)</code></li></ul></div></details>
       </article>
+
+      <article class="req" id="MD-10" data-s>
+        <header><span class="rid">MD-10</span><h4>Trang trận trên mobile</h4><span class="chip ok">Đã chạy</span></header>
+        <div class="body">
+          <p>Soi trên production ở khung 375×812 ngày 17/11/2026. Breakpoint: trang Lịch ≤640px (hàng trận), trang giải/đội/trận ≤768px.</p>
+          <div class="tbl"><table>
+            <thead><tr><th>Thứ tự</th><th>Vùng</th><th>Đã kết thúc / Live</th><th>Chưa diễn ra</th></tr></thead>
+            <tbody>
+              <tr data-s><td>1</td><td>Ads Masthead</td><td>Có</td><td>Có</td></tr>
+              <tr data-s><td>2</td><td>Thanh ngày</td><td>“Thứ hai, 16/11/2026” + nút chia sẻ</td><td>“Thứ bảy, 21/11/2026” + nút chia sẻ</td></tr>
+              <tr data-s><td>3</td><td>Header trận</td><td>Nhãn Kết thúc / Trực tiếp; cờ/logo + tên hai đội; tỷ số giữa; “Hiệp một: x – y”; người ghi bàn hai cột (2 dòng đầu) + nút <b>Xem thêm</b></td><td>Logo + tên; ô giữa: giờ đá (19:30) + đếm ngược “Còn 4 ngày 2 giờ”</td></tr>
+              <tr data-s><td>4</td><td>Thanh tab</td><td>Tin tức · Diễn biến · Thống kê · Tường thuật · Tổng thuật · BXH, cuộn ngang</td><td>Tin tức · Phong độ · Đội hình dự kiến · BXH · Trận liên quan, cuộn ngang</td></tr>
+              <tr data-s><td>5</td><td>Khi cuộn qua header</td><td>Header gọn dính trên: “Tây Ban Nha 🇪🇸 2 – 3 🏴 Anh” + thanh tab dính ngay dưới</td><td>Như bên trái, thay tỷ số bằng giờ đá</td></tr>
+              <tr data-s><td>6</td><td>Tab Tin tức</td><td>Tin ảnh toàn chiều rộng; sau tin thứ 3: các box tóm tắt có viền</td><td>Như bên trái</td></tr>
+            </tbody>
+          </table></div>
+          <div class="tbl"><table>
+            <thead><tr><th>Box tóm tắt mobile</th><th>Hiển thị khác desktop</th></tr></thead>
+            <tbody>
+              <tr data-s><td>Thống kê trận đấu</td><td>Hai đội trên một hàng; 4 chỉ số, mỗi chỉ số một thanh hai màu; nút “Xem thêm ›”</td></tr>
+              <tr data-s><td>Phong độ</td><td>Mỗi đội một hàng: cờ/logo, tên, 5 huy hiệu T/H/B; tiêu đề phụ “5 trận gần nhất”; nút “Xem thêm ›”</td></tr>
+              <tr data-s><td>Bảng xếp hạng</td><td>Bảng gọn: hạng, Đội, Trận, +/-, Điểm (desktop đủ T, H, B, BT, BB, HS, 5 trận gần nhất)</td></tr>
+              <tr data-s><td>Đội hình (tab)</td><td>Nút chuyển đội nhà / đội khách, mỗi lần hiện danh sách một đội</td></tr>
+              <tr data-s><td>Cột trái, cột phải</td><td>Không có</td></tr>
+            </tbody>
+          </table></div>
+          <div class="ac"><h5>Tiêu chí chấp nhận (mobile 375×812)</h5><ol><li>Người ghi bàn dài hơn 2 dòng thì gập, bấm Xem thêm mở đủ.</li><li>Header gọn và thanh tab luôn hiện khi cuộn trong mọi tab.</li><li>Bảng xếp hạng không cuộn ngang ở box tóm tắt.</li></ol></div>
+        </div>
+        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>match-detail.js:1198 switchMobileRoster</code></li><li><code>css/pages/match-detail.css @media (max-width: 768px)</code></li><li><code>match-detail.html .vne-md-dock-tabs</code></li></ul></div></details>
+      </article>
     </section>
 
     <!-- 08 -->
@@ -1269,13 +1354,13 @@ scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
               <tr data-s><td>Banner giải</td><td>Logo, tên giải, nút Đổi giải, nút Theo dõi</td><td>—</td><td>Theo dõi cần đăng nhập (<a href="#FAV-01">FAV-01</a>)</td></tr>
               <tr data-s><td>Thanh tab</td><td>Tổng quan · Lịch thi đấu · Kết quả · Bảng xếp hạng</td><td>4 tab</td><td>FA Cup: tab BXH đổi thành Top cầu thủ ghi bàn</td></tr>
               <tr data-s><td>Dải trận đầu trang</td><td>Thẻ trận: ngày giờ, hai đội, tỷ số/KT, chấm đỏ khi đang đá; mũi tên trượt</td><td>Đang đá + KT hôm nay + <b>6</b> sắp đá + <b>6</b> KT trước đó, cuối có “Xem thêm”</td><td><a href="#LG-01">LG-01</a>. Rỗng: “Chưa có lịch thi đấu mới cho giải này.”</td></tr>
-              <tr data-s><td>Tin tức</td><td>Tin lớn đầu trang (ảnh, tiêu đề, sapo) + danh sách tin</td><td><b>20 tin mỗi trang</b> (trang 1: tin đầu là tin lớn), có phân trang</td><td>Chỉ tin nhắc tên giải hoặc tên gọi khác (vd “Cúp C1”, “LaLiga”); Bundesliga lấy trang chuyên mục. Ít tin thì hiện đúng số có. Rỗng: “Đang cập nhật tin tức...”</td></tr>
+              <tr data-s><td>Tin tức</td><td>Tin lớn đầu trang (ảnh, tiêu đề, sapo) + danh sách tin</td><td><b>20 tin mỗi trang</b> (trang 1: tin đầu là tin lớn), có phân trang</td><td>Chỉ tin nhắc tên giải hoặc tên gọi khác (vd “Cúp C1”, “LaLiga”); Bundesliga lấy trang chuyên mục. Ít tin thì hiện đúng số có. Rỗng: “Chưa có tin tức liên quan đến giải đấu.”</td></tr>
               <tr data-s><td>Cột phải: Bảng xếp hạng</td><td>Cột #, Đội, Trận, T, H, B, Điểm</td><td><b>5</b> đội đầu, link “Xem tất cả” sang tab BXH</td><td>Ẩn khi giải không có BXH</td></tr>
               <tr data-s><td>Cột phải: Top cầu thủ ghi bàn</td><td>Ảnh, tên, đội, số bàn</td><td><b>5</b> người, nút “Xem thêm”</td><td>Chỉ người có bàn thắng</td></tr>
               <tr data-s><td>Dự đoán tỷ số</td><td>3 trận từ 12 giờ trước trở đi</td><td>3</td><td>Đang ẩn (có code, <code>hidden</code> trong HTML)</td></tr>
             </tbody>
           </table></div>
-          <p>Mobile ≤768px: một cột; bộ chọn giải thành bottom sheet có tiêu đề và nút X.</p>
+          <p>Mobile: xem <a href="#LG-07">LG-07</a>.</p>
         </div>
         <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>league-detail.html:200 .vne-prediction-card hidden</code></li><li><code>league-detail.js newsPerPage = 20</code></li><li><code>server.js:1151 selectLeagueWidgetMatches</code></li><li><code>server.js:652 getLeagueNews</code></li></ul></div></details>
       </article>
@@ -1296,6 +1381,37 @@ scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
           </table></div>
         </div>
         <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>league-detail.js:1845 popover tabs</code></li><li><code>league-detail.js:1815 applyViewTeams</code></li><li><code>league-detail.js:1174 LEAGUE_DAY_LIMIT = 7</code></li></ul></div></details>
+      </article>
+
+      <article class="req" id="LG-07" data-s>
+        <header><span class="rid">LG-07</span><h4>Trang giải trên mobile</h4><span class="chip ok">Đã chạy</span></header>
+        <div class="body">
+          <p>Soi trên production ở khung 375×812 ngày 17/11/2026. Breakpoint: trang Lịch ≤640px (hàng trận), trang giải/đội/trận ≤768px.</p>
+          <div class="tbl"><table>
+            <thead><tr><th>Thứ tự</th><th>Vùng</th><th>Hiển thị</th></tr></thead>
+            <tbody>
+              <tr data-s><td>1</td><td>Ads Masthead</td><td>Đầu trang</td></tr>
+              <tr data-s><td>2</td><td>Banner giải (dính khi cuộn)</td><td>Nền đỏ đô; logo + tên giải + mũi tên ⌄ (mở bottom sheet chọn giải) + nút ☆ Theo dõi; hàng tab: <b>icon nhà</b> (Tổng quan) · Lịch thi đấu · Kết quả · BXH</td></tr>
+              <tr data-s><td>3</td><td>Dải trận</td><td>2 thẻ trên một màn hình, vuốt ngang; thẻ: “Thứ bảy, 21/11, 19:30”, hai đội</td></tr>
+              <tr data-s><td>4</td><td>Tin lớn</td><td>Ảnh toàn chiều rộng + tiêu đề</td></tr>
+              <tr data-s><td>5</td><td>Tin 2, 3</td><td>Ảnh toàn chiều rộng + tiêu đề</td></tr>
+              <tr data-s><td>6</td><td>Bảng xếp hạng (chèn)</td><td>Sau tin thứ 3, chỉ trang 1: 5 đội đầu, link Xem tất cả</td></tr>
+              <tr data-s><td>7</td><td>Top cầu thủ ghi bàn (chèn)</td><td>Ngay sau BXH: 5 người, Xem thêm</td></tr>
+              <tr data-s><td>8</td><td>Tin còn lại + phân trang</td><td>Như desktop</td></tr>
+            </tbody>
+          </table></div>
+          <div class="tbl"><table>
+            <thead><tr><th>Tab Lịch thi đấu / Kết quả</th><th>Mobile</th></tr></thead>
+            <tbody>
+              <tr data-s><td>Tiêu đề</td><td>“Lịch thi đấu bóng đá {giải} {mùa}” Arial 18px</td></tr>
+              <tr data-s><td>Hàng điều khiển</td><td>Ô ngày có trận (Thứ + ngày) cuộn ngang · nút ☆ đội yêu thích · nút lọc</td></tr>
+              <tr data-s><td>Sheet <b>Bộ lọc</b></td><td>Tiêu đề nền tối + X; tab Ngày · Tuần · Vòng · Đội; lưới tháng: ngày có trận chữ đậm + chấm đỏ, ngày đã qua mờ; chân: “Ngày có trận gần nhất · 21/11” và chú thích “Ngày không có trận”; nút Đặt lại (mờ khi chưa lọc)</td></tr>
+              <tr data-s><td>Danh sách</td><td>Tiêu đề ngày → Trận nổi bật → hàng trận hai dòng, giờ bên phải</td></tr>
+            </tbody>
+          </table></div>
+          <div class="ac"><h5>Tiêu chí chấp nhận (mobile 375×812)</h5><ol><li>Chạm mũi tên ⌄ cạnh tên giải mở bottom sheet có tiêu đề và X (<a href="#LG-04">LG-04</a>).</li><li>BXH và Top ghi bàn chỉ chèn vào luồng tin ở trang tin 1; trang 2 trở đi không chèn.</li></ol></div>
+        </div>
+        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>league-detail.js:618 lgPositionOverviewWidgets (sau tin thứ 3)</code></li><li><code>league-detail.js:1429 lgViewMobile</code></li><li><code>css/pages/league-detail.css</code></li></ul></div></details>
       </article>
     </section>
 
@@ -1353,7 +1469,7 @@ scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
               <tr data-s><td>Dự đoán tỷ số</td><td>3 trận sắp tới</td><td>3</td><td>Đang ẩn</td></tr>
             </tbody>
           </table></div>
-          <p>Box Lịch thi đấu và BXH rút gọn lặp lại ở cột phải các tab Lịch, Kết quả, BXH, Đội hình. Mobile: một cột, box chèn trong luồng tin.</p>
+          <p>Box Lịch thi đấu và BXH rút gọn lặp lại ở cột phải các tab Lịch, Kết quả, BXH, Đội hình. Mobile: xem <a href="#TM-06">TM-06</a>.</p>
         </div>
         <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>team-detail.js:63 newsPerPage = 30</code></li><li><code>team-detail.js:446 renderSidebarSchedule (slice 0,3)</code></li><li><code>team-detail.js:474 renderSidebarStandings</code></li><li><code>server.js /api/team-detail: topMatches = 4 KT + 8 sắp tới, predictionMatches = 3</code></li></ul></div></details>
       </article>
@@ -1372,6 +1488,34 @@ scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
           </table></div>
         </div>
         <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>team-detail.js:1063 renderTeamMatchesByDate</code></li><li><code>team-detail.js:1983 setTeamFixtureFilterMode</code></li><li><code>team-detail.js:1538 renderFullStandingsPage</code></li></ul></div></details>
+      </article>
+
+      <article class="req" id="TM-06" data-s>
+        <header><span class="rid">TM-06</span><h4>Trang đội trên mobile</h4><span class="chip ok">Đã chạy</span></header>
+        <div class="body">
+          <p>Soi trên production ở khung 375×812 ngày 17/11/2026. Breakpoint: trang Lịch ≤640px (hàng trận), trang giải/đội/trận ≤768px.</p>
+          <div class="tbl"><table>
+            <thead><tr><th>Thứ tự</th><th>Vùng</th><th>Hiển thị</th></tr></thead>
+            <tbody>
+              <tr data-s><td>1</td><td>Ads Masthead</td><td>Đầu trang</td></tr>
+              <tr data-s><td>2</td><td>Banner đội</td><td>Nền đỏ đô; logo + tên đội + nút ☆ Theo dõi; tab: <b>icon nhà</b> · Lịch thi đấu · Kết quả · BXH · Đội hình</td></tr>
+              <tr data-s><td>3</td><td>Tin 1–3</td><td>Ảnh toàn chiều rộng + tiêu đề (không có dải trận, không có tin lớn riêng)</td></tr>
+              <tr data-s><td>4</td><td>Lịch thi đấu (chèn)</td><td>Sau tin thứ 3: 3 trận tiếp theo, Xem thêm</td></tr>
+              <tr data-s><td>5</td><td>Bảng xếp hạng (chèn)</td><td>Ngay sau Lịch: 5 hàng, đội đang xem tô nổi</td></tr>
+              <tr data-s><td>6</td><td>Tin còn lại + phân trang</td><td>30 tin/trang</td></tr>
+            </tbody>
+          </table></div>
+          <div class="tbl"><table>
+            <thead><tr><th>Tab</th><th>Mobile</th></tr></thead>
+            <tbody>
+              <tr data-s><td>Lịch thi đấu / Kết quả</td><td>Ô ngày có trận cuộn ngang + nút lọc (sheet Ngày · Tuần · Vòng, lưới tháng, Đặt lại, cùng kiểu trang giải nhưng không có tab Đội); danh sách theo ngày</td></tr>
+              <tr data-s><td>Bảng xếp hạng</td><td>Bảng đầy đủ như desktop, đội đang xem tô nổi (chưa soi riêng trên mobile)</td></tr>
+              <tr data-s><td>Đội hình</td><td>Tiêu đề “Đội hình {đội}” → chip Tất cả · Thủ môn · Hậu vệ · Tiền vệ · Tiền đạo (cuộn ngang) → danh sách theo vị trí → <b>Sơ đồ chiến thuật đặt dưới cùng</b></td></tr>
+            </tbody>
+          </table></div>
+          <div class="ac"><h5>Tiêu chí chấp nhận (mobile 375×812)</h5><ol><li>Box Lịch thi đấu và BXH chèn sau tin thứ 3 (tính cả tin lớn nếu có).</li><li>Không có quảng cáo 300×600 và cột phải trên mobile.</li></ol></div>
+        </div>
+        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>team-detail.js:309 tmMobileBanner (max-width: 768px)</code></li><li><code>team-detail.js:427 positionOverviewSchedule</code></li><li><code>css/pages/team-detail.css</code></li></ul></div></details>
       </article>
     </section>
 
@@ -1638,6 +1782,8 @@ scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
           <tr id="R-19" data-s><td><b>R-19</b></td><td><span class="sev mid">Trung</span></td><td><b>Thêm 17/11 khi rà specs.</b> BXH trang đội: nguồn trống thì dùng BXH mẫu Champions League; đội không có trong bảng thì ghi đè hàng 1 bằng đội đang xem.</td><td><code>server.js /api/team-detail SHOWCASE_UCL_STANDINGS</code></td><td>Không có BXH thì ẩn box và tab BXH.</td></tr>
           <tr id="R-20" data-s><td><b>R-20</b></td><td><span class="sev lo">Thấp</span></td><td><b>Thêm 17/11 khi rà specs.</b> Đội hình trang trận tự điền sơ đồ 4-3-3 / 4-2-3-1 khi nguồn thiếu.</td><td><code>match-detail.js renderLineupsTab</code></td><td>Thiếu sơ đồ thì ẩn sơ đồ.</td></tr>
           <tr id="R-21" data-s><td><b>R-21</b></td><td><span class="sev lo">Thấp</span></td><td><b>Thêm 17/11 khi rà specs.</b> Còn lệch VDS: icon mạng xã hội dùng <code>&lt;img&gt;</code>; ngày ở dải ngày và nhãn trang đội còn số 0 đầu (“03/12/2026”); tiêu đề tab trang đội ghi mùa “2025/2026”.</td><td><code>match-detail.html:142, team-detail.js formatFullVietnameseDate</code></td><td>Đổi sang <code>&lt;vds-icon&gt;</code>; áp quy tắc bỏ số 0 (R-13); sửa mùa.</td></tr>
+          <tr id="R-22" data-s><td><b>R-22</b></td><td><span class="sev mid">Trung</span></td><td><b>Thêm 17/11 khi soi mobile.</b> Tin trang trận lọc theo chuỗi con: tên ngắn như “Anh” khớp cả chữ “nhanh”, “thành”… nên tab Tin tức trận Tây Ban Nha – Anh hiện tin quần vợt, bơi, chạy trail. Trận Man City – Fulham cũng ra 40 tin phần lớn không liên quan.</td><td><code>match-detail.js renderNewsTab (t.includes(k))</code></td><td>So khớp theo từ (có ranh giới từ), bỏ tên quốc gia trùng từ thông dụng, hoặc dùng tag bài của CMS.</td></tr>
+          <tr id="R-23" data-s><td><b>R-23</b></td><td><span class="sev lo">Thấp</span></td><td><b>Thêm 17/11 khi soi mobile.</b> Tiêu đề tab Lịch trang giải trên trang hiện “2025/2026” trong khi tiêu đề trình duyệt ghi “2026/2027”.</td><td><code>league-detail.js tiêu đề #fixtures-main-title</code></td><td>Lấy mùa từ dữ liệu giải, dùng chung cho H1 và &lt;title&gt;.</td></tr>
         </tbody>
       </table></div>
     </section>
