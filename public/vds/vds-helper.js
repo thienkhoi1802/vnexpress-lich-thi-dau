@@ -61,6 +61,33 @@
     return `${d.getUTCDate()}/${d.getUTCMonth() + 1}, ${time}`;
   };
 
+  window.vdsFormatFixtureWidget = function(dateInput, compact) {
+    if (!dateInput) return '';
+    const date = new Date(dateInput);
+    if (Number.isNaN(date.getTime())) return String(dateInput);
+    const d = zoned(date);
+    const delta = dayNumber(d) - dayNumber(zoned(new Date()));
+    const time = `${d.getUTCHours()}:${pad(d.getUTCMinutes())}`;
+    const label = ['Hôm qua', 'Hôm nay', 'Ngày mai'][delta + 1];
+    if (label) return `${label}, ${time}`;
+    const day = `${d.getUTCDate()}/${d.getUTCMonth() + 1}`;
+    return compact ? `${day}, ${time}` : `${weekday(d)}, ${day}, ${time}`;
+  };
+
+  window.vdsFormatFixtureKickoff = function(dateInput) {
+    if (!dateInput) return '';
+    const date = new Date(dateInput);
+    if (Number.isNaN(date.getTime())) return String(dateInput);
+    const d = zoned(date);
+    return `${d.getUTCHours()}:${pad(d.getUTCMinutes())}, ${d.getUTCDate()}/${d.getUTCMonth() + 1}/${d.getUTCFullYear()}`;
+  };
+
+  window.vdsFixtureDay = function(dateInput) {
+    if (dateInput == null || dateInput === '') return '';
+    const date = new Date(dateInput);
+    return Number.isNaN(date.getTime()) ? '' : zoned(date).toISOString().slice(0, 10);
+  };
+
   /**
    * Quy ước số VDS: Dấu "." ngăn cách hàng nghìn, "," trước phần thập phân
    */

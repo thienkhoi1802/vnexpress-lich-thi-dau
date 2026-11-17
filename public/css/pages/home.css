@@ -419,6 +419,15 @@ body.page--lich-thi-dau .vne-calendar-btn { border-radius: var(--vds-radii-md) !
 @media (max-width: 768px) {
   body.page--lich-thi-dau .vne-cal-wrap { position: relative; background: var(--vds-surface-000); padding-inline-end: var(--vds-spacing-xs); }
   body.page--lich-thi-dau .vne-date-nav-bar.has-next-dates .vne-cal-wrap::before { content: ""; position: absolute; top: 0; bottom: 0; right: 100%; width: var(--vds-spacing-lg); background: linear-gradient(to right, transparent, var(--vds-surface-000)); pointer-events: none; z-index: 2; }
+  body.page--lich-thi-dau .vne-date-nav-bar .vne-cal-wrap::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 100%;
+    inline-size: var(--vds-spacing-3xs);
+    background: var(--vds-surface-000);
+    pointer-events: none;
+  }
 }
 @media (max-width: 768px) {
   .vne-cal .cal-sheet-head { position: sticky; top: 0; z-index: 3; }
@@ -466,8 +475,6 @@ body.page--lich-thi-dau .ltd-league-group > .vne-league-group-header { border-to
 .ltd-past-toggle { min-height: var(--vds-dimension-550); margin-block: var(--vds-spacing-2xs); }
 .ltd-more-results {
   margin-block: var(--vds-spacing-xs);
-  border: var(--vds-border-weight-md) solid var(--vds-border-subdued);
-  background: var(--vds-surface-000);
 }
 .ltd-more-results:is(:hover, :focus-visible) .vds-button__icon {
   animation: ltd-more-results-nudge 0.7s ease-in-out infinite alternate;
@@ -995,6 +1002,19 @@ body.page--lich-thi-dau #matches-main-container .ltd-match .vne-team-side .vne-t
 }
 
 .ltd-controls > .vne-schedule-heading { position: relative; }
+
+body.page--lich-thi-dau #news-list-container .vne-news-meta {
+  color: var(--vds-text-regular);
+}
+
+@media (max-width: 768px) {
+  body.page--lich-thi-dau .ltd-controls #league-tabs .vne-league-tab.active .vne-lg-short {
+    display: inline !important;
+  }
+  body.page--lich-thi-dau .ltd-controls #league-tabs .vne-league-tab.active:has(.ltd-mobile-saved-league-name) .vne-lg-short {
+    display: none !important;
+  }
+}
 .ltd-filter-toast {
   position: absolute;
   inset-inline-start: 50%;
@@ -1102,8 +1122,11 @@ body.page--lich-thi-dau #matches-main-container .ltd-match .vne-team-side .vne-t
 /* Quản lý yêu thích: "Xem thêm" và nút sao sát nhau */
 .ltd-fav-manager .ltd-team-filter-row .ltd-team-filter-page { padding-inline-end: 0; }
 
-/* Hộp gợi ý đăng nhập: chữ 14px (cả link Đăng nhập) */
-.ltd-fav-manage-sync-hint, .ltd-fav-manage-sync-hint .ltd-fav-manage-login-link { font-size: var(--vds-typography-font-size-300); line-height: var(--vds-typography-line-height-300, 1.5); }
+/* Hộp gợi ý đăng nhập: chữ 15px và khoảng cách dòng gọn */
+.ltd-fav-manage-sync-hint {
+  font-size: var(--vds-typography-font-size-400);
+  line-height: var(--vds-typography-line-height-100);
+}
 .ltd-team-filter .ltd-team-filter-row .ltd-team-filter-page { padding-inline-end: 0; }
 
 /* Toast lọc nằm trên thanh ngày (z-index 60) */
@@ -1135,8 +1158,22 @@ body.page--lich-thi-dau .ltd-controls .ltd-filter-bar { z-index: 61; }
 .ltd-fav-manager-panel > .ltd-fav-manager-body { flex: 1 1 auto; }
 .ltd-fav-manager-panel > .ltd-team-filter-footer { margin-block-start: auto; }
 
-/* Sheet quản lý yêu thích: tiêu đề sheet cách tiêu đề khối 24px */
+/* Sheet quản lý yêu thích: dùng khoảng đệm 8px có sẵn dưới hàng chip */
 .ltd-managing-favorites .ltd-fav-manager-body { padding-block-start: var(--vds-spacing-md); }
+@media (max-width: 768px) {
+  .ltd-managing-favorites #ltd-fav-manager-leagues:not([hidden]) + .ltd-fav-manager-body {
+    padding-block-start: 0;
+  }
+  #ltd-fav-manager-leagues:not([hidden]) + .ltd-fav-manager-body > .ltd-team-filter-section:first-of-type > .ltd-team-filter-section-header:not([hidden], .vds-visually-hidden) {
+    padding-block-start: var(--vds-spacing-2xs);
+  }
+}
 
 /* Link "Đăng nhập" trong hộp gợi ý: Arial 15px, không padding ngang */
-.ltd-fav-manage-sync-hint .ltd-fav-manage-login-link.vds-button-inline { padding-inline: 0; font-family: var(--vds-typography-font-sans-serif-100) !important; font-size: var(--vds-typography-font-size-400); }
+.ltd-fav-manage-sync-hint .ltd-fav-manage-login-link.vds-button-inline {
+  height: auto;
+  padding-inline: 0;
+  font-family: var(--vds-typography-font-sans-serif-100) !important;
+  font-size: inherit;
+  line-height: inherit;
+}

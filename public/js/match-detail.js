@@ -212,7 +212,9 @@ function mdTeamSideLink(side, team) {
 function mdUpcomingMatchEl(mt) {
   const el = mdTpl('tpl-md-match-upcoming');
   const h = mt.home_team, a = mt.away_team;
-  el.href = `/tran-dau/${toSeoSlug(h.team_name)}-vs-${toSeoSlug(a.team_name)}-${mt.fixture_id}`;
+  const link = el.querySelector('[data-slot="detail-link"]');
+  link.href = `/tran-dau/${toSeoSlug(h.team_name)}-vs-${toSeoSlug(a.team_name)}-${mt.fixture_id}`;
+  link.setAttribute('aria-label', `Chi tiết trận ${h.team_name} – ${a.team_name}`);
   const lg = (mt.league_meta && (mt.league_meta.vnName || mt.league_meta.name)) || '';
   if (lg) {
     const s = document.createElement('span');
@@ -483,6 +485,7 @@ async function loadMatchDetailData() {
 
     const res = await fetch(`/api/match-detail?${qs.toString()}`);
     const data = await res.json();
+    mdState.demoEnabled = res.headers.get('X-Match-Demo') === 'enabled';
     mdState.data = data;
 
     if (data.match?.slug) {
@@ -699,7 +702,6 @@ function renderLeagueHeader(league, match) {
   const m = match || mdState.data?.match;
   const leagueSlug = l.slug || 'champions-league';
   const leagueName = l.vnName || l.name || 'Champions League';
-  const leagueFullName = l.name || l.vnName || 'UEFA Champions League';
   const leagueHref = `/giai-dau/${leagueSlug}`;
 
   // 1. League Bar above match date/time
@@ -709,14 +711,14 @@ function renderLeagueHeader(league, match) {
 
   if (linkEl) {
     linkEl.href = leagueHref;
-    linkEl.setAttribute('title', `Xem chi tiết giải đấu ${leagueFullName}`);
+    linkEl.setAttribute('title', `Xem chi tiết giải đấu ${leagueName}`);
   }
   if (logoEl) {
     logoEl.src = l.logo || 'https://is.vnecdn.net/objects/leagues/2.png?v=1';
-    logoEl.alt = leagueFullName;
+    logoEl.alt = leagueName;
   }
   if (nameEl) {
-    nameEl.innerText = leagueFullName;
+    nameEl.innerText = leagueName;
   }
 
   // 2. Breadcrumbs:
@@ -1839,6 +1841,7 @@ function mdDemoBuild(kind) {
 }
 
 function mdDemoSet(kind) {
+  if (!mdState.demoEnabled) return;
   const data = mdState.data;
   if (!data || !data.match) return;
   const b = mdDemoBuild(kind);
@@ -1897,7 +1900,7 @@ function mdDemoSync() {
 }
 
 function mdDemoInit() {
-  if (document.getElementById('md-demo-sw')) return;
+  if (!mdState.demoEnabled || document.getElementById('md-demo-sw')) return;
   const root = mdTpl('tpl-md-demo');
   root.id = 'md-demo-sw';
   root.querySelector('.vne-demo-menu').append(...MD_DEMO_OPTS.map(o => {

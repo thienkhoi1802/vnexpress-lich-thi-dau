@@ -308,7 +308,8 @@ function updatePageTitle() {
   } else if (state.activeTab === 'ket-qua') {
     document.title = `Kết quả ${leagueName} 2026/2027 - VnExpress`;
   } else if (state.activeTab === 'bang-xep-hang') {
-    document.title = `Bảng xếp hạng ${leagueName} 2026/2027 - VnExpress`;
+    const tabLabel = document.getElementById('subnav-bang-xep-hang').getAttribute('aria-label');
+    document.title = `${tabLabel} ${leagueName} 2026/2027 - VnExpress`;
   } else {
     document.title = `${leagueName} - Tổng quan - VnExpress Thể Thao`;
   }
@@ -399,11 +400,11 @@ function renderLeagueBanner(league, allLeagues) {
   const homeEl = document.getElementById('detail-league-home');
   if (homeEl && state.leagueSlug) {
     homeEl.href = `/giai-dau/${state.leagueSlug}`;
-    const homeLabel = `Về trang chủ ${league.name || league.vnName}`;
+    const homeLabel = `Về trang chủ ${league.vnName || league.name}`;
     homeEl.setAttribute('aria-label', homeLabel);
     homeEl.title = homeLabel;
   }
-  if (nameEl) nameEl.innerText = league.name || league.vnName;
+  if (nameEl) nameEl.innerText = league.vnName || league.name;
 
   // Set league names on subpage headers
   const fName = document.getElementById('fixtures-league-name');
@@ -421,16 +422,14 @@ function renderLeagueBanner(league, allLeagues) {
 const leaguePickerHooks = { renderList: null, reset: null };
 function initLeaguePickerShell() {
   const toggle = document.getElementById('league-picker-toggle');
-  const mobileToggle = document.getElementById('league-picker-mobile-toggle');
   const panel = document.getElementById('league-picker-panel');
   const search = document.getElementById('league-picker-search');
   const list = document.getElementById('league-picker-list');
-  if (!toggle || !mobileToggle || !panel || !search || !list || toggle.dataset.ready) return;
-  const toggles = [toggle, mobileToggle];
+  if (!toggle || !panel || !search || !list || toggle.dataset.ready) return;
   const mobileMq = window.matchMedia('(max-width: 768px)');
   const setOpen = open => {
     panel.hidden = !open;
-    toggles.forEach(button => button.setAttribute('aria-expanded', String(open)));
+    toggle.setAttribute('aria-expanded', String(open));
     document.body.classList.toggle('is-scroll-locked', open && mobileMq.matches);
   };
   const togglePanel = () => {
@@ -446,9 +445,9 @@ function initLeaguePickerShell() {
   };
   const closeAndFocus = () => {
     setOpen(false);
-    (mobileMq.matches ? mobileToggle : toggle).focus();
+    toggle.focus();
   };
-  toggles.forEach(button => button.addEventListener('click', togglePanel));
+  toggle.addEventListener('click', togglePanel);
   mobileMq.addEventListener('change', () => { if (!panel.hidden) setOpen(false); });
   document.getElementById('league-picker-close')?.addEventListener('click', closeAndFocus);
   search.addEventListener('input', () => { if (leaguePickerHooks.renderList) leaguePickerHooks.renderList(); });
@@ -456,7 +455,7 @@ function initLeaguePickerShell() {
     if (event.key === 'Escape' && !panel.hidden) closeAndFocus();
   });
   document.addEventListener('click', event => {
-    if (panel.hidden || panel.contains(event.target) || toggles.some(button => button.contains(event.target))) return;
+    if (panel.hidden || panel.contains(event.target) || toggle.contains(event.target)) return;
     setOpen(false);
   });
   toggle.dataset.ready = 'true';
@@ -479,17 +478,6 @@ function renderLeaguePicker(currentLeague, allLeagues) {
     const rankB = popularIds.indexOf(Number(b.id));
     return (rankA < 0 ? 999 : rankA) - (rankB < 0 ? 999 : rankB) || String(a.vnName || a.name).localeCompare(String(b.vnName || b.name), 'vi');
   });
-  const label = toggle.querySelector('.lg-league-picker-label') || document.createElement('span');
-  label.className = 'lg-league-picker-label';
-  label.textContent = 'Giải khác';
-  const arrow = toggle.querySelector('.lg-league-picker-arrow') || document.createElement('span');
-  arrow.className = 'lg-league-picker-arrow';
-  arrow.setAttribute('aria-hidden', 'true');
-  arrow.textContent = '▾';
-  toggle.replaceChildren(label, arrow);
-
-  const LEAGUE_PICK_LIMIT = 8;
-  let showAllLeagues = false;
   const leagueOption = item => {
     const active = Number(item.id) === Number(currentLeague.id);
     const button = document.createElement('button');
@@ -536,24 +524,14 @@ function renderLeaguePicker(currentLeague, allLeagues) {
       const current = leagues.find(item => Number(item.id) === Number(currentLeague.id));
       const others = leagues.filter(item => item !== current);
       if (current) nodes.push(leagueGroupTitle('Đang xem'), leagueOption(current));
-      const showFullList = showAllLeagues || window.matchMedia('(max-width: 768px)').matches;
-      const shown = showFullList ? others : others.slice(0, LEAGUE_PICK_LIMIT);
-      if (shown.length) nodes.push(leagueGroupTitle('Giải khác'), ...shown.map(leagueOption));
-      if (others.length > shown.length) {
-        const more = document.createElement('button');
-        more.type = 'button';
-        more.className = 'lg-league-picker-more';
-        more.textContent = `Xem thêm ${others.length - shown.length} giải`;
-        more.addEventListener('click', () => { showAllLeagues = true; renderList(); });
-        nodes.push(more);
-      }
+      if (others.length) nodes.push(leagueGroupTitle('Giải khác'), ...others.map(leagueOption));
     }
     list.replaceChildren(...nodes);
     list.scrollTop = 0;
   };
 
   leaguePickerHooks.renderList = renderList;
-  leaguePickerHooks.reset = () => { showAllLeagues = false; search.value = ''; };
+  leaguePickerHooks.reset = () => { search.value = ''; };
   if (!panel.hidden) { leaguePickerHooks.reset(); renderList(); }
   renderList();
 }
@@ -598,7 +576,7 @@ function renderTopMatchWidget(matches) {
     el.setAttribute('data-arg', m.fixture_id);
     el.setAttribute('data-arg2', m.home_team.team_name);
     el.setAttribute('data-arg3', m.away_team.team_name);
-    lgSlot(el, 'date', formatWidgetMatchDate(m.event_date, isFinished));
+    lgSlot(el, 'date', window.vdsFormatFixtureWidget(m.event_date, isFinished));
     const timeBox = el.querySelector('.vne-widget-match-time');
     if (isLive) timeBox.append(lgMsg('live-dot-pulse lg-dot-sm', '', 'span'));
     if (isFinished) timeBox.append(lgMsg('lg-kt-label', 'KT', 'span'));
@@ -653,14 +631,24 @@ function lgPageBtn(page, current = false, direction) {
 
 const lgMobileNews = window.matchMedia('(max-width: 768px)');
 
-function lgPositionOverviewScorers() {
-  const box = document.getElementById('lg-topscorers-title')?.closest('.lg-topscorers');
-  if (!box) return;
-  const standings = document.querySelector('#league-news-list-container > .lg-news-standings');
-  if (lgMobileNews.matches && standings) standings.after(box);
-  else document.querySelector('#tab-pane-tong-quan .vne-league-sidebar-column')?.append(box);
+function lgPositionOverviewWidgets() {
+  const sidebar = document.querySelector('#tab-pane-tong-quan .vne-league-sidebar-column');
+  const scorers = document.getElementById('lg-topscorers-title')?.closest('.lg-topscorers');
+  if (!sidebar || !scorers) return;
+
+  const standings = document.querySelector('#tab-pane-tong-quan .lg-news-standings') || lgNewsStandings();
+  if (lgMobileNews.matches && standings && state.newsPage === 1 && state.data?.news?.length) {
+    const list = document.getElementById('league-news-list-container');
+    const articles = list.querySelectorAll(':scope > .vne-league-news-item');
+    const thirdArticle = articles[Math.min(articles.length, 2) - 1];
+    if (thirdArticle) thirdArticle.after(standings, scorers);
+    else list.append(standings, scorers);
+  } else {
+    sidebar.append(scorers);
+    if (standings) scorers.before(standings);
+  }
 }
-lgMobileNews.addEventListener('change', lgPositionOverviewScorers);
+lgMobileNews.addEventListener('change', lgPositionOverviewWidgets);
 
 function renderNewsSection() {
   const allNews = state.data?.news || [];
@@ -675,6 +663,7 @@ function renderNewsSection() {
     listContainer.replaceChildren(lgMsg('lg-news-empty', 'Chưa có tin tức liên quan đến giải đấu.'));
     pagination.hidden = true;
     pagination.replaceChildren();
+    lgPositionOverviewWidgets();
     return;
   }
 
@@ -695,13 +684,6 @@ function renderNewsSection() {
 
     if (listContainer) {
       listContainer.replaceChildren(...restItems.map(renderNewsCardHtml));
-      const box = lgNewsStandings();
-      if (box) {
-        const thirdArticle = listContainer.children[Math.min(restItems.length, 2) - 1];
-        if (thirdArticle) thirdArticle.after(box);
-        else listContainer.append(box);
-        lgPositionOverviewScorers();
-      }
     }
   } else {
     // Other pages: all 20 items in list
@@ -710,6 +692,8 @@ function renderNewsSection() {
       listContainer.replaceChildren(...pageItems.map(renderNewsCardHtml));
     }
   }
+
+  lgPositionOverviewWidgets();
 
   // Update Pagination Controls
   const totalPages = Math.ceil(allNews.length / perPage);
@@ -780,7 +764,7 @@ function renderPredictionWidget(matches) {
     const el = lgTpl('tpl-lg-predict');
     const args = node => { node.setAttribute('data-arg', m.fixture_id); node.setAttribute('data-arg2', h.team_name); node.setAttribute('data-arg3', a.team_name); };
     args(el); args(el.querySelector('.vne-btn-predict'));
-    lgSlot(el, 'kickoff', formatPredictionDate(m.event_date));
+    lgSlot(el, 'kickoff', window.vdsFormatFixtureKickoff(m.event_date));
     const [hl, al] = el.querySelectorAll('img');
     lgSetTeamLogo(hl, h.logo);
     lgSetTeamLogo(al, a.logo);
@@ -1093,19 +1077,8 @@ function updateActiveTeamsBanner(target) {
 
 // Lấy danh sách trận đấu từ hôm nay trở về tương lai (KHÔNG show trận trước đó)
 function getLeagueFutureMatches() {
-  const now = new Date();
-  const d = new Date(now.getTime() + (7 * 60 + now.getTimezoneOffset()) * 60000);
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  const todayYmd = `${y}-${m}-${day}`;
-
-  const upcoming = state.data?.upcomingMatches || [];
-  return upcoming.filter(m => {
-    if (!m.event_date) return false;
-    const matchYmd = m.event_date.split('T')[0];
-    return matchYmd >= todayYmd;
-  });
+  const todayYmd = window.vdsFixtureDay(Date.now());
+  return (state.data?.upcomingMatches || []).filter(match => window.vdsFixtureDay(match.event_date) >= todayYmd);
 }
 
 // Gom nhóm và sắp xếp vòng đấu TĂNG DẦN (vòng sắp diễn ra sớm nhất lên đầu)
@@ -1467,6 +1440,7 @@ window.addEventListener('scroll', () => {
 state.resultsView = { type: 'default' };
 state.fixturesView = { type: 'default' }; // 'default' | 'day' {day} | 'week' {week: thứ Hai} | 'round' {round}
 const lgView = { open: false, target: 'fixtures', tab: 'day', month: '', weekGrid: false, teamQuery: '', draft: null };
+const lgViewMobile = window.matchMedia('(max-width: 768px)');
 const lgViewState = () => state[`${lgView.target}View`] || { type: 'default' };
 
 function lgNode(tag, props = {}, ...children) {
@@ -1679,14 +1653,11 @@ function lgTeamRow(team, selected, fav) {
 }
 
 // Toast nhanh khi thêm/bỏ đội yêu thích (cùng kiểu thông báo với trang chủ)
-let lgFavToastTimer = 0;
 function lgShowFavToast(message, context) {
   const toast = document.getElementById('lg-fav-toast');
   if (!toast) return;
   toast.replaceChildren(lgNode('vds-alert-toast', { context, dismissible: true }, message));
-  toast.hidden = false;
-  clearTimeout(lgFavToastTimer);
-  lgFavToastTimer = setTimeout(() => { toast.hidden = true; }, 2500);
+  window.vneToast.show(toast);
 }
 
 const LG_FAVORITE_LEAGUES_KEY = 'vne_fav_leagues';
@@ -1722,7 +1693,7 @@ function toggleLeaguePageFavorite() {
     return;
   }
   syncLeaguePageFavorite();
-  const name = league.name || league.vnName;
+  const name = league.vnName || league.name;
   lgShowFavToast(`Đã ${removing ? 'bỏ theo dõi' : 'theo dõi'} ${name}`, removing ? 'negative' : 'positive');
 }
 
@@ -1888,7 +1859,7 @@ function renderFixturesView() {
   const tabs = [['day', 'Ngày'], ['week', 'Tuần'], ['round', 'Vòng'], ['team', teamCount ? `Đội · ${teamCount}` : 'Đội']];
   const head = lgNode('div', { class: 'cal-sheet-head' },
     lgNode('h3', { class: 'cal-sheet-title' }, 'Bộ lọc'),
-    lgNode('button', { type: 'button', class: 'cal-sheet-close', 'data-action': 'closeFixturesView', 'aria-label': 'Đóng' }, '×'));
+    lgNode('button', { type: 'button', class: 'cal-sheet-close', autofocus: true, 'data-action': 'closeFixturesView', 'data-arg': 'true', 'aria-label': 'Đóng' }, '×'));
   const seg = lgNode('div', { class: 'cal-seg', role: 'tablist', 'aria-label': 'Xem theo' }, ...tabs.map(([key, label]) =>
     lgNode('button', {
       type: 'button', role: 'tab', class: `cal-seg-btn${lgView.tab === key ? ' active' : ''}`,
@@ -1900,7 +1871,7 @@ function renderFixturesView() {
     lgView.tab === 'team' ? lgNode('vds-button', { variant: 'accent', size: 'sm', class: 'lg-view-apply', 'data-action': 'applyViewTeams' }, 'Áp dụng') : null);
   const body = lgView.tab === 'team' ? lgViewTeamBody()
     : lgView.tab === 'day' || lgView.tab === 'week' && lgView.weekGrid ? lgViewGridBody(lgView.tab) : lgViewListBody(lgView.tab);
-  pop.replaceChildren(head, seg, ...body.filter(Boolean), reset);
+  pop.replaceChildren(head, seg, lgNode('div', { class: 'lg-view-body' }, ...body.filter(Boolean)), reset);
   if (lgView.tab === 'team') lgSyncTeamUi();
 }
 
@@ -1926,6 +1897,10 @@ function openFixturesView(target = 'fixtures', opener = null, initialTab = null)
   lgView.open = true;
   renderFixturesView();
   pop.hidden = false;
+  if (lgViewMobile.matches) {
+    pop.showModal();
+    document.body.classList.add('is-scroll-locked');
+  } else pop.show();
   toggle.setAttribute('aria-expanded', 'true');
 }
 
@@ -1934,6 +1909,11 @@ function closeFixturesView(returnFocus = false) {
   const toggle = lgView.opener || document.getElementById(`${lgView.target}-view-toggle`);
   lgView.open = false;
   lgView.draft = null;
+  if (pop?.open) {
+    const modal = pop.matches(':modal');
+    pop.close();
+    if (modal) document.body.classList.remove('is-scroll-locked');
+  }
   if (pop) pop.hidden = true;
   if (toggle) {
     toggle.setAttribute('aria-expanded', 'false');
@@ -2008,6 +1988,15 @@ document.addEventListener('click', event => {
 });
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && lgView.open) closeFixturesView(true);
+});
+for (const pop of document.querySelectorAll('.lg-view-popover')) {
+  pop.addEventListener('cancel', event => {
+    event.preventDefault();
+    closeFixturesView(true);
+  });
+}
+lgViewMobile.addEventListener('change', () => {
+  if (lgView.open) closeFixturesView(true);
 });
 
 function renderFixturesDateMenu() {
@@ -2668,6 +2657,18 @@ function renderFullStandingsPage(standings) {
   }));
 }
 
+const lgPlayerPositions = {
+  goalkeeper: 'Thủ môn', defender: 'Hậu vệ', midfielder: 'Tiền vệ',
+  attacker: 'Tiền đạo', forward: 'Tiền đạo'
+};
+const lgRegionNamesEn = new Intl.DisplayNames(['en'], { type: 'region' });
+const lgRegionNamesVi = new Intl.DisplayNames(['vi'], { type: 'region' });
+const lgNationalityCodes = new Map([
+  ['England', 'GB-ENG'], ['Scotland', 'GB-SCT'], ['Wales', 'GB-WLS'], ['Northern Ireland', 'GB-NIR'],
+  ...'AR AT AU BE BR CA CH CL CN CO CZ DE DK EC EG ES FR GB GH GR HR HU ID IE IR IS IT JP KR MA MX NG NL NO PL PT RO RS RU SA SE SK SN TN TR UA US UY VN ZA'.split(' ').map(code => [lgRegionNamesEn.of(code), code])
+]);
+const lgBritishNationalities = { 'GB-ENG': 'Anh', 'GB-SCT': 'Scotland', 'GB-WLS': 'Xứ Wales', 'GB-NIR': 'Bắc Ireland' };
+
 function renderFullTopScorersPage(scorers) {
   const tbody = document.getElementById('full-topscorers-tbody');
   if (!tbody) return;
@@ -2692,60 +2693,15 @@ function renderFullTopScorersPage(scorers) {
     lgSetTeamLogo(row.querySelector('.vne-full-team-logo'), sc.logo_team);
     const link = lgSlot(row, 'team', sc.team_name);
     link.href = `/doi-bong/${toTeamSlug(sc.team_name, sc.team_id)}`;
-    lgSlot(row, 'nat', sc.nationality || '-');
-    lgSlot(row, 'pos', sc.position || '-');
+    const nationality = sc.nationality?.trim();
+    const countryCode = lgNationalityCodes.get(nationality);
+    lgSlot(row, 'nat', countryCode ? lgBritishNationalities[countryCode] || lgRegionNamesVi.of(countryCode) : nationality || '–');
+    lgSlot(row, 'pos', lgPlayerPositions[sc.position?.trim().toLowerCase()] || sc.position || '–');
     lgSlot(row, 'apps', sc.games?.appearences ?? 0);
     lgSlot(row, 'assists', sc.goals?.assists ?? 0);
     lgSlot(row, 'goals', sc.goals?.total ?? 0);
     return row;
   }));
-}
-
-// Formatters according to VnExpress Design System (VDS)
-function formatWidgetMatchDate(dateStr, compact) {
-  // Giống box lịch thi đấu của vnexpress.net: "Hôm nay, 18:00" / "Ngày mai, 17:00" / "Chủ nhật, 8/11, 00:30" (GMT+7)
-  if (!dateStr) return '';
-  const days = ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy'];
-  const ymd = String(dateStr).slice(0, 10);
-  const hhmm = String(dateStr).slice(11, 16).replace(/^0(?=\d:)/, '');
-  const [y, m, d] = ymd.split('-').map(Number);
-  const day = (iso, n) => new Date(Date.parse(iso + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10);
-  const today = new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10);
-  if (ymd === today) return `Hôm nay, ${hhmm}`;
-  if (ymd === day(today, 1)) return `Ngày mai, ${hhmm}`;
-  if (ymd === day(today, -1)) return `Hôm qua, ${hhmm}`;
-  const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
-  return compact ? `${d}/${m}, ${hhmm}` : `${days[dow]}, ${d}/${m}, ${hhmm}`; // trận đã đá: bỏ thứ để còn chỗ cho nhãn KT
-}
-
-function formatPredictionDate(dateStr) {
-  if (!dateStr) return '';
-  const d = new Date(dateStr);
-  const dd = d.getDate();
-  const mm = d.getMonth() + 1;
-  const yyyy = d.getFullYear();
-  const hh = d.getHours();
-  const min = String(d.getMinutes()).padStart(2, '0');
-  return `${hh}:${min}, ${dd}/${mm}/${yyyy}`;
-}
-
-function formatSubpageKickoff(dateStr) {
-  if (!dateStr) return { date: '', time: '' };
-  const d = new Date(dateStr);
-  if (isNaN(d.getTime())) return { date: dateStr, time: '' };
-
-  const days = ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy'];
-  const dayName = days[d.getDay()];
-  const dd = d.getDate();
-  const mm = d.getMonth() + 1;
-  const yyyy = d.getFullYear();
-  const hh = d.getHours();
-  const min = String(d.getMinutes()).padStart(2, '0');
-
-  return {
-    date: `${dayName}, ${dd}/${mm}/${yyyy}`,
-    time: `${hh}:${min}`
-  };
 }
 
 function toSeoSlug(str) {

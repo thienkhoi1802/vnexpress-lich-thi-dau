@@ -325,7 +325,7 @@ function positionTeamPageFavorite() {
   const button = document.getElementById('tm-favorite-team');
   const tabs = document.querySelector('.tm-bar-tabs');
   if (tmMobileBanner.matches) tabs.before(button);
-  else tabs.append(button);
+  else tabs.after(button);
 }
 positionTeamPageFavorite();
 tmMobileBanner.addEventListener('change', positionTeamPageFavorite);
@@ -348,7 +348,6 @@ function syncTeamPageFavorite() {
   }
 }
 
-let tmFavToastTimer = 0;
 function tmShowFavToast(message, context) {
   const toast = document.getElementById('tm-fav-toast');
   if (!toast) return;
@@ -357,9 +356,7 @@ function tmShowFavToast(message, context) {
   alert.setAttribute('dismissible', '');
   alert.textContent = message;
   toast.replaceChildren(alert);
-  toast.hidden = false;
-  clearTimeout(tmFavToastTimer);
-  tmFavToastTimer = setTimeout(() => { toast.hidden = true; }, 4000);
+  window.vneToast.show(toast);
 }
 
 function toggleTeamPageFavorite() {
@@ -425,7 +422,7 @@ function renderTopMatchWidget(matches) {
     el.setAttribute('data-arg', m.fixture_id);
     el.setAttribute('data-arg2', m.home_team.team_name);
     el.setAttribute('data-arg3', m.away_team.team_name);
-    tmSlot(el, 'date', formatWidgetMatchDate(m.event_date, isFinished));
+    tmSlot(el, 'date', window.vdsFormatFixtureWidget(m.event_date, isFinished));
     const timeBox = el.querySelector('.vne-widget-match-time');
     if (isLive) timeBox.append(tmMsg('live-dot-pulse tm-dot-sm', '', 'span'));
     if (isFinished) timeBox.append(tmMsg('tm-kt-label', 'KT', 'span'));
@@ -636,7 +633,7 @@ function renderPredictionWidget(matches) {
     const el = tmTpl('tpl-tm-predict');
     const args = node => { node.setAttribute('data-arg', m.fixture_id); node.setAttribute('data-arg2', h.team_name); node.setAttribute('data-arg3', a.team_name); };
     args(el); args(el.querySelector('.vne-btn-predict'));
-    tmSlot(el, 'kickoff', formatPredictionDate(m.event_date));
+    tmSlot(el, 'kickoff', window.vdsFormatFixtureKickoff(m.event_date));
     const [hl, al] = el.querySelectorAll('img');
     hl.src = h.logo; hl.alt = h.team_name; al.src = a.logo; al.alt = a.team_name;
     const [hn, an] = el.querySelectorAll('.vne-prediction-team-name');
@@ -912,15 +909,10 @@ function updateActiveTeamsBanner(target) {
 // =========================================================================
 
 // Lấy danh sách trận đấu từ hôm nay trở về tương lai (KHÔNG show trận trước đó)
-function tmFixtureDay(value) {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '';
-  return new Date(date.getTime() + 7 * 3600000).toISOString().slice(0, 10);
-}
 function getLeagueFutureMatches() {
-  const today = tmFixtureDay(Date.now());
+  const today = window.vdsFixtureDay(Date.now());
   return (state.data?.upcomingMatches || []).filter(match => {
-    const day = tmFixtureDay(match.event_date);
+    const day = window.vdsFixtureDay(match.event_date);
     return day && day >= today && !['FT', 'AET', 'PEN', 'Match Finished'].includes(match.status_short || match.status);
   });
 }
@@ -929,7 +921,7 @@ function getLeagueFutureMatches() {
 function getFixturesDates(matches) {
   const dateGroups = {};
   (matches || []).forEach(m => {
-    const d = tmFixtureDay(m.event_date) || 'Khác';
+    const d = window.vdsFixtureDay(m.event_date) || 'Khác';
     if (!dateGroups[d]) dateGroups[d] = [];
     dateGroups[d].push(m);
   });
@@ -1017,7 +1009,7 @@ function tmFixtureGroups(today, target) {
   const seen = new Set();
   for (const match of matches) {
     const timestamp = Number(match.event_timestamp) * 1000 || Date.parse(match.event_date);
-    const date = tmFixtureDay(timestamp);
+    const date = window.vdsFixtureDay(timestamp);
     if (!date) continue;
     const status = match.status_short || match.status;
     const finished = TM_FINISHED_STATUSES.includes(status) || match.status === 'Match Finished';
@@ -1039,7 +1031,7 @@ function tmFixtureGroups(today, target) {
 }
 
 function teamFixtureDayData(target) {
-  const today = tmFixtureDay(Date.now());
+  const today = window.vdsFixtureDay(Date.now());
   const dateGroups = tmFixtureGroups(today, target);
   const { mode, value } = teamMatchViews[target];
   const allDays = Object.keys(dateGroups).sort();
@@ -1313,11 +1305,6 @@ function renderFixturesNews(leagueName) {
   const container = document.getElementById('fixtures-league-news-container');
   if (!container) return;
 
-  const leagueTitleEl = document.getElementById('fixtures-news-league-name');
-  if (leagueTitleEl) {
-    leagueTitleEl.innerText = leagueName || 'giải đấu';
-  }
-
   const newsList = (state.data?.news || []).slice(0, 20);
 
   if (newsList.length === 0) {
@@ -1504,11 +1491,6 @@ function renderResultsNews(leagueName) {
   const container = document.getElementById('results-league-news-container');
   if (!container) return;
 
-  const leagueTitleEl = document.getElementById('results-news-league-name');
-  if (leagueTitleEl) {
-    leagueTitleEl.innerText = leagueName || 'giải đấu';
-  }
-
   const newsList = (state.data?.news || []).slice(0, 20);
 
   if (newsList.length === 0) {
@@ -1664,53 +1646,6 @@ function tmSyncStandingsLegend(isGrouped) {
 }
 
 
-// Formatters according to VnExpress Design System (VDS)
-function formatWidgetMatchDate(dateStr, compact) {
-  // Giống box lịch thi đấu của vnexpress.net: "Hôm nay, 18:00" / "Ngày mai, 17:00" / "Chủ nhật, 8/11, 00:30" (GMT+7)
-  if (!dateStr) return '';
-  const days = ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy'];
-  const ymd = String(dateStr).slice(0, 10);
-  const hhmm = String(dateStr).slice(11, 16).replace(/^0(?=\d:)/, '');
-  const [y, m, d] = ymd.split('-').map(Number);
-  const day = (iso, n) => new Date(Date.parse(iso + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10);
-  const today = new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10);
-  if (ymd === today) return `Hôm nay, ${hhmm}`;
-  if (ymd === day(today, 1)) return `Ngày mai, ${hhmm}`;
-  if (ymd === day(today, -1)) return `Hôm qua, ${hhmm}`;
-  const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
-  return compact ? `${d}/${m}, ${hhmm}` : `${days[dow]}, ${d}/${m}, ${hhmm}`; // trận đã đá: bỏ thứ để còn chỗ cho nhãn KT
-}
-
-function formatPredictionDate(dateStr) {
-  if (!dateStr) return '';
-  const d = new Date(dateStr);
-  const dd = d.getDate();
-  const mm = d.getMonth() + 1;
-  const yyyy = d.getFullYear();
-  const hh = d.getHours();
-  const min = String(d.getMinutes()).padStart(2, '0');
-  return `${hh}:${min}, ${dd}/${mm}/${yyyy}`;
-}
-
-function formatSubpageKickoff(dateStr) {
-  if (!dateStr) return { date: '', time: '' };
-  const d = new Date(dateStr);
-  if (isNaN(d.getTime())) return { date: dateStr, time: '' };
-
-  const days = ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy'];
-  const dayName = days[d.getDay()];
-  const dd = d.getDate();
-  const mm = d.getMonth() + 1;
-  const yyyy = d.getFullYear();
-  const hh = d.getHours();
-  const min = String(d.getMinutes()).padStart(2, '0');
-
-  return {
-    date: `${dayName}, ${dd}/${mm}/${yyyy}`,
-    time: `${hh}:${min}`
-  };
-}
-
 function toSeoSlug(str) {
   if (!str) return '';
   return String(str)
@@ -1818,12 +1753,6 @@ document.getElementById('squad-pos-pills-container').addEventListener('vds:chang
   renderSquadGroups();
 });
 
-function squadPlayerHref(player) {
-  const name = player.fullName || player.name;
-  const slug = name?.toLowerCase().includes('yamal') ? 'lamine-yamal-386828' : `${toSeoSlug(name)}-${player.id || player.number}`;
-  return `/cau-thu/${slug}`;
-}
-
 function toggleSquadPlayerStats(button) {
   const details = document.getElementById(button.getAttribute('aria-controls'));
   details.hidden = !details.hidden;
@@ -1858,25 +1787,23 @@ function renderSquadGroups() {
     const heading = tmSlot(card, 'title', g.title);
     heading.id = `squad-group-${g.code}`;
     card.setAttribute('aria-labelledby', heading.id);
-    tmSlot(card, 'count', `${gPlayers.length} cầu thủ`);
     card.querySelector('tbody').replaceChildren(...gPlayers.flatMap((p, index) => {
       const row = tmTpl('tpl-tm-squad-row');
       tmSlot(row, 'num', p.number).classList.add(g.dotClass);
       const photoUrl = typeof p.photo === 'string' && /^https:\/\//.test(p.photo) ? p.photo : '';
       if (photoUrl) { const photo = row.querySelector('[data-slot="photo"]'); photo.src = photoUrl; photo.hidden = false; }
-      const link = tmSlot(row, 'name', p.fullName);
-      link.href = squadPlayerHref(p);
-      if (p.isStarter) { link.append(' '); link.after(tmTpl('tpl-tm-starter-badge')); } // khoảng trắng nằm trong thẻ a như bản cũ
-      row.dataset.playerHref = link.getAttribute('href');
+      tmSlot(row, 'name', p.fullName);
+      row.dataset.playerKey = p.id || p.number;
       tmSlot(row, 'role', p.role);
-      for (const [slot, value] of [['apps', p.appearances], ['goals', p.goals], ['rating', p.rating]]) {
+      const rating = p.rating == null ? '–' : String(p.rating).replace('.', ',');
+      for (const [slot, value] of [['apps', p.appearances], ['goals', p.goals], ['rating', rating]]) {
         tmSlot(row, slot, value ?? '–');
       }
       const details = tmTpl('tpl-tm-squad-details');
       details.id = `squad-details-${g.code}-${index}`;
       for (const [slot, value] of Object.entries({
         nat: p.nationality, age: p.age, height: p.height, foot: p.foot,
-        goals: p.goals, assists: p.assists, rating: p.rating
+        goals: p.goals, assists: p.assists, rating
       })) tmSlot(details, slot, value ?? '–');
       const button = tmSlot(row, 'details-button');
       button.setAttribute('aria-controls', details.id);
@@ -1903,17 +1830,14 @@ function renderSquadVisualPitch() {
     const row = tmTpl('tpl-tm-pitch-row');
     row.replaceChildren(...list.map(p => {
       const node = tmTpl('tpl-tm-pitch-node');
-      node.href = squadPlayerHref(p);
       node.title = `${p.fullName} (#${p.number})`;
-      node.setAttribute('aria-label', node.title);
       const highlightRow = () => {
-        const href = node.getAttribute('href');
-        const active = node.matches(':hover, :focus-visible');
-        document.querySelectorAll('#squad-groups-container [data-player-href]').forEach(row => {
-          if (row.dataset.playerHref === href) row.classList.toggle('is-pitch-highlighted', active);
+        const key = String(p.id || p.number);
+        document.querySelectorAll('#squad-groups-container [data-player-key]').forEach(row => {
+          if (row.dataset.playerKey === key) row.classList.toggle('is-pitch-highlighted', node.matches(':hover'));
         });
       };
-      for (const event of ['pointerenter', 'pointerleave', 'focus', 'blur']) node.addEventListener(event, highlightRow);
+      for (const event of ['pointerenter', 'pointerleave']) node.addEventListener(event, highlightRow);
       const num = tmSlot(node, 'num', p.number);
       if (isGk) num.classList.add('gk');
       tmSlot(node, 'name', p.name);
@@ -2082,7 +2006,7 @@ function setTeamFixtureFilterMode(mode) {
     button.classList.toggle('active', active);
     button.setAttribute('aria-pressed', String(active));
   }
-  const today = tmFixtureDay(Date.now());
+  const today = window.vdsFixtureDay(Date.now());
   const days = Object.keys(tmFixtureGroups(today, target)).sort().filter(day => results ? day <= today : day >= today);
   // Chỉ cho Đặt lại khi người dùng đã lọc khác mặc định (ngày đầu của dải ngày)
   panel.querySelector('.cal-reset').disabled = state[`${target}ViewMode`] === 'date' && !view.value && state[view.selectedDay] === teamFixtureDayData(target).dates[0];

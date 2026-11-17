@@ -113,16 +113,6 @@
     .vne-jersey-circle.mf { background: #059669; }
     .vne-jersey-circle.fw { background: #be123c; }
 
-    .vne-starter-badge {
-      display: inline-block;
-      margin-left: 6px;
-      padding: 1px 6px;
-      font-size: 10px;
-      font-weight: 700;
-      border-radius: 4px;
-      background: rgba(16, 185, 129, 0.12);
-      color: #059669;
-    }
     .vne-rating-badge {
       display: inline-block;
       padding: 2px 7px;
@@ -313,7 +303,6 @@ html body .tm-standings-empty-row.tm-standings-empty-row { text-align:center; pa
 html body .tm-fullscorer-name.tm-fullscorer-name { font-weight:700; color: var(--vds-text-regular); }
 html body .tm-fullscorer-team.tm-fullscorer-team { max-width:140px; color:inherit; text-decoration:none; }
 html body .tm-fullscorer-goals.tm-fullscorer-goals { font-weight:800; font-size: var(--vds-typography-font-size-300); color: var(--vds-text-accent-regular); }
-html body .tm-squad-count.tm-squad-count { font-size: var(--vds-typography-font-size-100); color: var(--vne-text-muted); font-weight: 700; }
 html body .tm-col-56.tm-col-56 { width: 56px; }
 html body .tm-col-76.tm-col-76 { width: 76px; }
 html body .tm-col-72.tm-col-72 { width: 72px; }
@@ -483,6 +472,14 @@ body.page--doi-bong .vne-league-banner > .vne-container {
   max-width: calc(var(--vds-dimension-4500) * 3 + var(--vds-spacing-sm) + var(--vds-spacing-3xs));
 }
 body.page--doi-bong .vne-league-banner-inner { height: 100%; flex-direction: row; flex-wrap: nowrap; gap: var(--vds-spacing-sm); }
+@media (min-width: 769px) {
+  body.page--doi-bong .vne-league-banner-inner {
+    grid-template-columns: minmax(0, max-content) minmax(0, 1fr) max-content;
+  }
+  body.page--doi-bong .tm-bar-tabs {
+    margin-inline-start: calc(var(--vds-spacing-lg) - var(--vds-spacing-sm));
+  }
+}
 body.page--doi-bong .vne-league-banner-left { flex: 0 0 auto; gap: var(--vds-spacing-xs); }
 body.page--doi-bong .vne-league-banner-img { width: var(--vds-dimension-500); height: var(--vds-dimension-500); object-fit: contain; }
 body.page--doi-bong .vne-league-banner-name {
@@ -795,6 +792,7 @@ body.page--doi-bong .tm-day-header h3 { margin: 0; }
   }
 }
 @media (max-width: 768px) {
+  #fixtures-matches-container .tm-day-header { border-bottom: 0; }
   body.page--doi-bong :is(#fixtures-matches-container, #hub-matches-container) .tm-day-header {
     padding-block: var(--vds-spacing-2xs) var(--vds-spacing-3xs);
   }
@@ -829,6 +827,26 @@ body.page--doi-bong .tm-schedule-match { position: relative; isolation: isolate;
 body.page--doi-bong .tm-day-section .tm-schedule-match {
   border-inline: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular);
   border-bottom: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular);
+}
+#tab-pane-lich-thi-dau .tm-day-section > div > .tm-schedule-match:first-child {
+  border-block-start: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular);
+  border-start-start-radius: var(--vds-radii-md);
+  border-start-end-radius: var(--vds-radii-md);
+}
+#tab-pane-lich-thi-dau .tm-day-section > div > .tm-schedule-match:last-child {
+  border-end-start-radius: var(--vds-radii-md);
+  border-end-end-radius: var(--vds-radii-md);
+}
+#tab-pane-lich-thi-dau .tm-day-section .tm-match-detail-link { border-radius: inherit; }
+:is(#fixtures-related-news-title, #results-related-news-title) { margin: 0; }
+.tm-day-section .tm-schedule-match[data-status="finished"] .vne-match-time-status > :is(.vne-match-status-label, .vne-match-status-sub) {
+  color: var(--vds-text-subdued) !important;
+  font-family: var(--vds-typography-font-sans-serif-100) !important;
+}
+@media (max-width: 768px) {
+  #tab-pane-ket-qua .tm-day-section > div > .tm-schedule-match:last-child {
+    border-bottom: 0;
+  }
 }
 body.page--doi-bong :is(#tab-pane-lich-thi-dau, #tab-pane-ket-qua) .vne-hub-sidebar > .vne-news-ad:first-child { margin-top: 0; margin-bottom: var(--vds-spacing-md); }
 
@@ -930,7 +948,6 @@ body.page--doi-bong .vne-league-banner-img {
     gap: var(--vds-spacing-4xs) var(--vds-spacing-3xs);
     font-family: var(--vds-heading-font-family);
   }
-  body.page--doi-bong #squad-groups-container .vne-starter-badge { margin-left: 0; }
   body.page--doi-bong #squad-groups-container .tm-sq-role {
     font-family: var(--vds-typography-font-sans-serif-100);
     font-size: var(--vds-typography-font-size-100);
@@ -946,7 +963,6 @@ body.page--doi-bong .vne-league-banner-img {
   body.page--doi-bong #squad-groups-container .vne-table-full td { font-size: var(--vds-typography-font-size-300); }
   body.page--doi-bong #squad-groups-container .tm-sq-name { font-size: var(--vds-typography-font-size-400); }
   body.page--doi-bong #squad-groups-container .tm-sq-role { color: var(--vds-text-regular-lighter); }
-  body.page--doi-bong #squad-groups-container .vne-starter-badge { font-size: var(--vds-typography-font-size-100); padding: var(--vds-spacing-4xs) var(--vds-spacing-2xs); }
   body.page--doi-bong #squad-groups-container .vne-rating-badge { font-size: var(--vds-typography-font-size-200); font-family: var(--vds-typography-font-sans-serif-100); }
   body.page--doi-bong #squad-groups-container .vne-jersey-circle { font-size: var(--vds-typography-font-size-100); }
 }
@@ -1257,7 +1273,6 @@ body.page--doi-bong a.vne-league-banner-left { color: inherit; text-decoration: 
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--vds-spacing-none);
   margin-block: var(--vds-spacing-xs) var(--vds-spacing-sm);
-  border-block: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular);
 }
 #tab-pane-doi-hinh .vne-squad-stat-box { border: 0; padding: var(--vds-spacing-2xs) var(--vds-spacing-xs); }
 #tab-pane-doi-hinh .vne-squad-stat-box + .vne-squad-stat-box { border-inline-start: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular); }
@@ -1265,31 +1280,32 @@ body.page--doi-bong a.vne-league-banner-left { color: inherit; text-decoration: 
 #tab-pane-doi-hinh .vne-squad-stat-val { margin: 0; font-family: var(--vds-typography-font-sans-serif-100); font-size: var(--vds-typography-font-size-500); overflow-wrap: anywhere; }
 .tm-squad-filters { display: flex; flex-wrap: wrap; gap: var(--vds-spacing-3xs); margin-block-end: var(--vds-spacing-sm); }
 .tm-squad-filters [aria-checked="true"] { color: var(--vds-text-accent-regular); }
-#tab-pane-doi-hinh .vne-squad-group-card { border: 0; margin-block-end: var(--vds-spacing-sm); overflow: visible; }
-#squad-groups-container { border: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular); }
+#tab-pane-doi-hinh :is(#squad-overview-cards, .vne-squad-group-card) {
+  border: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular);
+  border-radius: var(--vds-radii-md);
+  overflow: hidden;
+}
+#tab-pane-doi-hinh .vne-squad-group-card { margin-block-end: var(--vds-spacing-sm); }
 #squad-groups-container > :last-child { margin-block-end: 0; }
 #tab-pane-doi-hinh .vne-squad-group-header {
   padding: var(--vds-spacing-2xs) var(--vds-spacing-xs);
-  background: var(--tm-squad-position-fill, var(--vds-surface-000));
-  border-bottom: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-strong);
+  background: var(--vds-surface-300);
+  border-bottom: calc(var(--vds-dimension-025) / 2) solid var(--vds-component-divider-fill-subdued);
 }
-.vne-squad-group-card[data-position="GK"] { --tm-squad-position-fill: var(--vds-surface-warning); }
-.vne-squad-group-card[data-position="DF"] { --tm-squad-position-fill: var(--vds-surface-info); }
-.vne-squad-group-card[data-position="MF"] { --tm-squad-position-fill: var(--vds-surface-positive); }
-.vne-squad-group-card[data-position="FW"] { --tm-squad-position-fill: var(--vds-surface-negative); }
+#tab-pane-doi-hinh .vne-squad-group-header h3 { font-size: var(--vds-typography-font-size-500); }
 #tab-pane-doi-hinh .tm-squad-table { width: 100%; min-width: 0; border-collapse: collapse; table-layout: auto; }
 #tab-pane-doi-hinh .tm-squad-table :is(th, td) {
   padding: var(--vds-spacing-2xs) var(--vds-spacing-3xs);
   border-bottom: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular);
 }
 #tab-pane-doi-hinh .tm-squad-table th { background: var(--vds-surface-100); white-space: nowrap; }
+#tab-pane-doi-hinh .tm-squad-table tbody > tr:nth-last-child(1 of :not([hidden])) > td { border-bottom: 0; }
 #tab-pane-doi-hinh .tm-squad-table td:not(.td-left, [colspan]) { font-family: var(--vds-typography-font-mono-100); }
 .tm-squad-table .tm-sq-info { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
 #tab-pane-doi-hinh #squad-groups-container .tm-sq-role { font-size: var(--vds-typography-font-size-200); }
 .tm-squad-table [aria-expanded="true"][data-action="toggleSquadPlayerStats"] [data-vds-icon] { transform: rotate(180deg); }
-.tm-squad-table .tm-sq-name a { display: inline-block; padding-block: var(--vds-spacing-3xs); }
+.tm-squad-table .tm-sq-name [data-slot="name"] { display: inline-block; }
 #tab-pane-doi-hinh .tm-squad-player-row .vne-jersey-circle { background: transparent; color: var(--vds-text-regular); }
-#tab-pane-doi-hinh .vne-starter-badge { background: var(--vds-surface-100); color: var(--vds-text-regular-lighter); }
 #tab-pane-doi-hinh .tm-squad-table .tm-squad-details > td {
   padding: var(--vds-spacing-none);
   background: var(--vds-surface-100);
@@ -1352,7 +1368,6 @@ body.page--doi-bong a.vne-league-banner-left { color: inherit; text-decoration: 
   min-height: var(--vds-dimension-550);
   gap: var(--vds-spacing-4xs);
 }
-#tab-pane-doi-hinh .vne-squad-pitch-node:focus-visible { outline: var(--vds-border-weight-md) solid var(--vds-color-white); }
 #tab-pane-doi-hinh .vne-squad-pitch-num {
   width: var(--vds-dimension-350);
   height: var(--vds-dimension-350);
@@ -1410,7 +1425,7 @@ body.page--doi-bong a.vne-league-banner-left { color: inherit; text-decoration: 
   .tm-squad-table [data-action="toggleSquadPlayerStats"] { min-height: var(--vds-dimension-550); }
   #tab-pane-doi-hinh .tm-squad-table .tm-squad-extra { display: none; }
   .tm-sq-avatar { width: var(--vds-dimension-400); height: var(--vds-dimension-400); }
-  .tm-squad-table .tm-sq-name a { min-height: var(--vds-dimension-550); display: inline-flex; align-items: center; }
+  .tm-squad-table .tm-sq-name [data-slot="name"] { min-height: var(--vds-dimension-550); display: inline-flex; align-items: center; padding-block: var(--vds-spacing-3xs); }
 }
 @media (min-width: 641px) and (max-width: 768px) {
   body:has(#tab-pane-doi-hinh.active) .ltd-site-header .ltd-header-actions {
@@ -1442,7 +1457,14 @@ body.page--doi-bong .tm-sidebar-standings:not([hidden]) { display: block; }
 .tm-squad-title, .tm-squad-league { display: flex; align-items: center; gap: var(--vds-spacing-2xs); min-width: 0; }
 .tm-squad-league[hidden], .tm-squad-logo[hidden] { display: none; }
 .tm-squad-logo { width: var(--vds-dimension-400); height: var(--vds-dimension-400); object-fit: contain; flex: none; }
-.tm-squad-league {
+.tm-squad-league { text-decoration: none; }
+.tm-squad-league-text {
+  display: flex;
+  flex-direction: column;
+  overflow-wrap: anywhere;
+}
+.tm-squad-league-label { color: var(--vds-text-regular-lighter); }
+#squad-league-name {
   color: var(--vds-text-link-regular);
   text-decoration: underline;
   text-decoration-thickness: var(--vds-border-weight-md);
@@ -1468,14 +1490,15 @@ html body.page--doi-bong .tm-sidebar-schedule + .tm-sidebar-standings { margin-t
 /* Đội hình (mobile): gọn tiêu đề, bỏ avatar và thanh cuộn, chi tiết cầu thủ dạng lưới 2 cột */
 @media (max-width: 768px) {
   #squad-team-logo {
-    width: var(--vds-dimension-700);
-    height: var(--vds-dimension-700);
+    width: var(--vds-dimension-500);
+    height: var(--vds-dimension-500);
   }
+  body.page--doi-bong #squad-main-title { font-size: var(--vds-typography-font-size-500); }
   #tab-pane-doi-hinh .tm-squad-title-prefix,
   #tab-pane-doi-hinh .tm-sq-avatar { display: none; }
   #tab-pane-doi-hinh .tm-squad-filters { scrollbar-width: none; }
   #tab-pane-doi-hinh .tm-squad-filters::-webkit-scrollbar { display: none; }
-  #tab-pane-doi-hinh .tm-squad-table .tm-sq-name a { min-height: var(--vds-dimension-300); padding-block: var(--vds-spacing-none); }
+  #tab-pane-doi-hinh .tm-squad-table .tm-sq-name [data-slot="name"] { min-height: var(--vds-dimension-300); padding-block: var(--vds-spacing-none); }
   #tab-pane-doi-hinh .tm-squad-table .tm-sq-role { margin-block-start: var(--vds-spacing-none); }
   #tab-pane-doi-hinh .tm-squad-table td[data-slot="apps"] { font-size: var(--vds-typography-font-size-300); }
   #tab-pane-doi-hinh .tm-squad-details dl {
@@ -1507,31 +1530,22 @@ html body.page--doi-bong .tm-sidebar-schedule + .tm-sidebar-standings { margin-t
   body.page--doi-bong :is(#tab-pane-lich-thi-dau, #tab-pane-ket-qua) .tm-fixture-controls:has(.tm-fixture-filter-panel:not([hidden])) { z-index: 100001; }
 }
 
-/* Mobile tạm ẩn Bảng xếp hạng ở tab Đội hình */
+/* Mobile: chỉ hiện box bảng xếp hạng tóm tắt ở Tổng quan. */
 @media (max-width: 768px) {
-  #tab-pane-doi-hinh #tm-squad-standings { display: none !important; }
-}
-
-/* Đội hình (mobile): mỗi nhóm vị trí là một box như các box ở tab Tổng quan */
-@media (max-width: 768px) {
-  #squad-groups-container { border: 0; }
-  #tab-pane-doi-hinh .vne-squad-group-card {
-    border: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular);
-    border-radius: var(--vds-radii-md);
-    overflow: hidden;
+  body.page--doi-bong .tm-sidebar-standings:not(#tm-sidebar-standings) { display: none !important; }
+  body.page--doi-bong .tm-league-standings .tm-st-other-row th {
+    font-size: var(--vds-typography-font-size-700);
   }
-  #tab-pane-doi-hinh .vne-squad-group-header {
-    background: var(--vds-surface-300);
-    border-bottom: calc(var(--vds-dimension-025) / 2) solid var(--vds-component-divider-fill-subdued);
+  #tm-sidebar-standings .tm-sb-standings-table th {
+    font-size: var(--vds-typography-font-size-300);
   }
-  #tab-pane-doi-hinh .tm-squad-table tbody > tr:last-child > td { border-bottom: 0; }
-}
-
-/* Đội hình (mobile): khối số liệu có khung như các box ở tab Tổng quan */
-@media (max-width: 768px) {
-  #tab-pane-doi-hinh #squad-overview-cards {
-    border: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular);
-    border-radius: var(--vds-radii-md);
-    overflow: hidden;
+  #tm-sidebar-standings .tm-sb-standings-table td {
+    font-size: var(--vds-typography-font-size-400);
+  }
+  #tm-sidebar-schedule .vne-score-box.upcoming time {
+    font-size: var(--vds-typography-font-size-600) !important;
+  }
+  #tm-sidebar-schedule .vne-score-box.upcoming .vne-score-date {
+    font-size: var(--vds-typography-font-size-200);
   }
 }

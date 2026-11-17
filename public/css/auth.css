@@ -51,3 +51,7 @@
 .vne-auth__lead--intro { text-wrap: balance; }
 .vne-auth__lead--intro + .vne-auth__row { margin-block-start: var(--vds-spacing-xs); flex-wrap: nowrap; }
 .vne-auth__lead--intro + .vne-auth__row > * { flex: 1 1 0; min-width: 0; }
+@media (max-width: 768px) {
+  .vne-auth__lead--intro + .vne-auth__row { flex-direction: column-reverse; }
+  .vne-auth__lead--intro + .vne-auth__row > * { flex: 0 0 auto; }
+}

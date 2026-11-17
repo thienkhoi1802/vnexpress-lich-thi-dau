@@ -7379,3 +7379,51 @@ body.page--lich-thi-dau .vne-league-group-header .vne-league-logo { width: var(-
     overflow-wrap: anywhere;
   }
 }
+
+/* Kết quả giải và đội: bo góc ngoài của nhóm trận, giữ đường kẻ giữa các hàng. */
+#tab-pane-ket-qua :is(.lg-day-section, .tm-day-section) > div > :nth-child(1 of .lg-schedule-match, .tm-schedule-match) {
+  border-block-start: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular);
+  border-start-start-radius: var(--vds-radii-md);
+  border-start-end-radius: var(--vds-radii-md);
+}
+#tab-pane-ket-qua :is(.lg-day-section, .tm-day-section) > div > :nth-last-child(1 of .lg-schedule-match, .tm-schedule-match) {
+  border-end-start-radius: var(--vds-radii-md);
+  border-end-end-radius: var(--vds-radii-md);
+}
+#tab-pane-ket-qua .tm-day-section .tm-match-detail-link {
+  border-radius: inherit;
+}
+
+@media (min-width: 769px) {
+  body:is(.page--doi-bong, .page--giai-dau) .vne-league-banner-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr);
+  }
+  body:is(.page--doi-bong, .page--giai-dau) .vne-league-banner-left :is(.lg-banner-home, .vne-league-banner-name) {
+    min-inline-size: 0;
+  }
+  body:is(.page--doi-bong, .page--giai-dau) .vne-league-banner-left .vne-league-banner-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  body:is(.page--doi-bong, .page--giai-dau) .vne-league-banner-left .vne-league-banner-img { flex: none; }
+  body:is(.page--doi-bong, .page--giai-dau) .vne-league-banner-inner > :is(.tm-favorite-team, .vne-league-banner-right) {
+    justify-self: end;
+  }
+}
+
+/* BXH mobile: thu hẹp cột số để thấy thêm dữ liệu trước khi cuộn ngang. */
+@media (max-width: 768px) {
+  #tab-pane-bang-xep-hang :is(.lg-league-standings, .tm-league-standings) > .vne-table-responsive > .vne-table-full {
+    min-width: calc(var(--vds-dimension-4500) + var(--vds-dimension-1000) * 3);
+  }
+  #tab-pane-bang-xep-hang :is(.lg-league-standings, .tm-league-standings) .vne-table-full thead th:nth-child(n+3):nth-child(-n+6) {
+    width: var(--vds-dimension-350);
+  }
+  #tab-pane-bang-xep-hang :is(.lg-league-standings, .tm-league-standings) .vne-table-full thead th:nth-child(n+7):nth-child(-n+9) {
+    width: var(--vds-dimension-500);
+  }
+  #tab-pane-bang-xep-hang :is(.lg-league-standings, .tm-league-standings) .vne-table-full thead th:nth-child(10) {
+    width: var(--vds-dimension-600);
+  }
+}

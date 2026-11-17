@@ -1,44 +1,19 @@
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
+const { readFile } = require('node:fs/promises');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+const matchDemoEnabled = process.env.VERCEL
+  ? process.env.VERCEL_ENV === 'preview'
+  : process.env.NODE_ENV !== 'production';
 
 app.use(cors());
 app.use(express.json());
+app.get(['/', '/index.html', '/lich-thi-dau', '/lich-thi-dau-bong-da', '/ket-qua', '/ket-qua-bong-da', '/live'], renderFootballPage);
+app.get(['/giai-dau/:slug', '/giai-dau/:slug/:tab', '/doi-bong/:slug', '/doi-bong/:slug/:tab'], renderFootballPage);
 app.use(express.static(path.join(__dirname, 'public')));
-
-// Independent SEO Friendly Main Routes
-app.get(['/ket-qua', '/ket-qua-bong-da'], (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'index.html'));
-});
-
-app.get(['/lich-thi-dau', '/lich-thi-dau-bong-da'], (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'index.html'));
-});
-
-app.get('/live', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'index.html'));
-});
-
-// SEO Friendly League Detail Routes
-app.get('/giai-dau/:slug', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'league-detail.html'));
-});
-
-app.get('/giai-dau/:slug/:tab', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'league-detail.html'));
-});
-
-// SEO Friendly Team Detail Routes
-app.get('/doi-bong/:slug', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'team-detail.html'));
-});
-
-app.get('/doi-bong/:slug/:tab', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'team-detail.html'));
-});
 
 // SEO Friendly Match Detail Routes (with independent sub-tab URLs)
 app.get('/tran-dau/:matchSlug', (req, res) => {
@@ -52,19 +27,6 @@ app.get('/tran-dau/:matchSlug/:tab', (req, res) => {
 // Article Route matching VnExpress URL template: /slug-cua-bai-id.html
 app.get(/^\/([a-zA-Z0-9_-]+)-(\d+)\.html$/, (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'article.html'));
-});
-
-// SEO Friendly Player Detail Routes (with 2 independent sub-tab URLs)
-app.get(['/cau-thu/:slug', '/cau-thu/:slug/tong-quan'], (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'player-detail.html'));
-});
-
-app.get('/cau-thu/:slug/thong-ke', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'player-detail.html'));
-});
-
-app.get('/cau-thu/:slug/:tab', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'player-detail.html'));
 });
 
 // 25 Leagues configuration from prompt
@@ -824,17 +786,12 @@ app.get('/api/news', async (req, res) => {
 
 // Helper: Format Vietnamese date (Thứ X, ngày DD/MM/YYYY)
 function formatVietnameseDate(dateStr) {
-  try {
-    const d = new Date(dateStr);
-    const days = ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy'];
-    const dayName = days[d.getDay()] || 'Hôm nay';
-    const dd = String(d.getDate()).padStart(2, '0');
-    const mm = String(d.getMonth() + 1).padStart(2, '0');
-    const yyyy = d.getFullYear();
-    return `${dayName}, ngày ${dd}/${mm}/${yyyy}`;
-  } catch (e) {
-    return 'Hôm nay';
-  }
+  const day = scheduleDay({ event_date: dateStr });
+  if (!day) return 'Hôm nay';
+  const [year, month, date] = day.split('-');
+  const weekday = new Date(`${day}T00:00:00Z`).getUTCDay();
+  const days = ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy'];
+  return `${days[weekday]}, ngày ${date}/${month}/${year}`;
 }
 
 // Helper: Convert VnExpress news link to local app article URL
@@ -883,9 +840,9 @@ function buildEmbeddedWidgetData(fixturesList, league) {
   let dateTitle = '';
 
   if (upcoming.length >= 4) {
-    const firstDateStr = upcoming[0].event_date.split('T')[0];
+    const firstDateStr = scheduleDay(upcoming[0]);
     dateTitle = formatVietnameseDate(upcoming[0].event_date);
-    const sameDate = upcoming.filter(m => m.event_date.startsWith(firstDateStr));
+    const sameDate = upcoming.filter(m => scheduleDay(m) === firstDateStr);
     if (sameDate.length >= 4) {
       chosenMatches = sameDate.slice(0, 6);
     } else {
@@ -1209,6 +1166,187 @@ function selectLeagueWidgetMatches(fixtures, nowTs) {
   return [...live, ...recent, ...upcoming, ...earlier];
 }
 
+const FOOTBALL_ORIGIN = 'https://vnexpress-lich-thi-dau.vercel.app';
+const kickoffTime = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Asia/Ho_Chi_Minh', hour: 'numeric', minute: '2-digit', hourCycle: 'h23'
+});
+
+function escapeHtml(value) {
+  const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  return String(value).replace(/[&<>"']/g, character => entities[character]);
+}
+
+function renderFootballMatches(matches, day, mode) {
+  const dateLabel = day.split('-').reverse().join('/');
+  const items = matches.map(match => {
+    const home = match.home_team.team_name;
+    const away = match.away_team.team_name;
+    const href = '/tran-dau/' + [toSeoSlugServer(home), 'vs', toSeoSlugServer(away), Number(match.fixture_id)].join('-');
+    const date = new Date(Number(match.event_timestamp) * 1000 || Date.parse(match.event_date));
+    const hasScore = match.goals_home_team != null && match.goals_away_team != null;
+    const score = mode !== 'future' && hasScore ? ` ${match.goals_home_team}–${match.goals_away_team} ` : ' – ';
+    return {
+      href,
+      label: home + score + away,
+      time: kickoffTime.format(date).replace(/^0(?=\d:)/, ''),
+      datetime: date.toISOString()
+    };
+  });
+  const list = items.length ? `<ul>${items.map(item => `<li><time datetime="${item.datetime}">${item.time}</time> <a href="${item.href}">${escapeHtml(item.label)}</a></li>`).join('')}</ul>` : '';
+  const heading = `<h2 class="vds-text-heading-xs">${dateLabel}</h2>`;
+  const content = list || '<p class="vds-text-article-paragraph-standard-regular-sm">Chưa có dữ liệu trận đấu cho ngày này.</p>';
+  return { items, html: `<div data-server-fixtures="${mode}">${heading}${content}</div>` };
+}
+
+function renderHomeFootballMatches(html, matches, items, day, mode) {
+  const template = id => html.split(`<template id="${id}">`)[1].split('</template>')[0];
+  const rowTemplate = template('tpl-match-row');
+  const groupTemplate = template('tpl-league-group');
+  const groups = new Map();
+
+  matches.forEach((match, index) => {
+    const item = items[index];
+    const kind = scheduleKind(match);
+    const time = `<time datetime="${item.datetime}">${item.time}</time>`;
+    const status = kind === 'finished' ? 'KT' : kind === 'live' ? 'LIVE' : '';
+    const statusHtml = status ? `<span class="vne-match-status-label">${status}</span><span class="vne-match-status-sub vne-match-kickoff">${time}</span>` : '';
+    const hasScore = status && match.goals_home_team != null && match.goals_away_team != null;
+    const score = hasScore
+      ? `<div class="vne-score-box"><span class="vne-score-num">${escapeHtml(match.goals_home_team)}</span><span class="vne-score-dash">–</span><span class="vne-score-num">${escapeHtml(match.goals_away_team)}</span></div>`
+      : `<div class="vne-score-box upcoming">${time}</div>`;
+    const teams = [match.home_team, match.away_team];
+    let teamIndex = 0;
+    let logoIndex = 0;
+    const row = rowTemplate.replace('data-status=""', `data-status="${kind}"${status ? '' : ' data-nostatus="1"'}`)
+      .replace('data-slot="status"></div>', () => `data-slot="status">${statusHtml}</div>`)
+      .replaceAll('<a class="vne-team-name ltd-match-team-link" href=""></a>', () => {
+        const team = teams[teamIndex++];
+        const slug = toSeoSlugServer(team.team_name);
+        const id = Number(team.team_id);
+        const href = `/doi-bong/${slug}${id > 0 ? `-${id}` : ''}`;
+        return `<a class="vne-team-name ltd-match-team-link" href="${href}">${escapeHtml(team.team_name)}</a>`;
+      })
+      .replaceAll('class="vne-team-logo" src=""', () => `class="vne-team-logo" src="${escapeHtml(teams[logoIndex++].logo || 'https://is.vnecdn.net/objects/teams/42.png?v=1')}"`)
+      .replace(/<span data-slot="score">.*?<\/span>/, () => score)
+      .replace('class="ltd-match-detail-link" href=""', () => `class="ltd-match-detail-link" href="${item.href}" aria-label="Chi tiết trận ${escapeHtml(item.label)}"`);
+    const leagueId = Number(match.league_id);
+    if (!groups.has(leagueId)) groups.set(leagueId, []);
+    groups.get(leagueId).push(row);
+  });
+
+  const content = [...groups].map(([id, rows], index) => {
+    const league = LEAGUES.find(item => item.id === id);
+    const headingId = `server-league-${index}`;
+    return groupTemplate.replace('aria-labelledby=""', `aria-labelledby="${headingId}"`)
+      .replaceAll('href="" data-field="league-href"', `href="/giai-dau/${league?.slug || 'ngoai-hang-anh'}"`)
+      .replace('class="vne-league-logo" src=""', `class="vne-league-logo" src="${escapeHtml(league?.logo || LEAGUES[0].logo)}"`)
+      .replace('<h2 class="vne-league-name"></h2>', `<h3 class="vne-league-name" id="${headingId}">${escapeHtml(league?.vnName || 'Giải đấu')}</h3>`)
+      .replace('<ol class="ltd-match-list"></ol>', () => `<ol class="ltd-match-list">${rows.join('')}</ol>`);
+  }).join('');
+  const label = day === getTodayYmd() ? 'Hôm nay, ' : '';
+  return template('tpl-schedule-day')
+    .replace('aria-labelledby=""', `data-server-fixtures="${mode}" aria-labelledby="server-fixture-day"`)
+    .replace('data-slot="day-title"></h2>', `id="server-fixture-day">${label}${day.split('-').reverse().join('/')}</h2>`)
+    .replace('<div data-slot="day-matches"></div>', () => `<div>${content}</div>`);
+}
+
+async function renderFootballPage(req, res) {
+  const teamPage = req.path.startsWith('/doi-bong/');
+  const leaguePage = req.path.startsWith('/giai-dau/');
+  const detail = teamPage || leaguePage;
+  const league = leaguePage && LEAGUES.find(item => item.slug === req.params.slug);
+  if (leaguePage && !league) return res.sendStatus(404);
+
+  const scorersOnly = league?.slug === 'fa-cup';
+  const standingsLabel = scorersOnly ? 'Top cầu thủ ghi bàn' : 'Bảng xếp hạng';
+  const tabLabels = { 'lich-thi-dau': 'Lịch thi đấu', 'ket-qua': 'Kết quả', 'bang-xep-hang': standingsLabel, 'doi-hinh': 'Đội hình' };
+  const requestedTab = req.params.tab;
+  const tab = Object.hasOwn(tabLabels, requestedTab) && (requestedTab !== 'doi-hinh' || teamPage) ? requestedTab : 'tong-quan';
+  const mode = detail
+    ? (tab === 'ket-qua' ? 'past' : 'future')
+    : (/^\/ket-qua(?:-bong-da)?\/?$/i.test(req.path) || req.query.mode === 'past' ? 'past'
+      : req.path.toLowerCase().replace(/\/$/, '') === '/live' || req.query.mode === 'live' ? 'live' : 'future');
+  const today = getTodayYmd();
+  const showMatches = !detail || ['tong-quan', 'lich-thi-dau', 'ket-qua'].includes(tab);
+  const leagues = leaguePage ? [league] : LEAGUES;
+  // Đội có thể thi đấu ở nhiều giải. Dùng cùng cache lịch với API, kể cả khi một giải tạm lỗi.
+  const lists = showMatches || teamPage ? await Promise.all(leagues.map(item =>
+    getLeagueFixtures(item.id, true).then(list => list.map(match => ({ ...match, league_id: match.league_id || item.id }))).catch(() => []))) : [];
+  const team = teamPage ? resolveTeam(req.params.slug).foundTeam : null;
+  const entity = team?.name || league?.vnName || league?.name;
+  const name = detail ? (tabLabels[tab] ? `${tabLabels[tab]} ${entity}` : entity)
+    : ({ past: 'Kết quả bóng đá', live: 'Trực tiếp bóng đá', future: 'Lịch thi đấu bóng đá' })[mode];
+  const canonicalPath = teamPage ? `/doi-bong/${team.slug}` : leaguePage ? `/giai-dau/${league.slug}`
+    : ({ past: '/ket-qua', live: '/live', future: '/lich-thi-dau' })[mode];
+  const canonical = FOOTBALL_ORIGIN + canonicalPath + (detail && tab !== 'tong-quan' ? `/${tab}` : '');
+  const title = `${name}${detail ? '' : ' hôm nay'} - VnExpress Thể Thao`;
+  const description = detail ? `Theo dõi ${name} trên VnExpress Thể Thao.`
+    : ({ past: 'Xem tỷ số và kết quả bóng đá hôm nay trên VnExpress Thể Thao.', live: 'Theo dõi tỷ số bóng đá trực tiếp trên VnExpress Thể Thao.', future: 'Tra cứu lịch thi đấu bóng đá hôm nay và giờ bóng lăn theo giờ Việt Nam trên VnExpress Thể Thao.' })[mode];
+
+  const matches = new Map();
+  if (showMatches) {
+    for (const match of lists.flat()) {
+      const id = Number(match.fixture_id);
+      const kind = scheduleKind(match);
+      if (!Number.isSafeInteger(id) || id <= 0 || !match.home_team?.team_name || !match.away_team?.team_name || !scheduleDay(match)) continue;
+      if (team && ![match.home_team, match.away_team].some(side => Number(side.team_id) === team.id)) continue;
+      if (mode === 'past' ? kind !== 'finished' : mode === 'live' ? kind !== 'live' : kind !== 'upcoming' && kind !== 'live') continue;
+      matches.set(id, match);
+    }
+  }
+  const sortTime = match => Number(match.event_timestamp) || Date.parse(match.event_date) / 1000;
+  const eligible = [...matches.values()].filter(match => {
+    const day = scheduleDay(match);
+    if (!detail) return mode === 'live' || day === today;
+    return mode === 'past' ? day <= today : day >= today;
+  }).sort((a, b) => (sortTime(a) - sortTime(b)) * (mode === 'past' ? -1 : 1));
+  const day = detail && eligible.length ? scheduleDay(eligible[0]) : today;
+  const dayMatches = mode === 'live' ? eligible : eligible.filter(match => scheduleDay(match) === day);
+  const rows = renderFootballMatches(dayMatches, day, mode);
+
+  const filename = teamPage ? 'team-detail.html' : leaguePage ? 'league-detail.html' : 'index.html';
+  let html = await readFile(path.join(__dirname, 'public', filename), 'utf8');
+  const schema = rows.items.length ? {
+    '@context': 'https://schema.org', '@type': 'ItemList',
+    itemListElement: rows.items.map(({ href }, index) => ({ '@type': 'ListItem', position: index + 1, url: FOOTBALL_ORIGIN + href }))
+  } : null;
+  const metadata = [
+    `<meta name="description" content="${escapeHtml(description)}">`,
+    `<link rel="canonical" href="${escapeHtml(canonical)}">`,
+    schema && `<script type="application/ld+json">${JSON.stringify(schema).replace(/</g, '\\u003c')}</script>`
+  ].filter(Boolean).join('\n  ');
+  html = html.replace(/<title>[^<]*<\/title>/, () => `<title>${escapeHtml(title)}</title>`)
+    .replace('<!-- football-metadata -->', () => metadata);
+
+  if (!detail) {
+    const initialMatches = dayMatches.length ? renderHomeFootballMatches(html, dayMatches, rows.items, day, mode) : rows.html;
+    html = html.replace(/(<h1 id="page-title"[^>]*>)[^<]*/, (_, opening) => opening + escapeHtml(name))
+      .replace(/<!-- football-matches -->\s*<div class="ltd-loading">[\s\S]*?<\/div>/, () => initialMatches);
+  } else {
+    html = html.replace(/(<h1 id="detail-league-name"[^>]*>)[^<]*/, (_, opening) => opening + escapeHtml(entity))
+      .replace(/(<img id="detail-league-logo" src=")[^"]*/, (_, opening) => opening + escapeHtml(team?.logo || league.logo))
+      .replace(/(<h2 [^>]*id="fixtures-main-title"[^>]*>)[^<]*/, (_, opening) => opening + escapeHtml(`Lịch thi đấu ${entity}`))
+      .replace(/(<h2 [^>]*id="hub-main-title"[^>]*>)[^<]*/, (_, opening) => opening + escapeHtml(`Kết quả ${entity}`))
+      .replace(/(id="(?:tab-pane|subnav)-([a-z-]+)" class="vne-(?:tab-pane|subnav-item))(?: active)?"/g,
+        (_, opening, id) => opening + (id === tab ? ' active"' : '"'));
+    if (scorersOnly) {
+      html = html.replace('aria-label="Bảng xếp hạng" data-action="switchLeagueTab"', `aria-label="${standingsLabel}" data-action="switchLeagueTab"`)
+        .replace(/(<span class="lg-tab-(?:full|short)"[^>]*>)(?:Bảng xếp hạng|BXH)<\/span>/g,
+          (_, opening) => `${opening}${standingsLabel}</span>`)
+        .replace(/id="lg-standings-(?:heading|card)"/g, '$& hidden');
+    }
+    if (tab === 'lich-thi-dau' || tab === 'ket-qua') {
+      const slot = tab === 'ket-qua' ? 'hub-matches-container' : 'fixtures-matches-container';
+      html = html.replace(`<!-- football-${slot} -->`, () => rows.html);
+    } else if (tab === 'tong-quan' && rows.items.length) {
+      if (teamPage) html = html.replace('id="tm-sidebar-schedule" class="tm-sidebar-schedule tm-sched-box" hidden', 'id="tm-sidebar-schedule" class="tm-sidebar-schedule tm-sched-box"');
+      html = html.replace(/<!-- football-overview -->(?:\s*<div class="lg-empty-note">[\s\S]*?<\/div>)?/, () => rows.html);
+    }
+  }
+
+  res.type('html').send(html);
+}
+
 async function sendScheduleFixtures(req, res) {
   const { from, to, league_id } = req.query;
   const results = req.query.view === 'results';
@@ -1335,7 +1473,7 @@ app.get('/api/fixtures', async (req, res) => {
 
   // Filter according to rules
   let filtered = allMatches.filter(m => {
-    const matchDate = m.event_date ? m.event_date.split('T')[0] : '';
+    const matchDate = scheduleDay(m);
     const matchTs = m.event_timestamp || Math.floor(new Date(m.event_date).getTime() / 1000);
     const isFinished = ['FT', 'AET', 'PEN', 'Match Finished'].includes(m.status_short) || m.status === 'Match Finished';
     const isLive = ['1H', '2H', 'HT', 'LIVE', 'ET', 'BT', 'P', 'INT'].includes(m.status_short);
@@ -1462,11 +1600,13 @@ app.get('/api/fixtures', async (req, res) => {
 // API: Toggle or simulate a LIVE match for demonstration
 let simulationEnabled = false;
 app.get('/api/simulation/toggle', (req, res) => {
+  if (!matchDemoEnabled) return res.sendStatus(404);
   simulationEnabled = !simulationEnabled;
   res.json({ simulationEnabled });
 });
 
 app.get('/api/live-matches', (req, res) => {
+  if (!matchDemoEnabled) return res.json({ count: 0, matches: [] });
   // Check if real live matches exist, or if demo simulation is active
   const liveMatches = [
     {
@@ -1738,6 +1878,7 @@ const SHOWCASE_UCL_STANDINGS = [
 ];
 
 app.get('/api/match-detail', async (req, res) => {
+  if (matchDemoEnabled) res.set('X-Match-Demo', 'enabled');
   const { slug = '', fixture_id } = req.query;
 
   // Extract fixture_id from slug if present (e.g. psg-vs-barca-1001 -> 1001)
@@ -1753,6 +1894,7 @@ app.get('/api/match-detail', async (req, res) => {
 
   // Check simulated live match 999001
   if (targetId === 999001) {
+    if (!matchDemoEnabled) return res.status(404).json({ error: 'Không tìm thấy trận đấu.' });
     foundLeague = LEAGUES.find(l => l.id === 39);
     foundMatch = {
       fixture_id: 999001,
@@ -2582,9 +2724,7 @@ function buildFullTeamSquad(teamId, teamName, country = 'Châu Âu') {
   };
 }
 
-app.get('/api/team-detail', async (req, res) => {
-  const { slug = '', team_id } = req.query;
-
+function resolveTeam(slug, team_id) {
   // Parse teamId from slug (e.g. arsenal-42 -> 42) or query param
   let targetId = team_id ? parseInt(team_id) : null;
   if (!targetId && slug) {
@@ -2592,13 +2732,6 @@ app.get('/api/team-detail', async (req, res) => {
     if (m) targetId = parseInt(m[1]);
   }
   const cleanSlug = toSeoSlugServer(String(slug).replace(/-\d+$/, ''));
-
-  // Ensure major leagues are loaded in cache
-  const majorIds = [39, 140, 135, 78, 61, 340, 307, 253, 2, 3];
-  await Promise.all(majorIds.map(async lid => {
-    if (!cache.fixtures[lid]) await getLeagueFixtures(lid).catch(() => {});
-    if (!cache.standings[lid]) await getLeagueStandings(lid).catch(() => {});
-  }));
 
   // Collect candidate teams across HOT_TEAMS, standings, and fixtures
   let foundTeam = null;
@@ -2700,6 +2833,21 @@ app.get('/api/team-detail', async (req, res) => {
   const primaryLeague = LEAGUES.find(l => l.id === primaryLeagueId) || LEAGUES[0];
   foundTeam.slug = `${toSeoSlugServer(foundTeam.name)}-${foundTeam.id}`;
   foundTeam.country = foundTeam.country || primaryLeague.country;
+
+  return { foundTeam, primaryLeague };
+}
+
+app.get('/api/team-detail', async (req, res) => {
+  const { slug = '', team_id } = req.query;
+
+  // Ensure major leagues are loaded in cache
+  const majorIds = [39, 140, 135, 78, 61, 340, 307, 253, 2, 3];
+  await Promise.all(majorIds.map(async lid => {
+    if (!cache.fixtures[lid]) await getLeagueFixtures(lid).catch(() => {});
+    if (!cache.standings[lid]) await getLeagueStandings(lid).catch(() => {});
+  }));
+
+  const { foundTeam, primaryLeague } = resolveTeam(slug, team_id);
 
   // Parallel fetch standings, topscorers, and news for the primary league
   const [rawStandings, rawTopscorers, allNews] = await Promise.all([
@@ -2970,71 +3118,6 @@ app.get('/api/team-detail', async (req, res) => {
     squad,
     syncState
   });
-});
-
-// =========================================================================
-// PLAYER DETAIL API (/api/player-detail)
-// =========================================================================
-const playerService = require('./player-service');
-
-app.get('/api/player-detail', async (req, res) => {
-  try {
-    const { slug = '', player_id, team_id } = req.query;
-    const cleanSlug = playerService.toSlug(slug || '');
-    const idNum = player_id ? parseInt(player_id) : (cleanSlug.match(/-(\d+)$/) ? parseInt(cleanSlug.match(/-(\d+)$/)[1]) : null);
-
-    // Fetch site news to enrich player articles
-    const rawNews = await getFootballNews().catch(() => []);
-
-    // Check if Yamal requested (default or matching slug)
-    const isYamal = !cleanSlug ||
-                    cleanSlug.includes('yamal') ||
-                    cleanSlug.includes('386828') ||
-                    idNum === 386828;
-
-    let playerData;
-    if (isYamal) {
-      playerData = playerService.getRealYamalData();
-    } else {
-      // Find candidate player name from slug
-      let cleanNamePart = cleanSlug.replace(/-\d+$/, '');
-      let extractedName = cleanNamePart.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
-      if (!extractedName || extractedName.length < 2) extractedName = 'Cầu thủ';
-
-      // Attempt to look up player in club squads
-      let matchedTeam = null;
-      if (team_id && TEAM_META_PRESETS[team_id]) {
-        const sq = buildFullTeamSquad(team_id, 'CLB');
-        matchedTeam = {
-          id: parseInt(team_id),
-          name: sq.overview?.stadium?.split(' ')[0] || 'CLB',
-          logo: `https://is.vnecdn.net/objects/teams/${team_id}.png?v=1`,
-          slug: `doi-bong-${team_id}`,
-          league: 'Giải đấu',
-          leagueSlug: 'ngoai-hang-anh',
-          stadium: sq.overview?.stadium,
-          coach: sq.coach?.name
-        };
-      }
-
-      playerData = playerService.generatePlayerData(extractedName, idNum, matchedTeam);
-    }
-
-    // Attach contextual news
-    const news = playerService.generatePlayerNews(playerData.profile.name, playerData.profile.club.name, rawNews);
-
-    res.json({
-      player: playerData.profile,
-      compactStats: playerData.compactStats,
-      statCategories: playerData.statCategories,
-      tournaments: playerData.tournaments,
-      totals: playerData.totals,
-      news
-    });
-  } catch (err) {
-    console.error('Error in /api/player-detail:', err);
-    res.status(500).json({ error: 'Internal server error loading player detail' });
-  }
 });
 
 if (!process.env.VERCEL) app.listen(PORT, () => {

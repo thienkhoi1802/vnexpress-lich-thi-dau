@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Lịch thi đấu & Kết quả bóng đá - VnExpress Thể Thao</title>
+  <!-- football-metadata -->
   <link rel="icon" type="image/x-icon" href="https://s1.vnecdn.net/vnexpress/restruct/i/v9525/logo/favicon.ico">
 
   <!-- 1. VDS: font → token → component -->
@@ -13,16 +14,17 @@
   <link rel="stylesheet" href="/vds-0.5.0/components/vds-components.css">
   <!-- 2. CSS dự án: nền cũ → ghi đè VDS → CSS riêng trang chủ (cấu trúc mới) -->
   <link rel="stylesheet" href="/css/style.css?v=35">
-  <link rel="stylesheet" href="/css/auth.css?v=7">
+  <link rel="stylesheet" href="/css/auth.css?v=8">
   <link rel="stylesheet" href="/css/vds-adaptations.css?v=332">
-  <link rel="stylesheet" href="/css/pages/home.css?v=262">
+  <link rel="stylesheet" href="/css/pages/home.css?v=269">
   <link rel="stylesheet" href="/css/header.css?v=13">
-  <link rel="stylesheet" href="/css/pages/home-rail.css?v=108">
+  <link rel="stylesheet" href="/css/pages/home-rail.css?v=115">
 
   <script src="/js/core/filter-layout.js?v=2"></script>
   <script src="/vds-0.5.0/components/vds-components.js" defer></script>
-  <script src="/js/auth.js?v=14" defer></script>
-  <script src="/vds/vds-helper.js?v=4"></script>
+  <script src="/js/core/toast.js?v=1" defer></script>
+  <script src="/js/auth.js?v=16" defer></script>
+  <script src="/vds/vds-helper.js?v=5"></script>
   <script src="/js/vds-icons.js?v=1"></script>
 </head>
 <body class="page page--lich-thi-dau">
@@ -37,7 +39,7 @@
       <div class="vne-topbar">
         <div class="vne-header-left">
           <nav class="vne-breadcrumbs" aria-label="Đường dẫn">
-            <a href="/" class="vds-logo-link" title="Báo điện tử VnExpress">
+            <a href="https://vnexpress.net/" class="vds-logo-link" title="Báo điện tử VnExpress">
               <vds-logo name="Logo__VnExpress__Standard" aria-label="VnExpress" class="vds-header-logo ltd-header-logo-full"></vds-logo>
               <vds-logo name="Logo__VnExpress__Logomark__Standard" aria-label="VnExpress" class="ltd-header-logo-mark"></vds-logo>
             </a>
@@ -127,7 +129,7 @@
                     <div id="ltd-rail-results-body"></div>
                   </section>
                   <section class="ltd-rail-group" id="ltd-rail-leagues" aria-labelledby="ltd-rail-leagues-title">
-                    <h3 class="ltd-rail-heading" id="ltd-rail-leagues-title"><span class="ltd-rail-logo is-icon"><vds-icon name="SportSoccer__Regular__16" size="16" aria-hidden="true"></vds-icon></span><span class="ltd-rail-heading-text">Giải đấu</span><button type="button" class="ltd-rail-head-add ltd-rail-head-settings" data-action="openFavManager" data-arg="league" aria-haspopup="dialog" aria-label="Quản lý giải yêu thích" title="Quản lý giải yêu thích"><vds-icon name="Settings__Regular__16" size="16" aria-hidden="true"></vds-icon></button></h3>
+                    <h3 class="ltd-rail-heading" id="ltd-rail-leagues-title"><span class="ltd-rail-logo is-icon"><vds-icon name="Flag__Regular__16" size="16" aria-hidden="true"></vds-icon></span><span class="ltd-rail-heading-text">Giải đấu</span><button type="button" class="ltd-rail-head-add ltd-rail-head-settings" data-action="openFavManager" data-arg="league" aria-haspopup="dialog" aria-label="Quản lý giải yêu thích" title="Quản lý giải yêu thích"><vds-icon name="Settings__Regular__20" size="20" aria-hidden="true"></vds-icon></button></h3>
                     <ul class="ltd-rail-list" data-slot="list"></ul>
                     <button type="button" class="ltd-rail-more" data-action="railToggleMore" data-arg="leagues" aria-expanded="false"><span data-slot="more"></span><vds-icon name="Chevron__Down__Regular__12" size="12" aria-hidden="true"></vds-icon></button>
                   </section>
@@ -196,6 +198,7 @@
 
               <!-- Danh sách trận: các <section class="ltd-league-group"> dựng từ #tpl-league-group + #tpl-match-row -->
               <div id="matches-main-container" aria-live="polite">
+                <!-- football-matches -->
                 <div class="ltd-loading">
                   <span class="live-dot-pulse" aria-hidden="true"></span>
                   <p>Đang tải dữ liệu lịch thi đấu & kết quả từ VnExpress...</p>
@@ -330,7 +333,7 @@
     <div id="ltd-fav-manager-panel" class="ltd-fav-manager-panel">
       <div class="ltd-team-filter-header">
         <vds-button-touch id="ltd-fav-manager-back" icon="Chevron__Left__Regular" aria-label="Quay lại" data-action="favManagerBack" hidden></vds-button-touch>
-        <h2 id="ltd-fav-manager-title" class="vds-text-heading-sm">Đội bóng yêu thích</h2>
+        <h2 id="ltd-fav-manager-title" class="vds-text-heading-sm">Đội bóng</h2>
         <vds-button-touch icon="Dismiss__Regular" aria-label="Đóng" data-action="favManagerClose" autofocus></vds-button-touch>
       </div>
       <div class="ltd-team-filter-search">
@@ -568,12 +571,12 @@
   </template>
   <template id="tpl-rail-fav-sub">
     <li class="ltd-rail-fav-sub" id="ltd-rail-favs">
-      <ul class="ltd-rail-list" data-slot="list"></ul>
-      <vds-button variant="ghost" size="md" class="ltd-rail-more" data-action="openFavManager" data-arg="team" aria-haspopup="dialog">Xem thêm</vds-button>
+      <ul id="ltd-rail-fav-list" class="ltd-rail-list" data-slot="list"></ul>
+      <vds-button variant="ghost" size="md" class="ltd-rail-more" data-action="railToggleMore" data-arg="teams" aria-controls="ltd-rail-fav-list" aria-expanded="false">Xem thêm</vds-button>
     </li>
   </template>
   <template id="tpl-rail-head-settings">
-    <button type="button" class="ltd-rail-head-add ltd-rail-head-settings" data-action="openFavManager" data-arg="team" aria-haspopup="dialog" aria-label="Quản lý đội yêu thích" title="Quản lý đội yêu thích"><vds-icon name="Settings__Regular__16" size="16" aria-hidden="true"></vds-icon></button>
+    <button type="button" class="ltd-rail-head-add ltd-rail-head-settings" data-action="openFavManager" data-arg="team" aria-haspopup="dialog" aria-label="Quản lý đội yêu thích" title="Quản lý đội yêu thích"><vds-icon name="Settings__Regular__20" size="20" aria-hidden="true"></vds-icon></button>
   </template>
   <template id="tpl-rail-head-add">
     <button type="button" class="ltd-rail-head-add" data-action="railAddFav" aria-label="Thêm đội yêu thích" title="Thêm đội yêu thích"><vds-icon name="Add__Regular__16" size="16" aria-hidden="true"></vds-icon></button>
@@ -633,8 +636,8 @@
   <script src="/js/core/channels.js?v=1"></script>
   <script src="/js/footer.js?v=2"></script>
   <script src="/js/featured-teams.js?v=2"></script>
-  <script src="/js/app.js?v=280"></script>
-  <script src="/js/home-rail.js?v=117"></script>
+  <script src="/js/app.js?v=291"></script>
+  <script src="/js/home-rail.js?v=127"></script>
   <!-- Công cụ nội bộ: chỉ nạp ở localhost (file dev-preview-btn.js không deploy, không lên GitHub) -->
   <script>if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { var s = document.createElement('script'); s.src = '/dev-preview-btn.js'; document.head.appendChild(s); }</script>
 </body>

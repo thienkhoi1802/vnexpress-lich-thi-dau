@@ -92,6 +92,8 @@ Tự kiểm từng mục; mục nào chưa đạt thì sửa trước khi báo x
 
 ### Ràng buộc triển khai đã chốt
 
+- Yêu thích: yêu cầu đăng nhập trước khi lưu đội hoặc giải. Sau khi đăng nhập thành công, tự áp dụng thao tác đang chờ và lưu danh sách theo tài khoản. Lọc lịch theo đội hoặc giải vẫn mở cho khách. Chỉ công bố đồng bộ liên thiết bị khi có backend xác thực và lưu dữ liệu theo tài khoản.
+
 - `public/css/vds-adaptations.css` chỉ nối thêm ở cuối. CSS riêng trang được sửa tại `public/css/pages/`; khi rule không ăn, tìm selector cũ và kiểm specificity trước khi bổ sung.
 - “Chỉ Mobile” giới hạn thay đổi trong breakpoint mobile hiện có của trang (chi tiết trận hiện dùng ≤768px). Không lấy chiều rộng ảnh làm breakpoint, không sửa desktop theo annotation cũ khi yêu cầu cuối giới hạn mobile.
 - Ngoại lệ đã được người dùng yêu cầu: giờ giao diện bỏ số 0 đầu giờ (`09:30` → `9:30`, phút vẫn hai chữ số); Arial ở các vùng chi tiết trận được chỉ định; Font Awesome ở hàng filter và icon TV. Giữ đúng phạm vi code hiện tại, không tự lan ngoại lệ sang mọi chữ/icon hoặc thay cả khối VDS.
@@ -101,9 +103,19 @@ Tự kiểm từng mục; mục nào chưa đạt thì sửa trước khi báo x
 
 ## Làm việc nhanh, tiết kiệm ngữ cảnh (đặc biệt cho ChatGPT/Codex)
 
+### Quy trình dùng công cụ
+
+1. **Tìm chỗ sửa bằng `graphify`.** Đọc skill `.codex/skills/graphify/SKILL.md`. Khi có `graphify-out/graph.json`, chạy `graphify query "<tên trang, selector hoặc hàm>"` trước khi tìm trong mã nguồn. Dùng kết quả để mở đúng đoạn cần sửa. Sau khi sửa code, chạy `graphify update .`. Xem thêm mục [graphify](#graphify).
+2. **Sửa theo `ponytail`.** Đọc skill `~/.codex/skills/ponytail/SKILL.md`. Kiểm tra các nơi gọi chung, dùng lại logic sẵn có và chọn bản sửa nhỏ nhất giải quyết trọn yêu cầu. Chạy kiểm tra cú pháp, diff và trường hợp bị ảnh hưởng.
+3. **Tìm phần tử và kiểm web bằng `agent-browser` khi cần.** Dùng khi người dùng yêu cầu kiểm trên trình duyệt hoặc khi chưa thể xác định lỗi qua mã nguồn. Đọc skill `~/.config/magpie/library/skills/agent-browser/SKILL.md`, rồi chạy `agent-browser skills get core` trước khi thao tác. Dùng session riêng, tìm phần tử qua snapshot và chỉ kiểm vùng liên quan.
+4. **Giữ đầu ra lệnh gọn bằng RTK.** Chạy lệnh bình thường nếu hook RTK đã tự xử lý. Khi chưa có hook mà CLI có sẵn, dùng `rtk` cho các lệnh được hỗ trợ. Chỉ dùng `rtk bypass <lệnh>` khi đầu ra đã lọc thiếu thông tin cần thiết. [RTK](https://github.com/rtk-ai/rtk)
+5. **Báo kết quả theo `caveman`.** Đọc skill `~/.codex/skills/caveman/SKILL.md`. Trả lời ngắn bằng tiếng Việt, giữ nguyên tên file, lệnh, lỗi và kết quả kiểm tra. Với tài liệu dự án, dùng văn phong đầy đủ.
+
 Lý do: file ứng dụng rất lớn (`vds-adaptations.css` ~375 KB/7200 dòng, `server.js` ~146 KB, `match-detail.js` ~111 KB, `league-detail.js` ~110 KB, `app.js` ~2700 dòng). Đọc cả file làm đầy ngữ cảnh, bị nén liên tục và chậm.
 
-**Quy tắc cứng:** ngưỡng tự nén ngữ cảnh đã đặt rất cao (95%), nên một lần đọc cả file lớn có thể làm tràn ngữ cảnh và buộc nén cưỡng bức. Với mọi file > 30 KB: luôn `grep -n` trước, chỉ đọc ~100 dòng quanh kết quả; không dùng lệnh in nguyên file (`cat`, `Path.read_text()`, `sed -n '1,$p'`). Không đọc lại file đã đọc trong cùng session nếu chưa có thay đổi.
+**Tự nén ngữ cảnh ở 50%:** Trong `~/.codex/config.toml`, đặt `enabled = true` và `model_async_compact_threshold_percent = 50` dưới `[features.async_compaction]`. Sau khi đổi cấu hình, mở phiên Codex mới để dùng ngưỡng này.
+
+**Quy tắc đọc file lớn:** Với mọi file > 30 KB, luôn `grep -n` trước, chỉ đọc ~100 dòng quanh kết quả; không dùng lệnh in nguyên file (`cat`, `Path.read_text()`, `sed -n '1,$p'`). Không đọc lại file đã đọc trong cùng session nếu chưa có thay đổi.
 
 **Khi tiếp nhận (một lần, tối đa 3 bước):**
 1. Đọc `HANDOFF.md` (ngắn). 2. `git status --short` và `git log --oneline -3`. 3. Đọc yêu cầu của người dùng rồi mở **đúng** file/đoạn liên quan. Không đọc `README.md`, `docs/handoff-archive.md`, `_backup/`, `HTML-PC/`, `_removed/`, `public/vds-0.5.0/` (trừ khi cần tra token/icon cụ thể).

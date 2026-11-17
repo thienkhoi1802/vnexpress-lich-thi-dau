@@ -15,7 +15,6 @@ const DS_PAGES = [
   { id: 'league', label: 'Trang giải', routes: { schedule: '/giai-dau/premier-league/lich-thi-dau', results: '/giai-dau/premier-league/ket-qua', overview: '/giai-dau/premier-league', standings: '/giai-dau/premier-league/bang-xep-hang', shell: '/giai-dau/premier-league/lich-thi-dau' } },
   { id: 'team', label: 'Trang đội', routes: { schedule: '/doi-bong/psg-85/lich-thi-dau', results: '/doi-bong/psg-85/ket-qua', overview: '/doi-bong/psg-85', standings: '/doi-bong/psg-85/bang-xep-hang', shell: '/doi-bong/psg-85/lich-thi-dau' } },
   { id: 'match', label: 'Trận đấu', routes: { shell: '/tran-dau/galatasaray-vs-aston-villa-1635667' } },
-  { id: 'player', label: 'Cầu thủ', routes: { shell: '/cau-thu/matvey-safonov-8539' } },
 ];
 /* Phần tử phải có trước khi đo (đợi tối đa ~12 giây) */
 const KIND_READY = {
@@ -179,7 +178,7 @@ const COMPONENTS = [
 ];
 
 /* ---------- Thành phần mở rộng: mọi phần tử dùng chung ---------- */
-const ALL = (sel) => ({ home: sel, league: sel, team: sel, match: sel, player: sel });
+const ALL = (sel) => ({ home: sel, league: sel, team: sel, match: sel });
 const LT = (sel) => ({ league: sel, team: sel });
 const HLT = (sel) => ({ home: sel, league: sel, team: sel });
 const TXT = ['font', 'size', 'lh', 'weight', 'color'];

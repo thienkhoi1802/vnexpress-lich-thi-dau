@@ -1,17 +1,17 @@
-# Graph Report - all-new-ltd-full  (2026-11-16)
+# Graph Report - all-new-ltd-full  (2026-11-17)
 
 ## Corpus Check
-- 57 files · ~805,867 words
+- 56 files · ~798,261 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 78 file(s) not represented in the graph (top: .woff2 54, .css 19, (none) 2)
+- Unclassified: 77 file(s) not represented in the graph (top: .woff2 54, .css 18, (none) 2)
 
 ## Summary
-- 1238 nodes · 3063 edges · 61 communities (50 shown, 11 thin omitted)
-- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 91 edges (avg confidence: 0.85)
+- 1215 nodes · 3008 edges · 60 communities (48 shown, 12 thin omitted)
+- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 86 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `712724f6`
+- Built from commit: `6341c581`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -25,20 +25,20 @@
 - league-detail.js
 - addDaysIso
 - lgTpl
-- player-detail.js
-- renderTeamFilter
+- renderLeagueTabs
+- applyTeamIds
 - loadFixtures
-- tmMsg
-- renderFixturesView
+- lgViewListBody
+- updateActiveTeamsBanner
 - team-detail.js
 - Dynamic workflows with `run_workflow`
 - renderFixturesMatchesByRound
-- generateDateTabs
-- auth.js
+- renderScheduleMatches
+- buildEmbeddedWidgetData
 - renderTeamDateMenu
 - resetLeagueDays
 - tpl
-- getLeagueNews
+- buildEmbeddedWidgetData
 - Chỉ mục lịch sử bàn giao
 - updateActiveTeamsBanner
 - vds/vds-components.js
@@ -58,8 +58,6 @@
 - VdsTags
 - package.json
 - icons/manifest.json
-- player-service.js
-- crawlAllLeaguesRealtime
 - VnExpress Design System (VDS) 0.5.0
 - Dựng thẻ VDS phía server
 - add_chart.py
@@ -69,9 +67,10 @@
 - VdsTags
 - channels/README.md
 - vds-0.5.0/README.md
-- scripts
 - TASKS.md
 - Hiển thị đội đang lọc trong Lịch thi đấu
+- article.js
+- toast.js
 
 ## God Nodes (most connected - your core abstractions)
 1. `loadFixtures()` - 35 edges
@@ -92,15 +91,15 @@
   AGENTS.md → docs/chuan-cau-truc-html.md
 - `Bàn giao trạng thái hiện tại` --references--> `Tài liệu chuẩn cấu trúc HTML`  [EXTRACTED]
   HANDOFF.md → docs/chuan-cau-truc-html.md
-- `Đội yêu thích và Trận nổi bật` --references--> `Trang chủ Lịch thi đấu và Kết quả`  [INFERRED]
-  HANDOFF.md → README.md
-- `renderResults()` --indirect_call--> `leagueSearchRank()`  [INFERRED]
+- `renderManager()` --indirect_call--> `teamSearchRank()`  [INFERRED]
+  public/js/home-rail.js → public/js/app.js
+- `renderMobileScheduleManager()` --indirect_call--> `teamSearchRank()`  [INFERRED]
   public/js/home-rail.js → public/js/app.js
 
 ## Import Cycles
 - None detected.
 
-## Communities (61 total, 11 thin omitted)
+## Communities (60 total, 12 thin omitted)
 
 ### Community 0 - "match-detail.js"
 Cohesion: 0.05
@@ -108,91 +107,91 @@ Nodes (101): applyMatchState(), bindTeamNameElement(), collapse(), fetchRealFixt
 
 ### Community 1 - "app.js"
 Cohesion: 0.05
-Nodes (65): calLeagueListNodes(), calLeagueLogo(), calNorm(), calRoundAnchor(), calRoundBody(), calRoundKey(), channelBadgeEl(), channelInfo() (+57 more)
+Nodes (67): calLeagueListNodes(), calLeagueLogo(), calNorm(), calRoundAnchor(), calRoundBody(), calRoundKey(), channelBadgeEl(), channelInfo() (+59 more)
 
 ### Community 2 - "auth.js"
-Cohesion: 0.06
-Nodes (15): getArticleUrl(), initArticlePage(), parseArticleUrl(), postComment(), renderArticle(), renderComments(), renderEmbeddedMatchWidget(), renderRelatedNews() (+7 more)
+Cohesion: 0.07
+Nodes (26): announce(), closeDialog(), closeMenu(), completeLogin(), connectProvider(), ensureDialog(), focusCode(), focusFirst() (+18 more)
 
 ### Community 3 - "server.js"
-Cohesion: 0.10
-Nodes (25): app, buildEmbeddedWidgetData(), buildFullTeamSquad(), bundesligaNews, cache, cors, express, FEATURED_TEAMS (+17 more)
+Cohesion: 0.08
+Nodes (32): app, buildFullTeamSquad(), bundesligaNews, cache, cors, crawlAllLeaguesRealtime(), decodeNewsEntities(), express (+24 more)
 
 ### Community 4 - "home-rail.js"
 Cohesion: 0.08
-Nodes (59): leagueSearchRank(), normalizeSearch(), searchNameRank(), TEAM_SEARCH_NAMES, teamSearchRank(), afterPick(), baseKey(), closeFavManager() (+51 more)
+Nodes (54): afterPick(), baseKey(), closeFavManager(), commitManagerOrder(), computeStats(), dayLabel(), detachFavoriteManager(), ensureBase() (+46 more)
 
 ### Community 5 - "design-system.js"
 Cohesion: 0.09
 Nodes (43): buildRequest(), buildSlots(), buildTokenIndex(), compDiffCount(), compMeasured(), COMPONENTS, ds, DS_PAGES (+35 more)
 
 ### Community 6 - "league-detail.js"
-Cohesion: 0.08
-Nodes (31): clearViewTeams(), getLeagueBannerTheme(), initHeaderClock(), initLeagueDetailApp(), initLeaguePickerShell(), LEAGUE_BANNER_THEME_BY_SLUG, leagueDaysExpanded, leaguePickerHooks (+23 more)
+Cohesion: 0.07
+Nodes (32): getLeagueBannerTheme(), initHeaderClock(), initLeagueDetailApp(), initLeaguePickerShell(), LEAGUE_BANNER_THEME_BY_SLUG, leagueDaysExpanded, leaguePickerHooks, LG_STANDINGS_ZONES (+24 more)
 
 ### Community 7 - "addDaysIso"
-Cohesion: 0.10
-Nodes (41): addDaysIso(), calCounts(), calDaySet(), calGridBody(), calKey(), calWeekListBody(), closeCalendar(), computeRange() (+33 more)
+Cohesion: 0.14
+Nodes (29): addDaysIso(), calCounts(), calDaySet(), calGridBody(), calKey(), calWeekListBody(), closeCalendar(), computeRange() (+21 more)
 
 ### Community 8 - "lgTpl"
-Cohesion: 0.12
-Nodes (34): changeNewsPage(), formatPredictionDate(), formatWidgetMatchDate(), getArticleUrl(), goToMatchDetail(), goToTeamDetail(), lgEmptyRow(), lgEmptyState() (+26 more)
+Cohesion: 0.13
+Nodes (33): changeNewsPage(), getArticleUrl(), goToMatchDetail(), goToTeamDetail(), lgEmptyRow(), lgEmptyState(), lgGroupEl(), lgMatchRowEl() (+25 more)
 
-### Community 9 - "player-detail.js"
-Cohesion: 0.23
-Nodes (15): changePlayerNewsPage(), getArticleUrl(), loadPlayerDetailData(), newsItemEl(), renderCompactStatsWidget(), renderDeepStatCategories(), renderNewsFeed(), renderPlayerHero() (+7 more)
+### Community 9 - "renderLeagueTabs"
+Cohesion: 0.19
+Nodes (16): clearAllFavorites(), clearTeamFilterUndo(), commitFavOrder(), positionLeagueMore(), refreshFavMatches(), renderLeagueMore(), renderLeagueTabs(), revealActiveLeagueTab() (+8 more)
 
-### Community 10 - "renderTeamFilter"
-Cohesion: 0.07
-Nodes (57): applyTeamIds(), clearAllFavorites(), closeModal(), closeModalOnBackdrop(), closeTeamFilter(), closeTeamFilterOnBackdrop(), commitFavOrder(), ensureAllTeams() (+49 more)
+### Community 10 - "applyTeamIds"
+Cohesion: 0.08
+Nodes (51): applyMatchStatus(), applyTeamIds(), clearFilters(), clearMatchStatus(), clearStripFilters(), clearTeamFilter(), closeModal(), closeModalOnBackdrop() (+43 more)
 
 ### Community 11 - "loadFixtures"
-Cohesion: 0.09
-Nodes (54): applyFavFilter(), applyMatchStatus(), applyRangePreset(), checkLiveMatches(), clearFilters(), clearMatchStatus(), clearStripFilters(), clearTeamFilter() (+46 more)
+Cohesion: 0.11
+Nodes (32): applyFavFilter(), checkLiveMatches(), chooseCalLeague(), ensureCalRounds(), ensureMatchDays(), fetchFixtures(), fetchTeamFilterFixtures(), filterScheduleMatches() (+24 more)
 
-### Community 12 - "tmMsg"
-Cohesion: 0.29
-Nodes (8): changeNewsPage(), positionOverviewSchedule(), renderFixturesNews(), renderNewsSection(), renderResultsNews(), tmMsg(), tmPageBtn(), tmResultsNewsEl()
+### Community 12 - "lgViewListBody"
+Cohesion: 0.14
+Nodes (28): clearViewTeams(), leagueDayData(), leagueOffsetDay(), lgDraftTeams(), lgFavTeamIds(), lgMondayOf(), lgNode(), lgRefreshTeamList() (+20 more)
 
-### Community 13 - "renderFixturesView"
-Cohesion: 0.13
-Nodes (30): applyViewTeams(), closeFixturesView(), leagueDayData(), leagueOffsetDay(), lgApplyTeams(), lgDraftTeams(), lgMondayOf(), lgNode() (+22 more)
+### Community 13 - "updateActiveTeamsBanner"
+Cohesion: 0.16
+Nodes (18): applyFixturesView(), applyViewTeams(), closeFixturesView(), lgApplyTeams(), lgFavoritesActive(), lgFavoriteTeamNames(), lgFrag(), lgSyncViewToggle() (+10 more)
 
 ### Community 14 - "team-detail.js"
-Cohesion: 0.10
-Nodes (22): goToMatchDetail(), goToTeamDetail(), initHeaderClock(), modalTempSelectedTeams, readTeamPageFavorites(), renderFullStandingsPage(), renderLeagueBanner(), state (+14 more)
+Cohesion: 0.09
+Nodes (24): closeTeamFilterModal(), closeTeamModalOnOverlay(), goToMatchDetail(), goToTeamDetail(), initHeaderClock(), initLeagueDetailApp(), modalTempSelectedTeams, parseUrlRoute() (+16 more)
 
 ### Community 15 - "Dynamic workflows with `run_workflow`"
 Cohesion: 0.20
 Nodes (9): Agents that keep their context, Behavior to know, Calling tools from the script, Dynamic workflows with `run_workflow`, Example, Primitives, Reading earlier conversation steps, Script rules (+1 more)
 
 ### Community 16 - "renderFixturesMatchesByRound"
-Cohesion: 0.15
-Nodes (23): clearAllSelectedTeams(), closeTeamFilterModal(), closeTeamModalOnOverlay(), confirmTeamFilterSelection(), formatRoundName(), getFixturesRounds(), getLeagueFutureMatches(), getLeagueResultRounds() (+15 more)
+Cohesion: 0.14
+Nodes (27): clearAllSelectedTeams(), confirmTeamFilterSelection(), formatRoundName(), getFixturesRounds(), getLeagueFutureMatches(), getLeagueResultRounds(), removeSelectedTeam(), renderFixturesMatchesByDate() (+19 more)
 
-### Community 17 - "generateDateTabs"
-Cohesion: 0.12
-Nodes (33): activeSpan(), applyPastCollapse(), captureSchedulePosition(), currentFilterLabel(), currentMatchDaysKey(), dowOf(), formatDayLabel(), generateDateTabsCore() (+25 more)
+### Community 17 - "renderScheduleMatches"
+Cohesion: 0.10
+Nodes (48): activeSpan(), applyPastCollapse(), applyRangePreset(), captureSchedulePosition(), currentMatchDaysKey(), dowOf(), fetchScheduleMatches(), fmtDM() (+40 more)
 
-### Community 18 - "auth.js"
-Cohesion: 0.19
-Nodes (25): announce(), closeDialog(), closeMenu(), completeLogin(), connectProvider(), ensureDialog(), focusCode(), focusFirst() (+17 more)
+### Community 18 - "buildEmbeddedWidgetData"
+Cohesion: 0.38
+Nodes (10): escapeHtml(), getLeagueFixtures(), getTodayYmd(), renderFootballMatches(), renderFootballPage(), renderHomeFootballMatches(), resolveTeam(), scheduleKind() (+2 more)
 
 ### Community 19 - "renderTeamDateMenu"
-Cohesion: 0.17
-Nodes (19): formatFullVietnameseDate(), getFixturesDates(), renderTeamDateMenu(), renderTeamMatchesByDate(), revealTeamFixtureDate(), selectFixturesDate(), setTeamFixtureFilterMode(), setTeamFixtureWeekGrid() (+11 more)
+Cohesion: 0.20
+Nodes (16): formatFullVietnameseDate(), matchMatchesSelectedTeams(), renderTeamDateMenu(), renderTeamMatchesByDate(), revealTeamFixtureDate(), setTeamFixtureFilterMode(), setTeamFixtureWeekGrid(), stepTeamFixtureMonth() (+8 more)
 
 ### Community 20 - "resetLeagueDays"
-Cohesion: 0.19
-Nodes (21): clearAllSelectedTeams(), closeTeamFilterModal(), closeTeamModalOnOverlay(), confirmTeamFilterSelection(), formatRoundName(), getFixturesRounds(), getLeagueFutureMatches(), getLeagueResultRounds() (+13 more)
+Cohesion: 0.22
+Nodes (18): clearAllSelectedTeams(), closeTeamFilterModal(), closeTeamModalOnOverlay(), confirmTeamFilterSelection(), formatRoundName(), getFixturesRounds(), getLeagueFutureMatches(), getLeagueResultRounds() (+10 more)
 
 ### Community 21 - "tpl"
-Cohesion: 0.18
-Nodes (25): activeTeamFilterIds(), favoriteFilterOption(), favoritesFilterActive(), favTeamPool(), getArticleUrl(), isFavTeam(), leagueFilterRow(), loadNews() (+17 more)
+Cohesion: 0.11
+Nodes (37): activeTeamFilterIds(), currentFilterLabel(), favoriteFilterOption(), favoritesFilterActive(), favTeamPool(), getArticleUrl(), isFavTeam(), isPresetActive() (+29 more)
 
-### Community 22 - "getLeagueNews"
-Cohesion: 0.33
-Nodes (6): decodeNewsEntities(), fetchBundesligaNewsPage(), getLeagueNews(), parseBundesligaNews(), refreshBundesligaNews(), selectLeagueNews()
+### Community 22 - "buildEmbeddedWidgetData"
+Cohesion: 0.50
+Nodes (5): buildEmbeddedWidgetData(), formatRoundName(), formatVietnameseDate(), scheduleDay(), selectLeagueWidgetMatches()
 
 ### Community 23 - "Chỉ mục lịch sử bàn giao"
 Cohesion: 0.12
@@ -207,8 +206,8 @@ Cohesion: 0.35
 Nodes (13): chipRadios(), commitCode(), focusCell(), init(), normalizeTabs(), onCodeInput(), onCodeKey(), onRadioKey() (+5 more)
 
 ### Community 26 - "toggleViewFavTeam"
-Cohesion: 0.21
-Nodes (13): lgFavoritesActive(), lgFavoriteTeamNames(), lgFavTeamIds(), lgReadFavoriteIds(), lgRefreshFavoritesFilter(), lgSaveFavTeamIds(), lgShowFavToast(), lgSyncViewToggle() (+5 more)
+Cohesion: 0.33
+Nodes (7): lgReadFavoriteIds(), lgRefreshFavoritesFilter(), lgSaveFavTeamIds(), lgShowFavToast(), syncLeaguePageFavorite(), toggleLeaguePageFavorite(), toggleViewFavTeam()
 
 ### Community 27 - "Hướng dẫn dự án AGENTS"
 Cohesion: 0.22
@@ -235,16 +234,16 @@ Cohesion: 0.36
 Nodes (8): API fixtures theo khoảng ngày, API fixtures theo ngày có trận, Chạy ứng dụng Express cục bộ, Header và tìm kiếm đội giải, Timeline kết quả cuộn liên tục, Trang chi tiết giải đấu, Trang chủ Lịch thi đấu và Kết quả, VnExpress Football README
 
 ### Community 33 - "renderLeagueDayMatches"
-Cohesion: 0.12
-Nodes (25): applyFixturesView(), closeFixturesFilter(), formatFullVietnameseDate(), leagueAnchorDay(), leagueDayToggleNode(), leagueFocusDay(), leagueToday(), pickFixturesViewDay() (+17 more)
+Cohesion: 0.14
+Nodes (22): closeFixturesFilter(), formatFullVietnameseDate(), leagueAnchorDay(), leagueDayToggleNode(), leagueFocusDay(), leagueToday(), renderFixturesDateMenu(), renderFixturesMatchesByDate() (+14 more)
 
 ### Community 34 - "renderPastResults"
-Cohesion: 0.17
-Nodes (16): activeTeamMatchTarget(), applyTeamFixtureFilter(), closeTeamFixtureFilter(), initLeagueDetailApp(), loadLeagueDetailData(), parseUrlRoute(), renderPastResults(), renderUpcomingFixtures() (+8 more)
+Cohesion: 0.27
+Nodes (10): activeTeamMatchTarget(), applyTeamFixtureFilter(), closeTeamFixtureFilter(), renderUpcomingFixtures(), resetTabToDefault(), resetTeamFixtureFilter(), switchLeagueTab(), teamFilterElement() (+2 more)
 
 ### Community 35 - "loadLeagueDetailData"
-Cohesion: 0.19
-Nodes (19): formatPredictionDate(), formatWidgetMatchDate(), getArticleUrl(), renderNewsCardHtml(), renderPredictionWidget(), renderSidebarStandings(), renderSquadGroups(), renderSquadPage() (+11 more)
+Cohesion: 0.16
+Nodes (25): changeNewsPage(), getArticleUrl(), loadLeagueDetailData(), positionOverviewSchedule(), renderFullStandingsPage(), renderNewsCardHtml(), renderNewsSection(), renderPredictionWidget() (+17 more)
 
 ### Community 36 - "Prompt tiếp nhận dự án"
 Cohesion: 0.50
@@ -263,20 +262,12 @@ Cohesion: 0.12
 Nodes (3): {closure#1}(), {closure#3}(), VdsTags
 
 ### Community 43 - "package.json"
-Cohesion: 0.13
-Nodes (18): author, dependencies, cors@^2.8.6, exceljs@^4.4.0, express@^5.3.0, jpeg-js@^0.4.4, xlsx@^0.18.5, description (+10 more)
+Cohesion: 0.11
+Nodes (21): author, dependencies, cors@^2.8.6, exceljs@^4.4.0, express@^5.3.0, jpeg-js@^0.4.4, xlsx@^0.18.5, description (+13 more)
 
 ### Community 44 - "icons/manifest.json"
 Cohesion: 0.14
 Nodes (13): counts, files, names, figmaGroups, grouping, groups, icons, keywords (+5 more)
-
-### Community 45 - "player-service.js"
-Cohesion: 0.29
-Nodes (8): fs, generatePlayerData(), generatePlayerNews(), getLeagueVnName(), getRealYamalData(), parseApiFile(), path, toSlug()
-
-### Community 46 - "crawlAllLeaguesRealtime"
-Cohesion: 0.25
-Nodes (9): crawlAllLeaguesRealtime(), getArticleDetail(), getArticleUrl(), getFootballNews(), getLeagueFixtures(), getLeagueStandings(), getLeagueTopscorers(), preload() (+1 more)
 
 ### Community 47 - "VnExpress Design System (VDS) 0.5.0"
 Cohesion: 0.29
@@ -294,33 +285,33 @@ Nodes (5): logos, usage, dark, light, themeable
 Cohesion: 0.33
 Nodes (5): functions, server.js, $schema, includeFiles, maxDuration
 
-### Community 57 - "scripts"
-Cohesion: 0.67
-Nodes (3): scripts, start, test
-
 ### Community 60 - "Hiển thị đội đang lọc trong Lịch thi đấu"
 Cohesion: 0.50
 Nodes (3): Căn cứ, Hiển thị đội đang lọc trong Lịch thi đấu, Kiểm với người dùng
 
+### Community 61 - "article.js"
+Cohesion: 0.16
+Nodes (13): getArticleUrl(), initArticlePage(), parseArticleUrl(), postComment(), renderArticle(), renderComments(), renderEmbeddedMatchWidget(), renderRelatedNews() (+5 more)
+
 ## Knowledge Gaps
 - **49 isolated node(s):** `Bộ chọn giải trên desktop và mobile`, `Chuẩn cấu trúc HTML và JS`, `Graphify trong dự án`, `Quy trình bàn giao giữa AI`, `Ràng buộc triển khai UI` (+44 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 271 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **11 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **12 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `update()` connect `team-detail.js` to `match-detail.js`?**
-  _High betweenness centrality (0.018) - this node is a cross-community bridge._
+- **Why does `teamSearchRank()` connect `tpl` to `app.js`, `home-rail.js`?**
+  _High betweenness centrality (0.003) - this node is a cross-community bridge._
 - **What connects `Bộ chọn giải trên desktop và mobile`, `Chuẩn cấu trúc HTML và JS`, `Graphify trong dự án` to the rest of the system?**
   _49 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `match-detail.js` be split into smaller, more focused modules?**
   _Cohesion score 0.05157493942540672 - nodes in this community are weakly interconnected._
-- **Why does `Bàn giao trạng thái hiện tại` connect `Bàn giao trạng thái hiện tại` to `Hướng dẫn dự án AGENTS`, `Tài liệu chuẩn cấu trúc HTML`, `Prompt tiếp nhận dự án`, `Chỉ mục lịch sử bàn giao`?**
+- **Why does `leagueSearchRank()` connect `tpl` to `app.js`, `home-rail.js`?**
   _High betweenness centrality (0.003) - this node is a cross-community bridge._
 - **Should `app.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.04701962236208811 - nodes in this community are weakly interconnected._
-- **Why does `teamSearchRank()` connect `home-rail.js` to `app.js`, `renderTeamFilter`, `tpl`?**
-  _High betweenness centrality (0.002) - this node is a cross-community bridge._
+  _Cohesion score 0.04807017543859649 - nodes in this community are weakly interconnected._
+- **Why does `Bàn giao trạng thái hiện tại` connect `Bàn giao trạng thái hiện tại` to `Hướng dẫn dự án AGENTS`, `Tài liệu chuẩn cấu trúc HTML`, `Prompt tiếp nhận dự án`, `Chỉ mục lịch sử bàn giao`?**
+  _High betweenness centrality (0.003) - this node is a cross-community bridge._
 - **Should `auth.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.06497175141242938 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.07142857142857142 - nodes in this community are weakly interconnected._
