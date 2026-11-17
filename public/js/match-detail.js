@@ -1480,7 +1480,7 @@ function mdApplyState(data, kind, fx) {
     }
   } else if (kind === 'live') {
     const el = fx.elapsed ? `${fx.elapsed}'` : '';
-    if (pill) { pill.textContent = sh === 'HT' ? 'Nghỉ giữa hiệp' : `Trực tiếp ${el}`.trim(); pill.classList.add('live'); }
+    if (pill) { pill.textContent = ({ HT: 'Nghỉ giữa hiệp', BT: 'Nghỉ trước hiệp phụ', P: 'Đá luân lưu', INT: 'Tạm ngưng' })[sh] || `Trực tiếp ${el}`.trim(); pill.classList.add('live'); }
     if (score) {
       score.classList.remove('has-pen');
       score.replaceChildren(mdScorePlainFrag(fx.goals_home_team ?? 0, fx.goals_away_team ?? 0));

@@ -2103,7 +2103,7 @@ function lgMatchRowEl(m, finished, showDate) {
   let score;
   if ((finished || isLive) && !isOff) {
     const gh = m.goals_home_team, ga = m.goals_away_team;
-    status = isLive ? (sh === 'HT' ? 'Nghỉ giữa hiệp' : 'Trực tiếp') : 'KT';
+    status = isLive ? ({ HT: 'Nghỉ giữa hiệp', BT: 'Nghỉ trước hiệp phụ', P: 'Đá luân lưu', INT: 'Tạm ngưng' })[sh] || 'Trực tiếp' : 'KT';
     let hp = null, ap = null;
     if (sh === 'PEN') {
       let ph = m.penalty_home, pa = m.penalty_away;

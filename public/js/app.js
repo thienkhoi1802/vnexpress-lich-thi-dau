@@ -4153,7 +4153,7 @@ function matchState(m) {
   if (m.score && m.score.penalty) pen = String(m.score.penalty).replace('-', '–');
   else if (m.penalty_home != null && m.penalty_away != null) pen = `${m.penalty_home}–${m.penalty_away}`;
   if (['1H', '2H', 'LIVE'].includes(sh)) return { kind: 'live', label: el || 'Đang đá' };
-  if (sh === 'HT') return { kind: 'live', label: 'Nghỉ hiệp' };
+  if (sh === 'HT') return { kind: 'live', label: 'Nghỉ giữa hiệp' };
   if (sh === 'ET') return { kind: 'live', label: `Hiệp phụ ${el}`.trim() };
   if (sh === 'BT') return { kind: 'live', label: 'Nghỉ trước hiệp phụ' };
   if (sh === 'P') return { kind: 'live', label: 'Đá luân lưu' };
