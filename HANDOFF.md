@@ -4,7 +4,7 @@
 
 ## 1. Trạng thái hiện tại
 
-- **Mốc phát hành 17/11/2026:** nhánh `fix/sol-run-bo-qua-briefs`. Bản production trước mốc là `dpl_5TZCqED27miJNteUomx145CTyYYd` trên `https://vnexpress-lich-thi-dau.vercel.app`. Kết quả push và publish được ghi vào file này sau khi xác minh.
+- **Mốc phát hành 17/11/2026:** commit ứng dụng `dbd9a59` đã push lên `origin/fix/sol-run-bo-qua-briefs`. Production `https://vnexpress-lich-thi-dau.vercel.app` trỏ tới `dpl_CduEYqM57CWX18AeopjJ2jugkChT` (Ready), deploy từ snapshot Git của commit trên. Bản production trước là `dpl_5TZCqED27miJNteUomx145CTyYYd`.
 - **Local:** `http://localhost:3001/`. Lịch/Kết quả nạp `app.js` v310, `home.css` v281 và `home-rail.css` v128. Chi tiết giải nạp JS v90/CSS v139, đội JS v85/CSS v158, trận JS v140/CSS v179, Specs v33.
 - **Lịch/Kết quả:** skeleton của dải ngày và nhãn tab xuất hiện khi timeline chưa có dữ liệu. Nội dung cũ vẫn hiện khi tải lại cùng bộ lọc. Lỗi dừng skeleton và cho thử lại. Khi lọc một giải, header giải nằm trên các nhóm Đội yêu thích và Trận nổi bật. Kiểu nhóm lồng chỉ dùng ở chế độ lọc chi tiết giải.
 - **Yêu thích:** nút mũi tên kèm số đội mở sheet có toàn bộ đội và nút thêm. Bộ lọc ưu tiên mục đã yêu thích. Lọc đội ngoài yêu thích trên mobile cuộn dải chip về đầu. Popup yêu cầu đăng nhập đổi câu chữ theo đội hoặc giải và giữ thao tác đang chờ qua luồng đăng nhập demo.
@@ -14,6 +14,7 @@
 - **BXH mobile:** cột hạng 24px trên chi tiết giải, đội và trận. Các cột cố định đã kiểm khi cuộn ngang.
 - **Specs:** tài liệu nguồn `docs/specs-lich-thi-dau.html`, quy trình ở `docs/SPECS-HUONG-DAN.md`. Nút Specs mặc định hiện ở các trang bóng đá, thêm `?specs=0` để ẩn. Bản Specs đăng riêng không thuộc lần publish website này.
 - **Kiểm tra local:** cú pháp JS và `git diff --check` đạt. Các tuyến Lịch, Kết quả, giải, đội, trận trả HTTP 200 trên cổng 3001. Đã kiểm qua Chromium ở desktop/mobile cho các thay đổi UI, gồm giả lập tải chậm và lỗi tại timeline, BXH nhiều nhóm, thanh sticky và popup Nhắc lịch.
+- **Kiểm tra production:** HTTP 200 và đúng phiên bản tài nguyên trên Trang chủ, Lịch, Kết quả, Ngoại hạng Anh, Iceland và Israel – Áo. API lịch, giải và đội trả 200. Mobile preview, dev preview, design-system và channel-logos trả 404. Chromium đã mở lịch desktop, BXH Iceland mobile và popup Nhắc lịch của Hungary – Northern Ireland trên mobile.
 
 ## 2. Việc đang chờ / câu hỏi mở
 
