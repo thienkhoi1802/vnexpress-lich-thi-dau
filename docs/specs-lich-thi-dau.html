@@ -1738,6 +1738,32 @@ scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
           <div class="ac"><h5>Tiêu chí chấp nhận</h5><ol><li>Màu, cỡ chữ, khoảng cách mới đều là <code>var(--vds-*)</code>.</li><li>Tiêu đề tin hiện Merriweather (đã nạp <code>vds-fonts.css</code>), không phải font dự phòng.</li><li>Không có <code>&lt;svg&gt;</code> hay <code>&lt;img&gt;</code> icon dán tay (ngoại lệ: app icon, logo đội/giải từ CDN).</li><li>Còn vi phạm đã biết: tab/chip/nút legacy <code>vne-*</code> ở trang Lịch, giải, đội; icon mạng xã hội ở menu chia sẻ trang trận dùng <code>&lt;img&gt;</code> (<a href="#R-21">R-21</a>).</li></ol></div>
         </div>
       </article>
+
+      <article class="req" id="DEV-01" data-s>
+        <header><span class="rid">DEV-01</span><h4>Công cụ Specs ngay trên trang</h4><span class="chip ok">Đã chạy</span></header>
+        <div class="body">
+          <p>Nút <b>Specs</b> ở góc trái dưới mỗi trang (Lịch, Giải, Đội, Trận). Bật lên, DEV di chuột (mobile: chạm) vào một vùng để thấy tên + mã specs + kích thước; bấm để mở bảng đặc tả của vùng đó, không cần rời trang.</p>
+          <div class="tbl"><table>
+            <thead><tr><th>Thao tác</th><th>Kết quả</th></tr></thead>
+            <tbody>
+              <tr data-s><td>Nút Specs hoặc <code>Alt + S</code></td><td>Bật/tắt chế độ soi. Desktop mở sẵn danh sách vùng của trang; mobile chờ chạm.</td></tr>
+              <tr data-s><td>Di chuột / chạm vào vùng</td><td>Viền xanh + nhãn “mã · tên · rộng×cao”. Click của trang bị chặn để không chuyển trang.</td></tr>
+              <tr data-s><td>Bấm vùng</td><td>Bảng specs: vị trí (trang › vùng cha › vùng), trạng thái (Đã chạy / Mô phỏng / Đang ẩn / Có lỗi), luật hiển thị, khác biệt mobile, nguồn dữ liệu, rủi ro R-xx, selector và hàm code (bấm để chép), link “Specs đầy đủ”.</td></tr>
+              <tr data-s><td><code>L</code> hoặc nút Nhãn</td><td>Ghim số lên mọi vùng đang thấy; rê vào ghim để xem tên.</td></tr>
+              <tr data-s><td><code>P</code> hoặc nút Trang này</td><td>Danh sách mọi vùng của trang, có ô tìm; vùng ở tab khác ghi “tab …”, bấm thì tự mở tab đó rồi chỉ vào vùng.</td></tr>
+              <tr data-s><td><code>←</code> <code>→</code></td><td>Vùng trước / sau. <code>Esc</code> đóng bảng, bấm lần nữa để thoát.</td></tr>
+              <tr data-s><td>Link <code>?spec=row</code> hoặc <code>?spec=MD-08</code></td><td>Mở thẳng vùng đó (gửi cho nhau khi review).</td></tr>
+            </tbody>
+          </table></div>
+          <div class="ac"><h5>Tiêu chí chấp nhận</h5><ol>
+            <li>Chỉ nạp ở localhost, hoặc khi mở link có <code>?specs=1</code> (ghi nhớ trên trình duyệt đó; tắt bằng <code>?specs=0</code>). Người đọc thường không tải file nào của công cụ.</li>
+            <li>Panel không che vùng đang xem: vùng ở cột phải thì panel sang trái; mobile là bottom sheet có tiêu đề + X, vùng được cuộn lên dưới thanh dính của trang.</li>
+            <li>Tắt chế độ soi thì trang hoạt động lại bình thường (click, tab, link).</li>
+          </ol></div>
+          <p><b>Bảo trì:</b> sửa specs thì sửa cả <code>public/js/dev-specs-data.js</code> (mỗi vùng: selector, mã, trạng thái, luật, mobile, dữ liệu, rủi ro, code).</p>
+        </div>
+        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>public/js/dev-specs.js</code> (công cụ)</li><li><code>public/js/dev-specs-data.js</code> (dữ liệu vùng)</li><li><code>public/css/dev-specs.css</code></li><li>Bộ nạp inline cuối <code>index.html</code>, <code>league-detail.html</code>, <code>team-detail.html</code>, <code>match-detail.html</code></li></ul></div></details>
+      </article>
     </section>
 
     <!-- 13 -->
