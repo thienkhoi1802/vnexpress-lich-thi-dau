@@ -1,7 +1,7 @@
 # TASKS
 | Mã | Cỡ | Việc | Trạng thái |
 | FAV-01 | M | Luồng yêu thích + đăng nhập (6 ý đã duyệt 15/11) | Source đã sửa; chờ QA 375/430px |
-Ý 1 một quy tắc cho mọi chế độ: lưu cục bộ trước, mời đăng nhập sau.
+Ý 1 (đã thay 17/11): chỉ lưu khi đăng nhập MyVnE, lưu trên server và đồng bộ liên thiết bị.
 Ý 2 chỉ sửa câu chữ cho đúng (lưu trên thiết bị này), chưa làm đồng bộ tài khoản.
 Ý 3 đăng nhập xong mở lại đúng sheet, giữ bộ lọc.
 Ý 4 giữ banner đầu panel, bỏ lời mời ở chân; đã đăng nhập thì ẩn cả hai.

@@ -65,23 +65,9 @@ function lgTeamLink(el, name, id, withTitle) {
   return el;
 }
 
-function getMatchBroadcast(match, leagueId) {
-  if (match.broadcast) return match.broadcast;
-  if (match.channels && match.channels.length) return match.channels[0];
-  const id = Number(leagueId || match.league_id || match.league_meta?.id || 0);
-  const fid = Number(match.fixture_id || 0);
-  const defaultBroadcasts = {
-    39: ['K+ SPORT 1', 'K+ SPORT 2', 'TV360', 'ON Football'],
-    2: ['TV360', 'FPT Play'],
-    3: ['TV360', 'FPT Play'],
-    340: ['FPT Play', 'VTV5', 'HTV Thể Thao', 'TV360'],
-    140: ['SCTV15', 'VTVcab', 'K+'],
-    135: ['ON Football', 'VTVcab'],
-    78: ['ON Sports News', 'VTVcab'],
-    61: ['ON Sports', 'VTVcab']
-  };
-  const chs = defaultBroadcasts[id] || ['TV360', 'FPT Play', 'K+ SPORT 1', 'VTVcab'];
-  return chs[fid % chs.length];
+function getMatchBroadcast(match) {
+  // Chỉ dùng kênh biên tập viên đã chọn trong sheet (server gắn vào match.channels / match.broadcast)
+  return match.broadcast || (match.channels && match.channels[0]) || null;
 }
 
 /**
@@ -2102,7 +2088,7 @@ function lgMatchRowEl(m, finished, showDate) {
   const kickoff = timestamp ? new Date(timestamp * 1000) : null;
   const ev = kickoff?.toISOString() || '';
   const hhmm = kickoff ? kickoff.toLocaleTimeString('en-GB', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit' }).replace(/^0(?=\d:)/, '') : '--:--';
-  const dateTxt = kickoff ? kickoff.toLocaleDateString('en-GB', { timeZone: 'Asia/Ho_Chi_Minh' }) : '';
+  const dateTxt = kickoff ? kickoff.toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', day: 'numeric', month: 'numeric', year: 'numeric' }) : '';
   const home = m.home_team || {}, away = m.away_team || {};
   const homeName = home.team_name || 'Đội nhà', awayName = away.team_name || 'Đội khách';
   const sh = m.status_short || m.status;
@@ -2272,8 +2258,8 @@ function formatDatePillLabel(ymd) {
   const dateObj = new Date(y, m - 1, d);
   const shortDays = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
   const dayName = shortDays[dateObj.getDay()];
-  const dd = d < 10 ? '0' + d : d;
-  const mm = m < 10 ? '0' + m : m;
+  const dd = d;
+  const mm = m;
   return `${dayName}, ${dd}/${mm}`;
 }
 
@@ -2284,8 +2270,8 @@ function formatFullVietnameseDate(ymd) {
   const dateObj = new Date(y, m - 1, d);
   const days = ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy'];
   const dayName = days[dateObj.getDay()];
-  const dd = d < 10 ? '0' + d : d;
-  const mm = m < 10 ? '0' + m : m;
+  const dd = d;
+  const mm = m;
   return `${dayName}, ${dd}/${mm}/${y}`;
 }
 

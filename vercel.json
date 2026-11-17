@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "functions": {
     "server.js": {
-      "includeFiles": "{public/*.html,*-players.txt}",
+      "includeFiles": "{public/*.html,*-players.txt,data/*.xlsx}",
       "maxDuration": 30
     }
   }

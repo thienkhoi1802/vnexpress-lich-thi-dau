@@ -92,11 +92,11 @@ Tự kiểm từng mục; mục nào chưa đạt thì sửa trước khi báo x
 
 ### Ràng buộc triển khai đã chốt
 
-- Yêu thích: yêu cầu đăng nhập trước khi lưu đội hoặc giải. Sau khi đăng nhập thành công, tự áp dụng thao tác đang chờ và lưu danh sách theo tài khoản. Lọc lịch theo đội hoặc giải vẫn mở cho khách. Chỉ công bố đồng bộ liên thiết bị khi có backend xác thực và lưu dữ liệu theo tài khoản.
+- Yêu thích: chỉ lưu đội hoặc giải khi người dùng đã đăng nhập tài khoản MyVnE; hệ thống lưu trên server, đồng bộ theo tài khoản và giữa các thiết bị (chốt 17/11). Sau khi đăng nhập thành công, tự áp dụng thao tác đang chờ. Lọc lịch theo đội hoặc giải vẫn mở cho khách. Bản hiện tại mới là demo lưu localStorage: chưa có backend, chưa được công bố đồng bộ liên thiết bị cho tới khi backend xong.
 
 - `public/css/vds-adaptations.css` chỉ nối thêm ở cuối. CSS riêng trang được sửa tại `public/css/pages/`; khi rule không ăn, tìm selector cũ và kiểm specificity trước khi bổ sung.
 - “Chỉ Mobile” giới hạn thay đổi trong breakpoint mobile hiện có của trang (chi tiết trận hiện dùng ≤768px). Không lấy chiều rộng ảnh làm breakpoint, không sửa desktop theo annotation cũ khi yêu cầu cuối giới hạn mobile.
-- Ngoại lệ đã được người dùng yêu cầu: giờ giao diện bỏ số 0 đầu giờ (`09:30` → `9:30`, phút vẫn hai chữ số); Arial ở các vùng chi tiết trận được chỉ định; Font Awesome ở hàng filter và icon TV. Giữ đúng phạm vi code hiện tại, không tự lan ngoại lệ sang mọi chữ/icon hoặc thay cả khối VDS.
+- Ngoại lệ đã được người dùng yêu cầu: giờ giao diện bỏ số 0 đầu giờ (`09:30` → `9:30`, phút vẫn hai chữ số); ngày và tháng bỏ số 0 đầu (`05/01` → `5/1`, `21/08` → `21/8`, chốt 17/11, đã áp cho ngày ở Phong độ trận); Arial ở các vùng chi tiết trận được chỉ định; Font Awesome ở hàng filter và icon TV. Giữ đúng phạm vi code hiện tại, không tự lan ngoại lệ sang mọi chữ/icon hoặc thay cả khối VDS.
 - `public/mobile-preview.html` và `public/dev-preview-btn.js` là công cụ nội bộ, phải được Git/Vercel bỏ qua. Không sửa chúng để chữa lỗi ứng dụng nếu chưa xác định nguyên nhân.
 - Chi tiết giải (`/giai-dau/<slug>`): bộ chọn giải `#league-picker-*` — desktop là droplist dưới nút, mobile ≤768px là bottom sheet luôn có tiêu đề + nút X; khởi tạo trong `initLeaguePickerShell()` (không phụ thuộc API), dữ liệu gắn qua `leaguePickerHooks`. Tiêu đề `#fixtures-main-title` dùng Arial 18px (`--vds-typography-font-size-700`) ở cả hai tab Lịch thi đấu/Kết quả. Popup dạng sheet trên mobile phải luôn có title + X.
 - Trang chi tiết trận: tái sử dụng template/hàng trận có sẵn; không dựng mẫu lịch/kết quả mới. Trận sắp diễn ra và trận live/đã kết thúc có tập tab khác nhau; thay đổi một tập không được làm mất luồng của tập còn lại.

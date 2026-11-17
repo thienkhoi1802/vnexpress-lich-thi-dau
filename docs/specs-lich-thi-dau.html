@@ -1,0 +1,1733 @@
+<title>Specs Lịch Thi Đấu VnExpress</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700;900&family=Merriweather+Sans:wght@400;600;700&family=Roboto+Mono:wght@400;500&display=swap">
+<style>
+/* Bố cục: thanh trên dính (tìm + chế độ đọc) · cột mục lục trái · nội dung 880px; mỗi yêu cầu là một thẻ có mã, tiêu chí chấp nhận và phần cho DEV */
+:root {
+  --bg: #ffffff;
+  --surface: #f7f4f5;
+  --surface-2: #efeaec;
+  --line: #e2dbde;
+  --fg: #1f1b1d;
+  --muted: #5d5559;
+  --accent: #9f224e;
+  --accent-soft: #f8e7ed;
+  --link: #0a66b0;
+  --ok: #1d7a3e;
+  --ok-soft: #e4f3e9;
+  --warn: #8f5200;
+  --warn-soft: #fbefdc;
+  --bad: #b3261e;
+  --bad-soft: #fbe6e4;
+  --info: #0a66b0;
+  --info-soft: #e3effa;
+  --off: #5d5559;
+  --off-soft: #ece8ea;
+  --code-bg: #f3eff1;
+  --font-display: "Merriweather", Georgia, "Times New Roman", serif;
+  --font-ui: "Merriweather Sans", "Segoe UI", Arial, sans-serif;
+  --font-body: Arial, "Helvetica Neue", Helvetica, sans-serif;
+  --font-mono: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --nav-w: 252px;
+  --top-h: 56px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #151213; --surface: #1e1a1c; --surface-2: #282325; --line: #3a3336;
+    --fg: #eee9eb; --muted: #aaa1a5; --accent: #e3789d; --accent-soft: #3b1f2a;
+    --link: #74b6f5; --ok: #6fca8d; --ok-soft: #1c3124; --warn: #f0b45c; --warn-soft: #3a2c16;
+    --bad: #ff8f86; --bad-soft: #3d1f1d; --info: #74b6f5; --info-soft: #182a3b;
+    --off: #b9b0b4; --off-soft: #2b2628; --code-bg: #231f21;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #151213; --surface: #1e1a1c; --surface-2: #282325; --line: #3a3336;
+  --fg: #eee9eb; --muted: #aaa1a5; --accent: #e3789d; --accent-soft: #3b1f2a;
+  --link: #74b6f5; --ok: #6fca8d; --ok-soft: #1c3124; --warn: #f0b45c; --warn-soft: #3a2c16;
+  --bad: #ff8f86; --bad-soft: #3d1f1d; --info: #74b6f5; --info-soft: #182a3b;
+  --off: #b9b0b4; --off-soft: #2b2628; --code-bg: #231f21;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: calc(var(--top-h) + 16px + env(safe-area-inset-top, 0px)); }
+body {
+  background: var(--bg); color: var(--fg);
+  font: 15px/1.6 var(--font-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+a { color: var(--link); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--info); outline-offset: 2px; border-radius: 3px; }
+code, kbd, .mono { font-family: var(--font-mono); font-size: 0.86em; }
+code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+kbd { border: 1px solid var(--line); border-bottom-width: 2px; padding: 0 5px; border-radius: 4px; background: var(--surface); }
+h1, h2, h3, h4 { text-wrap: balance; margin: 0; }
+
+/* ---------- Thanh trên ---------- */
+.topbar {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20;
+  margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))) calc(-1 * max(16px, env(safe-area-inset-right, 0px)));
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  background: var(--bg); border-bottom: 1px solid var(--line);
+}
+.topbar-inner { max-width: 1180px; margin: 0 auto; min-height: var(--top-h); display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding-block: 8px; }
+.brand { font: 700 15px/1.2 var(--font-ui); display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.brand-mark { width: 22px; height: 22px; border-radius: 4px; background: var(--accent); color: var(--bg); display: grid; place-items: center; font: 900 13px/1 var(--font-display); }
+.brand small { font-weight: 400; color: var(--muted); }
+.search { flex: 1 1 220px; min-width: 0; position: relative; }
+.search input {
+  width: 100%; height: 36px; padding: 0 64px 0 12px; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--surface); color: var(--fg); font: 14px var(--font-ui);
+}
+.search input::placeholder { color: var(--muted); }
+.search .hint { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: var(--muted); font: 12px var(--font-ui); pointer-events: none; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; flex: none; }
+.seg button { border: 0; background: transparent; color: var(--muted); font: 600 13px var(--font-ui); padding: 7px 12px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--bg); }
+.nav-toggle { display: none; border: 1px solid var(--line); background: var(--surface); color: var(--fg); font: 600 13px var(--font-ui); padding: 7px 12px; border-radius: 6px; cursor: pointer; }
+.search-status { max-width: 1180px; margin: 0 auto; font: 13px var(--font-ui); color: var(--muted); padding-bottom: 8px; }
+
+/* ---------- Khung ---------- */
+.shell { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: var(--nav-w) minmax(0, 1fr); gap: 40px; }
+nav.toc { position: sticky; top: calc(var(--top-h) + env(safe-area-inset-top, 0px) + 12px); align-self: start; max-height: calc(100vh - var(--top-h) - 24px); overflow: auto; padding: 20px 4px 40px 0; font: 13.5px/1.45 var(--font-ui); }
+nav.toc .toc-title { font: 700 11px var(--font-ui); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px 10px; }
+nav.toc ol { list-style: none; margin: 0 0 18px; padding: 0; }
+nav.toc a { display: flex; gap: 8px; padding: 5px 10px; color: var(--fg); text-decoration: none; border-left: 2px solid transparent; }
+nav.toc a .n { color: var(--muted); font-family: var(--font-mono); font-size: 12px; min-width: 18px; }
+nav.toc a:hover { background: var(--surface); }
+nav.toc a.is-active { border-left-color: var(--accent); color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+main { min-width: 0; max-width: 880px; padding-block: 28px 80px; }
+
+/* ---------- Hero ---------- */
+.hero { padding-bottom: 28px; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+.eyebrow { font: 700 12px var(--font-ui); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin: 0 0 10px; }
+.hero h1 { font: 900 clamp(28px, 4.4vw, 40px)/1.15 var(--font-display); margin-bottom: 14px; }
+.lede { font-size: 17px; line-height: 1.6; max-width: 66ch; margin: 0 0 18px; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px 18px; font: 13px var(--font-ui); color: var(--muted); margin: 0 0 22px; padding: 0; list-style: none; }
+.meta b { color: var(--fg); font-weight: 600; }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.stats div { padding: 12px 14px; border-left: 1px solid var(--line); }
+.stats div:first-child { border-left: 0; }
+.stats .v { font: 700 24px/1.1 var(--font-mono); font-variant-numeric: tabular-nums; }
+.stats .l { font: 12.5px/1.35 var(--font-ui); color: var(--muted); margin-top: 4px; }
+
+/* ---------- Mục ---------- */
+section.sec { padding-top: 36px; }
+section.sec > .sec-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 6px; }
+.sec-num { font: 500 13px var(--font-mono); color: var(--accent); }
+section.sec h2 { font: 700 24px/1.25 var(--font-display); }
+.sec-intro { color: var(--muted); max-width: 70ch; margin: 4px 0 18px; }
+h3.sub { font: 700 17px/1.3 var(--font-ui); margin: 26px 0 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+p { margin: 0 0 12px; max-width: 72ch; }
+ul.plain { margin: 0 0 12px; padding-left: 20px; max-width: 72ch; }
+ul.plain li { margin-bottom: 4px; }
+
+/* ---------- Thẻ yêu cầu ---------- */
+.req { border: 1px solid var(--line); border-radius: 8px; margin: 0 0 14px; background: var(--bg); }
+.req > header { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px 0; flex-wrap: wrap; }
+.rid { font: 500 12px/22px var(--font-mono); color: var(--accent); background: var(--accent-soft); padding: 0 7px; border-radius: 4px; flex: none; }
+.req h4 { font: 700 15.5px/22px var(--font-ui); flex: 1 1 260px; min-width: 0; }
+.req .body { padding: 6px 14px 12px; }
+.req .body > p:last-child { margin-bottom: 0; }
+.ac { background: var(--surface); border-radius: 6px; padding: 10px 12px 10px 12px; margin-top: 8px; }
+.ac h5 { margin: 0 0 6px; font: 700 11.5px var(--font-ui); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.ac ol { margin: 0; padding-left: 20px; }
+.ac li { margin-bottom: 4px; }
+.ac li::marker { color: var(--muted); font-family: var(--font-mono); font-size: 12px; }
+details.dev { border-top: 1px dashed var(--line); }
+details.dev > summary { cursor: pointer; padding: 9px 14px; font: 600 13px var(--font-ui); color: var(--info); list-style: none; display: flex; align-items: center; gap: 8px; }
+details.dev > summary::-webkit-details-marker { display: none; }
+details.dev > summary::before { content: "›"; display: inline-block; transition: transform .15s; font-size: 16px; line-height: 1; }
+details.dev[open] > summary::before { transform: rotate(90deg); }
+details.dev .dev-body { padding: 0 14px 12px; font-size: 14px; }
+.refs { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; padding: 0; list-style: none; }
+.refs li code { font-size: 12px; }
+
+/* Chip trạng thái */
+.chip { display: inline-flex; align-items: center; gap: 5px; font: 600 11.5px/20px var(--font-ui); padding: 0 8px; border-radius: 999px; white-space: nowrap; flex: none; }
+.chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.chip.ok { color: var(--ok); background: var(--ok-soft); }
+.chip.sim { color: var(--warn); background: var(--warn-soft); }
+.chip.demo { color: var(--info); background: var(--info-soft); }
+.chip.flag { color: var(--off); background: var(--off-soft); }
+.chip.ask { color: var(--bad); background: var(--bad-soft); }
+.legend { display: flex; flex-wrap: wrap; gap: 10px 16px; margin: 6px 0 4px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; font-size: 13.5px; }
+.legend > div { display: flex; align-items: center; gap: 8px; }
+
+/* Hộp ghi chú */
+.note { border-left: 3px solid var(--info); background: var(--info-soft); padding: 10px 14px; border-radius: 0 6px 6px 0; margin: 12px 0; max-width: 76ch; font-size: 14.5px; }
+.note.warn { border-color: var(--warn); background: var(--warn-soft); }
+.note.bad { border-color: var(--bad); background: var(--bad-soft); }
+.note b:first-child { font-family: var(--font-ui); }
+
+/* Bảng */
+.tbl { overflow-x: auto; margin: 10px 0 16px; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font: 700 12px var(--font-ui); letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); background: var(--surface); white-space: nowrap; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+td code { white-space: nowrap; }
+.sev { font: 700 12px var(--font-ui); white-space: nowrap; }
+.sev.hi { color: var(--bad); } .sev.mid { color: var(--warn); } .sev.lo { color: var(--muted); }
+
+/* Khối code */
+.codeblock { position: relative; margin: 8px 0 12px; }
+.codeblock pre { margin: 0; background: var(--code-bg); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; overflow-x: auto; font: 12.5px/1.55 var(--font-mono); }
+.copy { position: absolute; top: 6px; right: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--muted); font: 600 11.5px var(--font-ui); padding: 3px 8px; border-radius: 4px; cursor: pointer; }
+.copy:hover { color: var(--fg); }
+
+/* Thẻ API */
+.api { border: 1px solid var(--line); border-radius: 8px; margin-bottom: 14px; }
+.api > header { display: flex; gap: 10px; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--line); flex-wrap: wrap; background: var(--surface); border-radius: 8px 8px 0 0; }
+.verb { font: 700 11.5px/20px var(--font-mono); color: var(--ok); background: var(--ok-soft); padding: 0 7px; border-radius: 4px; }
+.api .path { font: 500 14px var(--font-mono); overflow-wrap: anywhere; min-width: 0; }
+.api .body { padding: 10px 14px 4px; }
+
+/* Sơ đồ */
+.diagram { border: 1px solid var(--line); border-radius: 8px; padding: 14px; margin: 10px 0 16px; overflow-x: auto; background: var(--bg); }
+.diagram figcaption { font: 12.5px var(--font-ui); color: var(--muted); margin-top: 12px; }
+.flow { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; font-family: var(--font-ui); }
+.flow li { position: relative; border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; font-size: 12.5px; color: var(--muted); min-width: 0; }
+.flow li b { color: var(--fg); font-size: 14px; }
+.flow .fk { font: 700 10.5px var(--font-ui); letter-spacing: 0.07em; text-transform: uppercase; color: var(--accent); }
+.flow li:not(:last-child)::after { content: "→"; position: absolute; right: -22px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 16px; }
+.fav-flow { font-family: var(--font-ui); font-size: 13.5px; display: flex; flex-direction: column; align-items: center; gap: 24px; }
+.ff-step { position: relative; border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; background: var(--bg); text-align: center; max-width: 340px; }
+.fav-flow > .ff-step::after, .ff-ask::after { content: "↓"; position: absolute; left: 50%; bottom: -22px; transform: translateX(-50%); color: var(--muted); line-height: 1; font-weight: 400; }
+.ff-step small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+.ff-step.ok { border-color: var(--ok); background: var(--ok-soft); }
+.ff-ask { position: relative; border: 1px solid var(--accent); color: var(--accent); background: var(--accent-soft); font-weight: 700; padding: 8px 16px; border-radius: 999px; }
+.ff-branches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; width: 100%; }
+.ff-col { display: flex; flex-direction: column; align-items: center; gap: 24px; min-width: 0; border-top: 1px dashed var(--line); }
+.ff-col .ff-step { width: 100%; }
+.ff-col .ff-step + .ff-step::before { content: "↓"; position: absolute; left: 50%; top: -22px; transform: translateX(-50%); color: var(--muted); line-height: 1; }
+.ff-tag { font: 700 12px var(--font-ui); padding: 1px 10px; border-radius: 999px; margin-top: -14px; background: var(--bg); border: 1px solid var(--line); }
+.ff-tag.ok { color: var(--ok); } .ff-tag.no { color: var(--bad); }
+
+/* Bộ thử */
+.lab { border: 1px solid var(--line); border-radius: 8px; padding: 14px; margin: 0 0 16px; }
+.lab h3 { font: 700 15.5px var(--font-ui); margin-bottom: 4px; }
+.lab .row { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-end; margin: 10px 0; }
+.lab label { display: flex; flex-direction: column; gap: 4px; font: 600 12.5px var(--font-ui); color: var(--muted); min-width: 0; }
+.lab input, .lab select, .lab textarea {
+  font: 14px var(--font-mono); color: var(--fg); background: var(--surface); border: 1px solid var(--line);
+  border-radius: 6px; padding: 7px 9px; min-width: 0; max-width: 100%;
+}
+.lab textarea { width: 100%; min-height: 64px; resize: vertical; }
+.lab .full { flex: 1 1 100%; }
+.out { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 14px; background: var(--surface); border-radius: 6px; padding: 10px 12px; font-size: 14px; }
+.out dt { font: 600 12.5px/22px var(--font-ui); color: var(--muted); }
+.out dd { margin: 0; line-height: 22px; overflow-wrap: anywhere; }
+.days { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.day { font: 500 12.5px/1 var(--font-mono); padding: 7px 8px; border-radius: 5px; border: 1px solid var(--line); color: var(--muted); text-decoration: line-through; }
+.day.on { text-decoration: none; color: var(--fg); background: var(--ok-soft); border-color: transparent; }
+.day.today { text-decoration: none; color: var(--bg); background: var(--accent); border-color: transparent; font-weight: 700; }
+.day small { display: block; font: 10.5px var(--font-ui); margin-top: 4px; opacity: .85; text-decoration: none; }
+
+/* Mẫu hàng trận minh hoạ */
+.mock { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin: 10px 0 14px; font-family: var(--font-ui); }
+.mock .mh { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: var(--surface); font-weight: 700; font-size: 13.5px; }
+.mock .mh .pin { color: var(--accent); }
+.mock .mr { display: grid; grid-template-columns: 64px minmax(0, 1fr) 56px minmax(0, 1fr); gap: 8px; align-items: center; padding: 9px 12px; border-top: 1px solid var(--line); font-size: 14px; }
+.mock .st { font-size: 12px; color: var(--muted); line-height: 1.3; }
+.mock .st.live { color: var(--bad); font-weight: 700; }
+.mock .h { text-align: right; }
+.mock .sc { text-align: center; font-family: var(--font-mono); font-weight: 500; }
+.mock .more { padding: 8px 12px; border-top: 1px solid var(--line); font-size: 13px; font-weight: 600; color: var(--fg); }
+
+/* Checklist */
+.check { list-style: none; padding: 0; margin: 0 0 14px; }
+.check li { border-bottom: 1px solid var(--line); }
+.check label { display: flex; gap: 10px; align-items: flex-start; padding: 8px 2px; cursor: pointer; }
+.check input { margin-top: 4px; accent-color: var(--accent); }
+.check input:checked + span { color: var(--muted); text-decoration: line-through; }
+.progress { font: 600 13px var(--font-ui); color: var(--muted); margin-bottom: 6px; }
+
+/* Lọc theo người đọc */
+body[data-aud="product"] .aud-dev { display: none !important; }
+body[data-aud="dev"] .aud-product { display: none !important; }
+.empty-search { border: 1px dashed var(--line); border-radius: 8px; padding: 18px; color: var(--muted); font-family: var(--font-ui); margin-top: 24px; }
+mark { background: var(--warn-soft); color: inherit; border-radius: 2px; }
+
+footer.end { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font: 13px var(--font-ui); }
+
+@media (max-width: 960px) {
+  .shell { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .nav-toggle { display: inline-block; }
+  nav.toc { position: fixed; z-index: 30; top: calc(var(--top-h) + env(safe-area-inset-top, 0px)); left: 0; bottom: 0; width: min(320px, 86vw); max-height: none; background: var(--bg); border-right: 1px solid var(--line); padding: 16px 12px calc(40px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+  nav.toc[data-open="false"] { display: none; }
+}
+@media (max-width: 760px) {
+  .flow { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .flow li:not(:last-child)::after { content: "↓"; right: auto; left: 50%; top: auto; bottom: -21px; transform: translateX(-50%); }
+}
+@media (max-width: 640px) {
+  html { scroll-padding-top: calc(112px + env(safe-area-inset-top, 0px)); }
+  .brand { display: none; }
+  .seg { margin-left: auto; }
+  .search { order: 3; flex: 1 1 100%; }
+  nav.toc { top: calc(99px + env(safe-area-inset-top, 0px)); }
+  .ff-branches { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stats div:nth-child(3) { border-left: 0; }
+  .stats div:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .brand small { display: none; }
+  .search .hint { display: none; }
+  .search input { padding-right: 12px; }
+  .mock .mr { grid-template-columns: 52px minmax(0, 1fr) 44px minmax(0, 1fr); font-size: 13px; }
+  .out { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+</style>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <button type="button" class="nav-toggle" id="nav-toggle" aria-controls="toc" aria-expanded="false">Mục lục</button>
+    <div class="brand"><span class="brand-mark" aria-hidden="true">E</span><span>Specs Lịch thi đấu <small>· VnExpress Thể thao</small></span></div>
+    <div class="search">
+      <input id="q" type="search" placeholder="Tìm yêu cầu, API, trạng thái, tên file…" aria-label="Tìm trong specs" autocomplete="off">
+      <span class="hint"><kbd>/</kbd> để tìm</span>
+    </div>
+    <div class="seg" role="group" aria-label="Chế độ đọc">
+      <button type="button" data-aud-set="all" aria-pressed="true">Tất cả</button>
+      <button type="button" data-aud-set="product" aria-pressed="false">Product</button>
+      <button type="button" data-aud-set="dev" aria-pressed="false">DEV</button>
+    </div>
+  </div>
+  <div class="search-status" id="search-status" hidden></div>
+</header>
+
+<div class="shell">
+  <nav class="toc" id="toc" aria-label="Mục lục" data-open="false">
+    <p class="toc-title">Mục lục</p>
+    <ol>
+      <li><a href="#tong-quan"><span class="n">01</span>Tổng quan sản phẩm</a></li>
+      <li><a href="#ban-do-trang"><span class="n">02</span>Bản đồ trang và URL</a></li>
+      <li><a href="#quy-tac-chung"><span class="n">03</span>Quy tắc dùng chung</a></li>
+      <li><a href="#lich-thi-dau"><span class="n">04</span>Lịch thi đấu · Kết quả · Live</a></li>
+      <li><a href="#cot-trai"><span class="n">05</span>Cột lọc trái (desktop)</a></li>
+      <li><a href="#yeu-thich"><span class="n">06</span>Yêu thích và đăng nhập</a></li>
+      <li><a href="#chi-tiet-tran"><span class="n">07</span>Chi tiết trận</a></li>
+      <li><a href="#chi-tiet-giai"><span class="n">08</span>Chi tiết giải</a></li>
+      <li><a href="#chi-tiet-doi"><span class="n">09</span>Chi tiết đội</a></li>
+      <li><a href="#api"><span class="n">10</span>API</a></li>
+      <li><a href="#du-lieu"><span class="n">11</span>Nguồn dữ liệu và cache</a></li>
+      <li><a href="#giao-dien"><span class="n">12</span>Giao diện, VDS, truy cập</a></li>
+      <li><a href="#bo-thu"><span class="n">13</span>Bộ thử logic</a></li>
+      <li><a href="#rui-ro"><span class="n">14</span>Lỗi, rủi ro, câu hỏi mở</a></li>
+      <li><a href="#ban-do-code"><span class="n">15</span>Bản đồ code</a></li>
+      <li><a href="#qa"><span class="n">16</span>Checklist QA</a></li>
+    </ol>
+  </nav>
+
+  <main id="main">
+    <div class="hero">
+      <p class="eyebrow">Tài liệu đặc tả · Product + DEV</p>
+      <h1>Lịch thi đấu, Kết quả và Chi tiết bóng đá VnExpress</h1>
+      <p class="lede">Tài liệu mô tả mọi tính năng đang có trong code: người đọc thấy gì, theo luật nào, dữ liệu lấy từ đâu và hàm nào đang làm việc đó. Mỗi yêu cầu có mã riêng để nhắc trong ticket, tiêu chí chấp nhận để QA kiểm, và phần <b>Cho DEV</b> trỏ thẳng tới file và hàm.</p>
+      <ul class="meta">
+        <li>Cập nhật <b>17/11/2026</b></li>
+        <li>Nhánh <b class="mono">fix/sol-run-bo-qua-briefs</b></li>
+        <li>Production <a href="https://vnexpress-lich-thi-dau.vercel.app/lich-thi-dau">vnexpress-lich-thi-dau.vercel.app</a></li>
+        <li>Nguồn sự thật: <b>code hiện tại</b>, không phải README</li>
+      </ul>
+      <div class="stats" aria-label="Số liệu chính">
+        <div><div class="v">28</div><div class="l">giải đấu cấu hình trong <code>LEAGUES</code></div></div>
+        <div><div class="v">5</div><div class="l">loại trang: Lịch/Kết quả/Live, Giải, Đội, Trận, Bài viết</div></div>
+        <div><div class="v">13</div><div class="l">endpoint <code>/api/*</code> trong <code>server.js</code></div></div>
+        <div><div class="v">GMT+7</div><div class="l">một múi giờ cho mọi người đọc, mọi phép tính ngày</div></div>
+      </div>
+    </div>
+
+    <!-- 01 -->
+    <section class="sec" id="tong-quan" aria-labelledby="h-tong-quan">
+      <div class="sec-head"><span class="sec-num">01</span><h2 id="h-tong-quan">Tổng quan sản phẩm</h2></div>
+      <p class="sec-intro">Sản phẩm giúp bạn đọc VnExpress tra lịch thi đấu, xem tỷ số và theo dõi các đội, giải mình quan tâm, trên desktop và mobile.</p>
+
+      <h3 class="sub">Cách đọc tài liệu</h3>
+      <p>Chọn <b>Product</b> ở thanh trên để ẩn phần kỹ thuật, hoặc <b>DEV</b> để ẩn phần mô tả cho người không viết code. Bấm <kbd>/</kbd> để tìm theo mã yêu cầu, tên trạng thái hay tên hàm. Mỗi yêu cầu mang một nhãn tình trạng:</p>
+      <div class="legend" role="list">
+        <div role="listitem"><span class="chip ok">Đã chạy</span> có trong code, dùng dữ liệu thật</div>
+        <div role="listitem"><span class="chip sim">Mô phỏng</span> giao diện có, dữ liệu do server tự sinh, phải thay trước khi phát hành thật</div>
+        <div role="listitem"><span class="chip demo">Demo</span> luồng giả lập (đăng nhập), chưa có backend</div>
+        <div role="listitem"><span class="chip flag">Đang tắt</span> có code nhưng tắt bằng cờ</div>
+        <div role="listitem"><span class="chip ask">Cần quyết định</span> tài liệu và code đang mâu thuẫn</div>
+      </div>
+
+      <h3 class="sub">Mục tiêu</h3>
+      <ul class="plain">
+        <li>Mở trang là thấy ngay trận <b>Hôm nay</b> theo giờ Việt Nam, không phải chọn gì thêm.</li>
+        <li>Lọc nhanh theo giải hoặc đội mà không mất ngày đang xem.</li>
+        <li>Theo dõi đội và giải yêu thích, gắn với tài khoản VnExpress.</li>
+        <li>Mỗi trận, giải, đội có trang riêng với URL thân thiện SEO và nội dung dựng sẵn từ server.</li>
+      </ul>
+
+      <h3 class="sub">Phạm vi</h3>
+      <div class="tbl"><table>
+        <thead><tr><th>Trong phạm vi</th><th>Ngoài phạm vi (đã chốt)</th></tr></thead>
+        <tbody><tr>
+          <td>Lịch thi đấu, Kết quả, Live; trang Giải, Đội, Trận; header/footer chung; cột lọc trái desktop; yêu thích + đăng nhập demo.</td>
+          <td>Trang bài viết (<code>article.html</code>); dark mode; công cụ nội bộ <code>mobile-preview.html</code>, <code>dev-preview-btn.js</code>, <code>design-system.html</code>, <code>channel-logos.html</code> (không deploy).</td>
+        </tr></tbody>
+      </table></div>
+
+      <h3 class="sub">Kiến trúc trong một hình</h3>
+      <figure class="diagram">
+        <ol class="flow" aria-label="Luồng dữ liệu từ nguồn tới trình duyệt">
+          <li><span class="fk">Nguồn</span><b>gw.vnexpress.net</b><span>fixture · standing · topscorer</span><span>RSS Thể thao, trang Bundesliga</span></li>
+          <li><span class="fk">Server</span><b>server.js (Express)</b><span>cache trong RAM theo giải</span><span>dựng HTML ngày đầu + 13 API</span></li>
+          <li><span class="fk">Trình duyệt</span><b>HTML + JS trang</b><span>app.js · home-rail.js</span><span>league/team/match-detail.js</span></li>
+          <li><span class="fk">Lưu trên máy</span><b>localStorage</b><span>đội, giải yêu thích</span><span>phiên đăng nhập demo</span></li>
+        </ol>
+        <figcaption>Server không có cơ sở dữ liệu. Dữ liệu trận lấy từ gateway VnExpress rồi giữ trong RAM. Trên Vercel không có tác vụ nền, cache nạp khi có request.</figcaption>
+      </figure>
+    </section>
+
+    <!-- 02 -->
+    <section class="sec" id="ban-do-trang" aria-labelledby="h-ban-do-trang">
+      <div class="sec-head"><span class="sec-num">02</span><h2 id="h-ban-do-trang">Bản đồ trang và URL</h2></div>
+      <p class="sec-intro">Mọi URL đều trả HTML từ server. Ba trang Lịch/Giải/Đội được server chèn sẵn danh sách trận ngày đầu để máy tìm kiếm đọc được.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>URL</th><th>Trang</th><th>File</th><th class="aud-dev">Server xử lý</th></tr></thead>
+        <tbody>
+          <tr data-s><td><code>/</code>, <code>/lich-thi-dau</code>, <code>/lich-thi-dau-bong-da</code></td><td>Lịch thi đấu</td><td><code>index.html</code></td><td class="aud-dev"><code>renderFootballPage</code>, mode <code>future</code></td></tr>
+          <tr data-s><td><code>/ket-qua</code>, <code>/ket-qua-bong-da</code>, <code>?mode=past</code></td><td>Kết quả</td><td><code>index.html</code></td><td class="aud-dev">mode <code>past</code></td></tr>
+          <tr data-s><td><code>/live</code>, <code>?mode=live</code></td><td>Trực tiếp</td><td><code>index.html</code></td><td class="aud-dev">mode <code>live</code></td></tr>
+          <tr data-s><td><code>/giai-dau/:slug[/:tab]</code></td><td>Chi tiết giải. Tab: <code>lich-thi-dau</code>, <code>ket-qua</code>, <code>bang-xep-hang</code>; mặc định Tổng quan</td><td><code>league-detail.html</code></td><td class="aud-dev">slug lạ trả 404</td></tr>
+          <tr data-s><td><code>/doi-bong/:slug-:id[/:tab]</code></td><td>Chi tiết đội. Thêm tab <code>doi-hinh</code></td><td><code>team-detail.html</code></td><td class="aud-dev"><code>resolveTeam</code> đọc id ở cuối slug</td></tr>
+          <tr data-s><td><code>/tran-dau/:home-vs-:away-:fixtureId[/:tab]</code></td><td>Chi tiết trận</td><td><code>match-detail.html</code></td><td class="aud-dev">gửi file tĩnh, JS gọi <code>/api/match-detail</code></td></tr>
+          <tr data-s><td><code>/:slug-:id.html</code></td><td>Bài viết (ngoài phạm vi)</td><td><code>article.html</code></td><td class="aud-dev">regex <code>/^\/([a-zA-Z0-9_-]+)-(\d+)\.html$/</code></td></tr>
+        </tbody>
+      </table></div>
+      <article class="req" id="URL-01" data-s>
+        <header><span class="rid">URL-01</span><h4>Slug thống nhất cho đội và trận</h4><span class="chip ok">Đã chạy</span></header>
+        <div class="body">
+          <p>Slug là tên viết thường, bỏ dấu, <code>đ</code> thành <code>d</code>, ký tự khác chữ số thành <code>-</code>. Đội thêm <code>-{team_id}</code>, trận dạng <code>{home}-vs-{away}-{fixture_id}</code>. Server luôn đọc id ở cuối, phần chữ chỉ để đọc.</p>
+          <div class="ac"><h5>Tiêu chí chấp nhận</h5><ol>
+            <li>Tên đội “Atlético Madrid” id 530 cho ra <code>/doi-bong/atletico-madrid-530</code>.</li>
+            <li>URL trận sai phần chữ nhưng đúng id vẫn mở đúng trận.</li>
+            <li>Đổi tab trong trang dùng History API, URL đổi theo <code>/:tab</code>, không tải lại trang; nút Back quay lại tab trước.</li>
+          </ol></div>
+        </div>
+        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body">
+          <ul class="refs"><li><code>server.js:1662 toSeoSlugServer</code></li><li><code>server.js:2727 resolveTeam</code></li><li><code>server.js:1253 renderFootballPage</code></li></ul>
+          <p>Canonical: <code>https://vnexpress-lich-thi-dau.vercel.app</code> + đường dẫn chuẩn (<code>/lich-thi-dau</code>, <code>/ket-qua</code>, <code>/live</code>, <code>/giai-dau/{slug}</code>, <code>/doi-bong/{slug}</code>) + <code>/{tab}</code> khi không phải Tổng quan. JSON-LD <code>ItemList</code> chứa URL các trận của ngày đầu.</p>
+        </div></details>
+      </article>
+    </section>
+
+    <!-- 03 -->
+    <section class="sec" id="quy-tac-chung" aria-labelledby="h-quy-tac-chung">
+      <div class="sec-head"><span class="sec-num">03</span><h2 id="h-quy-tac-chung">Quy tắc dùng chung</h2></div>
+      <p class="sec-intro">Các luật này áp cho mọi trang. Khi một trang làm khác, mục của trang đó ghi rõ.</p>
+
+      <article class="req" id="CH-01" data-s>
+        <header><span class="rid">CH-01</span><h4>Một múi giờ GMT+7 cho mọi người đọc</h4><span class="chip ok">Đã chạy</span></header>
+        <div class="body">
+          <p>Ngày của trận là ngày theo giờ Việt Nam, không theo giờ máy người đọc. Trận đá lúc 02:00 sáng 18/11 giờ Việt Nam thuộc ngày 18/11, dù người đọc ở châu Âu.</p>
+          <div class="ac"><h5>Tiêu chí chấp nhận</h5><ol>
+            <li>Đổi múi giờ máy sang UTC, danh sách và nhãn Hôm nay không đổi.</li>
+            <li>Trận đang đá bắt đầu từ hôm qua (vd 23:30) được xếp vào <b>Hôm nay</b>.</li>
+            <li>Ngày cũ chỉ giữ trận đã kết thúc. Trận chưa có kết quả ở ngày cũ không hiện.</li>
+          </ol></div>
+        </div>
+        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body">
+          <ul class="refs"><li><code>server.js:1137 scheduleDay</code></li><li><code>server.js:66 getTodayYmd</code></li><li><code>app.js vnNow / getClientTodayYmd</code></li><li><code>vds-helper.js vdsFixtureDay</code></li></ul>
+          <div class="codeblock"><pre>// ngày lịch = (event_timestamp + 7h) dạng YYYY-MM-DD
+scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
+// trận live có ngày &lt;= hôm nay → schedule_day = hôm nay</pre><button class="copy" type="button">Chép</button></div>
+          <p>Thử ngay ở <a href="#lab-time">Bộ thử: đổi giờ</a>.</p>
+        </div></details>
+      </article>
+
+      <article class="req" id="CH-02" data-s>
+        <header><span class="rid">CH-02</span><h4>Trạng thái trận và nhãn hiển thị</h4><span class="chip ok">Đã chạy</span></header>
+        <div class="body">
+          <p>Nguồn trả mã <code>status_short</code> kiểu API-Football. Server gom về 4 nhóm (<b>upcoming</b>, <b>live</b>, <b>finished</b>, <b>off</b>), giao diện đổi mã sang nhãn tiếng Việt. Kết thúc chỉ tính khi nguồn báo FT/AET/PEN (và AWD/WO); không bao giờ tự suy “đã kết thúc” từ giờ đá.</p>
+        </div>
+        <div class="tbl" style="margin: 0 14px 14px;"><table>
+          <thead><tr><th>Mã</th><th>Ý nghĩa</th><th>Nhóm</th><th>Nhãn trên hàng trận</th><th>Trang trận</th></tr></thead>
+          <tbody>
+            <tr data-s><td><code>NS</code></td><td>Chưa đá</td><td>upcoming</td><td>giờ đá, vd <b>9:30</b></td><td>Chưa diễn ra + đếm ngược</td></tr>
+            <tr data-s><td><code>TBD</code></td><td>Chưa chốt giờ</td><td>upcoming</td><td>Chưa rõ giờ</td><td>Chưa diễn ra</td></tr>
+            <tr data-s><td><code>1H</code> <code>2H</code> <code>LIVE</code></td><td>Đang đá</td><td>live</td><td>phút, vd <b>68'</b> (không có phút: Đang đá)</td><td>Trực tiếp 68'</td></tr>
+            <tr data-s><td><code>HT</code></td><td>Nghỉ giữa hiệp</td><td>live</td><td>Nghỉ hiệp</td><td>Nghỉ giữa hiệp</td></tr>
+            <tr data-s><td><code>ET</code></td><td>Hiệp phụ</td><td>live</td><td>Hiệp phụ 105'</td><td>Trực tiếp 105'</td></tr>
+            <tr data-s><td><code>BT</code></td><td>Nghỉ trước hiệp phụ</td><td>live</td><td>Nghỉ trước hiệp phụ</td><td>Trực tiếp</td></tr>
+            <tr data-s><td><code>P</code></td><td>Đang đá luân lưu</td><td>live</td><td>Đá luân lưu</td><td>Trực tiếp</td></tr>
+            <tr data-s><td><code>INT</code></td><td>Tạm ngưng giữa trận</td><td>live</td><td>Tạm ngưng</td><td>Trực tiếp</td></tr>
+            <tr data-s><td><code>FT</code> <code>AET</code></td><td>Kết thúc (kể cả sau hiệp phụ)</td><td>finished</td><td>KT</td><td>Kết thúc</td></tr>
+            <tr data-s><td><code>PEN</code></td><td>Kết thúc sau luân lưu</td><td>finished</td><td>KT + tỷ số luân lưu, vd 4–2</td><td>Kết thúc</td></tr>
+            <tr data-s><td><code>AWD</code></td><td>Xử thắng/thua</td><td>finished</td><td>Xử thắng/thua</td><td>Kết thúc</td></tr>
+            <tr data-s><td><code>WO</code></td><td>Bỏ cuộc</td><td>finished</td><td>Bỏ cuộc</td><td>Kết thúc</td></tr>
+            <tr data-s><td><code>PST</code></td><td>Hoãn</td><td>off</td><td>Hoãn</td><td>Hoãn, ẩn giờ đá</td></tr>
+            <tr data-s><td><code>CANC</code></td><td>Hủy</td><td>off</td><td>Hủy</td><td>Hủy, ẩn giờ đá</td></tr>
+            <tr data-s><td><code>SUSP</code></td><td>Tạm hoãn</td><td>off</td><td>Tạm hoãn</td><td>Tạm hoãn</td></tr>
+            <tr data-s><td><code>ABD</code></td><td>Bỏ dở</td><td>off</td><td>Bỏ dở</td><td>Bỏ dở</td></tr>
+            <tr data-s><td>mã khác</td><td>Không nhận ra</td><td>off</td><td>Chưa xác định</td><td>coi như Chưa diễn ra</td></tr>
+          </tbody>
+        </table></div>
+        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body">
+          <ul class="refs"><li><code>server.js:1142 scheduleKind</code></li><li><code>app.js:4162 matchState</code></li><li><code>app.js:584 LIVE_STATUS_CODES</code></li><li><code>match-detail.js:1333 MD_LIVE / MD_DONE / MD_OFF</code></li></ul>
+          <p>Hai nơi đặt tên khác nhau cho HT (“Nghỉ hiệp” và “Nghỉ giữa hiệp”). Xem <a href="#R-12">R-12</a>. Thử mọi mã ở <a href="#lab-status">Bộ thử: trạng thái</a>.</p>
+        </div></details>
+      </article>
+
+      <article class="req" id="CH-03" data-s>
+        <header><span class="rid">CH-03</span><h4>Định dạng ngày giờ</h4><span class="chip ok">Đã chạy</span></header>
+        <div class="body">
+          <p>Theo Content Rules của VDS, có một ngoại lệ đã chốt: <b>giờ bỏ số 0 đầu</b> (<code>9:30</code>, phút luôn 2 chữ số).</p>
+          <div class="tbl"><table>
+            <thead><tr><th>Chỗ dùng</th><th>Mẫu</th><th class="aud-dev">Hàm</th></tr></thead>
+            <tbody>
+              <tr data-s><td>Đồng hồ header, tiêu đề đầy đủ</td><td>Thứ hai, 17/11/2026, 9:00 (GMT+7)</td><td class="aud-dev"><code>vdsFormatDateTime</code></td></tr>
+              <tr data-s><td>Hàng trận, timeline</td><td>16/10 hoặc 5/1/2027 khi khác năm</td><td class="aud-dev"><code>vdsFormatShortDate</code>, <code>fmtDM</code></td></tr>
+              <tr data-s><td>Giờ trên hàng trận</td><td>9:30</td><td class="aud-dev"><code>kickoffTime</code> (server), <code>vdsFormatMatchItemTime</code></td></tr>
+              <tr data-s><td>Widget trận đầu trang giải</td><td>Hôm qua, 21:00 · Hôm nay, 2:00 · Ngày mai, 19:30 · Thứ bảy, 22/11, 22:00</td><td class="aud-dev"><code>vdsFormatFixtureWidget</code></td></tr>
+              <tr data-s><td>Phong độ ở trang trận</td><td>KT / 21/08</td><td class="aud-dev"><code>match-detail.js</code> slot <code>day</code></td></tr>
+              <tr data-s><td>Đếm ngược trận sắp đá</td><td>Còn 2 ngày 5 giờ · Còn 3 giờ 12 phút · Còn 8 phút · Sắp bắt đầu</td><td class="aud-dev"><code>match-detail.js:1379 mdCountdown</code></td></tr>
+              <tr data-s><td>Tên vòng</td><td>Regular Season - 8 → Vòng 8; League Stage - 3 → Lượt 3; Round of 16 → Vòng 1/8; Quarter → Tứ kết</td><td class="aud-dev"><code>app.js roundLabel</code></td></tr>
+            </tbody>
+          </table></div>
+          <p class="aud-dev">Ngày ở Phong độ đang có số 0 đầu (<code>21/08</code>), còn hàng trận thường thì không (<code>5/1</code>). Xem <a href="#R-13">R-13</a>.</p>
+        </div>
+      </article>
+
+      <article class="req" id="CH-04" data-s>
+        <header><span class="rid">CH-04</span><h4>Thứ tự giải</h4><span class="chip ok">Đã chạy</span></header>
+        <div class="body">
+          <p>Thứ tự ưu tiên là thứ tự trong mảng <code>LEAGUES</code>: Ngoại hạng Anh, Champions League, V-League, La Liga, Serie A, Bundesliga, Europa League, Ligue 1, Saudi Pro League, MLS, rồi các cúp và giải cấp 2. Đổi thứ tự hiển thị chỉ cần đổi thứ tự mảng này.</p>
+        </div>
+        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body">
+          <ul class="refs"><li><code>server.js:33 LEAGUES</code></li><li><code>app.js:4074 mergeByLeaguePriority</code></li></ul>
+          <p>Mỗi giải có <code>id</code> (id API-Football), <code>slug</code>, <code>vnName</code>, <code>country</code>, <code>tier</code> (1 = giải chính, 2 = cúp/cấp 2), <code>logo</code>. <code>tier</code> quyết định giải “chính” của một đội trong danh mục đội.</p>
+        </div></details>
+      </article>
+
+      <article class="req" id="CH-05" data-s>
+        <header><span class="rid">CH-05</span><h4>Trận nổi bật</h4><span class="chip ok">Đã chạy</span></header>
+        <div class="body">
+          <p>Một trận là “nổi bật” khi có đội tuyển Việt Nam hoặc U23 Việt Nam, hoặc có ít nhất một đội trong danh sách quan tâm do biên tập chọn (V-League, đội tuyển ASEAN, châu Á, châu Âu, các CLB lớn). Trận nổi bật được gom thành nhóm riêng ở đầu mỗi ngày.</p>
+          <div class="ac"><h5>Tiêu chí chấp nhận</h5><ol>
+            <li>Trận Việt Nam gặp bất kỳ đội nào luôn nằm trong nhóm Trận nổi bật.</li>
+            <li>Trận đã nằm ở nhóm Đội yêu thích không lặp lại ở nhóm Trận nổi bật.</li>
+            <li>Nhóm chỉ xuất hiện khi xem tổng hợp hoặc lọc một giải, không xuất hiện khi lọc đội.</li>
+          </ol></div>
+        </div>
+        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body">
+          <ul class="refs"><li><code>js/featured-teams.js isFeaturedMatch</code></li><li><code>app.js renderTimelineView</code></li></ul>
+          <p>Hàm có tham số <code>loose</code>: <code>true</code> cần một đội trong danh sách, <code>false</code> cần cả hai. Lịch hiện gọi với <code>loose = true</code> ở mọi chế độ, khác ghi chú trong file (“loose khi lọc một giải”). Cần chốt ý định, xem <a href="#R-14">R-14</a>.</p>
+        </div></details>
+      </article>
+
+      <article class="req" id="CH-06" data-s>
+        <header><span class="rid">CH-06</span><h4>Liên kết trong hàng trận và header</h4><span class="chip ok">Đã chạy</span></header>
+        <div class="body">
+          <ul class="plain">
+            <li>Cả hàng trận là link tới trang trận. Tên và logo đội là link riêng tới trang đội.</li>
+            <li>Tên giải ở đầu nhóm là link tới trang giải.</li>
+            <li>Logo VnExpress ở header dẫn về <code>https://vnexpress.net/</code> (Lịch, Giải, Đội, Trận).</li>
+            <li>Tìm đội/giải mở bằng <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>K</kbd> hoặc <kbd>D</kbd>. Ở trang chi tiết, tìm kiếm chuyển về trang lịch với <code>?search=1</code>.</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="req" id="CH-07" data-s>
+        <header><span class="rid">CH-07</span><h4>Kênh phát sóng do biên tập viên chọn</h4><span class="chip ok">Đã chạy</span></header>
+        <div class="body">
+          <p>Kênh phát sóng không còn tự sinh. Biên tập viên chọn kênh trong một Google Sheet dùng chung, tối đa 2 kênh mỗi trận, từ danh sách thả xuống. Sheet có hai tab để không phải đánh kênh từng trận:</p>
+          <div class="tbl"><table>
+            <thead><tr><th>Tab</th><th>Mỗi dòng là</th><th>Dùng để</th></tr></thead>
+            <tbody>
+              <tr data-s><td><b>Theo giải</b></td><td>Một giải (<code>league_id</code>)</td><td>Chọn kênh mặc định cho <b>mọi trận của giải</b>. Việc chính, làm một lần.</td></tr>
+              <tr data-s><td><b>Trận</b></td><td>Một trận sắp tới (14 ngày tới)</td><td>Chỉ điền khi trận đó khác mặc định của giải. Lọc theo giải, ngày bằng bộ lọc của sheet.</td></tr>
+              <tr data-s><td><b>Kênh</b></td><td>Một tên kênh</td><td>Danh sách cho ô thả xuống. Thêm kênh mới: gõ tên vào cuối cột A. Ô chọn chỉ cảnh báo, không chặn, nên gõ thẳng kênh mới vẫn được.</td></tr>
+            </tbody>
+          </table>
+          <div class="note"><b>Kênh mới ngoài danh sách.</b> Server nhận mọi tên kênh trong sheet, không lọc theo danh sách. Nếu kênh đã có logo (FPT Play, TV360, K+, ON, VTV, VTVcab, HTV, SCTV) thì hiện logo; nếu chưa có thì trang trận hiện <b>tên chữ</b> của kênh. Muốn hiện logo cho kênh mới: DEV thêm 1 dòng vào <code>public/js/core/channels.js</code> và file logo trong <code>/img/channels/</code>. Mỗi trận vẫn tối đa 2 kênh (cột Kênh 1, Kênh 2).</div></div>
+          <p><b>Thứ tự ưu tiên:</b> kênh của trận (nếu có) &gt; kênh mặc định của giải &gt; không hiện gì. Ví dụ: Ngoại hạng Anh chọn “K+ SPORT 1, TV360”; một trận chiếu riêng trên FPT Play thì điền Kênh 1 = FPT Play ở tab Trận, trận đó chỉ hiện FPT Play.</p>
+          <div class="ac"><h5>Tiêu chí chấp nhận</h5><ol>
+            <li>Giải có mặc định, trận không có dòng riêng: hiện kênh của giải. Hàng trăm trận không cần điền từng dòng.</li>
+            <li>Trận có dòng riêng với ít nhất 1 kênh: hiện đúng kênh đó, bỏ qua mặc định của giải.</li>
+            <li>Không có cả hai: không hiện cụm “Xem”, không có kênh giả.</li>
+            <li>Chọn 2 kênh: hiện 2 logo theo thứ tự Kênh 1, Kênh 2. Hai ô trùng nhau: hiện 1 lần. Không quá 2.</li>
+            <li><b>Giao diện trang chi tiết trận (17/11):</b> 1 hoặc 2 kênh nằm <b>chung 1 ô</b> (một icon TV ở đầu). Có 2 kênh thì hai logo cách nhau bằng <b>vạch dọc xám mờ</b> 1px (token <code>--vds-component-divider-fill-regular</code>). Không dựng mỗi kênh một ô riêng.</li>
+            <li>Trận đã kết thúc: không hiện kênh. Kênh chưa có logo: hiện tên chữ.</li>
+            <li>Sửa sheet: trận hiện kênh mới sau tối đa 60 giây, không cần deploy.</li>
+            <li>Sheet lỗi hoặc không truy cập được: giữ bản đọc được gần nhất; chưa có thì không hiện kênh. Trang không báo lỗi.</li>
+          </ol></div>
+          <div class="note warn"><b>Thiết lập một lần.</b> Sheet trên Google Drive, chia sẻ cho từng biên tập viên quyền <b>Người chỉnh sửa</b>. Để website đọc được, đặt chia sẻ chung “Bất kỳ ai có đường liên kết: Người xem” (website không đăng nhập Google). Đặt biến môi trường <code>BROADCAST_SHEET_ID</code> (đoạn giữa <code>/d/</code> và <code>/edit</code> của link) trên Vercel rồi deploy một lần. Chưa đặt biến thì website đọc file <code>data/kenh-phat-song.xlsx</code> trong source.</div>
+        </div>
+        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body">
+          <ul class="refs"><li><code>lib/broadcast-sheet.js getBroadcastData</code>: có <code>BROADCAST_SHEET_ID</code> thì gọi <code>docs.google.com/spreadsheets/d/{id}/gviz/tq?tqx=out:csv&amp;sheet={tab}</code> (cache 60 giây, timeout 8 giây, lỗi giữ bản cũ); không có thì đọc xlsx theo mtime</li><li><code>withBroadcast(match, data, leagueId)</code>: trận &gt; giải, cắt 2 kênh, bỏ trùng; trả <code>channels[]</code> và <code>broadcast</code> (= kênh đầu)</li><li><code>server.js</code>: <code>await getBroadcastData()</code> rồi <code>withBroadcast</code> ở <code>sendScheduleFixtures</code> và nhánh <code>/api/fixtures</code> cũ</li><li><code>scripts/make-broadcast-sheet.js</code>: dựng xlsx (19 giải có trận, trận 14 ngày tới, dropdown, bộ lọc), giữ lựa chọn đã có. <code>DAYS=21 node scripts/make-broadcast-sheet.js</code> để đổi cửa sổ. Chạy khi server đang chạy</li><li><code>match-detail.js</code>: <code>mdChannelPills(channels)</code> dựng 1 ô chung (template <code>tpl-md-channel-pill</code> + <code>tpl-md-channel-item</code>) vào <code>#md-channel-row</code>; CSS <code>.vne-md-ch-item + .vne-md-ch-item</code> ở <code>match-detail.css</code> (vạch ngăn)</li></ul>
+          <p>Cột bắt buộc: <code>league_id</code> hoặc <code>fixture_id</code> (khoá), <code>Kênh 1</code>, <code>Kênh 2</code>; các cột giải, giờ, đội chỉ để biên tập đọc. Tên tab phải đúng “Trận”, “Theo giải”. Thêm kênh mới: thêm dòng ở tab Kênh, logo ở <code>public/img/channels</code>, mẫu ở <code>js/core/channels.js</code>. Giải/trận mới chưa có dòng: thêm dòng bằng tay (nhập đúng id) hoặc dựng lại sheet. Dữ liệu kênh là thông tin công khai; link xem công khai chỉ lộ danh sách kênh theo trận.</p>
+        </div></details>
+      </article>
+
+      <article class="req" id="CH-08" data-s>
+        <header><span class="rid">CH-08</span><h4>Sheet thông minh cho biên tập viên (giai đoạn 1)</h4><span class="chip sim">Đã cài 17/11</span></header>
+        <div class="body">
+          <p>Sheet tự thêm trận mới, biên tập viên chỉ tích chọn kênh. Website vẫn đọc đúng cột cũ (<code>fixture_id</code>, <code>Kênh 1</code>, <code>Kênh 2</code>) nên không phải sửa server.</p>
+          <div class="tbl"><table>
+            <thead><tr><th>Việc</th><th>Cách làm</th></tr></thead>
+            <tbody>
+              <tr data-s><td><b>Trận mới</b></td><td>Mỗi giờ tự quét API lịch, thêm vào cuối tab <b>Trận</b> các trận trong <b>14 ngày tới</b> (chỉnh được). Không ghi đè lựa chọn đã có. Không đưa cả mùa (hơn 1.700 trận) vào sheet.</td></tr>
+              <tr data-s><td><b>Trận xa hơn 14 ngày</b></td><td>Vẫn có kênh nếu giải có mặc định ở tab <b>Theo giải</b>. Trận đến gần thì tự vào tab Trận. Giải mới xuất hiện trong API tự thêm vào tab Theo giải.</td></tr>
+              <tr data-s><td><b>Chọn kênh</b></td><td>Mỗi kênh là một cột ô tích. Tối đa 2 ô tích mỗi trận; tích ô thứ 3 sẽ tự bỏ và báo. Cột Kênh 1, Kênh 2 tự tính từ ô tích, không gõ tay.</td></tr>
+              <tr data-s><td><b>Web đang hiện</b></td><td>Cột chỉ đọc: kênh website sẽ hiển thị (kênh của trận, nếu trống thì kênh mặc định của giải).</td></tr>
+              <tr data-s><td><b>Tìm kiếm</b></td><td>Menu “Kênh phát sóng”: Tìm trận (tô chọn mọi dòng khớp tên đội hoặc giải), Nhảy tới hôm nay. Không ẩn dòng.</td></tr>
+              <tr data-s><td><b>Lịch sử</b></td><td>Trận bắt đầu quá 24 giờ tự chuyển sang tab <b>Lưu trữ</b>, giữ nguyên kênh đã chọn để xem lại.</td></tr>
+            </tbody>
+          </table></div>
+          <div class="ac"><h5>Tiêu chí chấp nhận</h5><ol>
+            <li>Trận mới trong 14 ngày xuất hiện trong sheet sau tối đa 1 giờ, không trùng <code>fixture_id</code>.</li>
+            <li>Biên tập viên tích 2 kênh: website hiện đúng 2 kênh theo thứ tự cột. Tích kênh thứ 3: bị bỏ, có thông báo.</li>
+            <li>Thêm tên kênh vào tab Kênh: sau lần đồng bộ kế tiếp có thêm cột ô tích cho kênh đó (tối đa 20 kênh).</li>
+            <li>Trận đã qua hơn 24 giờ nằm ở tab Lưu trữ, không còn ở tab Trận.</li>
+            <li>API lịch lỗi: sheet giữ nguyên, không xoá dòng nào.</li>
+          </ol></div>
+          <div class="note warn"><b>Cài một lần.</b> Mở sheet, Tiện ích mở rộng, Apps Script, dán file, chạy <code>setup()</code> rồi <code>installTriggers()</code>, cấp quyền. Đã cài và thử trên sheet thật ngày 17/11 (tối đa 2 kênh, menu tìm trận, nhảy hôm nay, đồng bộ). Chưa thấy script thêm trận mới thật vì chưa có trận mới trong 14 ngày. Website đọc sheet qua biến <code>BROADCAST_SHEET_ID</code> (đã đặt cho Production ngày 17/11, có hiệu lực sau lần deploy kế tiếp; tick kênh xong khoảng 60 giây sau lên web, không cần deploy). <b>Giai đoạn 2 (DEV):</b> trang quản trị của VnE và lưu lịch sử kênh trên server, thay Google Sheet khi cần nhiều biên tập viên hoặc cần kiểm soát ai sửa gì.</div>
+        </div>
+        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body">
+          <ul class="refs"><li><code>scripts/apps-script/kenh-phat-song.gs</code>: hàm thuần <code>pickWindow_</code>, <code>newLeagues_</code> đã test bằng node; phần SpreadsheetApp chưa chạy thử.</li><li>Hằng số: <code>DAYS_AHEAD</code>, <code>ARCHIVE_AFTER_H</code>, <code>MAX_CHANNELS</code>.</li></ul>
+        </div></details>
+      </article>
+
+    </section>
+
+    <!-- 04 -->
+    <section class="sec" id="lich-thi-dau" aria-labelledby="h-lich">
+      <div class="sec-head"><span class="sec-num">04</span><h2 id="h-lich">Lịch thi đấu · Kết quả · Live</h2></div>
+      <p class="sec-intro">Trang chính của sản phẩm. Một file HTML (<code>index.html</code>), ba chế độ, cùng một luồng lọc.</p>
+
+      <div class="mock" aria-label="Minh hoạ thứ tự nhóm trong một ngày">
+        <div class="mh"><span class="pin">★</span> Đội yêu thích</div>
+        <div class="mr"><span class="st live">68'</span><span class="h">Arsenal</span><span class="sc">2 – 1</span><span>Chelsea</span></div>
+        <div class="mh"><span class="pin">✦</span> Trận nổi bật</div>
+        <div class="mr"><span class="st">19:00</span><span class="h">Việt Nam</span><span class="sc">–</span><span>Thái Lan</span></div>
+        <div class="mh">Ngoại hạng Anh</div>
+        <div class="mr"><span class="st live">Nghỉ hiệp</span><span class="h">Fulham</span><span class="sc">0 – 0</span><span>Brentford</span></div>
+        <div class="mr"><span class="st">22:00</span><span class="h">Everton</span><span class="sc">–</span><span>Wolves</span></div>
+        <div class="more">Xem thêm 3 trận ⌄</div>
+      </div>
+
+      <article class="req" id="LTD-01" data-s>
+        <header><span class="rid">LTD-01</span><h4>Ba chế độ và nội dung server dựng sẵn</h4><span class="chip ok">Đã chạy</span></header>
+        <div class="body">
+          <p><b>Lịch thi đấu</b> (mặc định), <b>Kết quả</b>, <b>Live</b>. Chế độ đọc từ đường dẫn, sau đó từ <code>?mode=</code>. Server trả sẵn tiêu đề trang, mô tả, canonical và danh sách trận của ngày đầu tiên, rồi JS trình duyệt thay bằng giao diện đầy đủ.</p>
+          <div class="ac"><h5>Tiêu chí chấp nhận</h5><ol>
+            <li>Tắt JavaScript vẫn thấy tiêu đề và danh sách trận hôm nay với link tới trang trận.</li>
+            <li><code>&lt;title&gt;</code> là “Lịch thi đấu bóng đá hôm nay - VnExpress Thể Thao” (Kết quả: “Kết quả bóng đá…”, Live: “Trực tiếp bóng đá…”).</li>
+            <li>Không nháy trang trắng khi JS thay nội dung dựng sẵn bằng bản tương tác.</li>
+          </ol></div>
+        </div>
+        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body">
+          <ul class="refs"><li><code>server.js:1253 renderFootballPage</code></li><li><code>server.js:1201 renderHomeFootballMatches</code></li><li><code>app.js detectInitialMode</code></li></ul>
+          <p>Server chèn vào chỗ <code>&lt;!-- football-metadata --&gt;</code> và <code>&lt;!-- football-matches --&gt;</code>, dựng hàng trận từ chính <code>&lt;template id="tpl-match-row"&gt;</code> của trang nên markup SSR và JS giống nhau. Phần tử có <code>data-server-fixtures</code> được JS nhận ra để không hiện trạng thái “Đang tải”.</p>
+        </div></details>
+      </article>
+
+      <article class="req" id="LTD-02" data-s>
+        <header><span class="rid">LTD-02</span><h4>Luôn mở ở Hôm nay</h4><span class="chip ok">Đã chạy</span></header>
+        <div class="body">
+          <p>Vào trang, F5, đổi chế độ hay bỏ lọc đều đưa timeline về <b>Hôm nay</b> và cuộn tới nội dung hôm nay. Hôm nay trống vẫn giữ active Hôm nay và hiện thông báo, không tự nhảy sang ngày sau.</p>
+          <div class="ac"><h5>Tiêu chí chấp nhận</h5><ol>
+            <li>Không khôi phục vị trí cuộn cũ khi F5 (<code>history.scrollRestoration = 'manual'</code>).</li>
+            <li>Làm mới dữ liệu định kỳ giữ nguyên vị trí cuộn và ngày đang xem.</li>
+            <li>Ngoại lệ: Lịch đang lọc đội/giải mà hôm nay không có trận thì chọn ngày có trận gần nhất phía sau (xem <a href="#LTD-09">LTD-09</a>).</li>
+          </ol></div>
+        </div>
+      </article>
+
+      <article class="req" id="LTD-03" data-s>
+        <header><span class="rid">LTD-03</span><h4>Cửa sổ ngày được tải</h4><span class="chip ok">Đã chạy</span></header>
+        <div class="body">
+          <p>Mỗi chế độ tải một khoảng ngày khác nhau. Chỉ ngày có trận mới có mặt trên timeline, riêng Hôm nay luôn có.</p>
+          <div class="tbl"><table>
+            <thead><tr><th>Tình huống</th><th>Ngày được tải</th><th class="aud-dev">Tham số API</th></tr></thead>
+            <tbody>
+              <tr data-s><td>Lịch, không lọc</td><td>Hôm qua (kết quả) + Hôm nay + mọi ngày tới có trận</td><td class="aud-dev"><code>view=schedule&amp;match_days=upcoming</code></td></tr>
+              <tr data-s><td>Lịch, lọc giải hoặc đội</td><td>Hôm nay + mọi ngày tới có trận của giải/đội (chỉ trận chưa đá)</td><td class="aud-dev"><code>view=schedule&amp;match_days=all&amp;league_id=</code> hoặc <code>team_ids=</code></td></tr>
+              <tr data-s><td>Kết quả (có hoặc không lọc)</td><td>Mọi ngày quá khứ có kết quả + Hôm nay (trận KT và đang đá)</td><td class="aud-dev"><code>view=results&amp;match_days=all</code></td></tr>
+              <tr data-s><td>Tuần / Cuối tuần ngoài ±7 ngày</td><td>Đúng khoảng tuần đã chọn</td><td class="aud-dev"><code>view=schedule&amp;from=&amp;to=</code> (tối đa 62 ngày)</td></tr>
+              <tr data-s><td>Live</td><td>Mọi trận đang đá</td><td class="aud-dev"><code>/api/fixtures?mode=live</code></td></tr>
+            </tbody>
+          </table></div>
+          <div class="note warn"><b>README đã cũ.</b> README ghi “7 ngày trước + Hôm nay + 7 ngày sau”. Code hiện tải toàn bộ ngày tới (Lịch) và toàn bộ ngày quá khứ (Kết quả). Tài liệu này mô tả theo code.</div>
+        </div>
+        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body">
+          <ul class="refs"><li><code>server.js:1350 sendScheduleFixtures</code></li><li><code>app.js:3560 resultWindowMatches</code></li><li><code>app.js scheduleWindowMatches</code></li><li><code>app.js scheduleFavoriteMatches</code></li><li><code>app.js scheduleLeagueMatches</code></li></ul>
+          <p>Mỗi kết quả được giữ trong <code>scheduleLeagueCache</code> 60 giây theo khoá <code>{hôm nay}|{tham số}</code>. Request lỗi bị xoá khỏi cache để lần sau gọi lại. Mô phỏng chọn ngày ở <a href="#lab-window">Bộ thử: cửa sổ ngày</a>.</p>
+        </div></details>
+      </article>
+
+      <article class="req" id="LTD-04" data-s>
+        <header><span class="rid">LTD-04</span><h4>Mỗi ngày hiện những trận nào</h4><span class="chip ok">Đã chạy</span></header>
+        <div class="body">
+          <div class="tbl"><table>
+            <thead><tr><th>Chế độ</th><th>Ngày trước</th><th>Hôm nay</th><th>Ngày sau</th></tr></thead>
+            <tbody>
+              <tr data-s><td><b>Lịch</b></td><td>Kết quả (chỉ trận KT)</td><td>Trận đang đá, sắp đá, Hoãn/Hủy. Ẩn trận đã KT</td><td>Lịch theo giờ</td></tr>
+              <tr data-s><td><b>Kết quả</b></td><td>Trận KT, mới đến cũ</td><td>Trận KT và đang đá</td><td>Không có</td></tr>
+              <tr data-s><td><b>Live</b></td><td colspan="3">Mọi trận đang đá, trận bắt đầu muộn nhất đứng đầu, mỗi trận một khối có tên giải</td></tr>
+            </tbody>
+          </table></div>
+          <div class="ac"><h5>Tiêu chí chấp nhận</h5><ol>
+            <li>Trận chưa đá dù đã quá giờ dự kiến vẫn nằm ở Lịch Hôm nay cho tới khi nguồn đổi trạng thái.</li>
+            <li>Kết quả Hôm nay chưa có trận nào kết thúc: “Hôm nay chưa có kết quả trận đấu.”</li>
+            <li>Ngày cũ ở Kết quả không có trận: “Không có kết quả trận đấu trong ngày này.”</li>
+          </ol></div>
+        </div>
+      </article>
+
+      <article class="req" id="LTD-05" data-s>
+        <header><span class="rid">LTD-05</span><h4>Timeline ngày và cuộn</h4><span class="chip ok">Đã chạy</span></header>
+        <div class="body">
+          <ul class="plain">
+            <li>Thanh ngày ghim dưới header. Ngày active tự đổi theo nhóm ngày đang nằm dưới thanh (scrollspy).</li>
+            <li>Bấm một ngày: cuộn tới nhóm ngày đó ngay trong trang, không tải lại danh sách.</li>
+            <li>Cuộn xuống: thu gọn menu, giữ timeline. Cuộn lên quá 28px: hiện lại bộ lọc.</li>
+            <li>Nút mũi tên góc phải đưa về Hôm nay hoặc đầu danh sách đang lọc.</li>
+            <li>Mobile: bấm <b>Tất cả</b> đưa lịch về Hôm nay. Nền đặc cạnh nút Chọn lịch che chữ của dải ngày khi trượt.</li>
+          </ul>
+        </div>
+        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body">
+          <ul class="refs"><li><code>app.js:3238 SCROLL_DIR_THRESHOLD = 28</code></li><li><code>app.js selectDate / scrollToScheduleTop</code></li></ul>
+          <p>Khoảng cuộn tới ngày tính theo chiều cao thật của cụm điều khiển đang hiện, không dùng số cố định.</p>
+        </div></details>
+      </article>
+
+      <article class="req" id="LTD-06" data-s>
+        <header><span class="rid">LTD-06</span><h4>Thứ tự nhóm trong một ngày</h4><span class="chip ok">Đã chạy</span></header>
+        <div class="body">
+          <p>Khi xem tổng hợp hoặc lọc một giải, mỗi ngày xếp theo thứ tự:</p>
+          <ol class="plain">
+            <li><b>Đội yêu thích</b>: trận có đội người đọc đang theo dõi, giờ đá tăng dần.</li>
+            <li><b>Trận nổi bật</b>: theo <a href="#CH-05">CH-05</a>.</li>
+            <li><b>Các giải còn lại</b>: theo thứ tự <a href="#CH-04">CH-04</a>; trong mỗi giải, trận đang đá lên trước, sau đó giờ đá tăng dần.</li>
+          </ol>
+          <p>Khi lọc đội hoặc nhóm đội: không ghim nhóm, trận của đội yêu thích chỉ được đưa lên đầu nhóm giải của nó.</p>
+        </div>
+        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body">
+          <ul class="refs"><li><code>app.js:4211 renderTimelineView</code></li><li><code>app.js:4074 mergeByLeaguePriority</code></li></ul>
+          <p>Khoá nhóm là chuỗi <code>'L' + league_id</code> để giữ thứ tự chèn (khoá số bị JS tự sắp tăng dần).</p>
+        </div></details>
+      </article>
+
+      <article class="req" id="LTD-07" data-s>
+        <header><span class="rid">LTD-07</span><h4>Gập nhóm dài: 7 trận + mọi trận đang đá</h4><span class="chip ok">Đã chạy</span></header>
+        <div class="body">
+          <p>Một nhóm giải hiện 7 trận đầu và tất cả trận đang đá. Còn trận ẩn thì có nút <b>Xem thêm N trận</b>; mở rồi đổi thành <b>Thu gọn</b>.</p>
+          <div class="ac"><h5>Tiêu chí chấp nhận</h5><ol>
+            <li>Nhóm 7 trận trở xuống không có nút.</li>
+            <li>Nhóm 10 trận, trong đó trận thứ 9 đang đá: hiện 8 trận, nút “Xem thêm 2 trận”.</li>
+            <li>Nhóm đã mở giữ trạng thái mở khi dữ liệu tự làm mới (nhớ theo giải + ngày).</li>
+          </ol></div>
+        </div>
+        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body">
+          <ul class="refs"><li><code>app.js:4211 GROUP_ROWS_SHOWN = 7</code></li><li><code>app.js:4460 groupRowsSplit</code></li><li><code>app.js toggleGroupRows</code></li></ul>
+          <p>Hàng ẩn vẫn trong DOM với <code>hidden</code> + <code>data-more</code>, dồn xuống cuối danh sách. Trạng thái mở lưu ở <code>expandedGroups</code> (khoá <code>{league_id}|{ngày}</code>).</p>
+        </div></details>
+      </article>
+
+      <article class="req" id="LTD-08" data-s>
+        <header><span class="rid">LTD-08</span><h4>Lọc theo giải</h4><span class="chip ok">Đã chạy</span></header>
+        <div class="body">
+          <p>Chọn một giải ở cột trái (desktop) hoặc hàng chip/bottom sheet (mobile). Danh sách chỉ còn trận của giải đó, timeline bỏ các ngày trống.</p>
+          <div class="ac"><h5>Tiêu chí chấp nhận</h5><ol>
+            <li>Bỏ lọc bằng ✕, Tất cả, Đặt lại hoặc bấm lại giải: về cửa sổ mặc định và Hôm nay.</li>
+            <li>Lọc giải mở cho khách, không cần đăng nhập.</li>
+            <li>Mở trang với <code>?league_id=39</code> (từ trang trận) áp ngay bộ lọc giải.</li>
+          </ol></div>
+        </div>
+      </article>
+
+      <article class="req" id="LTD-09" data-s>
+        <header><span class="rid">LTD-09</span><h4>Lọc theo đội và nhóm đội yêu thích</h4><span class="chip ok">Đã chạy</span></header>
+        <div class="body">
+          <p>Lọc một đội, hoặc cả nhóm Đội yêu thích. Trận giữa hai đội cùng được lọc chỉ hiện một lần. Dòng phạm vi dưới thanh ngày cho biết đang xem đội nào và có nút bỏ lọc tại chỗ.</p>
+          <div class="tbl"><table>
+            <thead><tr><th>Phạm vi</th><th>Dòng trên danh sách</th></tr></thead>
+            <tbody>
+              <tr data-s><td>Một đội</td><td>Đội bóng · Arsenal · <b>Bỏ lọc đội</b></td></tr>
+              <tr data-s><td>Hai đội đã lưu</td><td>Đội yêu thích · Man Utd, Arsenal · <b>Bỏ lọc đội</b></td></tr>
+              <tr data-s><td>Nhiều đội</td><td>Đội yêu thích · Man Utd và 4 đội khác (bấm để xem đủ) · <b>Bỏ lọc đội</b></td></tr>
+            </tbody>
+          </table></div>
+          <div class="ac"><h5>Tiêu chí chấp nhận</h5><ol>
+            <li>Lịch khi lọc chỉ giữ trận chưa đá từ Hôm nay trở đi. Hôm nay không có trận thì chọn ngày có trận kế tiếp.</li>
+            <li>Ngày đang chọn không có trận: “Không có trận nào của đội đang lọc trong ngày này.” (nhiều đội: “các đội đang lọc”; Kết quả: “Không có kết quả của…”).</li>
+            <li>Bỏ theo dõi đội cuối cùng khi đang lọc nhóm: về Tất cả trận và Hôm nay.</li>
+            <li>Gửi tối đa 100 id đội trong một request; nhiều hơn thì không gửi <code>team_ids</code>.</li>
+          </ol></div>
+        </div>
+        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body">
+          <ul class="refs"><li><code>app.js applyTeamIds</code></li><li><code>app.js scheduleEmptyDay</code></li><li><code>app.js:3558 MAX_SCHEDULE_TEAM_IDS = 100</code></li><li><code>app.js scheduleTeamId</code> (gộp id cũ/mới qua <code>FEATURED_TEAMS.aliases</code>)</li></ul>
+          <p>Đặc tả UX gốc: <code>docs/team/favorite-team-filter-ux.md</code>.</p>
+        </div></details>
+      </article>
+
+      <article class="req" id="LTD-10" data-s>
+        <header><span class="rid">LTD-10</span><h4>Trống và lỗi</h4><span class="chip ok">Đã chạy</span></header>
+        <div class="body">
+          <ul class="plain">
+            <li>Hôm nay ở Lịch không còn trận: “Hôm nay không có trận đấu. Trận tiếp theo diễn ra vào ngày …” (ngày lấy từ dữ liệu). Khung viền xám, icon VDS, chữ 16px, không có nút.</li>
+            <li>Lỗi nguồn: hiện trạng thái lỗi tải có nút thử lại, <b>không</b> giả làm ngày trống. API trả 503 khi chưa đủ dữ liệu.</li>
+            <li>Đang tải: “Đang tải lịch thi đấu...” / “Đang tải kết quả...”.</li>
+          </ul>
+        </div>
+        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body">
+          <ul class="refs"><li><code>app.js retrySchedule</code></li><li><code>app.js scheduleTodayNotice</code></li><li><code>index.html tpl-schedule-today-notice</code></li></ul>
+          <p>Client từ chối dữ liệu khi <code>complete !== true</code> hoặc <code>matches</code> không phải mảng.</p>
+        </div></details>
+      </article>
+
+      <article class="req" id="LTD-11" data-s>
+        <header><span class="rid">LTD-11</span><h4>Tự làm mới</h4><span class="chip ok">Đã chạy</span></header>
+        <div class="body">
+          <div class="tbl"><table>
+            <thead><tr><th>Chu kỳ</th><th>Việc</th><th>Điều kiện</th></tr></thead>
+            <tbody>
+              <tr data-s><td class="num">30 giây</td><td>Cập nhật đồng hồ header. Lịch/Kết quả: tải lại nếu đã qua ngày mới hoặc dữ liệu cũ hơn 60 giây. Live: tải lại.</td><td>Tab đang hiển thị</td></tr>
+              <tr data-s><td class="num">45 giây</td><td>Tải lại khi bật lọc trạng thái (Live / Sắp đá)</td><td>Chỉ khi lọc trạng thái bật (đang tắt, xem LTD-13)</td></tr>
+              <tr data-s><td class="num">2 giờ</td><td>Tải lại toàn bộ</td><td>Tab đang hiển thị</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>app.js:256 setInterval 30000</code></li><li><code>app.js:605 scheduleLiveRefresh</code></li></ul></div></details>
+      </article>
+
+      <article class="req" id="LTD-12" data-s>
+        <header><span class="rid">LTD-12</span><h4>Tuỳ chọn xem: Ngày, Tuần, Cuối tuần, Vòng, Ngày cụ thể</h4><span class="chip ok">Đã chạy</span></header>
+        <div class="body">
+          <p>Nút Tuỳ chọn xem ở cuối timeline mở lịch tháng. Tuần tính từ thứ Hai, cuối tuần là thứ Sáu đến Chủ nhật. Nhãn tuần: Tuần này, Tuần sau, Tuần kế tiếp, Tuần trước, “N tuần nữa”, “N tuần trước”. Xem theo vòng chỉ có khi đang lọc một giải.</p>
+        </div>
+        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>app.js computeRange / computeRangeFor</code></li><li><code>app.js roundKeysByDate</code></li><li><code>app.js state.rangeType</code>: <code>day | date | week | weekend | round</code></li></ul></div></details>
+      </article>
+
+      <article class="req" id="LTD-13" data-s>
+        <header><span class="rid">LTD-13</span><h4>Tính năng có code nhưng đang tắt</h4><span class="chip flag">Đang tắt</span></header>
+        <div class="body">
+          <div class="tbl"><table>
+            <thead><tr><th>Tính năng</th><th class="aud-dev">Cờ</th><th>Bật lại khi</th></tr></thead>
+            <tbody>
+              <tr data-s><td>Lọc trạng thái trận: Live / Sắp đá (trong 2 giờ tới)</td><td class="aud-dev"><code>app.js:583 MATCH_STATUS_UI = false</code></td><td>Product chốt chỗ đặt nút</td></tr>
+              <tr data-s><td>Gập các ngày cũ sau nút “Xem N ngày trước”</td><td class="aud-dev"><code>app.js:3305 PAST_COLLAPSE_UI = false</code></td><td>Danh sách Kết quả quá dài trên mobile</td></tr>
+              <tr data-s><td>Kênh phát sóng trên hàng trận tab Lịch</td><td class="aud-dev"><code>app.js:4301 SHOW_CHANNELS = false</code></td><td>Có kênh do biên tập chọn (xem <a href="#CH-07">CH-07</a>)</td></tr>
+              <tr data-s><td>Bố cục lọc kiểu cũ (hàng chip)</td><td class="aud-dev"><code>core/filter-layout.js</code>, <code>?filter=classic</code></td><td>Cần quay lại bản cũ cho mọi người</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- 05 -->
+    <section class="sec" id="cot-trai" aria-labelledby="h-cot-trai">
+      <div class="sec-head"><span class="sec-num">05</span><h2 id="h-cot-trai">Cột lọc trái (desktop)</h2></div>
+      <p class="sec-intro">Chỉ hiện khi màn hình rộng từ 769px và cột chính đủ chỗ. Dùng lại state và hàm lọc của <code>app.js</code>, không có luồng lọc riêng.</p>
+
+      <article class="req" id="RL-01" data-s>
+        <header><span class="rid">RL-01</span><h4>Cấu trúc cột</h4><span class="chip ok">Đã chạy</span></header>
+        <div class="body">
+          <ol class="plain">
+            <li><b>Ô tìm</b>: lọc tức thì cả giải và đội. Phím <kbd>/</kbd> đưa con trỏ vào ô (khi không gõ ở ô khác).</li>
+            <li><b>Tất cả trận</b> (Kết quả: Tất cả kết quả) kèm số trận của ngày đang xem, dòng phụ “Mọi giải · {ngày}” khi không có trận đang đá.</li>
+            <li><b>Đội bóng</b>: tiêu đề nhóm, nút cài đặt (icon Filter), danh sách đội con.</li>
+            <li><b>Giải đấu</b>: giải yêu thích trước, rồi các giải khác; mỗi hàng có số trận trong ngày, trận đang đá, ngày có trận tới.</li>
+          </ol>
+        </div>
+        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>home-rail.js:255 renderQuick</code></li><li><code>home-rail.js computeStats</code></li><li><code>home-rail.css</code></li><li><code>index.html tpl-rail-*</code></li></ul></div></details>
+      </article>
+
+      <article class="req" id="RL-02" data-s>
+        <header><span class="rid">RL-02</span><h4>Danh sách đội: khách và người đã đăng nhập</h4><span class="chip ok">Đã chạy</span></header>
+        <div class="body">
+          <div class="tbl"><table>
+            <thead><tr><th>Người đọc</th><th>Danh sách dưới Đội bóng</th></tr></thead>
+            <tbody>
+              <tr data-s><td>Khách, hoặc đã đăng nhập nhưng chưa có đội</td><td>5 đội gợi ý ngẫu nhiên từ <code>HOT_TEAMS</code> (14 đội: Barcelona, Atlético Madrid, Man United, Liverpool, Arsenal, Tottenham, Chelsea, Man City, Bayern, AC Milan, Juventus, Inter, PSG, Real Madrid), giữ nguyên trong lần tải trang. Không có nút mở rộng.</td></tr>
+              <tr data-s><td>Đã đăng nhập, có đội</td><td>Đúng thứ tự người dùng sắp. Hiện 5 đội; còn nữa thì nút <b>Mở rộng (N)</b> / <b>Thu gọn</b> (chữ 13px, cao 32px, có viền). Kéo thả hoặc <kbd>Alt</kbd> + <kbd>↑</kbd>/<kbd>↓</kbd> để đổi thứ tự.</td></tr>
+            </tbody>
+          </table></div>
+          <div class="ac"><h5>Tiêu chí chấp nhận</h5><ol>
+            <li>Mở rộng rồi thu gọn: 5 đội đầu giữ đúng thứ tự cũ, không đổi chỗ đội vừa bấm.</li>
+            <li>Bấm lọc một đội hay giải không đẩy mục đó lên đầu danh sách.</li>
+            <li>Đội đang chọn nằm ngoài danh sách gợi ý thì được chèn lên đầu danh sách gợi ý.</li>
+          </ol></div>
+        </div>
+        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>home-rail.js:16 LIMIT = { teams: 5, shown: 5 }</code></li><li><code>home-rail.js:249 railSuggestedTeams</code></li><li><code>home-rail.js:281 favSubList</code></li><li><code>home-rail.js moveFav</code></li></ul></div></details>
+      </article>
+
+      <article class="req" id="RL-03" data-s>
+        <header><span class="rid">RL-03</span><h4>Trạng thái đang chọn</h4><span class="chip ok">Đã chạy</span></header>
+        <div class="body">
+          <div class="tbl"><table>
+            <thead><tr><th>Đang lọc</th><th>Cột trái hiển thị</th></tr></thead>
+            <tbody>
+              <tr data-s><td>Không lọc</td><td><b>Tất cả trận</b> nền đỏ nhạt, vạch đỏ trái, chữ đỏ</td></tr>
+              <tr data-s><td>Nhóm Đội yêu thích</td><td>Tiêu đề <b>Đội bóng</b> active</td></tr>
+              <tr data-s><td>Một đội</td><td>Tiêu đề <b>Đội bóng</b> active (cha) + hàng đội có vạch đỏ nhạt bên trái</td></tr>
+              <tr data-s><td>Một giải</td><td>Tiêu đề <b>Giải đấu</b> active + hàng giải có vạch đỏ nhạt bên trái</td></tr>
+            </tbody>
+          </table></div>
+          <p class="aud-product">Màu dùng token VDS accent; vạch hàng con là <code>border-accent-subdued</code>.</p>
+        </div>
+        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body">
+          <p>Class <code>is-parent-active</code> + <code>is-child-active</code> trên nút tiêu đề Đội bóng; tiêu đề Giải đấu dùng <code>#ltd-rail-leagues:has(.ltd-rail-btn.is-active)</code>. Token: <code>--vds-surface-accent</code>, <code>--vds-border-accent-regular</code>, <code>--vds-border-accent-subdued</code>, <code>--vds-text-accent-regular</code>. Các rule nằm cuối <code>home-rail.css</code>.</p>
+        </div></details>
+      </article>
+
+      <article class="req" id="RL-04" data-s>
+        <header><span class="rid">RL-04</span><h4>Popup quản lý đội và giải yêu thích</h4><span class="chip ok">Đã chạy</span></header>
+        <div class="body">
+          <p>Nút cài đặt mở hộp thoại <b>Đội bóng</b>: tìm đội, chip Đề xuất, thêm/bỏ ★, danh sách đang theo dõi (quá 3 mục thì gập, có Xem thêm/Thu gọn), kéo để sắp xếp. Khách thấy lời nhắc đăng nhập 15px. Mobile là bottom sheet có tiêu đề + nút X.</p>
+        </div>
+        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>home-rail.js:953 openFavManager</code></li><li><code>home-rail.js:872 renderManager</code></li><li><code>home-rail.js:717 FOLD_LIMIT = 3</code></li><li><code>home-rail.js:1186 commitManagerOrder</code></li></ul></div></details>
+      </article>
+    </section>
+
+    <!-- 06 -->
+    <section class="sec" id="yeu-thich" aria-labelledby="h-yeu-thich">
+      <div class="sec-head"><span class="sec-num">06</span><h2 id="h-yeu-thich">Yêu thích và đăng nhập</h2></div>
+      <p class="sec-intro">Lưu đội/giải yêu thích cần đăng nhập. Lọc lịch theo đội/giải vẫn mở cho khách. Đăng nhập hiện là bản demo chạy trong trình duyệt.</p>
+
+      <figure class="diagram">
+        <div class="fav-flow" aria-label="Luồng thêm đội yêu thích">
+          <div class="ff-step">Bấm ★ trên một đội</div>
+          <div class="ff-ask">Đã đăng nhập?</div>
+          <div class="ff-branches">
+            <div class="ff-col">
+              <span class="ff-tag ok">Rồi</span>
+              <div class="ff-step ok">Thêm vào <code>vne_fav_teams</code>, toast “Đã thêm…” + Hoàn tác</div>
+            </div>
+            <div class="ff-col">
+              <span class="ff-tag no">Chưa</span>
+              <div class="ff-step">Popup “Đăng nhập để lưu đội yêu thích”<small>Đóng: không lưu gì, giữ bộ lọc</small></div>
+              <div class="ff-step">Email → Mật khẩu → Mã 6 số<small>hoặc Google / Facebook / Apple</small></div>
+              <div class="ff-step">Gộp danh sách tài khoản + khách</div>
+              <div class="ff-step ok">Tự thêm đội vừa bấm, giữ panel, vị trí cuộn, bộ lọc</div>
+            </div>
+          </div>
+        </div>
+        <figcaption>Luồng thêm đội yêu thích. Bỏ theo dõi không cần đăng nhập.</figcaption>
+      </figure>
+
+      <article class="req" id="FAV-01" data-s>
+        <header><span class="rid">FAV-01</span><h4>Đăng nhập trước khi lưu</h4><span class="chip demo">Đã chốt · backend chưa có</span></header>
+        <div class="body">
+          <p>Khách bấm ★ để thêm đội hoặc giải sẽ thấy popup giới thiệu (“Đăng nhập để lưu đội yêu thích” / “…giải đấu yêu thích”) với hai nút <b>Đóng</b> và <b>Đăng nhập</b>.</p>
+          <div class="note ok"><b>Đã chốt 17/11.</b> Chỉ lưu đội/giải yêu thích khi người dùng đã đăng nhập tài khoản MyVnE. Hệ thống lưu trên server, đồng bộ theo tài khoản và giữa các thiết bị. Thay ghi chú “lưu cục bộ trước” (15/11) trong <code>DECISIONS.md</code>. Code hiện tại đã đúng phần “đăng nhập trước”; phần lưu server và đồng bộ chưa làm (xem FAV-02).</div>
+          <div class="ac"><h5>Tiêu chí chấp nhận</h5><ol>
+            <li>Khách bấm ★: không có gì được ghi vào <code>vne_fav_teams</code> trước khi đăng nhập xong.</li>
+            <li>Đăng nhập xong, đội vừa bấm được thêm tự động, popup/panel trước đó vẫn mở đúng chỗ.</li>
+            <li>Đóng popup: không lưu, không đổi bộ lọc.</li>
+            <li>Đã đăng nhập: mỗi lần thêm/bỏ được lưu lên server theo tài khoản; mở trên thiết bị khác cùng tài khoản thấy cùng danh sách và thứ tự.</li>
+          </ol></div>
+        </div>
+        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>app.js:205 toggleFavTeam</code></li><li><code>home-rail.js:472 railToggleFav</code></li><li><code>home-rail.js:484 railToggleFavLeague</code></li><li><code>auth.js requireLogin(cb, reason)</code></li><li><code>auth.js:175 INTROS</code></li></ul></div></details>
+      </article>
+
+      <article class="req" id="FAV-02" data-s>
+        <header><span class="rid">FAV-02</span><h4>Lưu theo tài khoản, gộp và đăng xuất</h4><span class="chip demo">Demo</span></header>
+        <div class="body">
+          <ul class="plain">
+            <li>Đăng nhập: danh sách = danh sách đã lưu của tài khoản hợp với danh sách khách (bỏ trùng, giữ thứ tự tài khoản trước).</li>
+            <li>Mỗi lần đổi yêu thích khi đang đăng nhập: sao chép sang dữ liệu tài khoản.</li>
+            <li>Đăng xuất: lưu lại cho tài khoản rồi xoá danh sách đang dùng trên máy. Đăng nhập lại cùng email thì có lại danh sách.</li>
+            <li>Đổi yêu thích ở trang giải/đội hay ở tab khác: trang lịch cập nhật ngay (sự kiện <code>storage</code>).</li>
+          </ul>
+          <div class="note warn"><b>Chưa có backend.</b> Yêu cầu đã chốt là lưu trên server và đồng bộ liên thiết bị, nhưng bản hiện tại mới là demo: “tài khoản” chỉ là một khoá localStorage của trình duyệt đó. Chỉ công bố đồng bộ khi backend xong. Cần: API đọc/ghi danh sách theo tài khoản MyVnE, xác thực phiên, xử lý xung đột giữa các thiết bị (mặc định bản ghi mới nhất theo <code>updatedAt</code> thắng).</div>
+        </div>
+        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body">
+          <div class="tbl"><table>
+            <thead><tr><th>Khoá localStorage</th><th>Nội dung</th></tr></thead>
+            <tbody>
+              <tr data-s><td><code>vne_fav_teams</code></td><td>Mảng id đội, đúng thứ tự người dùng sắp</td></tr>
+              <tr data-s><td><code>vne_fav_leagues</code></td><td>Mảng id giải</td></tr>
+              <tr data-s><td><code>vne_auth_user</code></td><td>Phiên demo <code>{ email, name, provider, at }</code></td></tr>
+              <tr data-s><td><code>vne_account_data</code></td><td><code>{ [email]: { teams, leagues, updatedAt } }</code></td></tr>
+              <tr data-s><td><code>vne_guest_favorites</code></td><td>Yêu thích của khách chờ gộp, xoá sau khi gộp</td></tr>
+              <tr data-s><td><code>ltd_filter_layout</code></td><td><code>v2</code> hoặc <code>classic</code></td></tr>
+            </tbody>
+          </table></div>
+          <ul class="refs"><li><code>auth.js:68 mergeOnLogin</code></li><li><code>auth.js:81 completeLogin</code></li><li><code>auth.js:95 logout</code></li><li><code>auth.js:56 Storage.prototype.setItem</code> (vá để tự sao chép)</li></ul>
+          <p>Khi làm backend thật: thay <code>mirrorToAccount</code> bằng gọi API, bỏ vá <code>Storage.prototype.setItem</code>, giữ nguyên hợp đồng <code>window.vneAuth = { loggedIn, user, login, requireLogin, logout, onChange }</code> để code trang không phải đổi. Khi test, không ghi hay xoá <code>vne_fav_teams</code> của máy dev.</p>
+        </div></details>
+      </article>
+
+      <article class="req" id="AUTH-01" data-s>
+        <header><span class="rid">AUTH-01</span><h4>Luồng đăng nhập demo</h4><span class="chip demo">Demo</span></header>
+        <div class="body">
+          <ol class="plain">
+            <li><b>Email</b>: nút Tiếp tục chỉ bật khi email đúng dạng. Sai dạng: “Email chưa đúng định dạng. Ví dụ: ten@email.com”.</li>
+            <li><b>Mật khẩu</b>: tối thiểu 6 ký tự (“Mật khẩu tối thiểu 6 ký tự.”), có nút Hiện/Ẩn và Đổi email.</li>
+            <li><b>Mã xác thực</b> 6 số, gửi lại sau 30 giây. Mã demo <code>123456</code>, tự gửi khi đủ 6 số.</li>
+            <li>Hoặc Tiếp tục với Google / Facebook / Apple (giả lập tài khoản mẫu).</li>
+            <li>Thành công: toast “Đăng nhập thành công · Xin chào {tên}.”, avatar chữ cái đầu ở header.</li>
+          </ol>
+          <p class="aud-dev">Demo điền sẵn <code>demo@vnexpress.net</code> / <code>Demo@1234</code> / <code>123456</code>. Popup dùng <code>&lt;vds-input-text-field&gt;</code>, <code>&lt;vds-input-code-field&gt;</code>, <code>&lt;vds-button&gt;</code>.</p>
+        </div>
+      </article>
+
+      <article class="req" id="FAV-03" data-s>
+        <header><span class="rid">FAV-03</span><h4>Toast và Hoàn tác</h4><span class="chip ok">Đã chạy</span></header>
+        <div class="body">
+          <p>Thêm: “Đã thêm {đội} vào đội yêu thích”. Bỏ: “Đã bỏ theo dõi {đội}” kèm nút Hoàn tác, trả đội về đúng vị trí cũ. Bỏ đội cuối khi đang lọc nhóm rồi Hoàn tác thì bộ lọc nhóm được khôi phục. Toast ở trang đội nằm trên thanh tab dính (z-index 1000 &gt; 200).</p>
+        </div>
+      </article>
+    </section>
+
+    <!-- 07 -->
+    <section class="sec" id="chi-tiet-tran" aria-labelledby="h-tran">
+      <div class="sec-head"><span class="sec-num">07</span><h2 id="h-tran">Chi tiết trận</h2></div>
+      <p class="sec-intro">Trang trận đổi header và bộ tab theo trạng thái. Trận sắp đá và trận live/đã kết thúc có bộ tab khác nhau; sửa một bộ không được làm mất luồng của bộ kia.</p>
+
+      <div class="note bad"><b>Phần lớn dữ liệu trận là mô phỏng.</b> Diễn biến, thống kê, đội hình, cầu thủ ghi bàn và một phần Phong độ do server tự sinh theo <code>fixture_id</code>. Chỉ tỷ số, trạng thái, đội, giải, giờ đá và BXH là dữ liệu thật. Cần API sự kiện trận trước khi phát hành thật.</div>
+
+      <article class="req" id="MD-01" data-s>
+        <header><span class="rid">MD-01</span><h4>Xác định trạng thái trận</h4><span class="chip ok">Đã chạy</span></header>
+        <div class="body">
+          <p>Trang tải <code>/api/match-detail</code>, sau đó tìm bản ghi thật của trận để lấy <code>status_short</code> mới nhất và gom về <b>upcoming</b>, <b>live</b>, <b>finished</b> hoặc <b>off</b> theo bảng <a href="#CH-02">CH-02</a>.</p>
+          <div class="note warn"><b>Rủi ro.</b> Không tìm thấy bản ghi thật thì trang mặc định coi là <b>đã kết thúc</b>. Xem <a href="#R-02">R-02</a>.</div>
+        </div>
+        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>match-detail.js:1343 fetchRealFixture</code></li><li><code>match-detail.js:1416 applyMatchState</code></li></ul>
+          <p>Thứ tự tra: <code>/api/fixtures?mode=all&amp;date={ngày trong headerDateText}</code> → <code>&amp;league_id=</code> → <code>mode=all</code>. Endpoint cũ này cắt 150 trận mỗi lần.</p></div></details>
+      </article>
+
+      <article class="req" id="MD-02" data-s>
+        <header><span class="rid">MD-02</span><h4>Bộ tab theo trạng thái</h4><span class="chip ok">Đã chạy</span></header>
+        <div class="body">
+          <div class="tbl"><table>
+            <thead><tr><th>Trạng thái</th><th>Tab (theo thứ tự)</th><th>Mặc định</th></tr></thead>
+            <tbody>
+              <tr data-s><td>Chưa diễn ra</td><td>Tin tức · Phong độ · Đội hình dự kiến · Bảng xếp hạng · Trận liên quan</td><td>Tin tức</td></tr>
+              <tr data-s><td>Đang diễn ra</td><td>Tin tức · Diễn biến · Thống kê · Tường thuật · Tổng thuật · Bảng xếp hạng</td><td>Diễn biến</td></tr>
+              <tr data-s><td>Đã kết thúc</td><td>Tin tức · Diễn biến · Thống kê · Tường thuật · Tổng thuật · Bảng xếp hạng</td><td>Tin tức</td></tr>
+              <tr data-s><td>Hoãn / Hủy</td><td>Tin tức · Phong độ · Đội hình · Trận liên quan (+ BXH với La Liga)</td><td>Tin tức</td></tr>
+            </tbody>
+          </table></div>
+          <div class="ac"><h5>Tiêu chí chấp nhận</h5><ol>
+            <li>Giải không có BXH: ẩn tab Bảng xếp hạng. Không có trận liên quan: ẩn tab đó.</li>
+            <li>Live/KT: mở URL <code>/doi-hinh-ra-san</code>, <code>/ket-qua-gan-day</code> hay <code>/tran-lien-quan</code> sẽ chuyển sang tab <b>Thống kê</b>, nơi gộp các khối: Thống kê, Trận tiếp theo của hai đội, BXH (La Liga), Đội hình, Phong độ.</li>
+            <li>Mỗi tab có URL riêng <code>/tran-dau/{slug}/{tab}</code>.</li>
+          </ol></div>
+        </div>
+        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>match-detail.js:1388 mdSetTabs</code></li><li><code>match-detail.js:1413 MD_LIVEDONE_TABS</code></li><li><code>match-detail.js:2129 mdStatsTabFor</code></li><li><code>match-detail.js:2169 mdStatsLayout</code></li></ul></div></details>
+      </article>
+
+      <article class="req" id="MD-03" data-s>
+        <header><span class="rid">MD-03</span><h4>Header trận</h4><span class="chip ok">Đã chạy</span></header>
+        <div class="body">
+          <div class="tbl"><table>
+            <thead><tr><th>Trạng thái</th><th>Nhãn</th><th>Vùng tỷ số</th></tr></thead>
+            <tbody>
+              <tr data-s><td>Chưa diễn ra</td><td>Chưa diễn ra</td><td>Giờ đá + ngày + đếm ngược, cập nhật mỗi 30 giây</td></tr>
+              <tr data-s><td>Đang diễn ra</td><td>Trực tiếp 68' (HT: Nghỉ giữa hiệp)</td><td>Tỷ số. “Hiệp một: x - y” hiện sau phút 45 hoặc khi HT</td></tr>
+              <tr data-s><td>Đã kết thúc</td><td>Kết thúc</td><td>Tỷ số + người ghi bàn. 0–0: “Không có bàn thắng”, ẩn tỷ số hiệp một</td></tr>
+              <tr data-s><td>Hoãn/Hủy</td><td>Hoãn, Hủy, Tạm hoãn, Bỏ dở</td><td>Nhãn ở giữa thay dấu –; thanh ngày bỏ giờ đá</td></tr>
+            </tbody>
+          </table></div>
+          <p>Thanh ngày đầu header: “Thứ sáu 16/10/2026, 2:00 - Lượt 3”. Kênh phát sóng hiện dạng nhãn nếu có.</p>
+        </div>
+        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>match-detail.js:1431 mdApplyState</code></li><li><code>match-detail.js mdApplyFinished</code></li><li><code>server.js:1673 formatVietnameseMatchHeader</code> (xem <a href="#R-05">R-05</a>)</li></ul></div></details>
+      </article>
+
+      <article class="req" id="MD-04" data-s>
+        <header><span class="rid">MD-04</span><h4>Phong độ (Kết quả gần đây)</h4><span class="chip ok">Đã chạy</span></header>
+        <div class="body">
+          <p>Mỗi đội một khối: logo 40px, tên chữ thường, “x/5 thắng”, 5 huy hiệu T (xanh) / H (xám) / B (đỏ). Dưới là 5 hàng trận: cột trái “KT” và ngày <code>dd/mm</code> chữ nhạt; tên đội và tỷ số Arial 15px, tên đội không đậm.</p>
+          <div class="ac"><h5>Tiêu chí chấp nhận</h5><ol>
+            <li>Lấy 5 trận đã kết thúc (FT/AET/PEN) gần nhất của đội ở <b>mọi giải</b> trong cấu hình, mới nhất đứng đầu.</li>
+            <li>Không tính chính trận đang xem; trận trùng id chỉ tính một lần; trận thiếu tỷ số bị bỏ.</li>
+            <li>Đội có dưới 5 trận: hiện đúng số trận có, “x/N thắng” theo N thật. Không sinh trận giả.</li>
+          </ol></div>
+          <div class="note"><b>Đã sửa 17/11/2026 (R-01).</b> Trước đó server lấy 5 trận đầu mùa trong một giải và tự sinh trận cho đủ 5.</div>
+        </div>
+        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>server.js:2346 buildTeamRecent</code></li><li><code>match-detail.js:236</code> dòng trận theo mẫu trang Lịch</li><li><code>css/pages/match-detail.css</code> (cuối file, v156)</li></ul></div></details>
+      </article>
+
+      <article class="req" id="MD-05" data-s>
+        <header><span class="rid">MD-05</span><h4>Tab Tin tức: khối tóm tắt</h4><span class="chip ok">Đã chạy</span></header>
+        <div class="body">
+          <p>Trước trận: Phong độ, Đội hình dự kiến (khi có sơ đồ), Bảng xếp hạng. Sau trận: Thống kê trận đấu, Phong độ, Bảng xếp hạng, Trận sắp tới. Mỗi khối có link “Xem … chi tiết” sang tab tương ứng. Khối Diễn biến chính đang tắt.</p>
+        </div>
+        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>match-detail.js:1956 MD_SUM_SHOW = { events: false, form: true, stats: true }</code></li></ul></div></details>
+      </article>
+      <article class="req" id="MD-06" data-s>
+        <header><span class="rid">MD-06</span><h4>Dữ liệu chi tiết trận: lấy API thật và lưu server VnE</h4><span class="chip sim">Chờ DEV</span></header>
+        <div class="body">
+          <div class="note bad"><b>Hiện tại là dữ liệu giả.</b> Với mọi trận không phải trận trình diễn, server tự sinh diễn biến, thống kê, đội hình, người ghi bàn và cả tỷ số khi chưa có tỷ số thật (<a href="#R-04">R-04</a>). Người đọc thấy sự kiện chưa từng xảy ra.</div>
+          <ul class="ac">
+            <li><b>Dùng API thật</b> cho diễn biến (bàn thắng, thẻ, thay người), thống kê, đội hình ra sân và người ghi bàn. Bỏ hẳn bộ sinh dữ liệu.</li>
+            <li>Chưa có dữ liệu thật của một mục: <b>ẩn tab hoặc khối đó</b>, không điền số giả, không dùng tỷ số dự phòng.</li>
+            <li><b>Phần đã chạy bằng dữ liệu thật</b> (trạng thái, header và tỷ số, Phong độ, tin tức liên quan: <a href="#MD-01">MD-01</a> đến <a href="#MD-05">MD-05</a>) cũng phải <b>lưu vào server VnE</b> để người dùng xem lại sau, không phụ thuộc API còn trả hay không.</li>
+            <li>Lưu một lần khi trận kết thúc (FT/AET/PEN), khoá theo <code>fixture_id</code>, không ghi đè bằng dữ liệu về sau. Cùng kho với trận đã đá ở <a href="#TM-02">TM-02</a>.</li>
+            <li>Trận đã kết thúc: trang đọc từ kho đã lưu trước, thiếu mới gọi API. Trận chưa đá hoặc đang diễn ra vẫn lấy trực tiếp từ API.</li>
+          </ul>
+        </div>
+        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>server.js</code> đoạn “Dynamic Generator for any other clicked match” (<code>/api/match-detail</code>, <code>generateGenericSquad</code>, mảng <code>simScores</code>): xoá</li><li>Cần nguồn API sự kiện, thống kê, đội hình theo trận (chưa có trong dự án)</li><li>Cần kho lưu: DB hoặc file trên server VnE (DEV chọn); dùng chung với trận đã đá</li></ul></div></details>
+      </article>
+    </section>
+
+    <!-- 08 -->
+    <section class="sec" id="chi-tiet-giai" aria-labelledby="h-giai">
+      <div class="sec-head"><span class="sec-num">08</span><h2 id="h-giai">Chi tiết giải</h2></div>
+      <p class="sec-intro"><code>/giai-dau/{slug}</code>. Bốn tab: Tổng quan, Lịch thi đấu, Kết quả, Bảng xếp hạng.</p>
+
+      <article class="req" id="LG-01" data-s>
+        <header><span class="rid">LG-01</span><h4>Tổng quan</h4><span class="chip ok">Đã chạy</span></header>
+        <div class="body">
+          <ul class="plain">
+            <li><b>Dải trận đầu trang</b> theo thứ tự: trận đang đá → trận KT hôm nay (trước 9:00 sáng tính cả hôm qua) → 6 trận sắp đá gần nhất → 6 trận KT trước đó. Mũi tên trượt ẩn ở đầu/cuối dải.</li>
+            <li><b>Tin</b>: bài lớn đầu trang + danh sách 20 tin mỗi trang, có phân trang.</li>
+            <li><b>Dự đoán tỷ số</b>: 3 trận từ 12 giờ trước trở đi.</li>
+            <li>Cột phải: BXH rút gọn, Top 5 ghi bàn.</li>
+          </ul>
+        </div>
+        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>server.js:1150 selectLeagueWidgetMatches</code></li><li><code>server.js:651 getLeagueNews</code> (Bundesliga đọc trang chuyên mục, giải khác lọc RSS theo tên)</li></ul></div></details>
+      </article>
+
+      <article class="req" id="LG-02" data-s>
+        <header><span class="rid">LG-02</span><h4>Lịch thi đấu và Kết quả của giải</h4><span class="chip ok">Đã chạy</span></header>
+        <div class="body">
+          <ul class="plain">
+            <li>Lịch: từ hôm nay về sau, ngày tăng dần. Kết quả: từ hôm nay về trước, mới nhất trước.</li>
+            <li>Mặc định hiện 7 ngày có trận gần nhất, nút <b>Mở rộng</b> / <b>Thu gọn</b> cho phần còn lại; thu gọn thì cuộn về đầu danh sách.</li>
+            <li>Tuỳ chọn xem: Ngày, Tuần, Vòng (cùng giao diện trang Lịch).</li>
+            <li>Lọc đội: popover chọn nhiều đội, chỉ áp khi bấm <b>Áp dụng</b>. Ngôi sao bật khi các đội đang chọn đúng bằng danh sách yêu thích của giải.</li>
+            <li>Tiêu đề <code>#fixtures-main-title</code> Arial 18px ở cả hai tab.</li>
+          </ul>
+        </div>
+        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>league-detail.js:1188 LEAGUE_DAY_LIMIT = 7</code></li><li><code>league-detail.js:1437</code> Tuỳ chọn xem</li><li><code>league-detail.js:1600</code> tab Đội của bộ lọc</li></ul></div></details>
+      </article>
+
+      <article class="req" id="LG-03" data-s>
+        <header><span class="rid">LG-03</span><h4>Bảng xếp hạng và vùng màu</h4><span class="chip ok">Đã chạy</span></header>
+        <div class="body">
+          <p>Cột: #, CLB, Tr, T, H, B, BT, BB, HS, Điểm, 5 trận gần nhất. Vùng màu cấu hình tay theo mùa 2026/27, chỉ tô khi bảng trả về đúng số đội.</p>
+          <div class="tbl"><table>
+            <thead><tr><th>Giải</th><th class="num">Số đội</th><th>Xanh</th><th>Cam</th><th>Đỏ</th></tr></thead>
+            <tbody>
+              <tr data-s><td>Ngoại hạng Anh</td><td class="num">20</td><td>1–4 Dự Champions League</td><td>5 Dự Europa League</td><td>18–20 Xuống hạng</td></tr>
+              <tr data-s><td>La Liga, Serie A</td><td class="num">20</td><td>1–4</td><td>5–6</td><td>18–20</td></tr>
+              <tr data-s><td>Bundesliga</td><td class="num">18</td><td>1–4</td><td>5–6</td><td>17–18</td></tr>
+              <tr data-s><td>Champions League, Europa League, Conference League</td><td class="num">36</td><td>1–8 Vào thẳng vòng 1/8</td><td>9–24 Vào play-off</td><td>25–36 Bị loại</td></tr>
+            </tbody>
+          </table></div>
+          <p>FA Cup không có BXH: tab đổi tên thành <b>Top cầu thủ ghi bàn</b> và ẩn khối BXH.</p>
+        </div>
+        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>league-detail.js:2581 LG_STANDINGS_ZONES</code></li><li><code>server.js renderFootballPage</code> (<code>scorersOnly</code> cho <code>fa-cup</code>)</li></ul>
+          <p>Số trận hoà đang tính là <code>điểm − 3 × thắng</code>. Xem <a href="#R-06">R-06</a>.</p></div></details>
+      </article>
+
+      <article class="req" id="LG-04" data-s>
+        <header><span class="rid">LG-04</span><h4>Bộ chọn giải</h4><span class="chip ok">Đã chạy</span></header>
+        <div class="body">
+          <p>Desktop: droplist dưới nút. Mobile ≤768px: bottom sheet luôn có tiêu đề và nút X. Nút “Đổi giải” bấm được ngay khi trang tải, kể cả khi danh sách giải chưa tải xong.</p>
+        </div>
+        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>league-detail.js initLeaguePickerShell</code></li><li><code>leaguePickerHooks</code></li><li><code>#league-picker-*</code></li></ul></div></details>
+      </article>
+    </section>
+
+    <!-- 09 -->
+    <section class="sec" id="chi-tiet-doi" aria-labelledby="h-doi">
+      <div class="sec-head"><span class="sec-num">09</span><h2 id="h-doi">Chi tiết đội</h2></div>
+      <p class="sec-intro"><code>/doi-bong/{slug}-{id}</code>. Năm tab: Tổng quan, Lịch thi đấu, Kết quả, Bảng xếp hạng, Đội hình. Bấm tab cuộn về đầu trang và đưa bộ lọc của tab về mặc định.</p>
+
+      <article class="req" id="TM-01" data-s>
+        <header><span class="rid">TM-01</span><h4>Cột phụ ở Tổng quan</h4><span class="chip ok">Đã chạy</span></header>
+        <div class="body">
+          <ul class="plain">
+            <li><b>Lịch thi đấu</b>: tối đa 3 trận tiếp theo; không có trận thì ẩn box ở mọi tab.</li>
+            <li><b>BXH rút gọn</b>: 5 hàng đầu của bảng chứa đội; đội đang xem tô nổi. Đội hạng 6 trở xuống thì thay hàng cuối bằng chính đội đó.</li>
+            <li><b>Top ghi bàn</b>: 5 người, chỉ người có bàn thắng (lọc <code>goals.total &gt; 0</code>).</li>
+          </ul>
+          <div class="ac"><h5>Tiêu chí chấp nhận</h5><ol>
+            <li>Đội hạng 12: BXH rút gọn hiện hạng 1–4 và hạng 12.</li>
+            <li>Desktop và luồng tin mobile dùng cùng một box.</li>
+          </ol></div>
+        </div>
+      </article>
+
+      <article class="req" id="TM-02" data-s>
+        <header><span class="rid">TM-02</span><h4>Lịch và Kết quả của đội</h4><span class="chip sim">Mô phỏng</span></header>
+        <div class="body">
+          <p>Gom trận của đội từ mọi giải trong cấu hình, hiện đủ mọi ngày, không có nút Xem thêm.</p>
+          <div class="note ok"><b>Đã bỏ trận giả (17/11).</b> Tab <b>Lịch thi đấu</b>: mọi trận hôm nay (mọi trạng thái) + mọi trận sắp tới theo API. Tab <b>Kết quả</b>: mọi kết quả hôm nay (có thể trùng) + mọi trận đã đá. Không đủ 9 thì hiện đúng số thật. Xem <a href="#R-03">R-03</a>.</div>
+          <div class="note warn"><b>Cần DEV: lưu trữ trận đã đá.</b> Nguồn API chỉ trả một khoảng gần đây, không đủ “mọi trận đã đá”. DEV phải lưu kết quả vào server hoặc kho lưu trữ (DB, file) khi trận kết thúc, rồi trang đội đọc từ kho này. Yêu cầu: (1) lưu một lần khi trạng thái thành FT/AET/PEN, không ghi đè bằng dữ liệu sau; (2) khoá theo <code>fixture_id</code>, không trùng; (3) có giải, mùa, ngày giờ, hai đội, tỷ số; (4) trang đội, trang giải gom kho này với API; (5) có cách bổ sung các trận cũ đã qua. Chưa làm, chờ DEV.</div>
+        </div>
+        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>server.js:2840 /api/team-detail</code></li><li><code>server.js</code> đoạn “Ensure at least 9 upcoming matches…”</li></ul></div></details>
+      </article>
+
+      <article class="req" id="TM-03" data-s>
+        <header><span class="rid">TM-03</span><h4>Đội hình</h4><span class="chip sim">Mô phỏng</span></header>
+        <div class="body">
+          <p>Danh sách cầu thủ theo vị trí, sơ đồ chiến thuật đặt dưới danh sách trên mobile, box kiểu Tổng quan. Đã bỏ luồng hồ sơ cầu thủ. Dữ liệu đội hình, HLV, sân, năm thành lập, giá trị đội lấy từ bộ mẫu trong server; đội ngoài bộ mẫu dùng đội hình sinh tự động.</p>
+        </div>
+        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>server.js:2537 buildFullTeamSquad</code></li><li><code>server.js FULL_TEAM_ROSTERS</code>, <code>TEAM_META_PRESETS</code></li></ul></div></details>
+      </article>
+    </section>
+
+    <!-- 10 -->
+    <section class="sec" id="api" aria-labelledby="h-api">
+      <div class="sec-head"><span class="sec-num">10</span><h2 id="h-api">API</h2></div>
+      <p class="sec-intro">Tất cả là <code>GET</code>, trả JSON, không cần xác thực. Đường dẫn tương đối với host đang chạy (local <code>http://localhost:3000</code>).</p>
+
+      <div class="api" id="api-fixtures-schedule" data-s>
+        <header><span class="verb">GET</span><span class="path">/api/fixtures?view=schedule|results</span><span class="chip ok">Chính</span></header>
+        <div class="body">
+          <p>Nguồn chính cho trang Lịch/Kết quả. Trả đủ trận, không giới hạn số lượng, kèm số trận theo ngày.</p>
+          <div class="tbl"><table>
+            <thead><tr><th>Tham số</th><th>Giá trị</th><th>Ghi chú</th></tr></thead>
+            <tbody>
+              <tr><td><code>view</code></td><td><code>schedule</code> | <code>results</code></td><td><code>results</code>: chỉ trận KT, và trận đang đá của hôm nay</td></tr>
+              <tr><td><code>from</code>, <code>to</code></td><td><code>YYYY-MM-DD</code></td><td>Bắt buộc khi không có <code>match_days</code>; tối đa 62 ngày</td></tr>
+              <tr><td><code>match_days</code></td><td><code>7</code> | <code>upcoming</code> | <code>all</code></td><td><code>7</code>: 7 ngày có trận mỗi phía, cần lọc. <code>upcoming</code>: hôm qua + hôm nay + mọi ngày tới, không được lọc. <code>all</code>: (results: mọi ngày cũ, schedule: 7 ngày cũ) + hôm nay + mọi ngày tới</td></tr>
+              <tr><td><code>league_id</code></td><td>id trong <code>LEAGUES</code></td><td>Không dùng chung với <code>team_ids</code></td></tr>
+              <tr><td><code>team_ids</code></td><td><code>33,42</code></td><td>1–100 id nguyên dương</td></tr>
+            </tbody>
+          </table></div>
+          <div class="codeblock"><pre>{
+  "from": "2026-10-24", "to": "2026-12-03", "matchDays": 7,
+  "complete": true, "totalMatches": 59,
+  "days": { "2026-10-24": 5, "2026-10-25": 5, … },
+  "matches": [{
+    "fixture_id": 1557443, "league_id": 39,
+    "event_date": "2026-10-24T02:00:00+07:00", "event_timestamp": 1792782000,
+    "round": "Regular Season - 8", "status_short": "FT", "elapsed": 90,
+    "goals_home_team": 1, "goals_away_team": 1,
+    "score": { "halftime": "1-1", "fulltime": "1-1" },
+    "home_team": { "team_id": 57, "team_name": "Ipswich", "logo": "…" },
+    "away_team": { "team_id": 65, "team_name": "Nottingham Forest", "logo": "…" },
+    "league_meta": { "id": 39, "slug": "ngoai-hang-anh", "vnName": "Ngoại hạng Anh", … },
+    "schedule_kind": "finished", "schedule_day": "2026-10-24"
+  }]
+}</pre><button class="copy" type="button">Chép</button></div>
+          <p class="aud-dev">Lỗi: <code>400</code> “Chọn đội hoặc giải hợp lệ và tối đa 7 ngày có trận ở mỗi phía.” · <code>400</code> “Khoảng ngày không hợp lệ (tối đa 62 ngày).” · <code>503</code> “Chưa tải được đầy đủ lịch thi đấu. Vui lòng thử lại.” (một giải bất kỳ lỗi là cả request lỗi). Mẫu trên lấy thật từ production ngày 17/11/2026.</p>
+          <div class="codeblock aud-dev"><pre>curl "https://vnexpress-lich-thi-dau.vercel.app/api/fixtures?view=schedule&amp;league_id=39&amp;match_days=7"</pre><button class="copy" type="button">Chép</button></div>
+        </div>
+      </div>
+
+      <div class="api" data-s>
+        <header><span class="verb">GET</span><span class="path">/api/fixtures?mode=future|past|live|all</span><span class="chip flag">Cũ</span></header>
+        <div class="body">
+          <p>Endpoint cũ, còn dùng cho Live, Tuần/Vòng và trang trận. Tham số: <code>date</code>, <code>league_id</code>, <code>team_id</code>, <code>search</code>. Trả <code>{ mode, date, totalMatches, groups, matches }</code>, <b><code>matches</code> bị cắt 150</b>. Mỗi trận có <code>channels</code> (tối đa 2) và <code>broadcast</code> (= kênh đầu) lấy từ sheet biên tập, không tự điền (xem <a href="#CH-07">CH-07</a>).</p>
+        </div>
+      </div>
+
+      <div class="api" data-s>
+        <header><span class="verb">GET</span><span class="path">/api/match-detail?slug=|fixture_id=</span><span class="chip sim">Mô phỏng một phần</span></header>
+        <div class="body"><p>Trả <code>match</code> (header, tỷ số, người ghi bàn), <code>league</code>, <code>events</code>, <code>stats</code>, <code>standings</code>, <code>standingsTables</code>, <code>lineups</code>, <code>recentForm</code>. Id đọc từ đuôi slug. Trận 1001 (PSG–Barca) và 1002 (Arsenal–Porto, luân lưu) là trận trình diễn có dữ liệu cố định.</p></div>
+      </div>
+
+      <div class="api" data-s>
+        <header><span class="verb">GET</span><span class="path">/api/league-detail?slug=|league_id=</span></header>
+        <div class="body"><p>Trả <code>league</code>, <code>allLeagues</code>, <code>teamIdAliases</code>, <code>topMatches</code>, <code>predictionMatches</code>, <code>upcomingMatches</code>, <code>pastMatches</code>, <code>standings</code> (thêm <code>calculated</code>), <code>topscorers</code>, <code>news</code>, <code>syncState</code>. Slug lạ trả Champions League thay vì lỗi (<a href="#R-08">R-08</a>).</p></div>
+      </div>
+
+      <div class="api" data-s>
+        <header><span class="verb">GET</span><span class="path">/api/team-detail?slug=|team_id=</span><span class="chip sim">Mô phỏng một phần</span></header>
+        <div class="body"><p>Trả <code>team</code> (kèm coach, stadium, founded, marketValue), <code>league</code>, <code>topMatches</code> (4 KT gần nhất + 8 trận tới), <code>predictionMatches</code>, <code>upcomingMatches</code>, <code>pastMatches</code>, <code>standings</code> (đánh dấu <code>isCurrentTeam</code>), <code>topscorers</code>, <code>news</code>, <code>squad</code>.</p></div>
+      </div>
+
+      <div class="api" data-s>
+        <header><span class="verb">GET</span><span class="path">/api/teams</span></header>
+        <div class="body"><p>Danh mục mọi đội từ 28 giải + <code>HOT_TEAMS</code>, gộp id cũ/mới qua <code>FEATURED_TEAMS.aliases</code>. Mỗi đội: <code>id, name, names[], logo, country, leagueId, leagueTier, hot</code>. Cache 60 giây. Lỗi: <code>503</code> “Chưa tải được đầy đủ danh sách đội. Vui lòng thử lại.”</p></div>
+      </div>
+
+      <div class="api" data-s>
+        <header><span class="verb">GET</span><span class="path">/api/config</span></header>
+        <div class="body"><p><code>{ currentTime, todayDate, leagues, hotTeams, featuredTeams, syncState }</code>. Trang nào cũng gọi khi khởi động.</p></div>
+      </div>
+
+      <div class="tbl"><table>
+        <thead><tr><th>Endpoint khác</th><th>Việc</th></tr></thead>
+        <tbody>
+          <tr data-s><td><code>/api/standings?league_id=</code></td><td>BXH một giải; không có tham số thì trả 10 giải chính</td></tr>
+          <tr data-s><td><code>/api/topscorers?league_id=</code></td><td>Vua phá lưới, mặc định giải 39</td></tr>
+          <tr data-s><td><code>/api/news?page=&amp;limit=&amp;category=</code></td><td>Tin từ RSS Thể thao, tối đa 40 tin, gắn chuyên mục bằng từ khoá</td></tr>
+          <tr data-s><td><code>/api/article?slug=&amp;id=</code></td><td>Bài viết (ngoài phạm vi)</td></tr>
+          <tr data-s><td><code>/api/sync-realtime[?force=true]</code></td><td>Trạng thái đồng bộ 2 giờ; <code>force=true</code> chạy lại ngay</td></tr>
+          <tr data-s><td><code>/api/live-matches</code>, <code>/api/simulation/toggle</code></td><td>Trận live giả (999001) cho demo; tắt trên production (404 / rỗng)</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- 11 -->
+    <section class="sec" id="du-lieu" aria-labelledby="h-du-lieu">
+      <div class="sec-head"><span class="sec-num">11</span><h2 id="h-du-lieu">Nguồn dữ liệu và cache</h2></div>
+      <div class="tbl"><table>
+        <thead><tr><th>Dữ liệu</th><th>Nguồn</th><th>Giữ trong cache</th><th>Thật hay giả</th></tr></thead>
+        <tbody>
+          <tr data-s><td>Lịch, tỷ số, trạng thái</td><td><code>gw.vnexpress.net/football/fixture?league_id=</code></td><td>2 giờ; 60 giây khi cần dữ liệu đã kiểm (<code>strict</code>)</td><td><span class="chip ok">Thật</span></td></tr>
+          <tr data-s><td>Bảng xếp hạng</td><td><code>…/football/standing?league_id=</code></td><td>10 phút</td><td><span class="chip ok">Thật</span></td></tr>
+          <tr data-s><td>Vua phá lưới</td><td><code>…/football/topscorer?league_id=</code></td><td>10 phút</td><td><span class="chip ok">Thật</span></td></tr>
+          <tr data-s><td>Tin</td><td><code>vnexpress.net/rss/the-thao.rss</code>; Bundesliga đọc trang chuyên mục</td><td>10 phút (lỗi giữa chừng: 1 phút)</td><td><span class="chip ok">Thật</span></td></tr>
+          <tr data-s><td>Danh mục đội</td><td>Gộp từ lịch 28 giải</td><td>60 giây</td><td><span class="chip ok">Thật</span></td></tr>
+          <tr data-s><td>Diễn biến, thống kê, đội hình trận</td><td>Sinh theo <code>fixture_id</code></td><td>Không</td><td><span class="chip sim">Giả</span></td></tr>
+          <tr data-s><td>Đội hình đội, HLV, sân</td><td>Bộ mẫu trong <code>server.js</code></td><td>Không</td><td><span class="chip sim">Giả</span></td></tr>
+          <tr data-s><td>Kênh phát sóng</td><td>Google Sheet do biên tập viên chọn (mặc định theo giải + ngoại lệ theo trận, tối đa 2 kênh)</td><td>60 giây</td><td><span class="chip ok">Thật</span></td></tr>
+          <tr data-s><td>Tài khoản, yêu thích</td><td>localStorage</td><td>Theo trình duyệt</td><td><span class="chip demo">Demo</span></td></tr>
+        </tbody>
+      </table></div>
+      <ul class="plain">
+        <li>Chạy local: server crawl cả 28 giải khi khởi động và mỗi 2 giờ (5 giải một lượt), nạp sẵn BXH và vua phá lưới 11 giải chính.</li>
+        <li>Trên Vercel: không có <code>setInterval</code> hay preload. Request đầu tiên vào một giải sẽ chờ gọi nguồn (timeout 15 giây ở chế độ strict, hàm tối đa 30 giây).</li>
+        <li>Cache nằm trong RAM của từng instance, mất khi instance khởi động lại.</li>
+      </ul>
+    </section>
+
+    <!-- 12 -->
+    <section class="sec" id="giao-dien" aria-labelledby="h-giao-dien">
+      <div class="sec-head"><span class="sec-num">12</span><h2 id="h-giao-dien">Giao diện, VDS và truy cập</h2></div>
+      <p class="sec-intro">Mọi giao diện theo VnExpress Design System 0.5.0, bộ file tự host tại <code>public/vds-0.5.0/</code>.</p>
+
+      <h3 class="sub">Quy tắc VDS</h3>
+      <ul class="plain">
+        <li>Chỉ dùng token <code>--vds-*</code> cho màu, cỡ chữ, khoảng cách, bóng. Không gán cứng giá trị mới.</li>
+        <li>Font theo vai trò: tiêu đề tin Merriweather; nhãn, nút, menu Merriweather Sans; đoạn văn dài Arial; số liệu Roboto Mono.</li>
+        <li>Bố cục kiểu báo in: tin đặt sát nhau, ngăn bằng đường kẻ 1px, không dùng card đổ bóng.</li>
+        <li>Button, input, tab, chip, alert viết bằng thẻ VDS (<code>&lt;vds-button&gt;</code>…). Icon và logo gọi theo tên (<code>&lt;vds-icon&gt;</code>, <code>&lt;vds-logo&gt;</code>), không dán SVG.</li>
+        <li>Tương phản WCAG 2.2 AA: chữ thường ≥ 4,5:1, chữ lớn ≥ 3:1, icon và viền ≥ 3:1.</li>
+      </ul>
+      <h3 class="sub">Ngoại lệ đã được duyệt (không mở rộng thêm)</h3>
+      <ul class="plain">
+        <li>Giờ bỏ số 0 đầu: <code>9:30</code>.</li>
+        <li>Arial ở các vùng được chỉ định trong trang trận (vd tên đội, tỷ số tab Phong độ 15px).</li>
+        <li>Font Awesome ở hàng filter và icon TV.</li>
+        <li>Không làm dark mode trong đợt này.</li>
+      </ul>
+      <h3 class="sub">Breakpoint</h3>
+      <div class="tbl"><table>
+        <thead><tr><th>Vùng</th><th>Mobile</th><th>Ghi chú</th></tr></thead>
+        <tbody>
+          <tr data-s><td>Hàng trận trang Lịch</td><td>≤ 640px</td><td>Bố cục hàng trận gọn</td></tr>
+          <tr data-s><td>Trang Giải, Đội, Trận</td><td>≤ 768px</td><td>Popup thành bottom sheet có tiêu đề + X</td></tr>
+          <tr data-s><td>Cột lọc trái</td><td>Ẩn dưới 769px</td><td>Chỉ hiện khi cột chính đủ rộng</td></tr>
+        </tbody>
+      </table></div>
+      <h3 class="sub aud-dev">Quy ước HTML/JS bắt buộc</h3>
+      <ul class="plain aud-dev">
+        <li>Mỗi trang một <code>&lt;main id="main"&gt;</code>, một <code>&lt;h1&gt;</code>, có skip-link; khối dùng <code>section</code> + <code>aria-labelledby</code>.</li>
+        <li>Không <code>style=</code>, <code>onclick</code>, <code>innerHTML</code>. Hành vi gắn bằng <code>data-action</code> (+ <code>data-arg</code>, <code>data-arg2</code>, <code>data-pass-event</code>) qua <code>core/actions.js</code>; ảnh lỗi dùng <code>data-fallback</code>.</li>
+        <li>Markup lặp viết trong <code>&lt;template id="tpl-…"&gt;</code>, JS nhân bản và điền bằng <code>textContent</code>/<code>setAttribute</code>. Dữ liệu API không bao giờ nối vào chuỗi HTML.</li>
+        <li>Ẩn/hiện bằng thuộc tính <code>hidden</code>; khoá cuộn bằng <code>body.is-scroll-locked</code>.</li>
+        <li>CSS riêng trang ở <code>css/pages/&lt;trang&gt;.css</code>. <code>vds-adaptations.css</code> chỉ nối thêm ở cuối. Sửa file nào thì tăng <code>?v=</code> của file đó trong HTML.</li>
+        <li>Thứ tự nạp CSS: fonts → tokens → components → <code>style.css</code> → <code>vds-adaptations.css</code> → CSS trang/header.</li>
+        <li>Chuẩn đầy đủ: <code>docs/chuan-cau-truc-html.md</code> mục 3.</li>
+      </ul>
+    </section>
+
+    <!-- 13 -->
+    <section class="sec" id="bo-thu" aria-labelledby="h-bo-thu">
+      <div class="sec-head"><span class="sec-num">13</span><h2 id="h-bo-thu">Bộ thử logic</h2></div>
+      <p class="sec-intro">Ba công cụ chạy cùng logic với code (chép từ <code>server.js</code> và <code>app.js</code>) để Product và QA tự kiểm trường hợp biên mà không cần mở server.</p>
+
+      <div class="lab" id="lab-status" data-s>
+        <h3>Trạng thái → nhãn</h3>
+        <p class="sec-intro" style="margin:0">Chọn mã trạng thái và phút để xem trận được xếp nhóm nào, hiện ở đâu và nhãn gì.</p>
+        <div class="row">
+          <label for="st-code">Mã <code>status_short</code>
+            <select id="st-code"></select>
+          </label>
+          <label for="st-el">Phút (<code>elapsed</code>)
+            <input id="st-el" type="number" min="0" max="130" value="68" inputmode="numeric">
+          </label>
+          <label for="st-pen">Luân lưu
+            <input id="st-pen" type="text" value="4-2" size="6">
+          </label>
+        </div>
+        <dl class="out" id="st-out" aria-live="polite"></dl>
+      </div>
+
+      <div class="lab" id="lab-time" data-s>
+        <h3>Đổi giờ sang ngày lịch GMT+7</h3>
+        <div class="row">
+          <label for="tz-in" class="full">Thời điểm từ nguồn (ISO 8601 hoặc <code>event_timestamp</code> tính bằng giây)
+            <input id="tz-in" type="text" value="2026-11-17T19:30:00Z">
+          </label>
+        </div>
+        <dl class="out" id="tz-out" aria-live="polite"></dl>
+      </div>
+
+      <div class="lab" id="lab-window" data-s>
+        <h3>Cửa sổ ngày được chọn</h3>
+        <p class="sec-intro" style="margin:0">Nhập các ngày có trận phù hợp (ngày cũ: có trận KT). Công cụ chạy đúng đoạn chọn ngày của <code>sendScheduleFixtures</code>, rồi thêm Hôm nay như giao diện làm.</p>
+        <div class="row">
+          <label for="win-today">Hôm nay
+            <input id="win-today" type="date" value="2026-11-17">
+          </label>
+          <label for="win-mode">Tình huống
+            <select id="win-mode">
+              <option value="upcoming">Lịch, không lọc (match_days=upcoming)</option>
+              <option value="all-schedule">Lịch, lọc giải/đội (match_days=all)</option>
+              <option value="all-results">Kết quả (view=results, match_days=all)</option>
+              <option value="seven">API match_days=7 (có lọc)</option>
+            </select>
+          </label>
+          <label for="win-dates" class="full">Ngày có trận, cách nhau bằng dấu phẩy
+            <textarea id="win-dates">2026-11-02, 2026-11-05, 2026-11-08, 2026-11-09, 2026-11-10, 2026-11-12, 2026-11-14, 2026-11-15, 2026-11-16, 2026-11-18, 2026-11-21, 2026-11-22, 2026-11-25, 2026-11-28, 2026-12-02, 2026-12-05, 2026-12-09, 2026-12-12</textarea>
+          </label>
+        </div>
+        <div class="days" id="win-out" aria-live="polite"></div>
+        <p id="win-note" style="margin-top:10px; font-size:14px; color: var(--muted);"></p>
+      </div>
+    </section>
+
+    <!-- 14 -->
+    <section class="sec" id="rui-ro" aria-labelledby="h-rui-ro">
+      <div class="sec-head"><span class="sec-num">14</span><h2 id="h-rui-ro">Lỗi, rủi ro và câu hỏi mở</h2></div>
+      <p class="sec-intro">Phát hiện khi đọc code ngày 17/11/2026. “Đã thấy” là đã có bằng chứng trên giao diện; các mục còn lại suy ra từ code, chưa tái hiện trên trình duyệt.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Mã</th><th>Mức</th><th>Vấn đề</th><th>Bằng chứng</th><th>Đề xuất</th></tr></thead>
+        <tbody>
+          <tr id="R-01" data-s><td><b>R-01</b></td><td><span class="chip ok">Đã sửa</span></td><td>Phong độ ở trang trận lấy 5 trận đầu mùa thay vì 5 trận gần nhất; thiếu thì tự sinh trận.</td><td>Ngày 17/11 từng hiện trận 21/08. Sau sửa, gọi API thật: Brighton hiện 22/10 → 6/11 từ 3 giải, mới nhất trước.</td><td>Đã gom trận mọi giải, sắp mới → cũ, bỏ trận sinh (<code>server.js buildTeamRecent</code>). Chưa deploy.</td></tr>
+          <tr id="R-02" data-s><td><b>R-02</b></td><td><span class="sev hi">Cao</span></td><td><b>Đã sửa 17/11 (chờ deploy).</b> Trang trận coi là “đã kết thúc” khi không tra được bản ghi thật (endpoint cũ cắt 150 trận).</td><td><code>match-detail.js:1420</code> <code>let kind = 'finished'</code></td><td>Trả <code>status_short</code> ngay trong <code>/api/match-detail</code>; không rõ thì hiện Chưa xác định.</td></tr>
+          <tr id="R-03" data-s><td><b>R-03</b></td><td><span class="sev hi">Cao</span></td><td>Trang đội tự sinh trận cho đủ 9 trận tới và 9 trận đã đá.</td><td><code>server.js</code> trong <code>/api/team-detail</code></td><td><span class="chip ok">Đã sửa 17/11</span> Bỏ trận sinh. <b>Còn: DEV lưu trận đã đá vào server/kho</b> (xem <a href="#TM-02">TM-02</a>). Tab <b>Lịch thi đấu</b>: mọi trận của hôm nay (mọi trạng thái) + mọi trận sắp tới theo API. Tab <b>Kết quả</b>: mọi kết quả hôm nay (có thể trùng) + mọi trận đã đá theo API. Không đủ 9 thì hiện đúng số thật.</td></tr>
+          <tr id="R-04" data-s><td><b>R-04</b></td><td><span class="sev hi">Cao</span></td><td>Diễn biến, thống kê, đội hình, người ghi bàn và tỷ số dự phòng ở trang trận là dữ liệu giả.</td><td><code>server.js:2172</code> “Dynamic Generator”</td><td><span class="chip ok">Đã chốt 17/11</span> Hệ thống đang tự sinh (đúng). Quyết: lấy theo API thật; phần đã chạy dữ liệu thật phải được lưu vào server VnE để xem lại. Chi tiết <a href="#MD-06">MD-06</a>. Chờ DEV.</td></tr>
+          <tr id="R-05" data-s><td><b>R-05</b></td><td><span class="sev mid">Trung</span></td><td><b>Đã sửa và deploy 17/11.</b> Thanh ngày trang trận tính giờ theo múi giờ máy chủ (Vercel là UTC) khi nguồn thiếu <code>display_header_date</code>: lệch 7 giờ, có thể lệch ngày.</td><td><code>server.js:1673</code> dùng <code>getDay()</code>, <code>getHours()</code></td><td>Dùng cùng cách tính GMT+7 như <code>scheduleDay</code>.</td></tr>
+          <tr id="R-06" data-s><td><b>R-06</b></td><td><span class="sev mid">Trung</span></td><td><b>Rà lại 17/11: còn nguyên trong code, chưa sửa.</b> Số trận hoà tính bằng điểm − 3 × thắng, sai khi đội bị trừ điểm.</td><td><code>server.js</code> trong <code>/api/league-detail</code></td><td>Đọc trường hoà từ nguồn nếu có.</td></tr>
+          <tr id="R-07" data-s><td><b>R-07</b></td><td><span class="sev mid">Trung</span></td><td>Trước đây server tự điền kênh giả khi nguồn trống; trang trận có thể hiện kênh không đúng.</td><td><code>lib/broadcast-sheet.js</code>, <code>server.js withBroadcast</code></td><td><span class="chip ok">Đã sửa 17/11</span> Bỏ kênh giả; kênh lấy từ sheet biên tập (<a href="#CH-07">CH-07</a>).</td></tr>
+          <tr id="R-08" data-s><td><b>R-08</b></td><td><span class="sev lo">Thấp</span></td><td><b>Rà lại 17/11: còn nguyên trong code, chưa sửa.</b> <code>/api/league-detail</code> với slug lạ trả Champions League thay vì 404.</td><td><code>server.js:662</code></td><td>Trả 404 như trang HTML.</td></tr>
+          <tr id="R-09" data-s><td><b>R-09</b></td><td><span class="sev lo">Thấp</span></td><td><b>Rà lại 17/11: còn nguyên trong code, chưa sửa.</b> Trận trình diễn 1001/1002 được chèn vào Champions League khi nhánh tải dự phòng chạy, không bị cờ demo chặn.</td><td><code>server.js:209 getLeagueFixtures</code></td><td>Đặt sau cờ <code>matchDemoEnabled</code>.</td></tr>
+          <tr id="R-10" data-s><td><b>R-10</b></td><td><span class="sev mid">Trung</span></td><td>Lưu yêu thích: <code>DECISIONS.md</code> (lưu cục bộ trước) mâu thuẫn với <code>AGENTS.md</code> và code (đăng nhập trước).</td><td><code>docs/team/DECISIONS.md</code>, <code>app.js:209</code></td><td><span class="chip ok">Đã chốt 17/11</span> Đăng nhập MyVnE, lưu server, đồng bộ. Đã cập nhật <code>DECISIONS.md</code>, <code>AGENTS.md</code>. Còn: làm backend.</td></tr>
+          <tr id="R-11" data-s><td><b>R-11</b></td><td><span class="sev lo">Thấp</span></td><td><code>HOT_TEAMS</code> chốt 14 đội (ID 529, 530, 33, 40, 42, 47, 49, 50, 157, 489, 496, 505, 85, 541). Code đã khớp.</td><td><code>server.js:71</code></td><td><span class="chip ok">Đã chốt 17/11</span> Không có đội thứ 15.</td></tr>
+          <tr id="R-12" data-s><td><b>R-12</b></td><td><span class="sev lo">Thấp</span></td><td><b>Rà lại 17/11: còn nguyên trong code, chưa sửa.</b> HT hiện “Nghỉ hiệp” ở hàng trận nhưng “Nghỉ giữa hiệp” ở trang trận; P/BT/INT ở trang trận chỉ hiện “Trực tiếp”.</td><td><code>app.js:4162 matchState</code>, <code>match-detail.js:1431 mdApplyState</code></td><td>Dùng chung một bảng nhãn.</td></tr>
+          <tr id="R-13" data-s><td><b>R-13</b></td><td><span class="sev lo">Thấp</span></td><td><b>Đã chốt 17/11: bỏ số 0 đầu (21/8, 5/1). Đã sửa ở Phong độ, thanh ngày trang trận, trang giải và trang đội (chờ deploy).</b> Ngày ở Phong độ có số 0 đầu (21/08), nơi khác không (5/1).</td><td><code>match-detail.js:261</code></td><td>Chốt một kiểu theo Content Rules.</td></tr>
+          <tr id="R-14" data-s><td><b>R-14</b></td><td><span class="sev lo">Thấp</span></td><td><b>Rà lại 17/11: chưa đổi, chờ Product chốt luật.</b> Trận nổi bật luôn dùng luật “một đội trong danh sách”, khác ghi chú trong <code>featured-teams.js</code>.</td><td><code>app.js renderTimelineView</code></td><td>Product chốt luật.</td></tr>
+          <tr id="R-15" data-s><td><b>R-15</b></td><td><span class="sev lo">Thấp</span></td><td><b>Đã sửa 17/11.</b> README mô tả cửa sổ ±7 ngày và khối “Trận đáng chú ý” không còn trong code.</td><td><code>README.md</code></td><td>Cập nhật README theo tài liệu này.</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- 15 -->
+    <section class="sec" id="ban-do-code" aria-labelledby="h-code">
+      <div class="sec-head"><span class="sec-num">15</span><h2 id="h-code">Bản đồ code</h2></div>
+      <p class="sec-intro">File lớn: tìm bằng <code>grep -n</code> hoặc <code>graphify query</code> trước, chỉ đọc đoạn cần sửa.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>File</th><th class="num">Cỡ</th><th>Trách nhiệm</th></tr></thead>
+        <tbody>
+          <tr data-s><td><code>server.js</code></td><td class="num">160 KB</td><td>Express, route HTML + SSR, 13 API, cache, dữ liệu mẫu đội/trận</td></tr>
+          <tr data-s><td><code>public/js/app.js</code></td><td class="num">225 KB</td><td>Trang Lịch/Kết quả/Live: state, tải dữ liệu, lọc, timeline, hàng trận</td></tr>
+          <tr data-s><td><code>public/js/home-rail.js</code></td><td class="num">65 KB</td><td>Cột lọc trái desktop, popup quản lý yêu thích, sắp xếp</td></tr>
+          <tr data-s><td><code>public/js/auth.js</code></td><td class="num">21 KB</td><td>Đăng nhập demo, <code>window.vneAuth</code>, gộp yêu thích</td></tr>
+          <tr data-s><td><code>public/js/match-detail.js</code></td><td class="num">125 KB</td><td>Trang trận: trạng thái, tab, header, các khối</td></tr>
+          <tr data-s><td><code>public/js/league-detail.js</code></td><td class="num">120 KB</td><td>Trang giải: 4 tab, bộ chọn giải, BXH, bộ lọc đội</td></tr>
+          <tr data-s><td><code>public/js/team-detail.js</code></td><td class="num">90 KB</td><td>Trang đội: 5 tab, box cột phụ, đội hình</td></tr>
+          <tr data-s><td><code>public/js/featured-teams.js</code></td><td class="num">2 KB</td><td>Danh sách đội quan tâm, luật Trận nổi bật</td></tr>
+          <tr data-s><td><code>public/js/core/*</code></td><td class="num">—</td><td><code>actions.js</code> (data-action), <code>dom.js</code> (<code>window.vnH</code>), <code>channels.js</code> (logo kênh), <code>filter-layout.js</code>, <code>toast.js</code></td></tr>
+          <tr data-s><td><code>public/vds/vds-helper.js</code></td><td class="num">—</td><td>Định dạng ngày giờ, số theo Content Rules</td></tr>
+          <tr data-s><td><code>public/css/pages/*.css</code></td><td class="num">—</td><td>CSS riêng từng trang; <code>css/vds-adaptations.css</code> (375 KB) chỉ nối cuối</td></tr>
+          <tr data-s><td><code>HANDOFF.md</code></td><td class="num">7 KB</td><td>Trạng thái hiện tại và việc đang chờ; đọc trước khi bắt đầu</td></tr>
+        </tbody>
+      </table></div>
+      <h3 class="sub aud-dev">Chạy và phát hành</h3>
+      <div class="codeblock aud-dev"><pre>npm install
+npm start                      # http://localhost:3000
+node --check public/js/app.js  # kiểm cú pháp JS đã sửa
+git diff --check               # kiểm khoảng trắng
+vercel deploy --prod --yes     # chỉ khi được giao; sau đó kiểm / và /lich-thi-dau trả 200,
+                               # /mobile-preview.html, /design-system.html, /channel-logos.html trả 404</pre><button class="copy" type="button">Chép</button></div>
+      <p class="aud-dev"><code>npm test</code> chỉ là placeholder, không dùng làm bằng chứng.</p>
+    </section>
+
+    <!-- 16 -->
+    <section class="sec" id="qa" aria-labelledby="h-qa">
+      <div class="sec-head"><span class="sec-num">16</span><h2 id="h-qa">Checklist QA</h2></div>
+      <p class="sec-intro">Kiểm ở 375px, 430px và desktop 1280px. Dấu tích lưu trên trình duyệt của bạn, không chia sẻ cho người khác.</p>
+      <div class="progress" id="qa-progress"></div>
+      <ul class="check" id="qa-list">
+        <li data-s><label><input type="checkbox" id="qa-1"><span><b>LTD-02</b> F5 ở cuối trang Lịch: về Hôm nay, đầu nội dung hôm nay.</span></label></li>
+        <li data-s><label><input type="checkbox" id="qa-2"><span><b>CH-01</b> Đặt máy sang UTC: Hôm nay và giờ đá không đổi.</span></label></li>
+        <li data-s><label><input type="checkbox" id="qa-3"><span><b>LTD-04</b> Lịch Hôm nay không còn trận đã KT; Kết quả Hôm nay có trận KT và đang đá.</span></label></li>
+        <li data-s><label><input type="checkbox" id="qa-4"><span><b>LTD-07</b> Nhóm hơn 7 trận có “Xem thêm N trận”; trận đang đá luôn hiện.</span></label></li>
+        <li data-s><label><input type="checkbox" id="qa-5"><span><b>LTD-09</b> Lọc 2 đội gặp nhau: trận hiện một lần; dòng phạm vi đúng tên.</span></label></li>
+        <li data-s><label><input type="checkbox" id="qa-6"><span><b>LTD-09</b> Lọc đội không có trận hôm nay: Lịch nhảy tới ngày có trận kế tiếp.</span></label></li>
+        <li data-s><label><input type="checkbox" id="qa-7"><span><b>RL-02</b> Đăng nhập, có hơn 5 đội: Mở rộng rồi Thu gọn giữ đúng thứ tự.</span></label></li>
+        <li data-s><label><input type="checkbox" id="qa-8"><span><b>RL-03</b> Chọn một đội: tiêu đề Đội bóng active, hàng đội có vạch đỏ nhạt.</span></label></li>
+        <li data-s><label><input type="checkbox" id="qa-9"><span><b>FAV-01</b> Khách bấm ★: popup đăng nhập; đăng nhập xong đội được thêm, panel giữ nguyên.</span></label></li>
+        <li data-s><label><input type="checkbox" id="qa-ch7"><span><b>CH-07</b> Chọn mặc định 2 kênh cho một giải: trận của giải hiện 2 logo. Điền kênh riêng ở tab Trận: trận đó chỉ hiện kênh riêng. Để trống cả hai: không hiện gì.</span></label></li>
+        <li data-s><label><input type="checkbox" id="qa-10"><span><b>FAV-02</b> Đăng xuất rồi đăng nhập lại cùng email: danh sách quay lại.</span></label></li>
+        <li data-s><label><input type="checkbox" id="qa-11"><span><b>FAV-03</b> Bỏ đội cuối khi đang lọc nhóm, bấm Hoàn tác: bộ lọc nhóm trở lại.</span></label></li>
+        <li data-s><label><input type="checkbox" id="qa-12"><span><b>MD-02</b> Trận sắp đá, đang đá, đã KT, bị hoãn: đúng bộ tab và tab mặc định.</span></label></li>
+        <li data-s><label><input type="checkbox" id="qa-13"><span><b>MD-03</b> Trận sắp đá: đếm ngược cập nhật, không âm khi quá giờ.</span></label></li>
+        <li data-s><label><input type="checkbox" id="qa-14"><span><b>LG-03</b> BXH Ngoại hạng Anh có 3 vùng màu và chú thích; FA Cup đổi tab thành Top cầu thủ ghi bàn.</span></label></li>
+        <li data-s><label><input type="checkbox" id="qa-15"><span><b>LG-04</b> Mobile: bộ chọn giải là bottom sheet có tiêu đề + X.</span></label></li>
+        <li data-s><label><input type="checkbox" id="qa-16"><span><b>TM-01</b> Đội hạng 12: BXH rút gọn hiện hạng 1–4 và 12.</span></label></li>
+        <li data-s><label><input type="checkbox" id="qa-17"><span><b>CH-06</b> Logo header ở Lịch, Giải, Đội, Trận mở vnexpress.net.</span></label></li>
+        <li data-s><label><input type="checkbox" id="qa-18"><span><b>Phát hành</b> Trang nội bộ trả 404 trên production.</span></label></li>
+      </ul>
+    </section>
+
+    <div class="empty-search" id="empty-search" hidden>Không có mục nào khớp. Thử mã yêu cầu (vd <code>LTD-07</code>), mã trạng thái (<code>PST</code>) hoặc tên hàm.</div>
+
+    <footer class="end">Tài liệu dựng từ code nhánh <span class="mono">fix/sol-run-bo-qua-briefs</span> ngày 17/11/2026. Khi code đổi, sửa yêu cầu tương ứng theo mã; lịch sử thay đổi xem Git.</footer>
+  </main>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const store = {
+    get(key) { try { return localStorage.getItem(key); } catch (e) { return null; } },
+    set(key, value) { try { localStorage.setItem(key, value); } catch (e) { /* bỏ qua */ } }
+  };
+
+  /* ---------- Chế độ đọc ---------- */
+  const audButtons = [...document.querySelectorAll('[data-aud-set]')];
+  function setAudience(aud) {
+    if (!['all', 'product', 'dev'].includes(aud)) aud = 'all';
+    document.body.dataset.aud = aud;
+    audButtons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.audSet === aud)));
+    store.set('specs-aud', aud);
+    if (aud === 'dev') document.querySelectorAll('details.dev').forEach(d => { d.open = true; });
+  }
+  audButtons.forEach(b => b.addEventListener('click', () => setAudience(b.dataset.audSet)));
+  setAudience(store.get('specs-aud') || 'all');
+
+  /* ---------- Mục lục: mobile và scrollspy ---------- */
+  const toc = document.getElementById('toc');
+  const navToggle = document.getElementById('nav-toggle');
+  const mobileNav = window.matchMedia('(max-width: 960px)');
+  function setNav(open) { toc.dataset.open = String(open); navToggle.setAttribute('aria-expanded', String(open)); }
+  navToggle.addEventListener('click', () => setNav(toc.dataset.open !== 'true'));
+  toc.addEventListener('click', e => { if (e.target.closest('a') && mobileNav.matches) setNav(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && toc.dataset.open === 'true') setNav(false); });
+  const links = new Map([...toc.querySelectorAll('a')].map(a => [a.getAttribute('href').slice(1), a]));
+  const sections = [...document.querySelectorAll('section.sec')];
+  function spy() {
+    const line = 120;
+    let current = sections[0];
+    for (const s of sections) { if (!s.hidden && s.getBoundingClientRect().top - line <= 0) current = s; }
+    links.forEach(a => a.classList.remove('is-active'));
+    const active = links.get(current.id);
+    if (active) active.classList.add('is-active');
+  }
+  let raf = 0;
+  window.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(spy); }, { passive: true });
+  spy();
+
+  /* ---------- Tìm kiếm ---------- */
+  const q = document.getElementById('q');
+  const status = document.getElementById('search-status');
+  const empty = document.getElementById('empty-search');
+  const norm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'd').toLowerCase();
+  const items = [...document.querySelectorAll('[data-s]')].map(el => ({ el, text: norm(el.textContent) }));
+  function search() {
+    const term = norm(q.value.trim());
+    let hits = 0;
+    items.forEach(item => { const on = !term || item.text.includes(term); item.el.hidden = !on; if (on && term) hits++; });
+    sections.forEach(sec => {
+      if (!term) { sec.hidden = false; return; }
+      const own = sec.querySelectorAll('[data-s]');
+      const anyVisible = [...own].some(el => !el.hidden);
+      sec.hidden = !anyVisible && !norm(sec.querySelector('h2').textContent).includes(term);
+    });
+    // Bảng có mọi hàng bị ẩn thì ẩn luôn khung bảng
+    document.querySelectorAll('.tbl').forEach(t => {
+      const rows = t.querySelectorAll('tbody tr[data-s]');
+      t.hidden = !!term && rows.length > 0 && [...rows].every(r => r.hidden);
+    });
+    status.hidden = !term;
+    status.textContent = term ? `${hits} mục khớp “${q.value.trim()}”. Bấm Esc để xoá.` : '';
+    empty.hidden = !term || hits > 0;
+    spy();
+  }
+  q.addEventListener('input', search);
+  q.addEventListener('keydown', e => { if (e.key === 'Escape') { q.value = ''; search(); } });
+  document.addEventListener('keydown', e => {
+    if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+    const tag = (document.activeElement && document.activeElement.tagName) || '';
+    if (['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) return;
+    e.preventDefault(); q.focus();
+  });
+
+  /* Link nội bộ tới mục đang bị ẩn do tìm kiếm: xoá tìm kiếm trước khi nhảy */
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    const target = document.getElementById(a.getAttribute('href').slice(1));
+    if (target && (target.hidden || target.closest('[hidden]')) && q.value) { q.value = ''; search(); }
+    const det = target && target.querySelector && target.closest('details:not([open])');
+    if (det) det.open = true;
+  });
+
+  /* ---------- Nút chép ---------- */
+  document.querySelectorAll('.copy').forEach(btn => btn.addEventListener('click', async () => {
+    const pre = btn.parentElement.querySelector('pre');
+    const text = pre.textContent;
+    try { await navigator.clipboard.writeText(text); btn.textContent = 'Đã chép'; }
+    catch (e) {
+      const range = document.createRange(); range.selectNodeContents(pre);
+      const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+      btn.textContent = 'Đã chọn, bấm ⌘C';
+    }
+    setTimeout(() => { btn.textContent = 'Chép'; }, 1600);
+  }));
+
+  /* ---------- Bộ thử 1: trạng thái (chép từ server.js scheduleKind và app.js matchState) ---------- */
+  const CODES = ['NS', 'TBD', '1H', '2H', 'LIVE', 'HT', 'ET', 'BT', 'P', 'INT', 'FT', 'AET', 'PEN', 'AWD', 'WO', 'PST', 'CANC', 'SUSP', 'ABD', 'XYZ'];
+  function scheduleKind(s) {
+    if (['FT', 'AET', 'PEN', 'AWD', 'WO', 'Match Finished'].includes(s)) return 'finished';
+    if (['1H', '2H', 'HT', 'LIVE', 'ET', 'BT', 'P', 'INT'].includes(s)) return 'live';
+    if (['NS', 'Not Started', 'TBD'].includes(s)) return 'upcoming';
+    return 'off';
+  }
+  function rowLabel(sh, elapsed, pen, kind) {
+    const el = elapsed ? `${elapsed}'` : '';
+    if (['1H', '2H', 'LIVE'].includes(sh)) return el || 'Đang đá';
+    if (sh === 'HT') return 'Nghỉ hiệp';
+    if (sh === 'ET') return `Hiệp phụ ${el}`.trim();
+    if (sh === 'BT') return 'Nghỉ trước hiệp phụ';
+    if (sh === 'P') return 'Đá luân lưu';
+    if (sh === 'INT') return 'Tạm ngưng';
+    if (sh === 'AET') return 'KT';
+    if (sh === 'PEN') return `KT · luân lưu ${String(pen || '').replace('-', '–')}`;
+    if (sh === 'FT') return 'KT';
+    if (sh === 'AWD') return 'Xử thắng/thua';
+    if (sh === 'WO') return 'Bỏ cuộc';
+    if (sh === 'PST') return 'Hoãn';
+    if (sh === 'CANC') return 'Hủy';
+    if (sh === 'SUSP') return 'Tạm hoãn';
+    if (sh === 'ABD') return 'Bỏ dở';
+    if (sh === 'TBD') return 'Chưa rõ giờ';
+    if (kind === 'off') return 'Chưa xác định';
+    return 'giờ đá, vd 9:30';
+  }
+  function pageLabel(sh, elapsed) {
+    const MD_LIVE = ['1H', '2H', 'HT', 'ET', 'BT', 'P', 'LIVE', 'INT'];
+    const MD_DONE = ['FT', 'AET', 'PEN', 'AWD', 'WO'];
+    const MD_OFF = { PST: 'Hoãn', CANC: 'Hủy', SUSP: 'Tạm hoãn', ABD: 'Bỏ dở' };
+    if (MD_LIVE.includes(sh)) return sh === 'HT' ? 'Nghỉ giữa hiệp' : `Trực tiếp ${elapsed ? elapsed + "'" : ''}`.trim();
+    if (MD_DONE.includes(sh)) return 'Kết thúc';
+    if (MD_OFF[sh]) return MD_OFF[sh];
+    return 'Chưa diễn ra';
+  }
+  const where = {
+    upcoming: 'Lịch (Hôm nay và ngày sau). Không có ở Kết quả.',
+    live: 'Lịch Hôm nay, Kết quả Hôm nay, Live. Luôn hiện khi nhóm bị gập.',
+    finished: 'Kết quả; Lịch ở ngày trước. Bị ẩn khỏi Lịch Hôm nay.',
+    off: 'Lịch Hôm nay (Hoãn/Hủy). Ngày cũ: không hiện.'
+  };
+  const stCode = document.getElementById('st-code');
+  CODES.forEach(c => { const o = document.createElement('option'); o.value = c; o.textContent = c === 'XYZ' ? 'XYZ (mã lạ)' : c; stCode.append(o); });
+  stCode.value = '2H';
+  const stEl = document.getElementById('st-el');
+  const stPen = document.getElementById('st-pen');
+  const stOut = document.getElementById('st-out');
+  function pair(dl, rows) {
+    dl.replaceChildren();
+    rows.forEach(([k, v]) => { const dt = document.createElement('dt'); dt.textContent = k; const dd = document.createElement('dd'); dd.textContent = v; dl.append(dt, dd); });
+  }
+  function runStatus() {
+    const sh = stCode.value; const kind = scheduleKind(sh);
+    const elapsed = Number(stEl.value) || 0;
+    pair(stOut, [
+      ['Nhóm (server)', kind],
+      ['Nhãn hàng trận', rowLabel(sh, elapsed, stPen.value, kind)],
+      ['Nhãn trang trận', pageLabel(sh, elapsed)],
+      ['Xuất hiện ở', where[kind]]
+    ]);
+  }
+  [stCode, stEl, stPen].forEach(el => el.addEventListener('input', runStatus));
+  runStatus();
+
+  /* ---------- Bộ thử 2: giờ GMT+7 ---------- */
+  const tzIn = document.getElementById('tz-in');
+  const tzOut = document.getElementById('tz-out');
+  const WEEK = ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy'];
+  function runTime() {
+    const raw = tzIn.value.trim();
+    const ms = /^\d{9,11}$/.test(raw) ? Number(raw) * 1000 : Date.parse(raw);
+    if (!Number.isFinite(ms)) { pair(tzOut, [['Lỗi', 'Không đọc được thời điểm. Ví dụ: 2026-11-17T19:30:00Z hoặc 1792782000']]); return; }
+    const d = new Date(ms + 7 * 3600000);
+    const day = d.toISOString().slice(0, 10);
+    const time = `${d.getUTCHours()}:${String(d.getUTCMinutes()).padStart(2, '0')}`;
+    const local = new Date(ms);
+    pair(tzOut, [
+      ['schedule_day', day],
+      ['Nhãn ngày', `${WEEK[d.getUTCDay()]}, ${d.getUTCDate()}/${d.getUTCMonth() + 1}/${d.getUTCFullYear()}`],
+      ['Giờ đá hiển thị', time],
+      ['event_timestamp', String(Math.floor(ms / 1000))],
+      ['Giờ máy bạn (để so)', local.toLocaleString('vi-VN')]
+    ]);
+  }
+  tzIn.addEventListener('input', runTime);
+  runTime();
+
+  /* ---------- Bộ thử 3: cửa sổ ngày (chép từ server.js sendScheduleFixtures) ---------- */
+  const winToday = document.getElementById('win-today');
+  const winMode = document.getElementById('win-mode');
+  const winDates = document.getElementById('win-dates');
+  const winOut = document.getElementById('win-out');
+  const winNote = document.getElementById('win-note');
+  const addDays = (iso, n) => { const d = new Date(`${iso}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+  function selectDays(dates, today, mode) {
+    const results = mode === 'all-results';
+    const upcomingDays = mode === 'upcoming';
+    const unlimited = mode === 'all-schedule' || mode === 'all-results';
+    let pool = dates;
+    if (results) pool = pool.filter(d => d <= today);
+    const yesterday = addDays(today, -1);
+    return new Set([
+      ...(upcomingDays ? pool.filter(d => d === yesterday) : pool.filter(d => d < today).slice(unlimited && results ? 0 : -7)),
+      ...pool.filter(d => d === today),
+      ...(upcomingDays || unlimited ? pool.filter(d => d > today) : pool.filter(d => d > today).slice(0, 7))
+    ]);
+  }
+  function runWindow() {
+    const today = winToday.value;
+    const valid = s => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
+    const dates = [...new Set(winDates.value.split(/[\s,;]+/).filter(Boolean))].filter(valid).sort();
+    winOut.replaceChildren();
+    if (!valid(today)) { winNote.textContent = 'Chọn ngày Hôm nay hợp lệ.'; return; }
+    const mode = winMode.value;
+    const picked = selectDays(dates, today, mode);
+    let shown = [...new Set([...dates, today])].sort();
+    if (mode === 'all-results') shown = shown.filter(d => d <= today);
+    shown.forEach(d => {
+      const el = document.createElement('span');
+      const isToday = d === today;
+      el.className = 'day' + (isToday ? ' today' : picked.has(d) ? ' on' : '');
+      const [, m, dd] = d.split('-');
+      el.textContent = `${Number(dd)}/${Number(m)}`;
+      const small = document.createElement('small');
+      small.textContent = isToday ? 'Hôm nay' : picked.has(d) ? (d < today ? 'kết quả' : 'lịch') : 'bỏ';
+      el.append(small);
+      winOut.append(el);
+    });
+    const count = [...picked].filter(d => d !== today).length;
+    const notes = {
+      'upcoming': 'Lịch mặc định: chỉ hôm qua ở phía quá khứ, lấy mọi ngày tới có trận.',
+      'all-schedule': 'API trả 7 ngày cũ gần nhất + hôm nay + mọi ngày tới; giao diện Lịch khi lọc chỉ giữ trận chưa đá từ hôm nay, nên ngày cũ không hiện.',
+      'all-results': 'Kết quả: mọi ngày cũ có trận KT + hôm nay, không có ngày tới.',
+      'seven': 'match_days=7: tối đa 7 ngày có trận mỗi phía, bắt buộc có league_id hoặc team_ids.'
+    };
+    winNote.textContent = `${count} ngày ngoài Hôm nay được chọn. ${notes[mode]} Hôm nay luôn hiện, kể cả khi không có trận.`;
+  }
+  [winToday, winMode, winDates].forEach(el => el.addEventListener('input', runWindow));
+  winMode.addEventListener('change', runWindow);
+  runWindow();
+
+  /* ---------- Checklist QA ---------- */
+  const checks = [...document.querySelectorAll('#qa-list input[type="checkbox"]')];
+  const progress = document.getElementById('qa-progress');
+  let saved = {};
+  try { saved = JSON.parse(store.get('specs-qa') || '{}') || {}; } catch (e) { saved = {}; }
+  function updateProgress() {
+    const done = checks.filter(c => c.checked).length;
+    progress.textContent = `Đã kiểm ${done}/${checks.length}`;
+  }
+  checks.forEach(c => {
+    c.checked = !!saved[c.id];
+    c.addEventListener('change', () => { saved[c.id] = c.checked; store.set('specs-qa', JSON.stringify(saved)); updateProgress(); });
+  });
+  updateProgress();
+})();
+</script>

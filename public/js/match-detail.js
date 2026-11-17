@@ -20,11 +20,10 @@ const mdState = {
 // VnExpress Design System Football Event Icons
 // VDS Date & Time: "Thứ năm, 5/11/2026, 00:45 - Lượt 4" (không số 0 đầu ở ngày/tháng, có dấu phẩy sau thứ)
 // "Xem" + logo kênh: danh mục chung window.vnChannels (js/core/channels.js); kênh chưa có logo hiện tên chữ
-function mdChannelPillEl(name) {
+function mdChannelItemEl(name) {
   const c = window.vnChannels.resolve(name);
   const label = String(name);
-  const el = mdTpl('tpl-md-channel-pill');
-  el.title = `Xem trực tiếp: ${label}`;
+  const el = mdTpl('tpl-md-channel-item');
   const img = el.querySelector('img'), suffixEl = el.querySelector('.vne-md-ch-suffix');
   if (c) {
     img.alt = label; img.title = label; img.src = c.src;
@@ -37,6 +36,15 @@ function mdChannelPillEl(name) {
     suffixEl.remove();
   }
   return el;
+}
+
+// Một ô chung cho 1-2 kênh, các logo cách nhau bằng vạch dọc (CSS)
+function mdChannelPills(names) {
+  if (!names.length) return [];
+  const pill = mdTpl('tpl-md-channel-pill');
+  pill.title = `Xem trực tiếp: ${names.join(', ')}`;
+  names.forEach(n => pill.append(mdChannelItemEl(n)));
+  return [pill];
 }
 
 function mdHeaderText(t) {
@@ -255,7 +263,7 @@ function mdRecentMatchEl(item) {
   mdSlot(el, 'as', ok ? as : '');
   const date = item.event_date ? mdKickoffDate(item.event_date) : '';
   const kickoff = date ? new Intl.DateTimeFormat('vi-VN', { hour: 'numeric', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date(item.event_date)) : '';
-  const day = date ? new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: '2-digit', timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date(item.event_date)) : '';
+  const day = date ? new Intl.DateTimeFormat('vi-VN', { day: 'numeric', month: 'numeric', timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date(item.event_date)) : '';
   const dateEl = el.querySelector('[data-slot="date"]');
   dateEl.hidden = !date;
   if (date) {
@@ -756,12 +764,12 @@ function renderMatchHeader(match) {
 
   const topbar = document.getElementById('md-header-date-bar');
   const isFinished = match.isFinished || match.statusBadge === 'Kết thúc' || match.status_short === 'FT' || match.status_short === 'PEN';
-  const broadcastChannel = match.broadcast;
+  const broadcastChannels = match.channels || (match.broadcast ? [match.broadcast] : []);
 
   // Thanh trên chỉ còn ngày giờ; cụm "Xem + logo kênh" chuyển xuống dưới giờ đá/đếm ngược
   if (topbar) topbar.innerText = mdHeaderText(match.headerDateText || 'Thứ tư 21/10/2026, 02:00 - Lượt 3');
   const chRow0 = document.getElementById('md-channel-row');
-  if (chRow0) chRow0.replaceChildren(...((!isFinished && broadcastChannel) ? [mdChannelPillEl(broadcastChannel)] : []));
+  if (chRow0) chRow0.replaceChildren(...(isFinished ? [] : mdChannelPills(broadcastChannels)));
 
   const wmHome = document.getElementById('md-watermark-home');
   const wmAway = document.getElementById('md-watermark-away');
@@ -1332,7 +1340,7 @@ function bindTeamNameElement(el, teamObj) {
 // =========================================================================
 var MD_LIVE = ['1H', '2H', 'HT', 'ET', 'BT', 'P', 'LIVE', 'INT'];
 var MD_DONE = ['FT', 'AET', 'PEN', 'AWD', 'WO'];
-var MD_OFF = { PST: 'Hoãn', CANC: 'Hủy', SUSP: 'Tạm hoãn', ABD: 'Bỏ dở' };
+var MD_OFF = { PST: 'Hoãn', CANC: 'Hủy', SUSP: 'Tạm hoãn', ABD: 'Bỏ dở', UNK: 'Chưa xác định' };
 var MD_TAB_LABELS = {
   'dien-bien': 'Diễn biến', 'thong-ke': 'Thống kê',
   'doi-hinh-ra-san': 'Đội hình ra sân', 'ket-qua-gan-day': 'Kết quả gần đây',
@@ -1415,9 +1423,11 @@ const MD_LIVEDONE_LABELS = { 'doi-hinh-ra-san': 'Đội hình ra sân', 'ket-qua
 
 async function applyMatchState(data) {
   const match = data.match;
-  const fx = await fetchRealFixture(data);
-  const sh = fx ? fx.status_short : null;
-  let kind = 'finished';
+  let fx = await fetchRealFixture(data);
+  // Không tra được bản ghi: dùng trạng thái server trả kèm; vẫn không có thì "Chưa xác định", không đoán "đã kết thúc"
+  if (!fx) { const m = match || {}; fx = { status_short: m.status_short || 'UNK', event_date: m.event_date, elapsed: m.elapsed, goals_home_team: m.goals_home_team, goals_away_team: m.goals_away_team }; }
+  const sh = fx.status_short;
+  let kind = 'off';
   if (sh) {
     if (MD_LIVE.includes(sh)) kind = 'live';
     else if (MD_DONE.includes(sh)) kind = 'finished';
@@ -1446,11 +1456,11 @@ function mdApplyState(data, kind, fx) {
 
   // ---- Chưa diễn ra / Đang diễn ra / Hoãn-hủy ----
   const topbar = document.getElementById('md-header-date-bar');
-  const channel = fx && fx.broadcast;
+  const channels = (fx && fx.channels) || [];
   // Trận hoãn/hủy: không hiện giờ đá dự kiến trên thanh ngày
   if (topbar) topbar.textContent = kind === 'off' ? mdHeaderText(match.headerDateText || '').replace(/,\s*\d{1,2}:\d{2}.*$/, '') : mdHeaderText(match.headerDateText || '');
   const chRow = document.getElementById('md-channel-row');
-  if (chRow) chRow.replaceChildren(...(channel ? [mdChannelPillEl(channel)] : []));
+  if (chRow) chRow.replaceChildren(...mdChannelPills(channels));
 
   const pill = document.getElementById('md-status-pill');
   const score = document.getElementById('md-score-pill');
@@ -1784,7 +1794,7 @@ function mdDemoHeaderText(base, d) {
   const wd = ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy'][d.getDay()];
   const pad = n => String(n).padStart(2, '0');
   const tail = (String(base || '').match(/(\s-\s.*)$/) || [''])[1];
-  return `${wd} ${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}, ${d.getHours()}:${pad(d.getMinutes())}${tail}`;
+  return `${wd} ${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}, ${d.getHours()}:${pad(d.getMinutes())}${tail}`;
 }
 
 function mdDemoBuild(kind) {

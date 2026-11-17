@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="/css/style.css?v=35">
   <link rel="stylesheet" href="/css/auth.css?v=8">
   <link rel="stylesheet" href="/css/vds-adaptations.css?v=331">
-  <link rel="stylesheet" href="/css/pages/match-detail.css?v=152">
+  <link rel="stylesheet" href="/css/pages/match-detail.css?v=159">
   <link rel="stylesheet" href="/css/header.css?v=13">
   <script src="/vds-0.5.0/components/vds-components.js" defer></script>
   <script src="/js/core/toast.js?v=1" defer></script>
@@ -32,7 +32,7 @@
       <div class="vne-topbar">
         <div class="vne-header-left">
           <nav class="vne-breadcrumbs" id="vne-header-breadcrumbs" aria-label="Đường dẫn">
-            <a href="/" class="vds-logo-link" title="Báo điện tử VnExpress">
+            <a href="https://vnexpress.net/" class="vds-logo-link" title="Báo điện tử VnExpress">
               <vds-logo name="Logo__VnExpress__Standard" aria-label="VnExpress" class="vds-header-logo ltd-header-logo-full"></vds-logo>
               <vds-logo name="Logo__VnExpress__Logomark__Standard" aria-label="VnExpress" class="ltd-header-logo-mark"></vds-logo>
             </a>
@@ -596,7 +596,10 @@
 
   <!-- Tiêu đề trận: kênh phát sóng, tỷ số theo trạng thái -->
   <template id="tpl-md-channel-pill">
-    <span class="vne-match-channel-pill vne-md-ch-pill"><i class="fa-solid fa-tv" aria-hidden="true"></i><img class="vne-md-ch-logo" alt=""><span class="vne-md-ch-suffix"></span></span>
+    <span class="vne-match-channel-pill vne-md-ch-pill"><i class="fa-solid fa-tv" aria-hidden="true"></i></span>
+  </template>
+  <template id="tpl-md-channel-item">
+    <span class="vne-md-ch-item"><img class="vne-md-ch-logo" alt=""><span class="vne-md-ch-suffix"></span></span>
   </template>
   <template id="tpl-md-score-plain">
     <span id="md-home-score" data-slot="h"></span><span class="vne-md-score-dash">–</span><span id="md-away-score" data-slot="a"></span>
@@ -776,7 +779,7 @@
   <script src="/js/core/channels.js?v=1"></script>
   <script src="/js/match-recap-article.js?v=1"></script>
   <script src="/js/match-live-blog.js?v=1"></script>
-  <script src="/js/match-detail.js?v=124"></script>
+  <script src="/js/match-detail.js?v=128"></script>
   <!-- Công cụ nội bộ: chỉ nạp ở localhost (file dev-preview-btn.js không deploy, không lên GitHub) -->
   <script>if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { var s = document.createElement('script'); s.src = '/dev-preview-btn.js'; document.head.appendChild(s); }</script>
 </body>

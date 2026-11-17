@@ -13,7 +13,7 @@
   // Cột trái chỉ hiện khi CSS bật nó (v2 + cột chính đủ rộng, xem home-rail.css): đọc trạng thái thật từ CSS
   const desktop = window.matchMedia('(min-width: 769px)');
   const isOn = () => document.documentElement.dataset.filterLayout === 'v2' && getComputedStyle(rail).display !== 'none';
-  const LIMIT = { leagues: Infinity, teams: 5, shown: 3 };
+  const LIMIT = { leagues: Infinity, teams: 5, shown: 5 };
   // Giải yêu thích: lưu localStorage, thứ tự do người dùng sắp xếp (giải yêu thích luôn nằm đầu nhóm Giải đấu)
   const FAV_LEAGUE_KEY = 'vne_fav_leagues';
   const favLeagues = readFavoriteLeagues();
@@ -269,6 +269,7 @@
     const favHeading = favItem.querySelector('.ltd-rail-btn');
     favHeading.disabled = state.favTeams.length === 0;
     favHeading.classList.toggle('is-parent-active', !favoriteActive);
+    favHeading.classList.toggle('is-child-active', !favoriteActive && state.selectedTeam != null);
     favItem.classList.add('has-head-add');
     favItem.append(tpl('tpl-rail-head-settings'));
     document.getElementById('ltd-rail-quick').replaceChildren(
@@ -281,40 +282,30 @@
     const box = tpl('tpl-rail-fav-sub');
     const more = box.querySelector('.ltd-rail-more');
     const list = box.querySelector('[data-slot="list"]');
-    if (!window.vneAuth?.loggedIn) {
+    // Chưa có đội yêu thích (khách hoặc đã đăng nhập): 5 đội gợi ý ngẫu nhiên, Xem thêm mở cài đặt đội
+    if (!window.vneAuth?.loggedIn || !favs.length) {
       list.replaceChildren(...shuffledRailTeams.slice(0, 5).map(team => teamRow(team, stats)));
-      more.setAttribute('data-action', 'openFavManager');
-      more.setAttribute('data-arg', 'team');
-      more.setAttribute('aria-haspopup', 'dialog');
-      more.removeAttribute('aria-controls');
-      more.removeAttribute('aria-expanded');
+      more.hidden = true;
       return box;
     }
-    const rows = [
-      ...favs.map(team => {
-        const row = teamRow(team, stats, true);
-        // Kéo thả để ưu tiên vị trí; bàn phím: Alt + mũi tên lên/xuống trên hàng đội
-        row.draggable = true;
-        row.dataset.id = String(team.id);
-        row.classList.add('is-sortable');
-        row.append(tpl('tpl-rail-grip'));
-        row.title = 'Kéo để đổi thứ tự (hoặc Alt + mũi tên lên/xuống)';
-        return row;
-      }),
-      ...suggested.map(team => teamRow(team, stats))
-    ];
-    if (favs.length && suggested.length) rows[favs.length].classList.add('is-first-suggested');
-    // Đội đang chọn luôn hiện, kể cả khi danh sách đang thu gọn.
-    const pressedRow = rows.find(row => row.querySelector('.ltd-rail-btn[aria-pressed="true"], .ltd-rail-btn.is-active'));
-    const canExpand = favs.length > LIMIT.shown;
-    if (!canExpand) expanded.teams = false;
-    const visible = rows.slice(0, expanded.teams ? favs.length : LIMIT.shown);
-    if (pressedRow && !visible.includes(pressedRow)) visible.push(pressedRow);
+    const rows = favs.map(team => {
+      const row = teamRow(team, stats, true);
+      // Kéo thả để ưu tiên vị trí; bàn phím: Alt + mũi tên lên/xuống trên hàng đội
+      row.draggable = true;
+      row.dataset.id = String(team.id);
+      row.classList.add('is-sortable');
+      row.append(tpl('tpl-rail-grip'));
+      row.title = 'Kéo để đổi thứ tự (hoặc Alt + mũi tên lên/xuống)';
+      return row;
+    });
+    if (favs.length <= LIMIT.shown) expanded.teams = false;
+    const visible = rows.slice(0, expanded.teams ? rows.length : LIMIT.shown);
     list.replaceChildren(...visible);
-    const remaining = favs.length - visible.filter(row => row.classList.contains('is-sortable')).length;
-    more.hidden = !expanded.teams && remaining <= 0;
+    more.hidden = favs.length <= LIMIT.shown;
     more.setAttribute('aria-expanded', String(expanded.teams));
-    more.textContent = expanded.teams ? 'Thu gọn' : `Xem thêm ${remaining} đội`;
+    const hidden = favs.length - LIMIT.shown;
+    slot(more, 'more', expanded.teams ? 'Thu gọn' : `Mở rộng (${hidden})`);
+    more.setAttribute('aria-label', expanded.teams ? 'Thu gọn' : `Xem thêm ${hidden} đội yêu thích`);
     return box;
   }
 
@@ -804,7 +795,7 @@
     managerPanel.querySelector('[data-fav-act="done"]').hidden = mobile || teamFooter;
     // Lưu thay đổi: chỉ ở mobile khi không có nút Hoàn thành; sáng đỏ khi danh sách yêu thích khác lúc mở
     const save = managerPanel.querySelector('[data-fav-act="save"]');
-    save.hidden = !mobile || !managerPanel.querySelector('[data-fav-act="apply"]').hidden;
+    save.hidden = !mobile || !managerPanel.querySelector('[data-fav-act="apply"]').hidden || mgr.tab === 'team';
     save.toggleAttribute('disabled', favSignature() === managerSnapshot);
   }
 

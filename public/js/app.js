@@ -13,23 +13,9 @@ function getArticleUrl(link) {
 }
 
 
-function getMatchBroadcast(match, leagueId) {
-  if (match.broadcast) return match.broadcast;
-  if (match.channels && match.channels.length) return match.channels[0];
-  const id = Number(leagueId || match.league_id || match.league_meta?.id || 0);
-  const fid = Number(match.fixture_id || 0);
-  const defaultBroadcasts = {
-    39: ['K+ SPORT 1', 'K+ SPORT 2', 'TV360', 'ON Football'],
-    2: ['TV360', 'FPT Play'],
-    3: ['TV360', 'FPT Play'],
-    340: ['FPT Play', 'VTV5', 'HTV Thể Thao', 'TV360'],
-    140: ['SCTV15', 'VTVcab', 'K+'],
-    135: ['ON Football', 'VTVcab'],
-    78: ['ON Sports News', 'VTVcab'],
-    61: ['ON Sports', 'VTVcab']
-  };
-  const chs = defaultBroadcasts[id] || ['TV360', 'FPT Play', 'K+ SPORT 1', 'VTVcab'];
-  return chs[fid % chs.length];
+function getMatchBroadcast(match) {
+  // Chỉ dùng kênh biên tập viên đã chọn trong sheet (server gắn vào match.channels / match.broadcast)
+  return match.broadcast || (match.channels && match.channels[0]) || null;
 }
 
 // Realtime dynamic date (GMT+7)
@@ -1744,6 +1730,14 @@ async function ensureAllTeams() {
     if (data.complete !== true || !Array.isArray(data.teams)) throw new Error('Danh sách đội chưa đầy đủ');
     state.allTeams = data.teams;
     state.allTeamsLoadedAt = Date.now();
+    // Danh sách đã tải đủ: bỏ ID yêu thích không còn đội nào tương ứng (tránh hiện "Đội #id")
+    const known = new Set([...(state.config?.hotTeams || []), ...data.teams].map(team => Number(team.id)));
+    const valid = state.favTeams.filter(id => known.has(id));
+    if (valid.length !== state.favTeams.length) {
+      state.favTeams = valid;
+      saveFavTeams(valid);
+      window.ltdRailRender?.();
+    }
   } catch (error) {
     state.allTeamsError = true;
   } finally {

@@ -541,7 +541,7 @@ body.page--doi-bong .tm-favorite-team[aria-pressed="true"] .vds-button__label { 
   top: calc(var(--vds-spacing-sm) + var(--vne-header-h, 64px));
   left: 50%;
   transform: translateX(-50%);
-  z-index: 100;
+  z-index: 1000; /* trên thanh tab dính (200) và header */
   width: max-content;
   max-width: calc(100vw - var(--vds-spacing-sm) * 2);
 }
@@ -778,6 +778,7 @@ body.page--doi-bong .tm-day-header {
   border-bottom: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular);
 }
 body.page--doi-bong .tm-day-header h3 { margin: 0; }
+:is(#fixtures-matches-container, #hub-matches-container) .tm-day-header { border-bottom: 0; }
 :is(#fixtures-matches-container, #hub-matches-container) .tm-day-header h3 {
   font-family: var(--vds-typography-font-sans-serif-100);
   font-size: var(--vds-typography-font-size-400);
@@ -1448,7 +1449,7 @@ body.page--doi-bong .tm-sidebar-standings:not([hidden]) { display: block; }
 .tm-sb-standings-table th:nth-child(n+3), .tm-sb-standings-table td:nth-child(n+3) { text-align: right; width: var(--vds-dimension-500); }
 .tm-sb-standings-table th:first-child, .tm-sb-standings-table td:first-child { padding-left: var(--vds-spacing-xs); }
 .tm-sb-standings-table tr:last-child td { border-bottom: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-subdued); }
-.tm-sb-st-team { display: flex; align-items: center; gap: var(--vds-spacing-2xs); min-width: 0; }
+.tm-sb-st-team { display: flex; align-items: center; gap: var(--vds-spacing-2xs); min-width: 0; font-size: var(--vds-typography-font-size-400); }
 .tm-sb-st-logo { width: var(--vds-dimension-300); height: var(--vds-dimension-300); object-fit: contain; flex: none; }
 .tm-sb-st-pts { font-weight: var(--vds-typography-font-weight-semi-bold); }
 

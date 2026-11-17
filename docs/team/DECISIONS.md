@@ -1,1 +1,1 @@
-- 15/11: Yêu thích lưu cục bộ trước, đăng nhập sau, áp dụng cả Lịch/Live/Kết quả/desktop. Lý do: giảm ma sát, hiện chưa có backend đồng bộ.
+- 17/11: Yêu thích (đội, giải) chỉ lưu khi người dùng đã đăng nhập tài khoản MyVnE. Hệ thống lưu trên server, đồng bộ theo tài khoản và giữa các thiết bị. Khách bấm ★ thì hiện popup đăng nhập, không ghi gì. Thay quyết định 15/11 (lưu cục bộ trước). Lọc lịch theo đội/giải vẫn mở cho khách. Hiện mới có bản demo lưu localStorage; backend xác thực và lưu theo tài khoản chưa làm.

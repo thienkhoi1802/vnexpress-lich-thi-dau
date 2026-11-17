@@ -628,3 +628,23 @@
   height: var(--vds-dimension-500);
 }
 #ltd-rail-leagues .ltd-rail-heading .ltd-rail-head-settings { inset-block: 0; }
+
+/* Cụm đội: nút mở rộng (mũi tên + số) nằm trên đường kẻ; đường kẻ thuộc nút "Xem thêm đội" ở dưới */
+#ltd-rail-favs > .ltd-rail-more:not(.ltd-rail-open) { margin-block-end: var(--vds-spacing-xs); border-block-start: 0; }
+#ltd-rail .ltd-rail-open { height: var(--vds-dimension-400); padding-inline: var(--vds-spacing-sm); border: var(--vds-border-weight-md) solid var(--vds-border-subdued); }
+#ltd-rail-favs > .ltd-rail-more:not(.ltd-rail-open) { font-size: var(--vds-typography-font-size-200); }
+
+/* Có giải đang lọc: tiêu đề "Giải đấu" ở trạng thái active (vạch + chữ + icon nhấn) */
+#ltd-rail-leagues:has(.ltd-rail-btn.is-active) .ltd-rail-heading { background: var(--vds-surface-accent); }
+#ltd-rail-leagues:has(.ltd-rail-btn.is-active) .ltd-rail-heading::before { background: var(--vds-border-accent-regular); }
+#ltd-rail-leagues:has(.ltd-rail-btn.is-active) .ltd-rail-heading-text,
+#ltd-rail-leagues:has(.ltd-rail-btn.is-active) .ltd-rail-heading .ltd-rail-logo { color: var(--vds-text-accent-regular); }
+
+/* Hàng giải/đội đang chọn: vạch đỏ nhạt bên trái, cùng kiểu vạch tiêu đề */
+:is(.ltd-rail-fav-sub, #ltd-rail-leagues) .ltd-rail-btn.is-active { position: relative; }
+:is(.ltd-rail-fav-sub, #ltd-rail-leagues) .ltd-rail-btn.is-active::before { display: block; background: var(--vds-border-accent-subdued); }
+
+/* Đang lọc một đội: tiêu đề "Đội bóng" active như tiêu đề "Giải đấu" */
+.ltd-rail-btn.is-parent-active.is-child-active { background: var(--vds-surface-accent); }
+.ltd-rail-btn.is-parent-active.is-child-active::before { background: var(--vds-border-accent-regular); }
+.ltd-rail-btn.is-parent-active.is-child-active :is(.ltd-rail-name, .ltd-rail-logo) { color: var(--vds-text-accent-regular); }

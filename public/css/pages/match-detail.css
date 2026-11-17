@@ -1148,6 +1148,9 @@ body.page--tran-dau #tran-dau .md-recent-match .vne-match-kickoff[hidden] {
   font-weight: var(--vds-typography-font-weight-regular);
 }
 .md-recent-day-only { display: none; }
+/* Mọi cỡ màn hình: chỉ hiện ngày kết thúc (giờ nằm trong title), nhãn "KT" phía trên */
+.md-recent-match .vne-match-kickoff:not([hidden]) .md-recent-day-only { display: inline; }
+.md-recent-match .md-recent-date-time { display: none; }
 
 @media (max-width: 768px) {
   body.page--tran-dau #md-pane-thong-ke #md-stats-section-stats {
@@ -1168,11 +1171,6 @@ body.page--tran-dau #tran-dau .md-recent-match .vne-match-kickoff[hidden] {
   body.page--tran-dau #tran-dau #md-pane-ket-qua-gan-day .md-recent-match .vne-team-name {
     font-family: var(--vds-typography-font-sans-serif-100) !important;
     font-size: var(--vds-typography-font-size-500) !important;
-  }
-  .md-recent-match .vne-match-kickoff:not([hidden]) .md-recent-day-only { display: inline; }
-  /* Mobile: giữ nhãn "KT" phía trên, ngày kết thúc bên dưới (đồng bộ hàng Lịch thi đấu) */
-  .md-recent-match .md-recent-date-time {
-    display: none;
   }
 }
 
@@ -1566,4 +1564,34 @@ body.page--tran-dau.md-abar-on .vne-md-dock-wrap { display: none; }
     border: 0 !important;
     border-radius: 0 !important;
   }
+}
+
+/* Kết quả gần đây: cụm KT + ngày nhạt, tên đội thường, logo 40px */
+body.page--tran-dau #tran-dau #md-pane-ket-qua-gan-day .md-recent-match .vne-match-time-status :is(.vne-match-status-label, .vne-match-kickoff, .md-recent-day-only) {
+  color: var(--vds-text-subdued-lighter) !important;
+  font-weight: var(--vds-typography-font-weight-regular) !important;
+}
+body.page--tran-dau #tran-dau #md-pane-ket-qua-gan-day .vne-md-recent-team-subhead :is(strong, strong .vne-team-link) {
+  font-weight: var(--vds-typography-font-weight-regular) !important;
+}
+body[data-md-tab="ket-qua-gan-day"] #md-pane-ket-qua-gan-day .vne-md-recent-team-subhead img {
+  width: var(--vds-dimension-500) !important;
+  height: var(--vds-dimension-500) !important;
+}
+body.page--tran-dau #tran-dau #md-pane-ket-qua-gan-day .md-recent-match .vne-team-name {
+  font-weight: var(--vds-typography-font-weight-regular) !important;
+}
+body.page--tran-dau #tran-dau #md-pane-ket-qua-gan-day .md-recent-match :is(.vne-team-name, .vne-score-num, .vne-score-dash) {
+  font-family: var(--vds-typography-font-sans-serif-100) !important;
+  font-size: var(--vds-typography-font-size-400) !important;
+}
+
+/* 2 kênh phát sóng: cách nhau */
+body.page--tran-dau #tran-dau .vne-md-hero #md-channel-row { gap: var(--vds-spacing-xs); flex-wrap: wrap; }
+
+/* Kênh phát sóng: 1 ô chung, logo cách nhau bằng vạch dọc xám mờ */
+body.page--tran-dau #tran-dau .vne-md-ch-item { display: inline-flex; align-items: center; gap: var(--vds-spacing-4xs); }
+body.page--tran-dau #tran-dau .vne-md-ch-item + .vne-md-ch-item {
+  border-left: 1px solid var(--vds-component-divider-fill-regular);
+  padding-left: var(--vds-spacing-2xs);
 }

@@ -2,6 +2,7 @@ const express = require('express');
 const cors = require('cors');
 const path = require('path');
 const { readFile } = require('node:fs/promises');
+const { getBroadcastData, withBroadcast } = require('./lib/broadcast-sheet');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -1409,6 +1410,8 @@ async function sendScheduleFixtures(req, res) {
       ]);
       matches = matches.filter(match => selected.has(match.schedule_day));
     }
+    const broadcastData = await getBroadcastData();
+    matches = matches.map(m => withBroadcast(m, broadcastData));
     const days = {};
     matches.forEach(match => { days[match.schedule_day] = (days[match.schedule_day] || 0) + 1; });
     const dates = Object.keys(days).sort();
@@ -1435,27 +1438,14 @@ app.get('/api/fixtures', async (req, res) => {
   }
 
   let allMatches = [];
+  const broadcastData = await getBroadcastData();
 
   for (const l of targetLeagues) {
     const fixtures = await getLeagueFixtures(l.id);
-        const defaultBroadcasts = {
-      39: ['K+ SPORT 1', 'K+ SPORT 2', 'TV360', 'ON Football'],
-      2: ['TV360', 'FPT Play'],
-      3: ['TV360', 'FPT Play'],
-      340: ['FPT Play', 'VTV5', 'HTV Thể Thao', 'TV360'],
-      140: ['SCTV15', 'VTVcab', 'K+'],
-      135: ['ON Football', 'VTVcab'],
-      78: ['ON Sports News', 'VTVcab'],
-      61: ['ON Sports', 'VTVcab']
-    };
-    const chList = defaultBroadcasts[l.id] || ['TV360', 'FPT Play', 'K+ SPORT 1', 'VTVcab'];
-
     for (const m of fixtures) {
-      const broadcastChannel = m.broadcast || chList[(m.fixture_id || 0) % chList.length];
-      // Enrich with broadcast channel and league metadata
+      // Kênh phát sóng chỉ lấy từ sheet biên tập (data/kenh-phat-song.xlsx), không tự sinh
       allMatches.push({
-        ...m,
-        broadcast: broadcastChannel,
+        ...withBroadcast(m, broadcastData, l.id),
         league_meta: {
           id: l.id,
           slug: l.slug,
@@ -1672,13 +1662,14 @@ function toSeoSlugServer(str) {
 
 function formatVietnameseMatchHeader(dateStr, roundStr) {
   const days = ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy'];
-  const d = dateStr ? new Date(dateStr) : new Date('2026-10-21T02:00:00+07:00');
-  const dayName = days[d.getDay()] || 'Thứ tư';
-  const dd = String(d.getDate()).padStart(2, '0');
-  const mm = String(d.getMonth() + 1).padStart(2, '0');
-  const yyyy = d.getFullYear();
-  const hh = d.getHours();
-  const min = String(d.getMinutes()).padStart(2, '0');
+  // Dịch +7 giờ rồi đọc bằng getUTC*: đúng GMT+7 dù máy chủ chạy UTC (như scheduleDay)
+  const t = new Date(dateStr ? new Date(dateStr).getTime() + 7 * 3600000 : Date.parse('2026-10-21T02:00:00+07:00') + 7 * 3600000);
+  const dayName = days[t.getUTCDay()] || 'Thứ tư';
+  const dd = t.getUTCDate();
+  const mm = t.getUTCMonth() + 1;
+  const yyyy = t.getUTCFullYear();
+  const hh = t.getUTCHours();
+  const min = String(t.getUTCMinutes()).padStart(2, '0');
 
   let cleanRound = roundStr || 'Lượt 3';
   cleanRound = cleanRound
@@ -2342,39 +2333,26 @@ app.get('/api/match-detail', async (req, res) => {
   }
 
   // Build Recent Form (5 matches for homeTeam, 5 matches for awayTeam)
-  const leagueFixtures = await getLeagueFixtures(league.id);
-  const buildTeamRecent = (teamObj, isAwaySide) => {
-    const realFinished = (leagueFixtures || []).filter(m =>
-      (['FT', 'AET', 'PEN', 'Match Finished'].includes(m.status_short) || m.status === 'Match Finished') &&
-      (m.home_team?.team_id === teamObj.team_id || m.away_team?.team_id === teamObj.team_id)
-    ).slice(0, 5);
-
-    const results = realFinished.map(m => ({
+  // Phong độ: 5 trận đã kết thúc gần nhất của đội ở mọi giải (không sinh trận giả; thiếu thì hiện ít hơn)
+  const allFixtures = (await Promise.all(LEAGUES.map(item => getLeagueFixtures(item.id).catch(() => [])))).flat();
+  const kickoff = m => Number(m.event_timestamp) || Date.parse(m.event_date) / 1000 || 0;
+  const buildTeamRecent = teamObj => {
+    const seen = new Set([Number(fid)]);
+    return allFixtures.filter(m => {
+      const id = Number(m.fixture_id);
+      if (seen.has(id) || !['FT', 'AET', 'PEN'].includes(m.status_short) ||
+        m.goals_home_team == null || m.goals_away_team == null ||
+        ![m.home_team?.team_id, m.away_team?.team_id].some(teamId => Number(teamId) === Number(teamObj.team_id))) return false;
+      seen.add(id);
+      return true;
+    }).sort((a, b) => kickoff(b) - kickoff(a)).slice(0, 5).map(m => ({
       fixture_id: m.fixture_id,
       home_team: m.home_team,
       away_team: m.away_team,
       event_date: m.event_date,
       round: m.round,
-      score: `${m.goals_home_team ?? 1} - ${m.goals_away_team ?? 1}`
+      score: `${m.goals_home_team} - ${m.goals_away_team}`
     }));
-
-    // Fill remaining up to 5 using opponents from standings
-    let oppIdx = 0;
-    while (results.length < 5) {
-      const opp = formattedStandings[(oppIdx + (isAwaySide ? 3 : 1)) % formattedStandings.length];
-      oppIdx++;
-      if (!opp || opp.team_id === teamObj.team_id) continue;
-      const isTeamHome = results.length % 2 === 0;
-      const g1 = 1 + ((fid + results.length) % 3);
-      const g2 = (fid + results.length * 2) % 3;
-      results.push({
-        fixture_id: fid * 10 + results.length + (isAwaySide ? 50 : 10),
-        home_team: isTeamHome ? teamObj : { team_id: opp.team_id, team_name: opp.team_name, logo: opp.logo },
-        away_team: isTeamHome ? { team_id: opp.team_id, team_name: opp.team_name, logo: opp.logo } : teamObj,
-        score: isTeamHome ? `${g1} - ${g2}` : `${g2} - ${g1}`
-      });
-    }
-    return results;
   };
 
   const matchSlug = `${toSeoSlugServer(homeTeam.team_name)}-vs-${toSeoSlugServer(awayTeam.team_name)}-${fid}`;
@@ -2383,6 +2361,11 @@ app.get('/api/match-detail', async (req, res) => {
     match: {
       fixture_id: fid,
       slug: matchSlug,
+      status_short: foundMatch.status_short || null,
+      event_date: foundMatch.event_date || null,
+      elapsed: foundMatch.elapsed ?? null,
+      goals_home_team: foundMatch.goals_home_team ?? null,
+      goals_away_team: foundMatch.goals_away_team ?? null,
       headerDateText: foundMatch.display_header_date || formatVietnameseMatchHeader(foundMatch.event_date, foundMatch.round),
       statusBadge,
       isLive,
@@ -2408,8 +2391,8 @@ app.get('/api/match-detail', async (req, res) => {
       away: awaySquad
     },
     recentForm: {
-      home: buildTeamRecent(homeTeam, false),
-      away: buildTeamRecent(awayTeam, true)
+      home: buildTeamRecent(homeTeam),
+      away: buildTeamRecent(awayTeam)
     }
   });
 });
@@ -2956,113 +2939,6 @@ app.get('/api/team-detail', async (req, res) => {
     const isFinished = ['FT', 'AET', 'PEN', 'Match Finished'].includes(m.status_short) || m.status === 'Match Finished';
     return isFinished;
   }).sort((a, b) => (b.event_timestamp || 0) - (a.event_timestamp || 0));
-
-  // Ensure at least 9 upcoming matches across distinct future dates and 9 past matches across distinct past dates
-  // so the Date Menu ("3 ngày gần nhất" + 4th, 5th, 6th, 7th, 8th, 9th dates) is always richly populated!
-  const opponents = standings.filter(s => !s.isCurrentTeam && s.team_id !== foundTeam.id);
-  const nowSec = Math.floor(Date.now() / 1000);
-
-  if (upcomingMatches.length < 9 && opponents.length > 0) {
-    const lastUpTs = upcomingMatches.length > 0
-      ? (upcomingMatches[upcomingMatches.length - 1].event_timestamp || nowSec + 86400 * 3)
-      : nowSec + 86400 * 2;
-    const needed = 9 - upcomingMatches.length;
-    for (let i = 0; i < needed; i++) {
-      const opp = opponents[(i + foundTeam.id) % opponents.length];
-      const matchTs = lastUpTs + (i + 1) * 86400 * 4; // every 4 days
-      const d = new Date(matchTs * 1000);
-      d.setHours(21 - (i % 3) * 2, i % 2 === 0 ? 0 : 30, 0, 0);
-      const isoDate = d.toISOString();
-      const isHome = i % 2 === 0;
-      const roundNum = 10 + upcomingMatches.length + i;
-      upcomingMatches.push({
-        fixture_id: 800000 + foundTeam.id * 100 + i,
-        league_id: primaryLeague.id,
-        event_date: isoDate,
-        event_timestamp: Math.floor(d.getTime() / 1000),
-        round: `Vòng ${roundNum}`,
-        status: 'Not Started',
-        status_short: 'NS',
-        goals_home_team: null,
-        goals_away_team: null,
-        league: {
-          name: primaryLeague.name,
-          country: primaryLeague.country,
-          logo: primaryLeague.logo
-        },
-        league_meta: {
-          id: primaryLeague.id,
-          slug: primaryLeague.slug,
-          name: primaryLeague.name,
-          vnName: primaryLeague.vnName,
-          country: primaryLeague.country,
-          logo: primaryLeague.logo
-        },
-        home_team: isHome
-          ? { team_id: foundTeam.id, team_name: foundTeam.name, logo: foundTeam.logo }
-          : { team_id: opp.team_id, team_name: opp.team_name, logo: opp.logo || opp.team_logo },
-        away_team: isHome
-          ? { team_id: opp.team_id, team_name: opp.team_name, logo: opp.logo || opp.team_logo }
-          : { team_id: foundTeam.id, team_name: foundTeam.name, logo: foundTeam.logo }
-      });
-    }
-    upcomingMatches.sort((a, b) => (a.event_timestamp || 0) - (b.event_timestamp || 0));
-  }
-
-  if (pastMatches.length < 9 && opponents.length > 0) {
-    const earliestPastTs = pastMatches.length > 0
-      ? (pastMatches[pastMatches.length - 1].event_timestamp || nowSec - 86400 * 3)
-      : nowSec - 86400 * 2;
-    const needed = 9 - pastMatches.length;
-    const scorePairs = [[2, 1], [3, 0], [1, 1], [2, 0], [3, 1], [1, 2], [4, 1], [2, 2], [1, 0]];
-    for (let i = 0; i < needed; i++) {
-      const opp = opponents[(i + 2 + foundTeam.id) % opponents.length];
-      const matchTs = earliestPastTs - (i + 1) * 86400 * 4; // every 4 days backward
-      const d = new Date(matchTs * 1000);
-      d.setHours(21 - (i % 3) * 2, i % 2 === 0 ? 0 : 30, 0, 0);
-      const isoDate = d.toISOString();
-      const isHome = i % 2 === 0;
-      const roundNum = Math.max(1, 9 - pastMatches.length - i);
-      const sc = scorePairs[(foundTeam.id + i) % scorePairs.length];
-      const gh = isHome ? sc[0] : sc[1];
-      const ga = isHome ? sc[1] : sc[0];
-      pastMatches.push({
-        fixture_id: 700000 + foundTeam.id * 100 + i,
-        league_id: primaryLeague.id,
-        event_date: isoDate,
-        event_timestamp: Math.floor(d.getTime() / 1000),
-        round: `Vòng ${roundNum}`,
-        status: 'Match Finished',
-        status_short: 'FT',
-        goals_home_team: gh,
-        goals_away_team: ga,
-        score: {
-          halftime: `${Math.min(gh, 1)} - ${Math.min(ga, 1)}`,
-          fulltime: `${gh} - ${ga}`
-        },
-        league: {
-          name: primaryLeague.name,
-          country: primaryLeague.country,
-          logo: primaryLeague.logo
-        },
-        league_meta: {
-          id: primaryLeague.id,
-          slug: primaryLeague.slug,
-          name: primaryLeague.name,
-          vnName: primaryLeague.vnName,
-          country: primaryLeague.country,
-          logo: primaryLeague.logo
-        },
-        home_team: isHome
-          ? { team_id: foundTeam.id, team_name: foundTeam.name, logo: foundTeam.logo }
-          : { team_id: opp.team_id, team_name: opp.team_name, logo: opp.logo || opp.team_logo },
-        away_team: isHome
-          ? { team_id: opp.team_id, team_name: opp.team_name, logo: opp.logo || opp.team_logo }
-          : { team_id: foundTeam.id, team_name: foundTeam.name, logo: foundTeam.logo }
-      });
-    }
-    pastMatches.sort((a, b) => (b.event_timestamp || 0) - (a.event_timestamp || 0));
-  }
 
   // Top schedule slider: 4 recent finished matches + 8 upcoming matches
   const recentFourChron = pastMatches.slice(0, 4).reverse();
