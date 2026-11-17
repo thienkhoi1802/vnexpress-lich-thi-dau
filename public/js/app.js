@@ -3389,8 +3389,7 @@ function onCustomDateSelect(dateVal) {
 
 function moreResults() {
   if (state.currentMode === 'future') {
-    const next = addDaysIso(scheduleDateBounds().from, -1);
-    switchMode('past', true, null, next);
+    switchMode('past', true, null, addDaysIso(TODAY_DATE, -1)); // đã xem Hôm nay ở Lịch: mở Kết quả từ Hôm qua
     return;
   }
   const next = addDaysIso(scheduleDayDates().at(-1), -1);

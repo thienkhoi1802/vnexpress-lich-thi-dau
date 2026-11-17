@@ -659,6 +659,7 @@ scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
               <tr data-s><td>Live</td><td>Mọi trận đang đá</td><td class="aud-dev"><code>/api/fixtures?mode=live</code></td></tr>
             </tbody>
           </table></div>
+          <div class="note"><b>Nút “Xem thêm kết quả” (chốt 17/11).</b> Nút nằm cuối ngày đầu tiên của Lịch không lọc. Bấm nút chuyển sang Kết quả và mở từ <b>Hôm qua</b> (không phải ngày liền trước phần đang hiện), vì người dùng đã xem Hôm nay ở Lịch. Hôm qua không có trận: lấy ngày có kết quả gần nhất trước đó (DEV cần kiểm lại trường hợp này). Mã: <code>app.js moreResults</code>.</div>
           <div class="note warn"><b>README đã cập nhật 17/11</b> theo bảng này (xem <a href="#R-15">R-15</a>). Code tải toàn bộ ngày tới (Lịch) và toàn bộ ngày quá khứ (Kết quả).</div>
         </div>
         <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body">
