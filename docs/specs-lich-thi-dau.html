@@ -1090,6 +1090,26 @@ scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
           <p>Thêm: “Đã thêm {đội} vào đội yêu thích”. Bỏ: “Đã bỏ theo dõi {đội}” kèm nút Hoàn tác, trả đội về đúng vị trí cũ. Bỏ đội cuối khi đang lọc nhóm rồi Hoàn tác thì bộ lọc nhóm được khôi phục. Toast ở trang đội nằm trên thanh tab dính (z-index 1000 &gt; 200).</p>
         </div>
       </article>
+
+      <article class="req" id="FAV-04" data-s>
+        <header><span class="rid">FAV-04</span><h4>Trạng thái đã đăng nhập trên mobile</h4><span class="chip ok">Đã chạy</span></header>
+        <div class="body">
+          <p>Soi ngày 17/11/2026 ở khung 375×812 với tài khoản demo có 3 đội (Atlético Madrid, Barcelona, Man City) và 5 giải yêu thích. Chỉ xem, không đổi dữ liệu yêu thích.</p>
+          <div class="tbl"><table>
+            <thead><tr><th>Vị trí</th><th>Khách</th><th>Đã đăng nhập</th></tr></thead>
+            <tbody>
+              <tr data-s><td>Header</td><td>Icon người</td><td>Vòng tròn chữ cái đầu tên tài khoản (vd “D”)</td></tr>
+              <tr data-s><td>Chip ★ trang Lịch</td><td>Mở sheet Đội bóng có lời nhắc “Đăng nhập để thêm đội bóng yêu thích…”</td><td>Bật lọc theo đội yêu thích ngay; hiện thông báo “Đang lọc theo đội yêu thích” có nút X</td></tr>
+              <tr data-s><td>Hàng chip khi đang lọc ★</td><td>—</td><td>☰ · ★ (nền đỏ) · logo từng đội yêu thích (bấm: chỉ lọc đội đó) · “…” (đội còn lại) · nút Bộ lọc</td></tr>
+              <tr data-s><td>Thanh ngày khi đang lọc ★</td><td>—</td><td>Chỉ các ngày có trận của đội yêu thích (vd Thứ bảy 21/11, Chủ nhật 22/11…)</td></tr>
+              <tr data-s><td>Nút Bộ lọc khi đang lọc ★</td><td>Sheet Bộ lọc (<a href="#LTD-15">LTD-15</a>)</td><td>Sheet <b>Đội bóng</b>: quay lại, tìm, chip Đề xuất · NHA · C1…; “Đội đang theo dõi · 3” (★ đặc, nút Sắp xếp); bên dưới danh sách gợi ý (Xem thêm, ☆); chân: <b>Đóng</b> và <b>Lọc theo đội yêu thích</b></td></tr>
+              <tr data-s><td>Banner trang đội/giải</td><td>☆ Theo dõi</td><td>Đội/giải đã theo dõi: <b>★ Bỏ theo dõi</b> (sao đặc, nền trong suốt)</td></tr>
+            </tbody>
+          </table></div>
+          <div class="ac"><h5>Tiêu chí chấp nhận (mobile 375×812)</h5><ol><li>Đăng xuất thì mọi vị trí trên trở về cột Khách.</li><li>Nút “…” chỉ hiện khi còn đội không vừa hàng chip (hiện sai, xem <a href="#R-24">R-24</a>).</li></ol></div>
+        </div>
+        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>app.js toggleFavoritesFilter, pickMobileFavoriteTeam, toggleFavoriteTeamsMore</code></li><li><code>home-rail.js openFavManager</code></li><li><code>team-detail.js:319 syncTeamPageFavorite</code></li></ul></div></details>
+      </article>
     </section>
 
     <!-- 07 -->
@@ -1283,6 +1303,28 @@ scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
           <div class="ac"><h5>Tiêu chí chấp nhận (mobile 375×812)</h5><ol><li>Người ghi bàn dài hơn 2 dòng thì gập, bấm Xem thêm mở đủ.</li><li>Header gọn và thanh tab luôn hiện khi cuộn trong mọi tab.</li><li>Bảng xếp hạng không cuộn ngang ở box tóm tắt.</li></ol></div>
         </div>
         <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>match-detail.js:1198 switchMobileRoster</code></li><li><code>css/pages/match-detail.css @media (max-width: 768px)</code></li><li><code>match-detail.html .vne-md-dock-tabs</code></li></ul></div></details>
+      </article>
+
+      <article class="req" id="MD-11" data-s>
+        <header><span class="rid">MD-11</span><h4>Trận đang đá trên mobile</h4><span class="chip ok">Đã chạy</span></header>
+        <div class="body">
+          <p>Soi ngày 17/11/2026 ở khung 375×812. Trận đang đá: hôm nay không có trận live thật, nên giả lập bằng công cụ demo trạng thái trên server máy (production tắt công cụ này), dữ liệu sự kiện là mô phỏng.</p>
+          <div class="tbl"><table>
+            <thead><tr><th>Vùng</th><th>Hiển thị</th><th>Hành vi</th></tr></thead>
+            <tbody>
+              <tr data-s><td>Nhãn trạng thái</td><td>Chữ đỏ “Trực tiếp 67’” (HT: “Nghỉ giữa hiệp”; BT/P/INT theo <a href="#CH-02">CH-02</a>)</td><td>Cập nhật theo phút từ nguồn</td></tr>
+              <tr data-s><td>Tỷ số</td><td>Ô giữa “2 – 1”; dưới là “Hiệp một: 1 – 1” khi đã qua phút 45 hoặc HT</td><td>—</td></tr>
+              <tr data-s><td>Người ghi bàn</td><td>Hai cột: tên + phút + icon bóng, mới nhất ở trên</td><td>Quá 2 dòng thì gập + Xem thêm</td></tr>
+              <tr data-s><td>Tab mặc định</td><td><b>Diễn biến</b> (khác trận đã kết thúc: Tin tức)</td><td>Mở URL không có tab thì vào Diễn biến</td></tr>
+              <tr data-s><td>Diễn biến</td><td>Tên + cờ hai đội ở đầu; trục giữa là thanh phút màu xanh, sự kiện đội nhà bên trái, đội khách bên phải (bàn thắng in đậm, thay người có mũi tên ↑↓ và chữ “Thay người”)</td><td>Mới → cũ; hiện 3 tình huống, nút <b>Chi tiết ⌄</b> mở phần còn lại</td></tr>
+              <tr data-s><td>Thống kê</td><td>Gộp: Thống kê (9 chỉ số, thanh hai màu) · Trận tiếp theo (ẩn nếu không có) · Bảng xếp hạng · Đội hình · Phong độ</td><td>Như <a href="#MD-09">MD-09</a></td></tr>
+              <tr data-s><td>Tường thuật</td><td>Tiêu đề “{A} 2 - 1 {B}: Tường thuật trực tiếp”; chip Mới nhất / Cũ nhất; dòng “Đang cập nhật trực tiếp · phút 67’”; các khối bài</td><td>Đổi chip là đảo thứ tự</td></tr>
+              <tr data-s><td>Tổng thuật</td><td>Tiêu đề, sapo, ảnh, đoạn văn</td><td>Đang là bài mẫu cố định (<a href="#R-16">R-16</a>)</td></tr>
+            </tbody>
+          </table></div>
+          <div class="ac"><h5>Tiêu chí chấp nhận (mobile 375×812)</h5><ol><li>Trận live mở thẳng tab Diễn biến; người dùng đã chọn tab khác trên URL thì giữ tab đó.</li><li>Nhãn đỏ và tỷ số đổi khi nguồn cập nhật, không cần tải lại trang.</li><li>Tường thuật và Tổng thuật chỉ hiện nội dung đúng trận (hiện đang sai: thấy bài “Việt Nam 2-0 Đài Loan” trong trận Tây Ban Nha – Anh).</li></ol></div>
+        </div>
+        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>match-detail.js:1442 mdApplyState (kind live)</code></li><li><code>match-detail.js:1853 mdDemoSet (công cụ demo)</code></li><li><code>match-detail.js:2262 mdRenderCmRecap</code></li></ul></div></details>
       </article>
     </section>
 
@@ -1509,7 +1551,7 @@ scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
             <thead><tr><th>Tab</th><th>Mobile</th></tr></thead>
             <tbody>
               <tr data-s><td>Lịch thi đấu / Kết quả</td><td>Ô ngày có trận cuộn ngang + nút lọc (sheet Ngày · Tuần · Vòng, lưới tháng, Đặt lại, cùng kiểu trang giải nhưng không có tab Đội); danh sách theo ngày</td></tr>
-              <tr data-s><td>Bảng xếp hạng</td><td>Bảng đầy đủ như desktop, đội đang xem tô nổi (chưa soi riêng trên mobile)</td></tr>
+              <tr data-s><td>Bảng xếp hạng</td><td>Tiêu đề “Bảng xếp hạng chi tiết – {giải} ({đội})”, dòng “Mùa giải 2026/2027”. Bảng 11 cột (#, CLB, Tr, T, H, B, BT, BB, HS, Điểm, 5 trận gần nhất) <b>cuộn ngang</b>, cột CLB dính khi cuộn; vạch màu vùng ở mép trái (xanh, cam, đỏ); hàng đội đang xem nền xám; chú thích vùng dưới bảng</td></tr>
               <tr data-s><td>Đội hình</td><td>Tiêu đề “Đội hình {đội}” → chip Tất cả · Thủ môn · Hậu vệ · Tiền vệ · Tiền đạo (cuộn ngang) → danh sách theo vị trí → <b>Sơ đồ chiến thuật đặt dưới cùng</b></td></tr>
             </tbody>
           </table></div>
@@ -1783,7 +1825,8 @@ scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
           <tr id="R-20" data-s><td><b>R-20</b></td><td><span class="sev lo">Thấp</span></td><td><b>Thêm 17/11 khi rà specs.</b> Đội hình trang trận tự điền sơ đồ 4-3-3 / 4-2-3-1 khi nguồn thiếu.</td><td><code>match-detail.js renderLineupsTab</code></td><td>Thiếu sơ đồ thì ẩn sơ đồ.</td></tr>
           <tr id="R-21" data-s><td><b>R-21</b></td><td><span class="sev lo">Thấp</span></td><td><b>Thêm 17/11 khi rà specs.</b> Còn lệch VDS: icon mạng xã hội dùng <code>&lt;img&gt;</code>; ngày ở dải ngày và nhãn trang đội còn số 0 đầu (“03/12/2026”); tiêu đề tab trang đội ghi mùa “2025/2026”.</td><td><code>match-detail.html:142, team-detail.js formatFullVietnameseDate</code></td><td>Đổi sang <code>&lt;vds-icon&gt;</code>; áp quy tắc bỏ số 0 (R-13); sửa mùa.</td></tr>
           <tr id="R-22" data-s><td><b>R-22</b></td><td><span class="sev mid">Trung</span></td><td><b>Thêm 17/11 khi soi mobile.</b> Tin trang trận lọc theo chuỗi con: tên ngắn như “Anh” khớp cả chữ “nhanh”, “thành”… nên tab Tin tức trận Tây Ban Nha – Anh hiện tin quần vợt, bơi, chạy trail. Trận Man City – Fulham cũng ra 40 tin phần lớn không liên quan.</td><td><code>match-detail.js renderNewsTab (t.includes(k))</code></td><td>So khớp theo từ (có ranh giới từ), bỏ tên quốc gia trùng từ thông dụng, hoặc dùng tag bài của CMS.</td></tr>
-          <tr id="R-23" data-s><td><b>R-23</b></td><td><span class="sev lo">Thấp</span></td><td><b>Thêm 17/11 khi soi mobile.</b> Tiêu đề tab Lịch trang giải trên trang hiện “2025/2026” trong khi tiêu đề trình duyệt ghi “2026/2027”.</td><td><code>league-detail.js tiêu đề #fixtures-main-title</code></td><td>Lấy mùa từ dữ liệu giải, dùng chung cho H1 và &lt;title&gt;.</td></tr>
+          <tr id="R-23" data-s><td><b>R-23</b></td><td><span class="sev lo">Thấp</span></td><td><b>Thêm 17/11 khi soi mobile.</b> Mùa giải lệch: H1 tab Lịch trang giải hiện “2025/2026” trong khi tiêu đề trình duyệt ghi “2026/2027”; trang đội ngược lại, tiêu đề trình duyệt ghi “2025/2026” còn tab BXH ghi “Mùa giải 2026/2027”.</td><td><code>league-detail.js tiêu đề #fixtures-main-title</code></td><td>Lấy mùa từ dữ liệu giải, dùng chung cho H1 và &lt;title&gt;.</td></tr>
+          <tr id="R-24" data-s><td><b>R-24</b></td><td><span class="sev lo">Thấp</span></td><td><b>Thêm 17/11 khi soi mobile.</b> Trang Lịch mobile, đã đăng nhập, đang lọc ★: nút “…” vẫn hiện khi mọi đội yêu thích đã nằm trên hàng chip; bấm vào mở một khung rỗng. Thông báo “Đang lọc theo đội yêu thích” đè lên thanh ngày.</td><td><code>app.js:679 toggleFavoriteTeamsMore</code></td><td>Ẩn “…” khi không còn đội ẩn; đặt thông báo dưới hàng chip hoặc dùng Alert Toast.</td></tr>
         </tbody>
       </table></div>
     </section>
