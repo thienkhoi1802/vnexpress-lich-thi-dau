@@ -621,6 +621,32 @@
 #ltd-rail-quick > .ltd-rail-item:nth-child(2) .ltd-rail-btn:not(.is-active) .ltd-rail-name,
 #ltd-rail-leagues .ltd-rail-heading-text { font-weight: var(--vds-typography-font-weight-bold); color: var(--vds-text-strong); }
 
+#ltd-rail-leagues-title > .ltd-rail-logo { color: var(--vds-icon-fill-regular); }
+
+@media (prefers-reduced-motion: no-preference) {
+  #ltd-rail-leagues-title:is(:hover, :focus-within) > .ltd-rail-logo,
+  #ltd-rail-quick [data-action="railPickFav"]:is(:hover, :focus-visible) > .ltd-rail-logo {
+    animation: ltd-rail-icon-sway 520ms ease-in-out;
+  }
+  #ltd-rail-quick [data-action="railPickAll"].is-active > .ltd-rail-logo {
+    animation: ltd-rail-list-enter 420ms ease-out;
+  }
+  #ltd-rail-quick [data-action="railPickAll"] > .ltd-rail-logo {
+    transition: translate 180ms ease-out;
+  }
+  #ltd-rail-quick [data-action="railPickAll"]:is(:hover, :focus-visible) > .ltd-rail-logo {
+    translate: var(--vds-spacing-4xs);
+  }
+}
+
+@keyframes ltd-rail-icon-sway {
+  30% { transform: rotate(-14deg) scale(1.1); }
+  65% { transform: rotate(9deg); }
+}
+@keyframes ltd-rail-list-enter {
+  45% { transform: translateX(var(--vds-spacing-3xs)); }
+}
+
 /* Nút Cài đặt ở tiêu đề Đội bóng / Giải đấu (mở Quản lý yêu thích) */
 #ltd-rail .ltd-rail-head-settings {
   inset-inline-end: var(--vds-spacing-3xs);

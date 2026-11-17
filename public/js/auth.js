@@ -171,21 +171,22 @@
   const logo = () => h('div', { class: 'vne-auth__logo' }, h('vds-logo', { name: 'Logo__VnExpress__Standard' }));
   const title = text => h('h2', { id: 'vne-auth-title', class: 'vne-auth__title vds-text-heading-md', text });
 
-  // Bước báo trước khi mở form đăng nhập: khách bấm thêm đội yêu thích.
-  const INTROS = {
-    favoriteTeam: ['Đăng nhập để lưu đội yêu thích', 'Bạn cần đăng nhập để lưu đội bóng và không bỏ lỡ lịch thi đấu, kết quả của đội.'],
-    favoriteLeague: ['Đăng nhập để lưu giải đấu yêu thích', 'Bạn cần đăng nhập để lưu giải đấu và không bỏ lỡ lịch thi đấu, kết quả của giải.']
-  };
+  const FOLLOW_SUBJECTS = { favoriteTeam: 'đội bóng', favoriteLeague: 'giải đấu' };
   function renderFavoriteIntro() {
-    const [heading, lead] = INTROS[reasonKey];
-    setBody(
-      title(heading),
-      h('p', { class: 'vne-auth__lead vne-auth__lead--intro vds-text-article-paragraph-standard-regular-sm',
-        text: lead }),
-      h('div', { class: 'vne-auth__row' },
-        h('vds-button', { variant: 'ghost', 'data-auth-close': true, text: 'Đóng' }),
-        h('vds-button', { variant: 'accent', 'data-auth-continue': true, 'autofocus': true, text: 'Đăng nhập' }))
-    );
+    const subject = FOLLOW_SUBJECTS[reasonKey];
+    const benefit = (icon, text) => h('li', {},
+      h('vds-icon', { name: icon, 'aria-hidden': 'true' }), text);
+    setBody(h('div', { class: 'vne-auth__intro' },
+      title(`Theo dõi ${subject} yêu thích`),
+      h('p', { class: 'vne-auth__lead vds-text-article-paragraph-standard-regular-md',
+        text: `Đăng nhập để lưu ${subject} và cập nhật lịch thi đấu, kết quả dễ dàng.` }),
+      h('ul', { class: 'vne-auth__benefits vds-text-microcopy-label-regular-md' },
+        benefit('Star__Regular__24', `Truy cập nhanh ${subject} yêu thích`),
+        benefit('CalendarCheckmark__Regular__24', 'Dễ dàng theo dõi lịch thi đấu, kết quả')),
+      h('p', { class: 'vne-auth__note vds-text-microcopy-helper-regular-sm',
+        text: `Đăng nhập xong, tiếp tục theo dõi ${subject} vừa chọn.` }),
+      h('vds-button', { variant: 'accent', size: 'lg', 'full-width': true, 'data-auth-continue': true, autofocus: true }, 'Đăng nhập để theo dõi')
+    ));
   }
 
   function renderEmail(value = DEMO.email, error = '') {
@@ -361,7 +362,7 @@
   const api = {
     get loggedIn() { return !!user; },
     get user() { return user; },
-    login(options = {}) { if (dialog?.open || (user && !options.switchAccount)) return; options.onSuccess && pending.push(options.onSuccess); openDialog(options.reason, INTROS[options.reason] ? renderFavoriteIntro : renderEmail); },
+    login(options = {}) { if (dialog?.open || (user && !options.switchAccount)) return; options.onSuccess && pending.push(options.onSuccess); openDialog(options.reason, Object.hasOwn(FOLLOW_SUBJECTS, options.reason) ? renderFavoriteIntro : renderEmail); },
     requireLogin(callback, reason) { if (user) { callback?.(user); return true; } api.login({ reason, onSuccess: callback }); return false; },
     logout,
     onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); }

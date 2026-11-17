@@ -12,13 +12,15 @@
   <link rel="stylesheet" href="/vds-0.5.0/tokens/vds.css">
   <link rel="stylesheet" href="/vds-0.5.0/components/vds-components.css">
   <link rel="stylesheet" href="/css/style.css?v=35">
-  <link rel="stylesheet" href="/css/auth.css?v=8">
-  <link rel="stylesheet" href="/css/vds-adaptations.css?v=338">
-  <link rel="stylesheet" href="/css/pages/league-detail.css?v=138">
+  <link rel="stylesheet" href="/css/auth.css?v=15">
+  <link rel="stylesheet" href="/css/vds-adaptations.css?v=340">
+  <link rel="stylesheet" href="/css/pages/league-detail.css?v=139">
+  <link rel="stylesheet" href="/css/pages/football-detail-fixtures.css?v=1">
+  <link rel="stylesheet" href="/css/pages/football-detail-loading.css?v=4">
   <link rel="stylesheet" href="/css/header.css?v=13">
   <script src="/vds-0.5.0/components/vds-components.js" defer></script>
   <script src="/js/core/toast.js?v=1" defer></script>
-  <script src="/js/auth.js?v=16" defer></script>
+  <script src="/js/auth.js?v=20" defer></script>
   <script src="/vds/vds-helper.js?v=5"></script>
   <!-- Lucide icons fallback -->
   <script src="/js/vds-icons.js?v=1"></script>
@@ -154,7 +156,12 @@
 
 
   <!-- Main Container: Max Width 1130px -->
-  <main class="vne-container" id="main">
+  <p class="vds-visually-hidden" id="detail-loading-status" role="status">Đang tải dữ liệu giải đấu.</p>
+  <main class="vne-container" id="main" data-detail-loading aria-busy="true">
+    <div class="vne-detail-load-error" id="detail-load-error" hidden>
+      <vds-alert-inline context="negative" role="alert">Chưa tải được dữ liệu giải đấu.</vds-alert-inline>
+      <vds-button variant="ghost" size="sm" data-action="loadLeagueDetailData">Thử lại</vds-button>
+    </div>
 
     <!-- =========================================================================
          SUB-PAGE 1: TỔNG QUAN & TIN TỨC (DEFAULT TAB)
@@ -166,11 +173,8 @@
           <vds-icon name="Chevron__Left__Regular__16" size="16" aria-hidden="true"></vds-icon>
         </button>
 
-        <div class="vne-top-widget-track" id="top-widget-matches-container">
+        <div class="vne-top-widget-track" id="top-widget-matches-container" data-detail-placeholder="widget">
           <!-- football-overview -->
-          <div class="lg-empty-note">
-            Đang tải tóm tắt lịch thi đấu...
-          </div>
         </div>
 
         <button class="vne-top-widget-arrow right" data-action="slideTopMatches" data-arg="1" title="Trận tiếp theo">
@@ -184,10 +188,10 @@
         <!-- LEFT COLUMN: LEAGUE NEWS FEED -->
         <section class="vne-league-news-column">
           <!-- Hero Featured Article -->
-          <div id="league-hero-article-container"></div>
+          <div id="league-hero-article-container" data-detail-placeholder="news"></div>
 
           <!-- News Feed List (20 items per page) -->
-          <div class="vne-league-news-list" id="league-news-list-container"></div>
+          <div class="vne-league-news-list" id="league-news-list-container" data-detail-placeholder="rows"></div>
 
           <!-- News Pagination (20 tin một trang) -->
           <nav class="lg-news-pagination" id="league-news-pagination" aria-label="Phân trang tin tức" hidden></nav>
@@ -203,7 +207,7 @@
           </div>
 
           <!-- Box 3: Danh sách Top cầu thủ ghi bàn (Top Scorers) -->
-          <section class="vne-sidebar-scorers-card lg-topscorers" aria-labelledby="lg-topscorers-title">
+          <section class="vne-sidebar-scorers-card lg-topscorers" data-detail-placeholder="panel" aria-labelledby="lg-topscorers-title">
             <header class="lg-topscorers-header">
               <h2 id="lg-topscorers-title" class="vds-text-heading-sm">Top cầu thủ ghi bàn</h2>
             </header>
@@ -258,7 +262,7 @@
       </div>
 
           <!-- Container lịch thi đấu (Rendered dynamically: Gom nhóm theo ngày hoặc Gom nhóm theo vòng) -->
-          <div id="fixtures-matches-container">
+          <div id="fixtures-matches-container" data-detail-placeholder="rows">
             <!-- football-fixtures-matches-container -->
             <!-- Rendered dynamically -->
           </div>
@@ -276,9 +280,9 @@
           <aside class="vne-news-ad ad-slot" aria-label="Quảng cáo"><span>ADS (300×600)</span></aside>
 
           <!-- Widget 2: Vua phá lưới (Top Scorers) -->
-          <section class="vne-sidebar-scorers-card lg-topscorers" aria-labelledby="fixtures-topscorers-title">
+          <section class="vne-sidebar-scorers-card lg-topscorers" data-detail-placeholder="panel" aria-labelledby="fixtures-topscorers-title">
             <header class="lg-topscorers-header">
-              <h2 id="fixtures-topscorers-title" class="vds-text-heading-sm">Top cầu thủ ghi bàn</h2>
+              <h2 id="fixtures-topscorers-title" class="vds-text-heading-sm">Vua phá lưới</h2>
             </header>
             <table class="lg-topscorers-table" aria-labelledby="fixtures-topscorers-title">
               <thead><tr><th scope="col">#</th><th scope="col">Cầu thủ / CLB</th><th scope="col">Bàn</th></tr></thead>
@@ -324,7 +328,7 @@
             <div class="vne-active-teams-banner" id="results-active-teams-banner" hidden></div>
           </div>
           <!-- Container kết quả (Rendered dynamically: Gom nhóm theo ngày hoặc Gom nhóm theo vòng) -->
-          <div id="hub-matches-container">
+          <div id="hub-matches-container" data-detail-placeholder="rows">
             <!-- football-hub-matches-container -->
             <!-- Rendered dynamically -->
           </div>
@@ -349,7 +353,7 @@
           <aside class="vne-news-ad ad-slot" aria-label="Quảng cáo"><span>ADS (300×600)</span></aside>
 
           <!-- Widget 2: Vua phá lưới (Top Scorers) -->
-          <section class="vne-sidebar-scorers-card lg-topscorers" aria-labelledby="hub-topscorers-title">
+          <section class="vne-sidebar-scorers-card lg-topscorers" data-detail-placeholder="panel" aria-labelledby="hub-topscorers-title">
             <header class="lg-topscorers-header">
               <h2 id="hub-topscorers-title" class="vds-text-heading-sm">Vua phá lưới</h2>
             </header>
@@ -399,7 +403,9 @@
               </tr>
             </thead>
             <tbody id="full-standings-tbody">
-              <!-- Rendered dynamically -->
+              <tr class="vne-detail-placeholder-row" aria-hidden="true">
+                <td colspan="11" data-detail-placeholder="rows"></td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -446,7 +452,9 @@
               </tr>
             </thead>
             <tbody id="full-topscorers-tbody">
-              <!-- Rendered dynamically -->
+              <tr class="vne-detail-placeholder-row" aria-hidden="true">
+                <td colspan="8" data-detail-placeholder="rows"></td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -593,7 +601,7 @@
   <script src="/js/header.js?v=5"></script>
   <script src="/js/footer.js?v=2"></script>
   <script src="/js/featured-teams.js?v=2"></script>
-  <script src="/js/league-detail.js?v=88"></script>
+  <script src="/js/league-detail.js?v=90"></script>
 
   <!-- =========================================================================
        MODAL POP-UP: CHỌN ĐỘI BÓNG (DÙNG CHUNG CHO LỊCH THI ĐẤU & KẾT QUẢ)
@@ -642,7 +650,7 @@
   </div>
 
   <!-- Công cụ Specs cho DEV: chỉ nạp ở localhost hoặc khi bật bằng ?specs=1 (tắt: ?specs=0) -->
-  <script>(function () { try { var q = new URLSearchParams(location.search), s = q.get('specs'); if (s === '1') localStorage.setItem('vne_dev_specs', '1'); if (s === '0') localStorage.removeItem('vne_dev_specs'); if (!(/^(localhost|127\.0\.0\.1)$/.test(location.hostname) || localStorage.getItem('vne_dev_specs') === '1' || q.has('spec'))) return; var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/css/dev-specs.css?v=1'; document.head.appendChild(l); ['/js/dev-specs-data.js?v=1', '/js/dev-specs.js?v=1'].forEach(function (src) { var e = document.createElement('script'); e.src = src; e.async = false; document.body.appendChild(e); }); } catch (e) { /* bỏ qua */ } })();</script>
+  <script>(function () { try { if (new URLSearchParams(location.search).get('specs') === '0') return; var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/css/dev-specs.css?v=1'; document.head.appendChild(l); ['/js/dev-specs-data.js?v=33', '/js/dev-specs.js?v=1'].forEach(function (src) { var e = document.createElement('script'); e.src = src; e.async = false; document.body.appendChild(e); }); } catch (e) { /* bỏ qua */ } })();</script>
   <!-- Công cụ nội bộ: chỉ nạp ở localhost (file dev-preview-btn.js không deploy, không lên GitHub) -->
   <script>if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { var s = document.createElement('script'); s.src = '/dev-preview-btn.js'; document.head.appendChild(s); }</script>
 </body>

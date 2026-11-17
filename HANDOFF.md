@@ -4,25 +4,24 @@
 
 ## 1. Trạng thái hiện tại
 
-- **Git:** nhánh `fix/sol-run-bo-qua-briefs`, bàn giao bằng commit local, chưa push. Các file Graphify sinh cục bộ và thư mục `skills/` chưa theo dõi nằm ngoài mốc.
-- **Production:** `https://vnexpress-lich-thi-dau.vercel.app`, deployment `dpl_2zfDXeMgQyE6THfh2tmrmonMHkew` (Ready, 17/11). `/`, `/lich-thi-dau` 200; mobile-preview, design-system, channel-logos 404. Nạp `app.js` v296. Chưa kiểm tương tác mobile thật trên production.
-- **Specs (2 lớp):** (1) tài liệu `docs/specs-lich-thi-dau.html` (nguồn gốc; artifact https://claude.ai/artifact/JTKxZtV88czQjKYTFzsooJ là bản đăng); (2) công cụ DEV hover trên trang: `public/js/dev-specs.js`, `dev-specs-data.js`, `css/dev-specs.css`, bật bằng `?specs=1`. Hai lớp phải khớp mã. Chi tiết, cách sửa và đăng lại: `docs/SPECS-HUONG-DAN.md`.
-- **Vừa sửa (17/11):** mobile, chip giải đang lọc đứng nguyên chỗ (không nhảy lên đầu dãy); bấm ngày timeline khi hàng lọc đã ẩn không còn để hở ~61px dưới thanh dính (`scheduleScrollOffset`). "Xem thêm kết quả" mở Kết quả từ Hôm qua. Trạng thái trận: Nghỉ giữa hiệp/Nghỉ trước hiệp phụ/Đá luân lưu/Tạm ngưng thống nhất ở Lịch, Giải, Đội, Trận.
-- **Local:** `http://localhost:3001/lich-thi-dau`. Lịch nạp `app.js` v291, `home-rail.js` v127, `home.css` v269 và `home-rail.css` v115.
-- **Lịch:** mỗi nhóm hiện 7 trận đầu và mọi trận đang diễn ra. Xem thêm xuất hiện khi còn trận ẩn. Mobile bấm Tất cả đưa lịch về Hôm nay. Nền đặc cạnh nút Chọn lịch che phần chữ từ dải ngày.
-- **Cột trái desktop:** bấm lọc giải hoặc đội không đẩy mục lên đầu. Khách thấy 5 đội ngẫu nhiên trong danh sách nổi bật, giữ ổn định trong lần tải trang. Xem thêm mở hộp thoại Đội bóng để tìm đội. Khi đăng nhập, cột hiện 3 đội đầu theo thứ tự đã lưu. Xem thêm N đội và Thu gọn dùng vùng cuộn của cột. Hai nút quản lý hiện dùng bánh răng 20px, vùng bấm 40px.
-- **Hộp thoại:** tiêu đề Đội bóng, chip Đề xuất, lời nhắc đăng nhập 15px với chiều cao dòng 21px. Mobile thêm khoảng đệm giữa chip và nội dung. Khách phải đăng nhập khi thêm đội. Auth hiện là demo và lưu trên trình duyệt.
-- **Chi tiết:** FA Cup có tab Top cầu thủ ghi bàn và ẩn khối BXH trống. Trang đội đã loại bỏ luồng hồ sơ cầu thủ. Đường dẫn trận liên quan dùng dữ liệu trận tương ứng. Trang giải có bộ chọn giải riêng cho desktop và mobile.
-- **Kiểm tra:** `node --check` trên các JS thay đổi và `git diff --check` đạt. Chưa chạy hồi quy tương tác trên desktop hoặc mobile cho bản mới.
+- **Mốc phát hành 17/11/2026:** nhánh `fix/sol-run-bo-qua-briefs`. Bản production trước mốc là `dpl_5TZCqED27miJNteUomx145CTyYYd` trên `https://vnexpress-lich-thi-dau.vercel.app`. Kết quả push và publish được ghi vào file này sau khi xác minh.
+- **Local:** `http://localhost:3001/`. Lịch/Kết quả nạp `app.js` v310, `home.css` v281 và `home-rail.css` v128. Chi tiết giải nạp JS v90/CSS v139, đội JS v85/CSS v158, trận JS v140/CSS v179, Specs v33.
+- **Lịch/Kết quả:** skeleton của dải ngày và nhãn tab xuất hiện khi timeline chưa có dữ liệu. Nội dung cũ vẫn hiện khi tải lại cùng bộ lọc. Lỗi dừng skeleton và cho thử lại. Khi lọc một giải, header giải nằm trên các nhóm Đội yêu thích và Trận nổi bật. Kiểu nhóm lồng chỉ dùng ở chế độ lọc chi tiết giải.
+- **Yêu thích:** nút mũi tên kèm số đội mở sheet có toàn bộ đội và nút thêm. Bộ lọc ưu tiên mục đã yêu thích. Lọc đội ngoài yêu thích trên mobile cuộn dải chip về đầu. Popup yêu cầu đăng nhập đổi câu chữ theo đội hoặc giải và giữ thao tác đang chờ qua luồng đăng nhập demo.
+- **Chi tiết giải/đội:** dùng chung stylesheet lịch và skeleton. Timeline Lịch thi đấu ẩn nếu lịch mặc định chỉ có đúng một trận. Tiêu đề hôm nay hiện đủ ngày tháng năm. Header sticky mobile che mép 1px khi preview thu phóng.
+- **Chi tiết đội:** Tổng quan chuyển từ Lịch thi đấu sang ba kết quả gần nhất khi hết lịch sắp tới hoặc đã có trận kết thúc hôm nay. Tên đội trong các box là liên kết. Đội hình có box tổng quan chung, tab vị trí dạng gạch chân và các cột thống kê thẳng hàng. BXH nhiều nhóm lặp tiêu đề cột và đặt chú thích dưới bảng đầu cũng như cuối danh sách.
+- **Chi tiết trận:** vùng bấm tên đội trong Phong độ trên desktop tách khỏi vùng bấm chi tiết trận. Popup Nhắc lịch ưu tiên Google Calendar, dùng nút đỏ và icon lịch trắng, kế đến là tải lịch .ics. Cột Điểm đứng sau Bại trong BXH mobile.
+- **BXH mobile:** cột hạng 24px trên chi tiết giải, đội và trận. Các cột cố định đã kiểm khi cuộn ngang.
+- **Specs:** tài liệu nguồn `docs/specs-lich-thi-dau.html`, quy trình ở `docs/SPECS-HUONG-DAN.md`. Nút Specs mặc định hiện ở các trang bóng đá, thêm `?specs=0` để ẩn. Bản Specs đăng riêng không thuộc lần publish website này.
+- **Kiểm tra local:** cú pháp JS và `git diff --check` đạt. Các tuyến Lịch, Kết quả, giải, đội, trận trả HTTP 200 trên cổng 3001. Đã kiểm qua Chromium ở desktop/mobile cho các thay đổi UI, gồm giả lập tải chậm và lỗi tại timeline, BXH nhiều nhóm, thanh sticky và popup Nhắc lịch.
 
 ## 2. Việc đang chờ / câu hỏi mở
 
-- UX cột trái: cân nhắc hiện sao viền cạnh đội gợi ý để người dùng biết có thể theo dõi. Đề xuất nút “+ Theo dõi đội” khi danh sách trống, bánh răng dành cho quản lý khi đã có đội. Chưa triển khai.
-- Danh sách `HOT_TEAMS` trong `server.js` hiện có 14 đội. Thiếu xác nhận đội thứ 15 trước khi bổ sung.
-- Kiểm tương tác danh sách yêu thích với hơn 3 đội, luồng đăng nhập, cuộn timeline sau khi lọc trên mobile và ngưỡng hiện 7 trận. Chưa có auth hoặc đồng bộ liên thiết bị thật.
-- Các việc trước đó còn mở: logo Champions League, sticky quảng cáo ở Tổng quan giải, màu BXH giải chia bảng, dữ liệu ảnh cầu thủ và độ phủ dữ liệu đội hình thật.
-
-- Lỗi đã ghi trong Specs, chưa sửa: R-16..R-24 (tin liên quan trang trận, mùa giải lệch, chip yêu thích “…” rỗng, số 0 đầu ngày trang đội…). Công cụ Specs trên giao diện mới thử ở Lịch desktop trên production; chưa thử Giải/Đội/Trận, mobile, Safari/Firefox.
+- Auth MyVnE và đồng bộ yêu thích liên thiết bị chưa có backend. Bản hiện tại lưu demo trong trình duyệt.
+- Chưa thử lưu lịch trên điện thoại thật hoặc kiểm Safari/Firefox. Kiểm tiếp đăng nhập, cuộn timeline sau lọc và ngưỡng hiện 7 trận khi có yêu cầu.
+- UX cột trái còn đề xuất sao viền cạnh đội gợi ý và nút thêm khi chưa theo dõi đội nào. `HOT_TEAMS` có 14 đội, chờ xác nhận đội thứ 15.
+- Các việc mở từ trước gồm logo giải ở nền tối, sticky quảng cáo Tổng quan giải, độ phủ dữ liệu và ảnh đội hình, cùng các lỗi chưa đóng trong Specs. Đối chiếu Specs trước khi đổi hành vi.
+- Graphify cập nhật cục bộ. Các thay đổi được sinh trong `graphify-out/` và thư mục `skills/` chưa theo dõi nằm ngoài mốc phát hành. Chạy `graphify update .` nếu cần làm mới đồ thị.
 
 ## 3. Ràng buộc và cách làm nhanh
 

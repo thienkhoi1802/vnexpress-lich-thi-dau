@@ -1200,8 +1200,12 @@ function renderFootballMatches(matches, day, mode) {
   return { items, html: `<div data-server-fixtures="${mode}">${heading}${content}</div>` };
 }
 
+function footballTemplate(html, id) {
+  return html.split(`<template id="${id}">`)[1].split('</template>')[0];
+}
+
 function renderHomeFootballMatches(html, matches, items, day, mode) {
-  const template = id => html.split(`<template id="${id}">`)[1].split('</template>')[0];
+  const template = id => footballTemplate(html, id);
   const rowTemplate = template('tpl-match-row');
   const groupTemplate = template('tpl-league-group');
   const groups = new Map();
@@ -1269,11 +1273,23 @@ async function renderFootballPage(req, res) {
     : (/^\/ket-qua(?:-bong-da)?\/?$/i.test(req.path) || req.query.mode === 'past' ? 'past'
       : req.path.toLowerCase().replace(/\/$/, '') === '/live' || req.query.mode === 'live' ? 'live' : 'future');
   const today = getTodayYmd();
-  const showMatches = !detail || ['tong-quan', 'lich-thi-dau', 'ket-qua'].includes(tab);
+  const filteredHome = !detail && Boolean(req.query.league_id || req.query.team_id);
+  const showMatches = !detail ? !filteredHome : ['tong-quan', 'lich-thi-dau', 'ket-qua'].includes(tab);
   const leagues = leaguePage ? [league] : LEAGUES;
-  // Đội có thể thi đấu ở nhiều giải. Dùng cùng cache lịch với API, kể cả khi một giải tạm lỗi.
-  const lists = showMatches || teamPage ? await Promise.all(leagues.map(item =>
-    getLeagueFixtures(item.id, true).then(list => list.map(match => ({ ...match, league_id: match.league_id || item.id }))).catch(() => []))) : [];
+  let lists = [];
+  if (showMatches && detail) {
+    // Trả HTML trước để trình duyệt hiện skeleton. Cache sẵn dùng cho HTML dự phòng và dữ liệu có cấu trúc.
+    const now = Date.now();
+    lists = leagues.map(({ id }) => {
+      const entry = cache.fixtures[id];
+      return entry?.verified && now - entry.timestamp < 60000
+        ? entry.data.map(match => ({ ...match, league_id: match.league_id || id }))
+        : [];
+    });
+  } else if (showMatches) {
+    lists = await Promise.all(leagues.map(({ id }) =>
+      getLeagueFixtures(id, true).then(list => list.map(match => ({ ...match, league_id: match.league_id || id }))).catch(() => [])));
+  }
   const team = teamPage ? resolveTeam(req.params.slug).foundTeam : null;
   const entity = team?.name || league?.vnName || league?.name;
   const name = detail ? (tabLabels[tab] ? `${tabLabels[tab]} ${entity}` : entity)
@@ -1321,9 +1337,11 @@ async function renderFootballPage(req, res) {
     .replace('<!-- football-metadata -->', () => metadata);
 
   if (!detail) {
-    const initialMatches = dayMatches.length ? renderHomeFootballMatches(html, dayMatches, rows.items, day, mode) : rows.html;
+    const initialMatches = dayMatches.length
+      ? renderHomeFootballMatches(html, dayMatches, rows.items, day, mode)
+      : footballTemplate(html, 'tpl-ltd-fixtures-skeleton');
     html = html.replace(/(<h1 id="page-title"[^>]*>)[^<]*/, (_, opening) => opening + escapeHtml(name))
-      .replace(/<!-- football-matches -->\s*<div class="ltd-loading">[\s\S]*?<\/div>/, () => initialMatches);
+      .replace('<!-- football-matches -->', () => initialMatches);
   } else {
     html = html.replace(/(<h1 id="detail-league-name"[^>]*>)[^<]*/, (_, opening) => opening + escapeHtml(entity))
       .replace(/(<img id="detail-league-logo" src=")[^"]*/, (_, opening) => opening + escapeHtml(team?.logo || league.logo))
@@ -1339,10 +1357,10 @@ async function renderFootballPage(req, res) {
     }
     if (tab === 'lich-thi-dau' || tab === 'ket-qua') {
       const slot = tab === 'ket-qua' ? 'hub-matches-container' : 'fixtures-matches-container';
-      html = html.replace(`<!-- football-${slot} -->`, () => rows.html);
+      if (rows.items.length) html = html.replace(`<!-- football-${slot} -->`, () => rows.html);
     } else if (tab === 'tong-quan' && rows.items.length) {
       if (teamPage) html = html.replace('id="tm-sidebar-schedule" class="tm-sidebar-schedule tm-sched-box" hidden', 'id="tm-sidebar-schedule" class="tm-sidebar-schedule tm-sched-box"');
-      html = html.replace(/<!-- football-overview -->(?:\s*<div class="lg-empty-note">[\s\S]*?<\/div>)?/, () => rows.html);
+      html = html.replace('<!-- football-overview -->', () => rows.html);
     }
   }
 

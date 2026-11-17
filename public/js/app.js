@@ -400,6 +400,11 @@ function setupEventListeners() {
     }
   });
 
+  document.getElementById('ltd-favorite-overflow').addEventListener('cancel', event => {
+    event.preventDefault();
+    toggleFavoriteTeamsMore(false);
+  });
+
   document.getElementById('ltd-team-filter').addEventListener('cancel', event => {
     event.preventDefault();
     if (window.isFavoriteManagerInFilter?.()) closeTeamFilter();
@@ -500,7 +505,6 @@ function renderLeagueTabs() {
     ...defaultLeagues.filter(item => !savedLeagueIds.includes(item.id))
   ].map(item => ({
     ...item,
-    saved: savedLeagueIds.includes(item.id),
     league: state.config.leagues.find(league => league.id === item.id)
   })).filter(item => item.league).map(item => ({ ...item, label: item.label || item.league.name }));
   if (mobile) {
@@ -542,7 +546,7 @@ function renderLeagueTabs() {
   const [favTab, searchTab] = [...quick.children];
   const featuredTabs = featuredLeagues.map(item => H('button', { type: 'button', class: `vne-league-tab ${state.selectedLeague === item.id ? 'active' : ''}`, 'aria-label': item.league.vnName || item.label, 'aria-pressed': String(!state.favMode && state.selectedTeam === null && state.selectedLeague === item.id), 'data-league-id': String(item.id), 'data-action': 'selectLeagueTab', 'data-arg': String(item.id) },
     leagueLogo(item), ' ', H('span', { class: 'vne-lg-full' }, item.label), H('span', { class: 'vne-lg-short', 'aria-hidden': 'true' }, item.short || item.label),
-    item.saved ? H('span', { class: 'ltd-mobile-saved-league-name vds-text-microcopy-label-regular-sm', 'aria-hidden': 'true' }, item.short || item.label) : null,
+    mobile ? H('span', { class: 'ltd-mobile-league-name vds-text-microcopy-label-regular-sm', 'aria-hidden': 'true' }, item.short || item.label) : null,
     state.selectedLeague === item.id ? tabX() : null));
   const moreAttrs = { class: `vne-league-tab vne-league-more ${selectedOther ? 'active' : ''}`, 'aria-label': selectedOther ? selectedOther.vnName || selectedOther.name : 'Giải khác', 'data-league-id': selectedOther ? String(selectedOther.id) : 'other', 'data-action': 'toggleLeagueMore', 'aria-haspopup': 'dialog', 'aria-expanded': String(!!state.leagueMoreOpen), 'aria-controls': 'league-more-pop' };
   const moreTab = mobile ? H('vds-button', {
@@ -647,16 +651,16 @@ function renderMobileFavoriteControls() {
     button.setAttribute('data-arg', team.id);
     button.setAttribute('aria-label', `Lọc trận của ${team.name}`);
     button.setAttribute('aria-pressed', String(selected));
-    if (selected) button.setAttribute('variant', 'accent-subdued');
+    if (selected) button.setAttribute('variant', 'accent');
     setTeamFilterLogo(button, team.logo);
     return button;
   });
+  const moreTeamCount = teams.length - buttons.length;
   const focused = overflow.contains(document.activeElement) ? document.activeElement.dataset.arg : null;
-  overflow.replaceChildren(...teams.slice(3).map(team => favoriteFilterOption(
+  overflow.replaceChildren(...teams.map(team => favoriteFilterOption(
     team.id, team.name, Number(state.selectedTeam) === Number(team.id) && !favoritesFilterActive(), team.logo
   )));
-  overflow.hidden = teams.length <= 3;
-  if (teams.length < 3) popup.hidden = true;
+  if (!moreTeamCount) toggleFavoriteTeamsMore(false);
   if (focused != null && !popup.hidden) {
     window.VDS?.renderTags?.(overflow);
     overflow.querySelector(`[data-arg="${Number(focused)}"]`)?.focus({ preventScroll: true });
@@ -667,21 +671,29 @@ function renderMobileFavoriteControls() {
     'aria-label': state.favTeams.length ? (all ? 'Bỏ lọc đội yêu thích' : 'Lọc theo đội yêu thích') : 'Chọn đội yêu thích',
     'aria-pressed': String(all), 'data-action': 'toggleFavoritesFilter'
   });
-  const more = teams.length >= 3 ? H('vds-button', {
+  const more = moreTeamCount ? H('vds-button', {
     id: 'ltd-favorite-overflow-trigger', variant: 'contained-bordered', size: 'md',
-    'data-action': 'toggleFavoriteTeamsMore', 'aria-controls': popup.id,
-    'aria-expanded': String(!popup.hidden), 'aria-label': teams.length > 3 ? 'Xem thêm đội yêu thích' : 'Quản lý đội yêu thích'
-  }, '…') : null;
+    'data-action': 'toggleFavoriteTeamsMore', 'aria-controls': popup.id, 'aria-haspopup': 'dialog',
+    'icon-left': 'Chevron__Down__Regular', 'aria-expanded': String(!popup.hidden),
+    'aria-label': `Xem thêm ${moreTeamCount} đội yêu thích`
+  }, String(moreTeamCount)) : null;
   return H('div', { class: `ltd-mobile-fav-control${active ? ' active' : ''}` }, star, ...buttons, more);
 }
 
 function toggleFavoriteTeamsMore(force) {
   const popup = document.getElementById('ltd-favorite-overflow');
   const trigger = document.getElementById('ltd-favorite-overflow-trigger');
-  const open = force !== false && popup.hidden && Boolean(trigger);
-  popup.hidden = !open;
-  trigger?.setAttribute('aria-expanded', String(open));
-  if (open) popup.querySelector('button')?.focus({ preventScroll: true });
+  if (popup.open) {
+    popup.close();
+    popup.hidden = true;
+    trigger?.setAttribute('aria-expanded', 'false');
+    trigger?.focus({ preventScroll: true });
+  } else if (force !== false && trigger && popup.querySelector('li')) {
+    popup.hidden = false;
+    popup.querySelector('.ltd-favorite-overflow-body').scrollTop = 0;
+    trigger.setAttribute('aria-expanded', 'true');
+    popup.showModal();
+  }
 }
 
 function toggleTeamStripMore(force) {
@@ -697,13 +709,9 @@ function toggleTeamStripMore(force) {
 document.addEventListener('click', event => {
   const clickedOverflow = event.composedPath().some(node => node.id === 'ltd-team-overflow' || node.id === 'ltd-team-overflow-trigger');
   if (teamStripMoreOpen && !clickedOverflow) toggleTeamStripMore(false);
-  if (!event.composedPath().some(node => node.id === 'ltd-favorite-overflow' || node.id === 'ltd-favorite-overflow-trigger')) toggleFavoriteTeamsMore(false);
+  if (event.target.id === 'ltd-favorite-overflow') toggleFavoriteTeamsMore(false);
 });
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && !document.getElementById('ltd-favorite-overflow').hidden) {
-    toggleFavoriteTeamsMore(false);
-    document.getElementById('ltd-favorite-overflow-trigger')?.focus({ preventScroll: true });
-  }
   if (event.key === 'Escape' && teamStripMoreOpen) {
     toggleTeamStripMore(false);
     document.getElementById('ltd-team-overflow-trigger')?.focus();
@@ -911,10 +919,7 @@ function mobileFavoritesFilterActive() {
 }
 
 function openMobileFavoriteFilter() {
-  if (!document.getElementById('ltd-favorite-overflow').hidden) {
-    toggleFavoriteTeamsMore(false);
-    document.getElementById('ltd-favorite-overflow-trigger')?.focus({ preventScroll: true });
-  }
+  toggleFavoriteTeamsMore(false);
   openTeamFilter('favorites');
   if (state.teamFilterOpen) window.openMobileFavManager?.();
 }
@@ -1317,10 +1322,16 @@ function teamFilterGroups() {
       { title: 'Đội phổ biến', items: suggestions.filter(team => !isFavTeam(team.id)).slice(0, 10), kind: 'popular', row: teamFilterRow, all: true }
     ];
   }
-  if (filterIsMobile()) return [
-    { title: 'Đội bóng', items: [...favorites, ...suggestions.filter(team => !isFavTeam(team.id)).slice(0, 15)], kind: 'favorites', row: teamFilterRow },
-    { title: 'Giải đấu', items: leagues.slice(0, 10), kind: 'leagues', row: leagueFilterRow, moreLeagues: leagues.length > 10 }
-  ];
+  if (filterIsMobile()) {
+    const favoriteLeagueIds = new Set((window.getFavoriteLeagueIds?.() || []).map(Number));
+    const orderedLeagues = [...leagues].sort((first, second) =>
+      Number(favoriteLeagueIds.has(Number(second.id))) - Number(favoriteLeagueIds.has(Number(first.id)))
+    );
+    return [
+      { title: 'Đội bóng', items: [...favorites, ...suggestions.filter(team => !isFavTeam(team.id)).slice(0, 15)], kind: 'favorites', row: teamFilterRow },
+      { title: 'Giải đấu', items: orderedLeagues.slice(0, 10), kind: 'leagues', row: leagueFilterRow, moreLeagues: leagues.length > 10 }
+    ];
+  }
   return [
     { title: 'Đội yêu thích', items: favorites, kind: 'favorites', row: teamFilterRow },
     { title: 'Đội phổ biến', items: suggestions.filter(team => !isFavTeam(team.id)).slice(0, 10), kind: 'popular', row: teamFilterRow },
@@ -1560,7 +1571,7 @@ function applyTeamIds(list, { keepDate = false, favoriteGroup = false, favoriteS
   if (ids.length) { state.selectedLeague = null; state.selectedLeagues = []; }
   // Có lọc thì luôn về hôm nay rồi loadFixtures nhảy tới ngày có trận gần nhất (tương lai: từ hôm nay trở đi; kết quả: gần hôm nay nhất)
   teamFilterFocusDate = keepDate && !ids.length ? state.selectedDate : null;
-  if (ids.length && state.rangeType === 'day') { state.selectedDate = TODAY_DATE; state.schedule.focusDate = TODAY_DATE; }
+  if (ids.length && state.rangeType === 'day') { state.cal.picked = null; state.selectedDate = TODAY_DATE; state.schedule.focusDate = TODAY_DATE; }
   if (keepDate) state.schedule.focusDate = state.selectedDate;
   if (ids.length || !keepDate) state.searchQuery = '';
   if (!keepDate) {
@@ -1570,6 +1581,9 @@ function applyTeamIds(list, { keepDate = false, favoriteGroup = false, favoriteS
     state.schedule.focusDate = TODAY_DATE;
   }
   renderSidebarFilters();
+  if (filterIsMobile() && ids.length === 1 && !isFavTeam(ids[0])) {
+    document.getElementById('league-tabs').scrollTo({ left: 0, behavior: 'instant' });
+  }
   if (!ids.length || notifyFilter) showFilterToast(ids.length ? (favoriteGroup ? 'đội yêu thích' : selected?.name) : '');
   loadFixtures();
 }
@@ -1606,7 +1620,7 @@ function selectLeagueTab(leagueId) {
   state.selectedTeams = [];
   state.selectedLeague = leagueId; state.selectedLeagues = [];
   teamFilterFocusDate = null;
-  if (state.rangeType === 'day') { state.selectedDate = TODAY_DATE; state.schedule.focusDate = TODAY_DATE; }
+  if (state.rangeType === 'day') { state.cal.picked = null; state.selectedDate = TODAY_DATE; state.schedule.focusDate = TODAY_DATE; }
   state.selectedTeam = null;
   renderSidebarFilters();
   showLeagueFilterToast(leagueId);
@@ -1863,7 +1877,7 @@ function selectLeague(leagueId) {
   state.favMode = false;
   state.selectedTeams = [];
   state.selectedLeague = (state.selectedLeague === leagueId) ? null : leagueId; state.selectedLeagues = [];
-  if (state.rangeType === 'day') { state.selectedDate = TODAY_DATE; state.schedule.focusDate = TODAY_DATE; }
+  if (state.rangeType === 'day') { state.cal.picked = null; state.selectedDate = TODAY_DATE; state.schedule.focusDate = TODAY_DATE; }
   state.selectedTeam = null; // reset team when league clicked
   renderSidebarFilters();
   showLeagueFilterToast(state.selectedLeague);
@@ -1879,7 +1893,7 @@ function filterFavoriteLeagues() {
   state.selectedTeam = null;
   state.selectedLeague = null;
   state.selectedLeagues = ids;
-  if (state.rangeType === 'day') { state.selectedDate = TODAY_DATE; state.schedule.focusDate = TODAY_DATE; }
+  if (state.rangeType === 'day') { state.cal.picked = null; state.selectedDate = TODAY_DATE; state.schedule.focusDate = TODAY_DATE; }
   state.searchQuery = '';
   renderSidebarFilters();
   showFilterToast('các giải yêu thích');
@@ -2132,8 +2146,17 @@ function todayInSpan() {
   return !!sp && sp.from <= TODAY_DATE && TODAY_DATE <= sp.to;
 }
 
-// Khối báo đang tải (class trong css/pages/home.css, không dùng style nội tuyến)
-const loadingEl = text => H('div', { class: 'ltd-loading' }, H('div', { class: 'live-dot-pulse' }), H('div', null, text));
+function showFixtureSkeleton(container) {
+  container.setAttribute('aria-busy', 'true');
+  if (!container.querySelector(':scope > .ltd-fixture-skeleton')) {
+    container.replaceChildren(tpl('tpl-ltd-fixtures-skeleton'));
+  }
+}
+
+function setTimelineLoading(loading) {
+  document.getElementById('ltd-controls').classList.toggle('is-timeline-loading', loading);
+  document.querySelector('.vne-date-nav-bar').setAttribute('aria-busy', String(loading));
+}
 
 function renderRangePresets() {
   const el = document.getElementById('range-presets');
@@ -2239,7 +2262,7 @@ function rangeBaseParams() {
 
 async function loadRangeFixtures(requestId) {
   const container = document.getElementById('matches-main-container');
-  container.replaceChildren(loadingEl('Đang tải dữ liệu...'));
+  showFixtureSkeleton(container);
   try {
     const base = rangeBaseParams();
     let matches = [];
@@ -2288,6 +2311,8 @@ async function loadRangeFixtures(requestId) {
     if (requestId !== fixturesRequestId) return;
     console.error('Error fetching range fixtures:', err);
     container.replaceChildren(H('div', { class: 'ltd-load-error' }, 'Không thể tải dữ liệu lúc này. Vui lòng thử lại sau!'));
+  } finally {
+    if (requestId === fixturesRequestId) container.setAttribute('aria-busy', 'false');
   }
 }
 
@@ -2503,6 +2528,11 @@ function toggleCalendar() {
   if (state.cal.open) closeCalendar(false); else openCalendar();
 }
 
+const calendarMobile = window.matchMedia('(max-width: 768px)');
+calendarMobile.addEventListener('change', () => {
+  if (state.cal.open) closeCalendar(true);
+});
+
 function openCalendar() {
   const pop = document.getElementById('cal-popover');
   const btn = document.getElementById('btn-calendar');
@@ -2519,12 +2549,12 @@ function openCalendar() {
   state.cal.key = key;
   pop.hidden = false;
   btn?.setAttribute('aria-expanded', 'true');
-  if (window.innerWidth <= 768 && !document.getElementById('cal-backdrop')) {
+  if (calendarMobile.matches) {
     const bd = document.createElement('div');
     bd.id = 'cal-backdrop';
     bd.className = 'vne-fav-backdrop';
     bd.addEventListener('click', () => closeCalendar(false));
-    pop.insertAdjacentElement('beforebegin', bd);
+    document.body.append(bd, pop);
   }
   renderCalendar();
   if (state.cal.tab === 'round') ensureCalRounds();
@@ -2545,7 +2575,10 @@ function closeCalendar(returnFocus = true) {
   const btn = document.getElementById('btn-calendar');
   state.cal.open = false;
   document.getElementById('cal-backdrop')?.remove();
-  if (pop) pop.hidden = true;
+  if (pop) {
+    pop.hidden = true;
+    if (pop.parentElement === document.body) btn?.after(pop);
+  }
   btn?.setAttribute('aria-expanded', 'false');
   if (returnFocus) btn?.focus();
 }
@@ -2586,10 +2619,11 @@ function renderCalendar() {
   const tabs = [['day', 'Ngày'], ['week', 'Tuần'], ['round', 'Vòng']];
   const seg = H('div', { class: 'cal-seg', role: 'tablist', 'aria-label': 'Xem theo' }, ...tabs.map(([k, l]) =>
     H('button', { type: 'button', role: 'tab', class: `cal-seg-btn${tab === k ? ' active' : ''}`, 'aria-selected': String(tab === k), 'data-action': 'setCalTab', 'data-arg': k }, l)));
-  const isDefault = state.rangeType === 'day' && state.selectedDate === TODAY_DATE && !hasMatchFilter() && !state.searchQuery.trim();
-  const reset = H('div', { class: 'cal-reset-row' }, H('button', { type: 'button', class: 'cal-reset', 'data-action': 'resetCalView', disabled: isDefault }, 'Đặt lại'));
+  const reset = H('div', { class: 'cal-reset-row' }, H('button', { type: 'button', class: 'cal-reset', 'data-action': 'resetCalView', disabled: !hasCalendarSelection() }, 'Đặt lại'));
   const head = H('div', { class: 'cal-sheet-head' }, H('h3', { class: 'cal-sheet-title' }, 'Tuỳ chọn xem'), H('button', { type: 'button', class: 'cal-sheet-close', 'data-action': 'closeCalendar', 'aria-label': 'Đóng' }, '×'));
-  pop.replaceChildren(head, seg, ...(MATCH_STATUS_UI ? [matchStatusRow()] : []), ...(tab === 'round' ? calRoundBody() : tab === 'week' && !state.cal.weekGrid ? calWeekListBody() : calGridBody(tab)).filter(Boolean), reset);
+  const rows = tab === 'round' ? calRoundBody() : tab === 'week' && !state.cal.weekGrid ? calWeekListBody() : calGridBody(tab);
+  const content = H('div', { class: 'cal-sheet-content' }, ...(MATCH_STATUS_UI ? [matchStatusRow()] : []), ...rows.filter(Boolean));
+  pop.replaceChildren(head, seg, content, reset);
 }
 
 function isCalDayDisabled(day, days) {
@@ -2672,7 +2706,31 @@ function calWeekListBody() {
   return [H('div', { class: 'cal-list', role: 'list' }, ...rows)];
 }
 
+function hasCalendarSelection() {
+  return state.currentMode !== 'live' && (state.rangeType !== 'day' || Boolean(state.cal.picked && state.cal.picked !== TODAY_DATE));
+}
+
+function syncCalendarButton() {
+  const button = document.getElementById('btn-calendar');
+  if (!button) return;
+  const active = hasCalendarSelection();
+  const base = 'Tuỳ chọn xem: ngày, tuần, vòng';
+  let label = base;
+  if (active) {
+    const { rangeType, rangeRound, rangeOffset, selectedDate, cal } = state;
+    const selection = rangeType === 'round' ? roundLabel(rangeRound)
+      : rangeType === 'week' ? weekOffsetLabel(rangeOffset)
+      : rangeType === 'weekend' ? 'Cuối tuần'
+      : `Ngày ${fmtDM(rangeType === 'date' ? selectedDate : cal.picked)}`;
+    label = `Tuỳ chọn xem · Đang lọc theo ${selection}`;
+  }
+  button.classList.toggle('is-active', active);
+  button.setAttribute('aria-label', label);
+  button.title = label;
+}
+
 function resetCalView() {
+  if (!hasCalendarSelection()) return;
   // Đang có bộ lọc (giải, đội, yêu thích, trạng thái, tìm kiếm): Đặt lại gỡ luôn bộ lọc và về Hôm nay
   if (hasMatchFilter() || state.searchQuery.trim()) {
     closeCalendar(false);
@@ -2857,7 +2915,7 @@ function pickCalWeek(mondayIso) {
 
 document.addEventListener('click', (event) => {
   if (!state.cal.open) return;
-  const inside = event.composedPath().some(n => n.classList && n.classList.contains('vne-cal-wrap'));
+  const inside = event.composedPath().some(n => n.id === 'cal-popover' || n.classList?.contains('vne-cal-wrap'));
   if (!inside && event.target.isConnected) closeCalendar(false);
 });
 document.addEventListener('keydown', (event) => {
@@ -2957,7 +3015,7 @@ function scrollScheduleDateIntoView(onlyOutside = false) {
 function generateDateTabsCore() {
   const container = document.getElementById('date-slider-container');
   const navBar = document.querySelector('.vne-date-nav-bar');
-  document.getElementById('btn-calendar')?.classList.toggle('is-active', state.currentMode !== 'live' && state.rangeType !== 'day');
+  syncCalendarButton();
   navBar?.classList.remove('is-range');
   navBar?.classList.toggle('is-results', state.currentMode === 'past' && isScheduleView());
   const fullDayNames = ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy'];
@@ -3064,6 +3122,7 @@ function updateDateNavigation() {
 }
 
 function selectFarDate(dateStr) {
+  state.cal.picked = dateStr;
   state.schedule.initial = false;
   state.rangeType = 'date';
   state.rangeRound = null;
@@ -3075,7 +3134,6 @@ function selectFarDate(dateStr) {
 
 function selectDate(dateStr) {
   if (dateStr !== teamFilterFocusDate) teamFilterFocusDate = null;
-  state.cal.picked = dateStr;
   if (state.rangeType === 'date') state.rangeType = 'day';
   if (isScheduleView()) {
     const bounds = scheduleDateBounds();
@@ -3087,12 +3145,15 @@ function selectDate(dateStr) {
     state.rangeType = 'day';
     state.selectedDate = dateStr;
     if (continuous && scheduleSections.some(section => section.isConnected && section.dataset.scheduleDay === dateStr)) {
+      state.cal.picked = dateStr;
+      syncCalendarButton();
       renderScheduleNotice();
       scrollToScheduleDate(dateStr);
       return;
     }
     state.schedule.focusDate = dateStr;
   }
+  state.cal.picked = dateStr;
   state.rangeType = 'day';
   state.selectedDate = dateStr;
   generateDateTabs();
@@ -3675,11 +3736,12 @@ async function loadScheduleFixtures(requestId) {
   const keepContent = state.schedule.renderKey === scheduleViewKey() && scheduleSections[0]?.isConnected;
   state.schedule.loading = true;
   state.schedule.error = false;
+  setTimelineLoading(!keepContent);
   container.setAttribute('aria-busy', 'true');
   if (!keepContent && !scheduleSections[0]?.isConnected &&
       container.querySelector('[data-server-fixtures]')?.dataset.serverFixtures !== state.currentMode) {
-      document.getElementById('ltd-schedule-notice').hidden = true;
-    container.replaceChildren(loadingEl(state.currentMode === 'past' ? 'Đang tải kết quả...' : 'Đang tải lịch thi đấu...'));
+    document.getElementById('ltd-schedule-notice').hidden = true;
+    showFixtureSkeleton(container);
   }
   try {
     let all = state.currentMode === 'past' ? await resultWindowMatches()
@@ -3730,6 +3792,7 @@ async function loadScheduleFixtures(requestId) {
     if (hasMatchFilter() && state.rangeType === 'day' && state.schedule.focusDate) state.schedule.focusDate = state.selectedDate;
     state.schedule.loading = false;
     container.setAttribute('aria-busy', 'false');
+    setTimelineLoading(false);
     generateDateTabs();
     renderScheduleMatches(initial ? state.selectedDate : state.schedule.focusDate);
     state.schedule.focusDate = null;
@@ -3740,6 +3803,7 @@ async function loadScheduleFixtures(requestId) {
     state.schedule.loading = false;
     state.schedule.error = true;
     container.setAttribute('aria-busy', 'false');
+    setTimelineLoading(false);
     const error = H('div', { class: 'ltd-schedule-empty' },
       H('p', { class: 'vds-text-article-paragraph-standard-regular-xs', role: 'alert' },
         keepContent ? 'Chưa cập nhật được dữ liệu. Đang hiển thị dữ liệu trước đó.' : 'Chưa tải được dữ liệu trận đấu. Vui lòng thử lại.'),
@@ -3773,9 +3837,10 @@ function scheduleLeagueList(matches, prefix) {
   });
   renderTimelineView(grouped, list);
   list.querySelectorAll('.ltd-league-group').forEach(section => {
-    const heading = section.querySelector('.vne-league-name');
+    const heading = section.querySelector(':scope > .vne-league-group-header .vne-league-name');
     const id = `${prefix}-${heading.id}`;
-    heading.replaceWith(H('h3', { id, class: heading.className }, heading.textContent));
+    const level = section.parentElement.classList.contains('ltd-single-league-group') ? 'h4' : 'h3';
+    heading.replaceWith(H(level, { id, class: heading.className }, heading.textContent));
     section.setAttribute('aria-labelledby', id);
   });
   return list;
@@ -3940,13 +4005,13 @@ async function loadFixtures() {
     ++matchDaysRequestId;
     return loadScheduleFixtures(requestId);
   }
+  setTimelineLoading(false);
   if (state.rangeType !== 'day' && state.currentMode !== 'live') return loadRangeFixtures(requestId);
-  await ensureMatchDays();
-  if (requestId !== fixturesRequestId) return;
   const container = document.getElementById('matches-main-container');
-  container.replaceChildren(loadingEl('Đang tải dữ liệu...'));
-
+  showFixtureSkeleton(container);
   try {
+    await ensureMatchDays();
+    if (requestId !== fixturesRequestId) return;
     const params = new URLSearchParams({ mode: state.currentMode === 'live' ? 'all' : state.currentMode });
     const selectedDate = state.currentMode === 'live' ? TODAY_DATE : state.selectedDate;
     if (selectedDate) params.set('date', selectedDate);
@@ -3991,6 +4056,8 @@ async function loadFixtures() {
     if (requestId !== fixturesRequestId) return;
     console.error('Error fetching fixtures:', err);
     container.replaceChildren(H('div', { class: 'ltd-load-error' }, 'Không thể tải dữ liệu lịch thi đấu lúc này. Vui lòng thử lại sau!'));
+  } finally {
+    if (requestId === fixturesRequestId) container.setAttribute('aria-busy', 'false');
   }
 }
 
@@ -4223,6 +4290,9 @@ function renderTimelineView(grouped, container = document.getElementById('matche
   // Xem tổng hợp hoặc chỉ lọc một giải: mỗi ngày xếp Đội yêu thích → Trận nổi bật → các trận còn lại
   const leagueOnly = !!state.selectedLeague && !state.selectedTeam && !state.favMode && !state.searchQuery;
   const boxed = aggregated || leagueOnly;
+  const selectedLeague = leagueOnly && isScheduleView()
+    ? Object.entries(grouped).find(([, group]) => Number(group.league.id) === Number(state.selectedLeague))
+    : null;
   if (boxed && favIds.size) {
     const pinned = [];
     const rest = {};
@@ -4273,9 +4343,8 @@ function renderTimelineView(grouped, container = document.getElementById('matche
     grouped = { ...(favGroup ? { FAV: favGroup } : {}), ...(featuredGroup ? { FEATURED: featuredGroup } : {}), ...ordered };
   }
 
-  const groups = Object.values(grouped).map(group => {
+  const groups = new Map(Object.entries(grouped).map(([key, group]) => {
     const league = group.league;
-    const roundText = group.round ? roundLabel(group.round) : '';
 
     const matchRows = group.matches.map(m => {
       const ms = matchState(m);
@@ -4358,12 +4427,21 @@ function renderTimelineView(grouped, container = document.getElementById('matche
       return rowEl;
     });
 
-    const leagueObj = state.config?.leagues?.find(x => x.id === league.id);
-    const leagueSlug = league.slug || leagueObj?.slug || 'ngoai-hang-anh';
-    return leagueGroupEl({ league, leagueSlug, roundText, rows: matchRows, group });
-  });
+    return [key, leagueGroupEl(group, matchRows)];
+  }));
 
-  container.replaceChildren(...groups);
+  if (selectedLeague && (groups.has('FAV') || groups.has('FEATURED'))) {
+    const [key, originalGroup] = selectedLeague;
+    const leagueSection = groups.get(key) || leagueGroupEl(originalGroup, []);
+    leagueSection.classList.add('ltd-single-league-group');
+    const prioritySections = [groups.get('FAV'), groups.get('FEATURED')].filter(Boolean);
+    leagueSection.firstElementChild.after(...prioritySections);
+    groups.delete('FAV');
+    groups.delete('FEATURED');
+    groups.set(key, leagueSection);
+  }
+
+  container.replaceChildren(...groups.values());
 }
 
 /* ---------- Dựng HTML từ <template> trong index.html (DEV đọc template là thấy cấu trúc) ---------- */
@@ -4408,7 +4486,9 @@ function matchRowEl(m, { status, noStatus, statusNodes, scoreEl, homeCls, awayCl
 }
 
 // Nhóm giải: <template id="tpl-league-group"> → <section class="vne-league-group ltd-league-group">
-function leagueGroupEl({ league, leagueSlug, roundText, rows, group }) {
+function leagueGroupEl(group, rows) {
+  const { league, round: roundCode } = group;
+  const roundText = roundCode ? roundLabel(roundCode) : '';
   const el = tpl('tpl-league-group');
   const headingId = `lg-${league.id}-${window.vdsFixtureDay(group.matches[0]?.event_date)}`;
   el.setAttribute('aria-labelledby', headingId);
@@ -4425,6 +4505,8 @@ function leagueGroupEl({ league, leagueSlug, roundText, rows, group }) {
     logo.replaceWith(icon);
     el.querySelectorAll('[data-field="league-href"]').forEach(a => { if (a.classList.contains('vne-view-detail-link')) a.remove(); else a.removeAttribute('href'); });
   } else {
+    const leagueObj = state.config?.leagues?.find(item => item.id === league.id);
+    const leagueSlug = league.slug || leagueObj?.slug || 'ngoai-hang-anh';
     el.querySelectorAll('[data-field="league-href"]').forEach(a => a.setAttribute('href', `/giai-dau/${leagueSlug}`));
     logo.src = league.logo;
     logo.alt = league.name;
@@ -4435,6 +4517,7 @@ function leagueGroupEl({ league, leagueSlug, roundText, rows, group }) {
   const round = el.querySelector('.vne-round-tag');
   if (roundText) { round.textContent = roundText; round.hidden = false; } else round.remove();
   const list = el.querySelector('.ltd-match-list');
+  if (!rows.length) { list.remove(); return el; }
   const more = groupRowsSplit(rows, group);
   list.append(...rows);
   if (more) list.after(more);

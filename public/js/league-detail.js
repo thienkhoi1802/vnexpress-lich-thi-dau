@@ -239,12 +239,24 @@ function initHeaderClock() {
 
 // Fetch all league detail data from server
 async function loadLeagueDetailData() {
+  const main = document.getElementById('main');
+  const status = document.getElementById('detail-loading-status');
+  const error = document.getElementById('detail-load-error');
+  const initial = !state.data;
+  if (initial) {
+    error.hidden = true;
+    status.hidden = false;
+    main.setAttribute('data-detail-loading', '');
+    main.setAttribute('aria-busy', 'true');
+  }
   try {
     const query = state.leagueSlug 
       ? `slug=${state.leagueSlug}` 
       : `league_id=${state.leagueId}`;
     const res = await fetch(`/api/league-detail?${query}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
+    if (!data?.league) throw new Error('Thiếu dữ liệu chi tiết');
     state.data = data;
     state.leagueSlug = data.league?.slug || state.leagueSlug;
     state.leagueId = data.league?.id || state.leagueId;
@@ -259,10 +271,10 @@ async function loadLeagueDetailData() {
     renderMiniTopScorers(data.topscorers);
 
     // Render Tab 2: Lịch thi đấu
-    renderUpcomingFixtures();
+    if (state.activeTab !== 'lich-thi-dau') renderUpcomingFixtures();
 
     // Render Tab 3: Kết quả
-    renderPastResults();
+    if (state.activeTab !== 'ket-qua') renderPastResults();
 
     // Render Tab 4: Bảng xếp hạng chi tiết
     renderFullStandingsPage(data.standings);
@@ -275,6 +287,14 @@ async function loadLeagueDetailData() {
     if (window.lucide) lucide.createIcons();
   } catch (err) {
     console.error('Error loading league detail:', err);
+    if (initial) {
+      state.data = null;
+      error.hidden = false;
+    }
+  } finally {
+    main.removeAttribute('data-detail-loading');
+    main.setAttribute('aria-busy', 'false');
+    status.hidden = true;
   }
 }
 
@@ -1113,6 +1133,7 @@ document.addEventListener('keydown', event => {
 });
 
 function switchFixturesViewMode(mode) {
+  if (!state.data) return;
   closeFixturesFilter();
   const previousMode = state.fixturesViewMode;
   state.fixturesViewMode = mode;
@@ -1343,7 +1364,13 @@ function resetLeagueDays(target) {
 function renderLeagueDayMatches(target) {
   const container = document.getElementById(target === 'fixtures' ? 'fixtures-matches-container' : 'hub-matches-container');
   if (!container) return;
-  const { today, dates, groups, hasMore, expanded } = leagueDayData(target);
+  const { today, dates, groups, hasMore, expanded, view } = leagueDayData(target);
+  const fixtures = target === 'fixtures';
+  if (fixtures) {
+    document.getElementById('fixtures-controls').hidden =
+      view.type === 'default' && !state.fixturesFavoritesOnly && !state.fixturesSelectedTeams.length &&
+      dates.length === 1 && groups[dates[0]]?.length === 1;
+  }
   if (!dates.length) {
     container.replaceChildren(lgEmptyState(target === 'results' ? 'Chưa có kết quả trận đấu.' : 'Chưa có lịch thi đấu phù hợp.'));
     return;
@@ -1360,7 +1387,9 @@ function renderLeagueDayMatches(target) {
     const heading = section.querySelector('h3');
     heading.id = `lg-${target}-day-${day}`;
     section.setAttribute('aria-labelledby', heading.id);
-    heading.textContent = day === today ? 'Hôm nay' : formatFullVietnameseDate(day);
+    heading.textContent = day === today
+      ? (fixtures ? formatFullVietnameseDate(day, 'Hôm nay') : 'Hôm nay')
+      : formatFullVietnameseDate(day);
     const rows = groups[day] || [];
     const content = section.querySelector('[data-slot="matches"]');
     if (rows.length) {
@@ -2166,6 +2195,7 @@ function renderUpcomingMatchCardItem(m, showDate) {
 
 // MAIN ENTRY CHO SUB-PAGE 2: LỊCH THI ĐẤU
 function renderUpcomingFixtures() {
+  if (!state.data) return;
   const isPL = state.leagueSlug === 'ngoai-hang-anh' || state.leagueId === 39;
   const leagueName = state.data?.league?.vnName || state.data?.league?.name || (isPL ? 'Ngoại hạng Anh' : 'Chi tiết giải đấu');
   const season = isPL ? '2025/2026' : '2026/2027';
@@ -2264,12 +2294,12 @@ function formatDatePillLabel(ymd) {
 }
 
 // Helper: Format full Vietnamese date for day group heading
-function formatFullVietnameseDate(ymd) {
+function formatFullVietnameseDate(ymd, label) {
   if (!ymd || ymd === 'Khác') return 'Thời gian khác';
   const [y, m, d] = ymd.split('-').map(Number);
   const dateObj = new Date(y, m - 1, d);
   const days = ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy'];
-  const dayName = days[dateObj.getDay()];
+  const dayName = label || days[dateObj.getDay()];
   const dd = d;
   const mm = m;
   return `${dayName}, ${dd}/${mm}/${y}`;
@@ -2327,6 +2357,7 @@ function getLeagueResultRounds(pastMatches) {
 
 // Switch between 'Xem theo ngày' (date) and 'Xem theo vòng' (round) cho Kết quả
 function switchResultsViewMode(mode) {
+  if (!state.data) return;
   const previousMode = state.resultsViewMode;
   state.resultsViewMode = mode;
 
@@ -2452,6 +2483,7 @@ function renderMatchCardItem(m, showDate) {
 
 // MAIN ENTRY CHO SUB-PAGE 3: KẾT QUẢ
 function renderPastResults() {
+  if (!state.data) return;
   const isPL = state.leagueSlug === 'ngoai-hang-anh' || state.leagueId === 39;
   const leagueName = state.data?.league?.vnName || state.data?.league?.name || (isPL ? 'Ngoại hạng Anh' : 'Chi tiết giải đấu');
   const season = isPL ? '2025/2026' : '2026/2027';

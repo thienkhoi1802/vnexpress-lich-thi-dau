@@ -5,7 +5,6 @@
 .vne-auth__close { position: absolute; inset-block-start: var(--vds-spacing-xs); inset-inline-end: var(--vds-spacing-xs); }
 .vne-auth__body { display: flex; flex-direction: column; gap: var(--vds-spacing-sm); padding: var(--vds-spacing-xl) var(--vds-spacing-lg) var(--vds-spacing-lg); }
 .vne-auth__form { display: flex; flex-direction: column; gap: var(--vds-spacing-sm); }
-.vne-auth:has(.vne-auth__lead--intro) { max-width: calc(var(--vds-dimension-500) * 11); }
 .vne-auth__logo { display: flex; justify-content: center; }
 .vne-auth__title { margin: 0; text-align: center; color: var(--vds-text-strong); }
 .vne-auth__lead { margin: 0; text-align: center; color: var(--vds-text-regular); }
@@ -47,11 +46,59 @@
 
 .vne-header-avatar { display: grid; place-items: center; width: var(--vds-dimension-400); height: var(--vds-dimension-400); border-radius: 50%; background: var(--vds-surface-accent); color: var(--vds-text-strong); }
 
-/* Popup mời đăng nhập (đội/giải yêu thích): chữ cân dòng, hai nút bằng nhau, cách rõ khỏi đoạn mô tả */
-.vne-auth__lead--intro { text-wrap: balance; }
-.vne-auth__lead--intro + .vne-auth__row { margin-block-start: var(--vds-spacing-xs); flex-wrap: nowrap; }
-.vne-auth__lead--intro + .vne-auth__row > * { flex: 1 1 0; min-width: 0; }
-@media (max-width: 768px) {
-  .vne-auth__lead--intro + .vne-auth__row { flex-direction: column-reverse; }
-  .vne-auth__lead--intro + .vne-auth__row > * { flex: 0 0 auto; }
+/* Nội dung lời mời theo dõi đội hoặc giải */
+@media (min-width: 769px) {
+  .vne-auth:has(.vne-auth__intro) { max-width: calc(var(--vds-dimension-500) * 11); }
+}
+.vne-auth__intro {
+  display: grid;
+  gap: var(--vds-spacing-sm);
+}
+.vne-auth__intro :is(.vne-auth__title, .vne-auth__lead, .vne-auth__note) { text-align: start; }
+.vne-auth__intro .vne-auth__lead {
+  font-size: var(--vds-typography-font-size-500);
+  color: var(--vds-text-regular-lighter);
+}
+.vne-auth__benefits { display: grid; gap: var(--vds-spacing-2xs); list-style: none; margin: 0; padding: 0; }
+.vne-auth__benefits li {
+  display: flex;
+  align-items: center;
+  gap: var(--vds-spacing-xs);
+  padding: var(--vds-spacing-2xs);
+  border-radius: var(--vds-radii-lg);
+  background: var(--vds-surface-accent);
+}
+.vne-auth__benefits li > :first-child { flex-shrink: 0; color: var(--vds-icon-fill-accent-regular); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .vne-auth[open] .vne-auth__intro { animation: vne-auth-intro-in 240ms ease-out both; }
+  .vne-auth[open] .vne-auth__intro > [data-auth-continue] {
+    background-image: linear-gradient(110deg, transparent 42%, var(--vds-color-white-alpha-020) 50%, transparent 58%);
+    background-size: 280% 100%;
+    background-repeat: no-repeat;
+    animation: vne-auth-cta-shine 950ms 420ms ease-in-out both;
+  }
+  .vne-auth[open] .vne-auth__benefits li:first-child > :first-child {
+    animation: vne-auth-star 700ms ease-in-out 2;
+  }
+  .vne-auth[open] .vne-auth__benefits li:nth-child(2) > :first-child {
+    animation: vne-auth-calendar 2.4s 140ms ease-in-out infinite;
+  }
+}
+@keyframes vne-auth-intro-in {
+  from { opacity: 0; transform: translateY(var(--vds-spacing-2xs)); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes vne-auth-star {
+  0%, 100% { transform: scale(1) rotate(0); }
+  35% { transform: scale(1.15) rotate(-10deg); }
+  65% { transform: scale(1.08) rotate(8deg); }
+}
+@keyframes vne-auth-calendar {
+  0%, 24%, 100% { transform: translateY(0); }
+  12% { transform: translateY(calc(-1 * var(--vds-spacing-3xs))); }
+}
+@keyframes vne-auth-cta-shine {
+  from { background-position: 100% center; }
+  to { background-position: 0% center; }
 }

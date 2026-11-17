@@ -14,16 +14,16 @@
   <link rel="stylesheet" href="/vds-0.5.0/components/vds-components.css">
   <!-- 2. CSS dự án: nền cũ → ghi đè VDS → CSS riêng trang chủ (cấu trúc mới) -->
   <link rel="stylesheet" href="/css/style.css?v=35">
-  <link rel="stylesheet" href="/css/auth.css?v=8">
+  <link rel="stylesheet" href="/css/auth.css?v=15">
   <link rel="stylesheet" href="/css/vds-adaptations.css?v=332">
-  <link rel="stylesheet" href="/css/pages/home.css?v=269">
+  <link rel="stylesheet" href="/css/pages/home.css?v=281">
   <link rel="stylesheet" href="/css/header.css?v=13">
-  <link rel="stylesheet" href="/css/pages/home-rail.css?v=127">
+  <link rel="stylesheet" href="/css/pages/home-rail.css?v=128">
 
   <script src="/js/core/filter-layout.js?v=2"></script>
   <script src="/vds-0.5.0/components/vds-components.js" defer></script>
   <script src="/js/core/toast.js?v=1" defer></script>
-  <script src="/js/auth.js?v=16" defer></script>
+  <script src="/js/auth.js?v=20" defer></script>
   <script src="/vds/vds-helper.js?v=5"></script>
   <script src="/js/vds-icons.js?v=1"></script>
 </head>
@@ -137,15 +137,15 @@
               </aside>
 
               <div class="ltd-schedule-body">
-              <div id="ltd-controls" class="ltd-controls">
+              <div id="ltd-controls" class="ltd-controls is-timeline-loading">
                 <div class="vne-schedule-heading">
                   <nav class="ltd-mode-tabs" aria-label="Lịch thi đấu và kết quả">
                     <vds-button href="/lich-thi-dau" variant="ghost" class="vne-title-tab ltd-mode-tab" data-title-mode="future"
-                                data-action="switchMode" data-arg="future" data-arg2="true" data-pass-event>Lịch thi đấu</vds-button>
+                                data-action="switchMode" data-arg="future" data-arg2="true" data-pass-event><span class="ltd-mode-tab-text">Lịch thi đấu</span></vds-button>
                     <vds-button href="/live" variant="ghost" class="vne-title-tab ltd-mode-tab" data-title-mode="live" hidden
                                 data-action="switchMode" data-arg="live" data-arg2="true" data-pass-event>Live</vds-button>
                     <vds-button href="/ket-qua" variant="ghost" class="vne-title-tab ltd-mode-tab" data-title-mode="past"
-                                data-action="switchMode" data-arg="past" data-arg2="true" data-pass-event>Kết quả</vds-button>
+                                data-action="switchMode" data-arg="past" data-arg2="true" data-pass-event><span class="ltd-mode-tab-text">Kết quả</span></vds-button>
                   </nav>
                 </div>
 
@@ -155,7 +155,7 @@
                 <!-- Thanh ngày + tuỳ chọn xem + lọc giải -->
                 <div class="vne-schedule-toolbar">
                 <h1 id="page-title" class="ltd-live-heading vds-text-heading-md vds-visually-hidden">Lịch thi đấu bóng đá</h1>
-                <div class="vne-date-nav-bar">
+                <div class="vne-date-nav-bar" aria-busy="true">
                   <div class="vne-range-presets" id="range-presets" role="group" aria-label="Khoảng thời gian"></div>
                   <button type="button" class="vne-nav-arrow-btn" id="btn-date-prev" title="Ngày trước" hidden
                           data-action="slideDates" data-arg="-1">
@@ -163,6 +163,7 @@
                   </button>
 
                   <div class="vne-date-slider" id="date-slider-container"><!-- Các ngày — renderDateTabs() --></div>
+                  <div class="ltd-date-placeholder" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
 
                   <button type="button" class="vne-nav-arrow-btn" id="btn-date-next" title="Ngày sau"
                           data-action="slideDates" data-arg="1">
@@ -187,9 +188,6 @@
                   <div id="ltd-filter-anchor" class="ltd-filter-anchor"></div>
                   <div id="ltd-filter-toast" class="ltd-filter-toast" hidden></div>
                   <div id="ltd-team-overflow" class="ltd-team-overflow" role="region" aria-label="Các đội đang lọc khác" hidden></div>
-                  <div id="ltd-favorite-overflow" class="ltd-team-overflow" role="region" aria-label="Đội yêu thích" hidden>
-                    <ul id="ltd-favorite-overflow-list" class="ltd-favorite-filter-options"></ul>
-                  </div>
                 </div>
                 </div>
               </div>
@@ -199,10 +197,6 @@
               <!-- Danh sách trận: các <section class="ltd-league-group"> dựng từ #tpl-league-group + #tpl-match-row -->
               <div id="matches-main-container" aria-live="polite">
                 <!-- football-matches -->
-                <div class="ltd-loading">
-                  <span class="live-dot-pulse" aria-hidden="true"></span>
-                  <p>Đang tải dữ liệu lịch thi đấu & kết quả từ VnExpress...</p>
-                </div>
               </div>
               </div>
             </section>
@@ -299,6 +293,21 @@
     </div>
   </div>
 
+  <dialog id="ltd-favorite-overflow" class="ltd-team-filter" aria-labelledby="ltd-favorite-overflow-title" hidden>
+    <div class="ltd-team-filter-header">
+      <h2 id="ltd-favorite-overflow-title" class="vds-text-heading-sm">Đội yêu thích</h2>
+      <vds-button-touch icon="Dismiss__Regular" aria-label="Đóng"
+                        data-action="toggleFavoriteTeamsMore" autofocus></vds-button-touch>
+    </div>
+    <div class="ltd-team-filter-list ltd-favorite-overflow-body">
+      <ul id="ltd-favorite-overflow-list" class="ltd-favorite-filter-options"></ul>
+    </div>
+    <div class="ltd-team-filter-footer">
+      <vds-button variant="contained-bordered" full-width icon-left="Add__Regular"
+                  data-action="openMobileFavoriteFilter">Thêm đội yêu thích</vds-button>
+    </div>
+  </dialog>
+
   <dialog id="ltd-team-filter" class="ltd-team-filter" aria-labelledby="ltd-team-filter-title"
           data-action="closeTeamFilterOnBackdrop" data-pass-event hidden>
     <div class="ltd-team-filter-header">
@@ -370,6 +379,22 @@
        TEMPLATE — cấu trúc HTML mẫu; app.js chỉ clone + điền dữ liệu (xem matchRowEl, leagueGroupEl)
        ===================================================================== -->
   <!-- Nhóm trận theo giải -->
+  <template id="tpl-ltd-fixtures-skeleton">
+    <div class="ltd-fixture-skeleton">
+      <span class="vds-visually-hidden" role="status">Đang tải dữ liệu trận đấu.</span>
+      <div class="ltd-fixture-skeleton-shapes" aria-hidden="true">
+        <div class="ltd-fixture-skeleton-day"></div>
+        <div class="ltd-fixture-skeleton-group">
+          <div class="ltd-fixture-skeleton-header"><span></span></div>
+          <div class="ltd-fixture-skeleton-row"><span></span><span></span><span></span><span></span></div>
+          <div class="ltd-fixture-skeleton-row"><span></span><span></span><span></span><span></span></div>
+          <div class="ltd-fixture-skeleton-row"><span></span><span></span><span></span><span></span></div>
+          <div class="ltd-fixture-skeleton-row"><span></span><span></span><span></span><span></span></div>
+        </div>
+      </div>
+    </div>
+  </template>
+
   <template id="tpl-league-group">
     <section class="vne-league-group ltd-league-group" aria-labelledby="">
       <div class="vne-league-group-header">
@@ -637,10 +662,10 @@
   <script src="/js/core/channels.js?v=1"></script>
   <script src="/js/footer.js?v=2"></script>
   <script src="/js/featured-teams.js?v=2"></script>
-  <script src="/js/app.js?v=296"></script>
-  <script src="/js/home-rail.js?v=134"></script>
+  <script src="/js/app.js?v=310"></script>
+  <script src="/js/home-rail.js?v=135"></script>
   <!-- Công cụ Specs cho DEV: chỉ nạp ở localhost hoặc khi bật bằng ?specs=1 (tắt: ?specs=0) -->
-  <script>(function () { try { var q = new URLSearchParams(location.search), s = q.get('specs'); if (s === '1') localStorage.setItem('vne_dev_specs', '1'); if (s === '0') localStorage.removeItem('vne_dev_specs'); if (!(/^(localhost|127\.0\.0\.1)$/.test(location.hostname) || localStorage.getItem('vne_dev_specs') === '1' || q.has('spec'))) return; var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/css/dev-specs.css?v=1'; document.head.appendChild(l); ['/js/dev-specs-data.js?v=1', '/js/dev-specs.js?v=1'].forEach(function (src) { var e = document.createElement('script'); e.src = src; e.async = false; document.body.appendChild(e); }); } catch (e) { /* bỏ qua */ } })();</script>
+  <script>(function () { try { if (new URLSearchParams(location.search).get('specs') === '0') return; var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/css/dev-specs.css?v=1'; document.head.appendChild(l); ['/js/dev-specs-data.js?v=33', '/js/dev-specs.js?v=1'].forEach(function (src) { var e = document.createElement('script'); e.src = src; e.async = false; document.body.appendChild(e); }); } catch (e) { /* bỏ qua */ } })();</script>
   <!-- Công cụ nội bộ: chỉ nạp ở localhost (file dev-preview-btn.js không deploy, không lên GitHub) -->
   <script>if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { var s = document.createElement('script'); s.src = '/dev-preview-btn.js'; document.head.appendChild(s); }</script>
 </body>

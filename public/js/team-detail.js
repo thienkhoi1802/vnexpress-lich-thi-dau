@@ -138,12 +138,24 @@ function initHeaderClock() {
 
 // Fetch all league detail data from server
 async function loadLeagueDetailData() {
+  const main = document.getElementById('main');
+  const status = document.getElementById('detail-loading-status');
+  const error = document.getElementById('detail-load-error');
+  const initial = !state.data;
+  if (initial) {
+    error.hidden = true;
+    status.hidden = false;
+    main.setAttribute('data-detail-loading', '');
+    main.setAttribute('aria-busy', 'true');
+  }
   try {
     const query = state.teamSlug 
       ? `slug=${encodeURIComponent(state.teamSlug)}` 
       : `team_id=${state.teamId}`;
     const res = await fetch(`/api/team-detail?${query}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
+    if (!data?.team) throw new Error('Thiếu dữ liệu chi tiết');
     state.data = data;
     state.teamSlug = data.team?.slug || state.teamSlug;
     state.teamId = data.team?.id || state.teamId;
@@ -161,16 +173,16 @@ async function loadLeagueDetailData() {
     renderPredictionWidget(data.predictionMatches);
 
     // Render Tab 2: Lịch thi đấu
-    renderUpcomingFixtures();
+    if (state.activeTab !== 'lich-thi-dau') renderUpcomingFixtures();
 
     // Render Tab 3: Kết quả
-    renderPastResults();
+    if (state.activeTab !== 'ket-qua') renderPastResults();
 
     // Render Tab 4: Bảng xếp hạng chi tiết
     renderFullStandingsPage(data.standings);
 
     // Render Tab 5: Đội hình
-    renderSquadPage();
+    if (state.activeTab !== 'doi-hinh') renderSquadPage();
 
     // Activate the targeted tab
     switchLeagueTab(state.activeTab, null, false);
@@ -178,6 +190,14 @@ async function loadLeagueDetailData() {
     if (window.lucide) lucide.createIcons();
   } catch (err) {
     console.error('Error loading team detail:', err);
+    if (initial) {
+      state.data = null;
+      error.hidden = false;
+    }
+  } finally {
+    main.removeAttribute('data-detail-loading');
+    main.setAttribute('aria-busy', 'false');
+    status.hidden = true;
   }
 }
 
@@ -211,7 +231,7 @@ function resetTabToDefault(tab) {
     state.selectedResultsRound = null;
     state.resultsSelectedTeams = [];
   } else if (tab === 'doi-hinh') {
-    document.querySelector('#squad-pos-pills-container [data-value="ALL"]')?.click();
+    document.getElementById('squad-pos-all')?.click();
     document.getElementById('squad-list-tab')?.click();
   }
 }
@@ -442,26 +462,30 @@ function positionOverviewSchedule() {
 }
 tmMobileBanner.addEventListener('change', positionOverviewSchedule);
 
-// Box Lịch thi đấu: tối đa 3 trận tiếp theo; không có thì ẩn box (mọi tab).
+// Tổng quan ưu tiên kết quả khi đội đã đá xong hôm nay hoặc hết lịch sắp tới.
 function renderSidebarSchedule() {
   const boxes = document.querySelectorAll('.tm-sched-box');
   const ts = m => Number(m.event_timestamp) || Date.parse(m.event_date) / 1000 || 0;
   const now = Date.now() / 1000;
+  const today = window.vdsFixtureDay(now * 1000);
   const upcoming = getLeagueFutureMatches()
     .filter(m => ts(m) > now && ['NS', 'TBD', 'Not Started', 'Time to be defined'].includes(m.status_short || m.status))
     .sort((a, b) => ts(a) - ts(b)).slice(0, 3);
+  const recent = [...(state.data?.pastMatches || []), ...(state.data?.upcomingMatches || [])]
+    .filter(m => ts(m) > 0 && ts(m) <= now &&
+      (TM_FINISHED_STATUSES.includes(m.status_short || m.status) || m.status === 'Match Finished'))
+    .sort((a, b) => ts(b) - ts(a)).slice(0, 3);
+  const showResults = !upcoming.length || recent.some(m => window.vdsFixtureDay(ts(m) * 1000) === today);
+
   boxes.forEach(box => {
-    box.hidden = !upcoming.length;
+    const overview = box.id === 'tm-sidebar-schedule';
+    const finished = overview && showResults;
+    const matches = finished ? recent : upcoming;
+    box.hidden = !matches.length;
+    if (overview) document.getElementById('tm-sidebar-schedule-title').textContent = finished ? 'Kết quả' : 'Lịch thi đấu';
     const more = box.querySelector('.tm-topscorers-footer > *');
-    if (more && state.teamSlug) more.setAttribute('href', `/doi-bong/${state.teamSlug}/lich-thi-dau`);
-    const rows = upcoming.map(m => tmScheduleRowEl(m, false, true));
-    // Sidebar hẹp: cả hàng dẫn tới trận chi tiết, nên tên/logo đội không là link riêng (tránh link lồng nhau).
-    rows.forEach(row => row.querySelectorAll('a.vne-team-side').forEach(side => {
-      const plain = document.createElement('div');
-      plain.className = side.className;
-      plain.replaceChildren(...side.childNodes);
-      side.replaceWith(plain);
-    }));
+    if (more && state.teamSlug) more.setAttribute('href', `/doi-bong/${state.teamSlug}/${finished ? 'ket-qua' : 'lich-thi-dau'}`);
+    const rows = matches.map(m => tmScheduleRowEl(m, finished, true, { linkNameOnly: true }));
     rows.forEach(row => {
       const date = row.querySelector('.vne-score-date');
       if (date) date.textContent = date.textContent.replace(/\/\d{4}$/, '');
@@ -488,7 +512,8 @@ function renderSidebarStandings(standings) {
     const row = tmTpl('tpl-tm-sb-st-row');
     if (isCur(t)) row.className = 'vne-current-team-row';
     tmSlot(row, 'rank', t.rank || table.indexOf(t) + 1);
-    tmSlot(row, 'name', t.team_name);
+    const name = tmSlot(row, 'name', t.team_name);
+    if (Number(t.team_id) > 0) name.href = `/doi-bong/${toTeamSlug(t.team_name, t.team_id)}`;
     const img = row.querySelector('img'); img.src = t.logo || t.team_logo; img.alt = '';
     tmSlot(row, 'played', calc.played ?? (t.all?.matchs_played ?? 0));
     tmSlot(row, 'pts', calc.points ?? (t.points ?? 0));
@@ -942,6 +967,7 @@ function getFixturesRounds(matches) {
 
 // Chuyển đổi chế độ xem 'Xem theo ngày' hoặc 'Xem theo vòng' cho Lịch thi đấu
 function switchFixturesViewMode(mode) {
+  if (!state.data) return;
   state.fixturesViewMode = mode;
   closeTeamFixtureFilter('fixtures');
 
@@ -1061,9 +1087,14 @@ function selectFixturesDate(day, target) {
   window.scrollTo({ top: Math.max(0, window.scrollY + section.getBoundingClientRect().top - offset), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
 function renderTeamMatchesByDate(target) {
-  const { list, expanded } = teamMatchViews[target];
+  const { list, strip, expanded, value } = teamMatchViews[target];
   const container = document.getElementById(list);
   const { today, dateGroups, dates, hasMore } = teamFixtureDayData(target);
+  const fixtures = target === 'fixtures';
+  if (fixtures) {
+    document.getElementById(strip).closest('.tm-fixture-controls').hidden =
+      !value && !state.fixturesSelectedTeams.length && dates.length === 1 && dateGroups[dates[0]]?.length === 1;
+  }
   const empty = () => {
     const message = tmTpl('tpl-tm-fixture-empty');
     message.textContent = target === 'results' ? 'Chưa có kết quả trận đấu.' : 'Chưa có lịch thi đấu phù hợp.';
@@ -1076,7 +1107,9 @@ function renderTeamMatchesByDate(target) {
     const heading = section.querySelector('h3');
     heading.id = `tm-${target}-day-${day}`;
     section.setAttribute('aria-labelledby', heading.id);
-    heading.textContent = day === today ? 'Hôm nay' : formatFullVietnameseDate(day);
+    heading.textContent = day === today
+      ? (fixtures ? formatFullVietnameseDate(day, 'Hôm nay') : 'Hôm nay')
+      : formatFullVietnameseDate(day);
     const rows = dateGroups[day] || [];
     tmSlot(section, 'matches').replaceChildren(...(rows.length
       ? rows.map(({ match, finished }) => tmScheduleRowEl(match, finished, false))
@@ -1188,7 +1221,7 @@ function tmTeamSideLink(side, name, id) {
   return link;
 }
 
-function tmScheduleRowEl(m, finished, showDate) {
+function tmScheduleRowEl(m, finished, showDate, { linkNameOnly = false } = {}) {
   const timestamp = (Number(m.event_timestamp) || Date.parse(m.event_date) / 1000);
   const kickoff = timestamp ? new Date(timestamp * 1000) : null;
   const ev = kickoff?.toISOString() || '';
@@ -1205,7 +1238,17 @@ function tmScheduleRowEl(m, finished, showDate) {
   const matchLink = el.querySelector('.tm-match-detail-link');
   matchLink.href = `/tran-dau/${toSeoSlug(homeName)}-vs-${toSeoSlug(awayName)}-${m.fixture_id}`;
   matchLink.setAttribute('aria-label', `Chi tiết trận ${homeName} – ${awayName}`);
-  const homeSide = tmTeamSideLink(el.querySelector('.vne-team-side.home'), homeName, home.team_id), awaySide = tmTeamSideLink(el.querySelector('.vne-team-side.away'), awayName, away.team_id);
+  const teamSide = (side, name, id) => {
+    const element = el.querySelector(`.vne-team-side.${side}`);
+    if (!linkNameOnly) return tmTeamSideLink(element, name, id);
+    if (Number(id) > 0) {
+      const link = tmTeamSideLink(element.querySelector('.vne-team-name'), name, id);
+      link.classList.add('tm-sidebar-team-link');
+    }
+    return element;
+  };
+  const homeSide = teamSide('home', homeName, home.team_id);
+  const awaySide = teamSide('away', awayName, away.team_id);
   let status = '';
   let score;
   if ((finished || isLive) && !isOff) {
@@ -1261,6 +1304,7 @@ function renderUpcomingMatchCardItem(m, showDate) { return tmScheduleRowEl(m, fa
 
 // MAIN ENTRY CHO SUB-PAGE 2: LỊCH THI ĐẤU
 function renderUpcomingFixtures() {
+  if (!state.data) return;
   const teamName = state.data?.team?.name || 'CLB';
 
   // 1. Update Hero Title
@@ -1294,7 +1338,7 @@ function renderFixturesNews(leagueName) {
   const newsList = (state.data?.news || []).slice(0, 20);
 
   if (newsList.length === 0) {
-    container.replaceChildren(tmMsg('tm-news-load-msg', 'Đang tải tin tức giải đấu...'));
+    container.replaceChildren(tmMsg('tm-news-load-msg', 'Chưa có tin tức liên quan đến đội bóng.'));
     return;
   }
 
@@ -1307,12 +1351,12 @@ function renderFixturesNews(leagueName) {
 // =========================================================================
 
 // Helper: Format full Vietnamese date for day group heading
-function formatFullVietnameseDate(ymd) {
+function formatFullVietnameseDate(ymd, label) {
   if (!ymd || ymd === 'Khác') return 'Thời gian khác';
   const [y, m, d] = ymd.split('-').map(Number);
   const dateObj = new Date(y, m - 1, d);
   const days = ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy'];
-  const dayName = days[dateObj.getDay()];
+  const dayName = label || days[dateObj.getDay()];
   const dd = d < 10 ? '0' + d : d;
   const mm = m < 10 ? '0' + m : m;
   return `${dayName}, ${dd}/${mm}/${y}`;
@@ -1356,6 +1400,7 @@ function getLeagueResultRounds(pastMatches) {
 }
 
 function switchResultsViewMode(mode) {
+  if (!state.data) return;
   state.resultsViewMode = mode;
   closeTeamFixtureFilter('results');
   if (mode === 'date') {
@@ -1442,6 +1487,7 @@ function renderHubMatchesByRound() {
 
 // MAIN ENTRY CHO SUB-PAGE 3: KẾT QUẢ
 function renderPastResults() {
+  if (!state.data) return;
   const leagueName = state.data?.team?.name || state.data?.league?.vnName || 'CLB';
 
   // 1. Update Hero Title
@@ -1480,7 +1526,7 @@ function renderResultsNews(leagueName) {
   const newsList = (state.data?.news || []).slice(0, 20);
 
   if (newsList.length === 0) {
-    container.replaceChildren(tmMsg('tm-news-load-msg', 'Đang tải tin tức giải đấu...'));
+    container.replaceChildren(tmMsg('tm-news-load-msg', 'Chưa có tin tức liên quan đến đội bóng.'));
     return;
   }
 
@@ -1539,6 +1585,10 @@ function renderFullStandingsPage(standings) {
   const tbody = document.getElementById('full-standings-tbody');
   if (!tbody) return;
 
+  const mobile = tmMobileBanner.matches;
+  const header = tbody.closest('table').tHead.rows[0];
+  header.querySelector(mobile ? '.tm-col-52' : '.tm-col-140').before(header.querySelector('.tm-col-58'));
+
   if (!standings || standings.length === 0) {
     tbody.replaceChildren(tmEmptyRow('tm-standings-empty-row', 11, 'Chưa có dữ liệu bảng xếp hạng.'));
     return;
@@ -1563,11 +1613,24 @@ function renderFullStandingsPage(standings) {
     const calc = t.calculated || {};
     const extraRows = [];
     if (isGrouped && t.group !== lastGroup) {
+      if (idx && lastGroup === ordered[0].group) {
+        const notesRow = tmTpl('tpl-tm-st-notes-row');
+        const notes = document.getElementById('tm-standings-footer').cloneNode(true);
+        notes.removeAttribute('id');
+        notesRow.cells[0].append(notes);
+        extraRows.push(notesRow);
+      }
       if (ownGroup && lastGroup === ownGroup) extraRows.push(tmTpl('tpl-tm-st-other-groups'));
       lastGroup = t.group;
       const head = tmTpl('tpl-tm-st-group-row');
       tmSlot(head, 'name', tmGroupLabel(t.group));
       extraRows.push(head);
+      if (idx) {
+        const columns = header.cloneNode(true);
+        columns.classList.add('tm-st-column-row');
+        columns.setAttribute('aria-hidden', 'true');
+        extraRows.push(columns);
+      }
     }
     const gd = calc.goalDiff ?? (t.goals_diff ?? 0);
     const formeStr = calc.forme || t.forme || '';
@@ -1606,11 +1669,16 @@ function renderFullStandingsPage(standings) {
     tmSlot(row, 'gf', calc.goalsFor ?? (t.all?.goals_for ?? 0));
     tmSlot(row, 'ga', calc.goalsAgainst ?? (t.all?.goals_against ?? 0));
     tmSlot(row, 'gd', gd > 0 ? `+${gd}` : gd).classList.add(gd > 0 ? 'is-pos' : gd < 0 ? 'is-neg' : 'is-zero');
-    tmSlot(row, 'pts', calc.points ?? (t.points ?? 0));
+    const points = tmSlot(row, 'pts', calc.points ?? (t.points ?? 0));
+    if (mobile) row.querySelector('[data-slot="gf"]').before(points.closest('td'));
     row.querySelector('.forme-list').replaceChildren(...(formeEls.length ? formeEls : [tmTpl('tpl-tm-forme-empty')]));
     return [...extraRows, row];
   }));
 }
+
+tmMobileBanner.addEventListener('change', () => {
+  if (state.data) renderFullStandingsPage(state.data.standings);
+});
 
 // "League A - Group B" -> "Bảng B · League A"
 function tmGroupLabel(group) {
@@ -1620,7 +1688,7 @@ function tmGroupLabel(group) {
 
 // Chú thích đúng với kiểu bảng: giải chia bảng chỉ có nhất bảng / cuối bảng.
 function tmSyncStandingsLegend(isGrouped) {
-  const items = document.querySelectorAll('#standings-legend-container .vne-legend-item');
+  const items = document.querySelectorAll('#tm-standings-footer .vne-legend-item');
   if (items.length < 3) return;
   const labels = isGrouped
     ? ['Nhất bảng / Đi tiếp hoặc thăng hạng', null, 'Cuối bảng / Xuống hạng hoặc play-off']
@@ -1725,18 +1793,29 @@ function renderSquadPage() {
     MF: `Tiền vệ (${counts.MF})`,
     FW: `Tiền đạo (${counts.FW})`
   };
-  document.querySelectorAll('#squad-pos-pills-container [data-value]').forEach(chip => {
-    const label = labels[chip.dataset.value];
-    if (chip.textContent !== label) chip.textContent = label;
+  document.querySelectorAll('#squad-pos-tabs [data-value]').forEach(tab => {
+    const label = labels[tab.dataset.value];
+    const labelWrapper = tab.querySelector('.vds-tabs__label');
+    const text = labelWrapper?.firstElementChild || tab;
+    if (text.textContent === label) return;
+    text.textContent = label;
+    if (labelWrapper) labelWrapper.dataset.text = label;
   });
 
   renderSquadGroups();
   renderSquadVisualPitch();
 }
 
-document.getElementById('squad-pos-pills-container').addEventListener('vds:change', event => {
+document.getElementById('squad-pos-tabs').addEventListener('vds:change', event => {
   state.squadPosFilter = event.detail.value;
+  document.getElementById('squad-groups-container').setAttribute('aria-labelledby', event.detail.tab.id);
   renderSquadGroups();
+});
+
+tmMobileBanner.addEventListener('change', () => {
+  document.querySelectorAll('.tm-squad-details > td[colspan]').forEach(cell => {
+    cell.colSpan = tmMobileBanner.matches ? 3 : 5;
+  });
 });
 
 function toggleSquadPlayerStats(button) {
@@ -1787,6 +1866,7 @@ function renderSquadGroups() {
       }
       const details = tmTpl('tpl-tm-squad-details');
       details.id = `squad-details-${g.code}-${index}`;
+      if (tmMobileBanner.matches) details.lastElementChild.colSpan = 3;
       for (const [slot, value] of Object.entries({
         nat: p.nationality, age: p.age, height: p.height, foot: p.foot,
         goals: p.goals, assists: p.assists, rating

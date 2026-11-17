@@ -792,7 +792,7 @@ scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
       <article class="req" id="LTD-08" data-s>
         <header><span class="rid">LTD-08</span><h4>Lọc theo giải</h4><span class="chip ok">Đã chạy</span></header>
         <div class="body">
-          <p>Chọn một giải ở cột trái (desktop) hoặc hàng chip/bottom sheet (mobile). Danh sách chỉ còn trận của giải đó, timeline bỏ các ngày trống.</p>
+          <p>Chọn một giải ở cột trái (desktop) hoặc hàng chip/bottom sheet (mobile). Danh sách chỉ còn trận của giải đó, timeline bỏ các ngày trống. Mỗi ngày, tiêu đề giải nằm trên các nhóm Đội yêu thích, Trận nổi bật và các trận còn lại, kể cả khi mọi trận đều thuộc nhóm ưu tiên. Tiêu đề giải dùng cùng chiều cao với tiêu đề các nhóm giải khác. Các nhóm ưu tiên nằm sát nhau và sát tiêu đề giải, với bốn góc vuông và tên nhóm 14 px.</p>
           <div class="ac"><h5>Tiêu chí chấp nhận</h5><ol>
             <li>Bỏ lọc bằng ✕, Tất cả, Đặt lại hoặc bấm lại giải: về cửa sổ mặc định và Hôm nay.</li>
             <li>Lọc giải mở cho khách, không cần đăng nhập.</li>
@@ -804,7 +804,7 @@ scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
       <article class="req" id="LTD-09" data-s>
         <header><span class="rid">LTD-09</span><h4>Lọc theo đội và nhóm đội yêu thích</h4><span class="chip ok">Đã chạy</span></header>
         <div class="body">
-          <p>Lọc một đội, hoặc cả nhóm Đội yêu thích. Trận giữa hai đội cùng được lọc chỉ hiện một lần. Dòng phạm vi dưới thanh ngày cho biết đang xem đội nào và có nút bỏ lọc tại chỗ.</p>
+          <p>Lọc một đội, hoặc cả nhóm Đội yêu thích. Trận giữa hai đội cùng được lọc chỉ hiện một lần. Dòng phạm vi dưới thanh ngày cho biết đang xem đội nào và có nút bỏ lọc tại chỗ. Trên mobile, khi lọc một đội ngoài danh sách yêu thích, hàng chip tự cuộn về đầu để hiện đội đang lọc.</p>
           <div class="tbl"><table>
             <thead><tr><th>Phạm vi</th><th>Dòng trên danh sách</th></tr></thead>
             <tbody>
@@ -832,7 +832,7 @@ scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
           <ul class="plain">
             <li>Hôm nay ở Lịch không còn trận: “Hôm nay không có trận đấu. Trận tiếp theo diễn ra vào ngày …” (ngày lấy từ dữ liệu). Khung viền xám, icon VDS, chữ 16px, không có nút.</li>
             <li>Lỗi nguồn: hiện trạng thái lỗi tải có nút thử lại, <b>không</b> giả làm ngày trống. API trả 503 khi chưa đủ dữ liệu.</li>
-            <li>Đang tải: “Đang tải lịch thi đấu...” / “Đang tải kết quả...”.</li>
+            <li>Khi đang tải và chưa có hàng trận để hiển thị, dùng skeleton theo bố cục danh sách. Từ 640 px trở xuống, mỗi hàng chờ xếp hai đội dọc giống hàng trận. Khi làm mới cùng bộ lọc, giữ dữ liệu hiện có trong lúc chờ. Chỉ báo trống sau khi tải xong.</li>
           </ul>
         </div>
         <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body">
@@ -860,6 +860,8 @@ scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
         <header><span class="rid">LTD-12</span><h4>Tuỳ chọn xem: Ngày, Tuần, Cuối tuần, Vòng, Ngày cụ thể</h4><span class="chip ok">Đã chạy</span></header>
         <div class="body">
           <p>Nút Tuỳ chọn xem ở cuối timeline mở lịch tháng. Tuần tính từ thứ Hai, cuối tuần là thứ Sáu đến Chủ nhật. Nhãn tuần: Tuần này, Tuần sau, Tuần kế tiếp, Tuần trước, “N tuần nữa”, “N tuần trước”. Xem theo vòng chỉ có khi đang lọc một giải.</p>
+          <p>Nút lịch có chấm đỏ khi đã áp dụng ngày khác Hôm nay, tuần hoặc vòng. Đặt lại chỉ bật khi có lựa chọn thời gian đang áp dụng.</p>
+          <p>Trên mobile, sheet mở từ đáy màn hình, có tiêu đề và nút X. Lớp phủ che toàn màn hình. Sheet co theo nội dung; khi thiếu chỗ, chỉ vùng giữa hàng tab và nút Đặt lại cuộn. Nút Hôm nay dùng chữ 16px.</p>
         </div>
         <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>app.js computeRange / computeRangeFor</code></li><li><code>app.js roundKeysByDate</code></li><li><code>app.js state.rangeType</code>: <code>day | date | week | weekend | round</code></li></ul></div></details>
       </article>
@@ -915,7 +917,7 @@ scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
               <tr data-s><td>2</td><td>Header</td><td>Logo · Thể thao | Lịch thi đấu · tìm · tài khoản · chuông</td><td>—</td></tr>
               <tr data-s><td>3</td><td>Tab chế độ</td><td>Lịch thi đấu · Kết quả (Trực tiếp chỉ hiện khi có trận đang đá)</td><td>Dính khi cuộn</td></tr>
               <tr data-s><td>4</td><td>Thanh ngày + nút lịch</td><td>Hôm qua · Hôm nay · Ngày mai… cuộn ngang; nút lịch bên phải</td><td>Dính; bấm ngày cuộn tới ngày đó</td></tr>
-              <tr data-s><td>5</td><td>Hàng chip</td><td>Danh sách · ★ · logo giải (NHA, C1, V-League, LaLiga…) · nút Bộ lọc</td><td>Dính; cuộn ngang</td></tr>
+              <tr data-s><td>5</td><td>Hàng chip</td><td>Danh sách · ★ · logo và tên giải (NHA, C1, V-League, La Liga…) · nút Bộ lọc</td><td>Dính; cuộn ngang</td></tr>
               <tr data-s><td>6</td><td>Danh sách ngày</td><td>Tiêu đề “Hôm nay, 17/11/2026” → khối Trận nổi bật → nhóm giải (logo, tên, mũi tên sang trang giải) → hàng trận hai dòng</td><td>Mở trang ở Hôm nay (<a href="#LTD-02">LTD-02</a>)</td></tr>
               <tr data-s><td>7</td><td>Nút Xem thêm kết quả</td><td>Cuối ngày đầu tiên của Lịch không lọc</td><td>Mở Kết quả từ Hôm qua (<a href="#LTD-03">LTD-03</a>)</td></tr>
               <tr data-s><td>8</td><td>Tin tức bóng đá</td><td>20 tin/trang, ảnh toàn chiều rộng</td><td>Nằm sau mọi ngày đã tải (rất xa cuối trang)</td></tr>
@@ -925,7 +927,7 @@ scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
           <div class="tbl"><table>
             <thead><tr><th>Sheet (mở từ)</th><th>Nội dung</th><th>Nút</th></tr></thead>
             <tbody>
-              <tr data-s><td><b>Bộ lọc</b> (nút thanh trượt)</td><td>Ô “Tìm đội bóng hoặc giải đấu…”; chip Tất cả · NHA · C1 · V-League…; nhóm <b>Đội bóng</b> (3 đội + “Xem thêm 11 đội”), mỗi hàng: tên, link “Trang đội”, ☆; nhóm <b>Giải đấu</b>, mỗi hàng: tên, link “Trang giải”, ☆; tiêu đề nhóm có “Xem ›”</td><td>X đóng</td></tr>
+              <tr data-s><td><b>Bộ lọc</b> (nút thanh trượt)</td><td>Ô “Tìm đội bóng hoặc giải đấu…”; chip Tất cả · NHA · C1 · V-League…; nhóm <b>Đội bóng</b> (3 đội + “Xem thêm 11 đội”), mỗi hàng: tên, link “Trang đội”, ☆; nhóm <b>Giải đấu</b> ưu tiên các giải yêu thích lên đầu, mỗi hàng: tên, link “Trang giải”, ☆; tiêu đề nhóm có “Xem ›”</td><td>X đóng</td></tr>
               <tr data-s><td><b>Tuỳ chọn xem</b> (nút lịch)</td><td>Tab Ngày · Tuần · Vòng; lưới tháng (T2…CN, tháng trước/sau), ngày đang chọn tô đỏ; link “Hôm nay”</td><td>Đặt lại; X đóng</td></tr>
               <tr data-s><td><b>Đội bóng</b> (chip ★, khách chưa đăng nhập)</td><td>Nút quay lại; ô “Tìm đội bóng…”; chip Đề xuất · NHA · C1 · V-League…; lời nhắc “Đăng nhập để thêm đội bóng yêu thích…”; 14 đội gợi ý, mỗi hàng: “Xem thêm ›”, ☆</td><td>Đóng</td></tr>
             </tbody>
@@ -944,6 +946,7 @@ scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
       <article class="req" id="RL-01" data-s>
         <header><span class="rid">RL-01</span><h4>Cấu trúc cột</h4><span class="chip ok">Đã chạy</span></header>
         <div class="body">
+          <p>Icon cờ Giải đấu dùng nét viền, màu đậm. Cờ và sao Đội bóng chuyển động khi rê chuột. Icon Tất cả dịch nhẹ khi rê chuột hoặc khi mục được chọn. Hiệu ứng tắt khi bật giảm chuyển động.</p>
           <ol class="plain">
             <li><b>Ô tìm</b>: lọc tức thì cả giải và đội. Phím <kbd>/</kbd> đưa con trỏ vào ô (khi không gõ ở ô khác).</li>
             <li><b>Tất cả trận</b> (Kết quả: Tất cả kết quả) kèm số trận của ngày đang xem, dòng phụ “Mọi giải · {ngày}” khi không có trận đang đá.</li>
@@ -1031,7 +1034,7 @@ scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
       <article class="req" id="FAV-01" data-s>
         <header><span class="rid">FAV-01</span><h4>Đăng nhập trước khi lưu</h4><span class="chip demo">Đã chốt · backend chưa có</span></header>
         <div class="body">
-          <p>Khách bấm ★ để thêm đội hoặc giải sẽ thấy popup giới thiệu (“Đăng nhập để lưu đội yêu thích” / “…giải đấu yêu thích”) với hai nút <b>Đóng</b> và <b>Đăng nhập</b>.</p>
+          <p>Khách bấm ★ để thêm đội hoặc giải sẽ thấy popup <b>Theo dõi đội bóng yêu thích</b> hoặc <b>Theo dõi giải đấu yêu thích</b> tương ứng. Mô tả dùng cỡ chữ 16 px. Hai dòng lợi ích dùng cùng nền hồng nhạt bo góc. Icon sao nhún khi mở và icon lịch lặp chuyển động khi popup đang mở. Cả hai hiệu ứng tắt khi bật giảm chuyển động. Nút <b>Đăng nhập để theo dõi</b> chiếm toàn bộ chiều rộng nội dung và có một vệt sáng quét từ trái sang phải khi mở. Popup hiện giữa màn hình trên desktop và nằm sát đáy trên mobile. Nút X và Escape đóng popup rồi trả tiêu điểm về nút đã mở.</p>
           <div class="note ok"><b>Đã chốt 17/11.</b> Chỉ lưu đội/giải yêu thích khi người dùng đã đăng nhập tài khoản MyVnE. Hệ thống lưu trên server, đồng bộ theo tài khoản và giữa các thiết bị. Thay ghi chú “lưu cục bộ trước” (15/11) trong <code>DECISIONS.md</code>. Code hiện tại đã đúng phần “đăng nhập trước”; phần lưu server và đồng bộ chưa làm (xem FAV-02).</div>
           <div class="ac"><h5>Tiêu chí chấp nhận</h5><ol>
             <li>Khách bấm ★: không có gì được ghi vào <code>vne_fav_teams</code> trước khi đăng nhập xong.</li>
@@ -1040,7 +1043,7 @@ scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
             <li>Đã đăng nhập: mỗi lần thêm/bỏ được lưu lên server theo tài khoản; mở trên thiết bị khác cùng tài khoản thấy cùng danh sách và thứ tự.</li>
           </ol></div>
         </div>
-        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>app.js:191 toggleFavTeam</code></li><li><code>home-rail.js:472 railToggleFav</code></li><li><code>home-rail.js:484 railToggleFavLeague</code></li><li><code>auth.js requireLogin(cb, reason)</code></li><li><code>auth.js:175 INTROS</code></li></ul></div></details>
+        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>app.js:191 toggleFavTeam</code></li><li><code>home-rail.js:472 railToggleFav</code></li><li><code>home-rail.js:484 railToggleFavLeague</code></li><li><code>auth.js requireLogin(cb, reason)</code></li><li><code>auth.js renderFavoriteIntro</code></li></ul></div></details>
       </article>
 
       <article class="req" id="FAV-02" data-s>
@@ -1101,13 +1104,13 @@ scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
             <tbody>
               <tr data-s><td>Header</td><td>Icon người</td><td>Vòng tròn chữ cái đầu tên tài khoản (vd “D”)</td></tr>
               <tr data-s><td>Chip ★ trang Lịch</td><td>Mở sheet Đội bóng có lời nhắc “Đăng nhập để thêm đội bóng yêu thích…”</td><td>Bật lọc theo đội yêu thích ngay; hiện thông báo “Đang lọc theo đội yêu thích” có nút X</td></tr>
-              <tr data-s><td>Hàng chip khi đang lọc ★</td><td>—</td><td>☰ · ★ (nền đỏ) · logo từng đội yêu thích (bấm: chỉ lọc đội đó) · “…” (đội còn lại) · nút Bộ lọc</td></tr>
+              <tr data-s><td>Hàng chip khi đang lọc ★</td><td>—</td><td>☰ · ★ (nền đỏ) · logo từng đội yêu thích (bấm để lọc riêng đội đó và đổi nền nút sang đỏ accent) · mũi tên xuống và số đội còn lại (mở bottom sheet liệt kê toàn bộ đội yêu thích. Chọn một đội để lọc, bấm X để đóng hoặc bấm Thêm đội yêu thích ở cuối sheet để mở hộp chọn đội) · nút Bộ lọc</td></tr>
               <tr data-s><td>Thanh ngày khi đang lọc ★</td><td>—</td><td>Chỉ các ngày có trận của đội yêu thích (vd Thứ bảy 21/11, Chủ nhật 22/11…)</td></tr>
               <tr data-s><td>Nút Bộ lọc khi đang lọc ★</td><td>Sheet Bộ lọc (<a href="#LTD-15">LTD-15</a>)</td><td>Sheet <b>Đội bóng</b>: quay lại, tìm, chip Đề xuất · NHA · C1…; “Đội đang theo dõi · 3” (★ đặc, nút Sắp xếp); bên dưới danh sách gợi ý (Xem thêm, ☆); chân: <b>Đóng</b> và <b>Lọc theo đội yêu thích</b></td></tr>
               <tr data-s><td>Banner trang đội/giải</td><td>☆ Theo dõi</td><td>Đội/giải đã theo dõi: <b>★ Bỏ theo dõi</b> (sao đặc, nền trong suốt)</td></tr>
             </tbody>
           </table></div>
-          <div class="ac"><h5>Tiêu chí chấp nhận (mobile 375×812)</h5><ol><li>Đăng xuất thì mọi vị trí trên trở về cột Khách.</li><li>Nút “…” chỉ hiện khi còn đội không vừa hàng chip (hiện sai, xem <a href="#R-24">R-24</a>).</li></ol></div>
+          <div class="ac"><h5>Tiêu chí chấp nhận (mobile 375×812)</h5><ol><li>Đăng xuất thì mọi vị trí trên trở về cột Khách.</li><li>Nút “…” chỉ hiện khi còn đội ngoài ba chip đầu. Bấm nút để mở danh sách các đội còn lại.</li></ol></div>
         </div>
         <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>app.js toggleFavoritesFilter, pickMobileFavoriteTeam, toggleFavoriteTeamsMore</code></li><li><code>home-rail.js openFavManager</code></li><li><code>team-detail.js:319 syncTeamPageFavorite</code></li></ul></div></details>
       </article>
@@ -1123,6 +1126,7 @@ scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
       <article class="req" id="MD-01" data-s>
         <header><span class="rid">MD-01</span><h4>Xác định trạng thái trận</h4><span class="chip ok">Đã chạy</span></header>
         <div class="body">
+          <p>Mobile (≤768 px): trong lúc tải chi tiết trận, hiện skeleton tỷ số, thanh tab và nội dung. Tin tức và trận liên quan dùng skeleton riêng nếu vẫn đang chờ API. Lỗi tải chi tiết có nút Thử lại.</p>
           <p>Trang tải <code>/api/match-detail</code>, sau đó tìm bản ghi thật của trận để lấy <code>status_short</code> mới nhất và gom về <b>upcoming</b>, <b>live</b>, <b>finished</b> hoặc <b>off</b> theo bảng <a href="#CH-02">CH-02</a>.</p>
           <div class="note warn"><b>Đã sửa 17/11.</b> Không tìm thấy bản ghi thật thì trang dùng <code>status_short</code> do <code>/api/match-detail</code> trả; không rõ thì hiện <b>Chưa xác định</b>. Xem <a href="#R-02">R-02</a>.</div>
         </div>
@@ -1163,7 +1167,9 @@ scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
               <tr data-s><td>Hoãn/Hủy</td><td>Hoãn, Hủy, Tạm hoãn, Bỏ dở</td><td>Nhãn ở giữa thay dấu –; thanh ngày bỏ giờ đá</td></tr>
             </tbody>
           </table></div>
-          <p>Thanh ngày đầu header: “Thứ sáu 16/10/2026, 2:00 - Lượt 3”. Kênh phát sóng hiện dạng nhãn nếu có.</p>
+          <p>Trên thanh ngày có một hàng chứa logo, tên giải và nhãn “Chi tiết giải đấu” ở mọi trạng thái trận, trên desktop và mobile. Bấm vào hàng để mở trang chi tiết của giải.</p>
+          <p>Thanh ngày hiển thị dạng “Thứ sáu 16/10/2026, 2:00 - Lượt 3”. Kênh phát sóng hiện dạng nhãn nếu có.</p>
+          <p>Trận sắp diễn ra có giờ đá hợp lệ hiện nút “Nhắc lịch” dưới dòng đếm ngược, bên trong khung giờ đá. Hộp thoại trên desktop và sheet trên mobile có header xám với tiêu đề và nút X, cờ hoặc logo hai đội và thông tin trận căn giữa, các nút kèm icon ở dưới. “Thêm vào Google Calendar” mở sự kiện điền sẵn. “Thêm vào ứng dụng lịch trên máy” tải tệp .ics. Thiết bị Apple ưu tiên tệp .ics; thiết bị khác ưu tiên Google Calendar. Sự kiện dùng giờ đá của trận, thời lượng dự kiến 2 giờ và liên kết về trang trận. Người dùng xác nhận lưu trong ứng dụng lịch.</p>
         </div>
         <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>match-detail.js:1442 mdApplyState</code></li><li><code>match-detail.js mdApplyFinished</code></li><li><code>server.js:1663 formatVietnameseMatchHeader</code> (xem <a href="#R-05">R-05</a>)</li></ul></div></details>
       </article>
@@ -1176,6 +1182,7 @@ scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
             <li>Lấy 5 trận đã kết thúc (FT/AET/PEN) gần nhất của đội ở <b>mọi giải</b> trong cấu hình, mới nhất đứng đầu.</li>
             <li>Không tính chính trận đang xem; trận trùng id chỉ tính một lần; trận thiếu tỷ số bị bỏ.</li>
             <li>Đội có dưới 5 trận: hiện đúng số trận có, “x/N thắng” theo N thật. Không sinh trận giả.</li>
+            <li>Desktop: tên đội dẫn đến trang đội, phần còn lại của hàng dẫn đến chi tiết trận.</li>
           </ol></div>
           <div class="note"><b>Đã sửa 17/11/2026 (R-01).</b> Trước đó server lấy 5 trận đầu mùa trong một giải và tự sinh trận cho đủ 5.</div>
         </div>
@@ -1185,6 +1192,7 @@ scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
       <article class="req" id="MD-05" data-s>
         <header><span class="rid">MD-05</span><h4>Tab Tin tức: khối tóm tắt</h4><span class="chip ok">Đã chạy</span></header>
         <div class="body">
+          <p>Desktop: từ mép dưới khung thanh tab đến ảnh tin đầu 16 px. Đệm dưới tin đầu 24 px.</p>
           <p>Trước trận: Phong độ, Đội hình dự kiến (khi có sơ đồ), Bảng xếp hạng. Sau trận: Thống kê trận đấu, Phong độ, Bảng xếp hạng, Trận sắp tới. Mỗi khối có link “Xem … chi tiết” sang tab tương ứng. Khối Diễn biến chính đang tắt. Luật đầy đủ: <a href="#MD-08">MD-08</a>.</p>
         </div>
         <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>match-detail.js:1966 MD_SUM_SHOW = { events: false, form: true, stats: true }</code></li></ul></div></details>
@@ -1239,7 +1247,7 @@ scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
           <div class="tbl"><table>
             <thead><tr><th>Khối tóm tắt</th><th>Chưa diễn ra / Hoãn</th><th>Đang diễn ra / Đã kết thúc</th><th>Nội dung</th><th>Hiện khi</th></tr></thead>
             <tbody>
-              <tr data-s><td>Thống kê trận đấu</td><td>—</td><td>Có (đầu tiên)</td><td>4 chỉ số: Số lần dứt điểm, Dứt điểm hướng mục tiêu, Tỉ lệ kiểm soát bóng, Số đường chuyền; bên hơn tô nổi. Thiếu thì lấy 4 chỉ số đầu.</td><td>Luôn; không có số liệu: “Chưa có số liệu thống kê.”</td></tr>
+              <tr data-s><td>Thống kê trận đấu</td><td>—</td><td>Có (đầu tiên)</td><td>4 chỉ số: Tỉ lệ kiểm soát bóng, Dứt điểm hướng mục tiêu, Số lần dứt điểm, Số đường chuyền. Hàng chỉ số và thanh so sánh dùng cùng kiểu với tab Thống kê trên desktop và mobile. Thiếu thì lấy 4 chỉ số đầu.</td><td>Luôn; không có số liệu: “Chưa có số liệu thống kê.”</td></tr>
               <tr data-s><td>Phong độ</td><td>Có (đầu tiên)</td><td>Có</td><td>Mỗi đội 5 huy hiệu T/H/B, cũ → mới (mới nhất bên phải), “x/N thắng”, bấm mở danh sách trận.</td><td>Luôn; thiếu: “Chưa có dữ liệu phong độ.”</td></tr>
               <tr data-s><td>Đội hình dự kiến</td><td>Có</td><td>—</td><td>Logo, tên đội, sơ đồ (vd 4-3-3).</td><td>Chỉ khi nguồn có sơ đồ hoặc đội hình</td></tr>
               <tr data-s><td>Diễn biến chính</td><td>—</td><td>Đang tắt</td><td>Bàn thắng + thẻ đỏ, tối đa 8 dòng, tỷ số sau mỗi bàn.</td><td>Bật bằng cờ <code>MD_SUM_SHOW.events</code></td></tr>
@@ -1337,6 +1345,7 @@ scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
       <article class="req" id="LG-01" data-s>
         <header><span class="rid">LG-01</span><h4>Tổng quan</h4><span class="chip ok">Đã chạy</span></header>
         <div class="body">
+          <p>Khi tải dữ liệu lần đầu, hiển thị skeleton ở Tổng quan, Lịch thi đấu, Kết quả, BXH và Vua phá lưới nếu vùng đó chưa có dữ liệu. Trang trả HTML trước để skeleton xuất hiện ngay. Trong lúc tải, skeleton che các danh sách HTML dự phòng và những khung chưa có dữ liệu. Nếu không tải được, hiện thông báo, nút Thử lại và danh sách dự phòng nếu có.</p>
           <ul class="plain">
             <li><b>Dải trận đầu trang</b> theo thứ tự: trận đang đá → trận KT hôm nay (trước 9:00 sáng tính cả hôm qua) → 6 trận sắp đá gần nhất → 6 trận KT trước đó. Mũi tên trượt ẩn ở đầu/cuối dải.</li>
             <li><b>Tin</b>: bài lớn đầu trang + danh sách 20 tin mỗi trang, có phân trang.</li>
@@ -1352,10 +1361,12 @@ scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
         <div class="body">
           <ul class="plain">
             <li>Lịch: từ hôm nay về sau, ngày tăng dần. Kết quả: từ hôm nay về trước, mới nhất trước.</li>
+            <li>Hai tab dùng chung kiểu tiêu đề ngày, khoảng cách giữa các ngày và hàng trận với trang Chi tiết đội trên desktop và mobile. Trang giải vẫn có nhóm Đội yêu thích và Trận nổi bật.</li>
             <li>Mặc định hiện 7 ngày có trận gần nhất, nút <b>Mở rộng</b> / <b>Thu gọn</b> cho phần còn lại; thu gọn thì cuộn về đầu danh sách.</li>
             <li>Tuỳ chọn xem: Ngày, Tuần, Vòng (cùng giao diện trang Lịch).</li>
             <li>Lọc đội: popover chọn nhiều đội, chỉ áp khi bấm <b>Áp dụng</b>. Ngôi sao bật khi các đội đang chọn đúng bằng danh sách yêu thích của giải.</li>
             <li>Tiêu đề <code>#fixtures-main-title</code> Arial 18px ở cả hai tab.</li>
+            <li>Khung ghi bàn ở tab Lịch thi đấu mang tiêu đề <b>Vua phá lưới</b>.</li>
           </ul>
         </div>
         <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>league-detail.js:1188 LEAGUE_DAY_LIMIT = 7</code></li><li><code>league-detail.js:1437</code> Tuỳ chọn xem</li><li><code>league-detail.js:1600</code> tab Đội của bộ lọc</li></ul></div></details>
@@ -1466,6 +1477,7 @@ scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
       <article class="req" id="TM-01" data-s>
         <header><span class="rid">TM-01</span><h4>Cột phụ ở Tổng quan</h4><span class="chip ok">Đã chạy</span></header>
         <div class="body">
+          <p>Khi tải dữ liệu lần đầu, hiển thị skeleton ở Tổng quan, Lịch thi đấu, Kết quả, BXH và Đội hình nếu vùng đó chưa có dữ liệu. Trang trả HTML trước để skeleton xuất hiện ngay. Trong lúc tải, skeleton che các danh sách HTML dự phòng và những khung chưa có dữ liệu. Nếu không tải được, hiện thông báo, nút Thử lại và danh sách dự phòng nếu có.</p>
           <ul class="plain">
             <li><b>Lịch thi đấu</b>: tối đa 3 trận tiếp theo; không có trận thì ẩn box ở mọi tab.</li>
             <li><b>BXH rút gọn</b>: 5 hàng đầu của bảng chứa đội; đội đang xem tô nổi. Đội hạng 6 trở xuống thì thay hàng cuối bằng chính đội đó.</li>
@@ -1491,7 +1503,7 @@ scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
       <article class="req" id="TM-03" data-s>
         <header><span class="rid">TM-03</span><h4>Đội hình</h4><span class="chip sim">Mô phỏng</span></header>
         <div class="body">
-          <p>Danh sách cầu thủ theo vị trí, sơ đồ chiến thuật đặt dưới danh sách trên mobile, box kiểu Tổng quan. Đã bỏ luồng hồ sơ cầu thủ. Dữ liệu đội hình, HLV, sân, năm thành lập, giá trị đội lấy từ bộ mẫu trong server; đội ngoài bộ mẫu dùng đội hình sinh tự động.</p>
+          <p>Danh sách cầu thủ theo vị trí, box kiểu Tổng quan. Trên mobile, tên cầu thủ 16 px, tiêu đề cột Trận 13 px và sơ đồ chiến thuật nằm dưới danh sách. Đã bỏ luồng hồ sơ cầu thủ. Dữ liệu đội hình, HLV, sân, năm thành lập, giá trị đội lấy từ bộ mẫu trong server; đội ngoài bộ mẫu dùng đội hình sinh tự động.</p>
         </div>
         <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>server.js:2520 buildFullTeamSquad</code></li><li><code>server.js FULL_TEAM_ROSTERS</code>, <code>TEAM_META_PRESETS</code></li></ul></div></details>
       </article>
@@ -1512,7 +1524,7 @@ scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
               <tr data-s><td>Dự đoán tỷ số</td><td>3 trận sắp tới</td><td>3</td><td>Đang ẩn</td></tr>
             </tbody>
           </table></div>
-          <p>Box Lịch thi đấu và BXH rút gọn lặp lại ở cột phải các tab Lịch, Kết quả, BXH, Đội hình. Mobile: xem <a href="#TM-06">TM-06</a>.</p>
+          <p>BXH rút gọn có ở cột phải các tab Lịch, Kết quả, BXH và Đội hình. Box Lịch thi đấu có ở Tổng quan, Kết quả, BXH và Đội hình. Trên desktop và mobile, chỉ tên đội trong hai box dẫn đến trang đội. Vùng còn lại của hàng lịch dẫn đến chi tiết trận. Mobile: xem <a href="#TM-06">TM-06</a>.</p>
         </div>
         <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>team-detail.js:63 newsPerPage = 30</code></li><li><code>team-detail.js:446 renderSidebarSchedule (slice 0,3)</code></li><li><code>team-detail.js:474 renderSidebarStandings</code></li><li><code>server.js /api/team-detail: topMatches = 4 KT + 8 sắp tới, predictionMatches = 3</code></li></ul></div></details>
       </article>
@@ -1853,7 +1865,7 @@ scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
           <tr id="R-21" data-s><td><b>R-21</b></td><td><span class="sev lo">Thấp</span></td><td><b>Thêm 17/11 khi rà specs.</b> Còn lệch VDS: icon mạng xã hội dùng <code>&lt;img&gt;</code>; ngày ở dải ngày và nhãn trang đội còn số 0 đầu (“03/12/2026”); tiêu đề tab trang đội ghi mùa “2025/2026”.</td><td><code>match-detail.html:142, team-detail.js formatFullVietnameseDate</code></td><td>Đổi sang <code>&lt;vds-icon&gt;</code>; áp quy tắc bỏ số 0 (R-13); sửa mùa.</td></tr>
           <tr id="R-22" data-s><td><b>R-22</b></td><td><span class="sev mid">Trung</span></td><td><b>Thêm 17/11 khi soi mobile.</b> Tin trang trận lọc theo chuỗi con: tên ngắn như “Anh” khớp cả chữ “nhanh”, “thành”… nên tab Tin tức trận Tây Ban Nha – Anh hiện tin quần vợt, bơi, chạy trail. Trận Man City – Fulham cũng ra 40 tin phần lớn không liên quan.</td><td><code>match-detail.js renderNewsTab (t.includes(k))</code></td><td>So khớp theo từ (có ranh giới từ), bỏ tên quốc gia trùng từ thông dụng, hoặc dùng tag bài của CMS.</td></tr>
           <tr id="R-23" data-s><td><b>R-23</b></td><td><span class="sev lo">Thấp</span></td><td><b>Thêm 17/11 khi soi mobile.</b> Mùa giải lệch: H1 tab Lịch trang giải hiện “2025/2026” trong khi tiêu đề trình duyệt ghi “2026/2027”; trang đội ngược lại, tiêu đề trình duyệt ghi “2025/2026” còn tab BXH ghi “Mùa giải 2026/2027”.</td><td><code>league-detail.js tiêu đề #fixtures-main-title</code></td><td>Lấy mùa từ dữ liệu giải, dùng chung cho H1 và &lt;title&gt;.</td></tr>
-          <tr id="R-24" data-s><td><b>R-24</b></td><td><span class="sev lo">Thấp</span></td><td><b>Thêm 17/11 khi soi mobile.</b> Trang Lịch mobile, đã đăng nhập, đang lọc ★: nút “…” vẫn hiện khi mọi đội yêu thích đã nằm trên hàng chip; bấm vào mở một khung rỗng. Thông báo “Đang lọc theo đội yêu thích” đè lên thanh ngày.</td><td><code>app.js:679 toggleFavoriteTeamsMore</code></td><td>Ẩn “…” khi không còn đội ẩn; đặt thông báo dưới hàng chip hoặc dùng Alert Toast.</td></tr>
+          <tr id="R-24" data-s><td><b>R-24</b></td><td><span class="sev lo">Thấp</span></td><td><b>Thêm 17/11 khi soi mobile.</b> Trang Lịch mobile, đã đăng nhập, đang lọc ★: Đã sửa nút “…” mở khung rỗng khi có đúng ba đội yêu thích. Thông báo “Đang lọc theo đội yêu thích” đè lên thanh ngày.</td><td><code>app.js:679 toggleFavoriteTeamsMore</code></td><td>Còn cần điều chỉnh vị trí thông báo lọc.</td></tr>
         </tbody>
       </table></div>
     </section>

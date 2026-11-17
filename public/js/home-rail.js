@@ -428,14 +428,14 @@
   function teamName(id) { return favTeamPool().find(team => Number(team.id) === Number(id))?.name || 'đội'; }
   function showToast(message, items, context = 'positive') {
     hideToast(true);
-    const toast = managerVisible() ? managerToast : document.getElementById('ltd-rail-toast');
-    if (!toast) return;
+    const toast = managerVisible() ? managerToast : railToast;
+    if (toast === railToast && filterIsMobile() && filterDialog.open) filterDialog.append(railToast);
     undoItems = items;
     toast.replaceChildren(H('vds-alert-toast', { context, dismissible: true, action: items.length ? 'Hoàn tác' : null }, message));
     window.vneToast.show(toast, () => { undoItems = []; });
   }
   function hideToast(immediate = false) {
-    window.vneToast.close(document.getElementById('ltd-rail-toast'), immediate);
+    window.vneToast.close(railToast, immediate);
     window.vneToast.close(managerToast, immediate);
   }
   function railUndoFav() {
@@ -645,13 +645,18 @@
   const managerPanel = document.getElementById('ltd-fav-manager-panel');
   const managerBody = document.getElementById('ltd-fav-manager-body');
   const managerToast = document.getElementById('ltd-fav-manager-toast');
-  for (const toast of [managerToast, document.getElementById('ltd-rail-toast')]) {
+  const railToast = document.getElementById('ltd-rail-toast');
+  const railToastHome = railToast.parentElement;
+  for (const toast of [managerToast, railToast]) {
     toast.addEventListener('click', event => {
       if (event.target.closest('.vds-alert-toast__action')) railUndoFav();
     });
   }
   const managerField = () => document.getElementById('ltd-fav-manager-search');
   const filterDialog = document.getElementById('ltd-team-filter');
+  filterDialog.addEventListener('close', () => {
+    if (!filterDialog.open && railToast.parentElement === filterDialog) railToastHome.append(railToast);
+  });
   const isFavoriteManagerInFilter = () => managerPanel.parentElement === filterDialog;
   const managerVisible = () => manager.open || isFavoriteManagerInFilter();
   let managerFromFilter = false;

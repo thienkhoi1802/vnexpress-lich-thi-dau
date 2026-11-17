@@ -24,17 +24,17 @@ Không cần `npm start`. (File không được Vercel phục vụ: `/docs/...` 
 
 Mục đích: DEV rê chuột hoặc bấm vào một khối/trang/khu vực để xem đặc tả đúng khối đó, ngay trên trang thật.
 
-- **Bật:** localhost tự bật; nơi khác thêm `?specs=1` vào URL (nhớ trong localStorage `vne_dev_specs`), tắt bằng `?specs=0`. Phím `Alt+S` bật/tắt, `Esc` đóng, `P` mở danh sách trang, ←/→ chuyển vùng. Liên kết sâu: `?spec=<key|ID>`, vd `?spec=tran` hoặc `?spec=LTD-03`.
-- Production có công cụ này nhưng **chỉ hiện khi có `?specs=1`**; người đọc thường không tải file nào.
+- **Bật:** nút Specs hiện mặc định trên localhost và production. Thêm `?specs=0` để ẩn công cụ ở URL đang xem. Phím `Alt+S` bật/tắt, `Esc` đóng, `P` mở danh sách trang, ←/→ chuyển vùng. Liên kết sâu: `?spec=<key|ID>`, vd `?spec=tran` hoặc `?spec=LTD-03`.
+- Chế độ soi chỉ bật khi bấm nút Specs, dùng phím tắt hoặc mở liên kết sâu.
 - **File:**
   - `public/js/dev-specs-data.js`: **dữ liệu** `window.VNE_SPECS` (doc, updated, risks, pages[] → regions[]). Mỗi vùng: `key`, `sel` (CSS selector), `tab` (nếu nằm trong tab khác), `name`, `id` (khớp mã trong tài liệu), `status` (`ok` | `sim` giả lập | `hidden` | `bug`), `what`, `rules`, `mobile`, `data`, `risks`, `code`.
   - `public/js/dev-specs.js`: logic (soi vùng, ghim số, bảng đặc tả, chuyển tab, dock panel, mobile bottom sheet). Không dùng innerHTML.
   - `public/css/dev-specs.css`: giao diện, dùng token VDS.
   - Nạp bằng đoạn script inline ở cuối `index.html`, `league-detail.html`, `team-detail.html`, `match-detail.html` (trước loader của `dev-preview-btn.js`).
 - **Khi đổi UI/selector/hành vi:** cập nhật vùng tương ứng trong `dev-specs-data.js` (selector đổi thì vùng báo "không thấy"), và cập nhật tài liệu mục 1; tăng `?v=` của ba file trong 4 trang HTML nếu sửa chúng.
-- Hiện có 17 vùng Lịch, 13 Giải, 13 Đội, 18 Trận.
+- Hiện có 17 vùng Lịch, 13 Giải, 13 Đội, 19 Trận.
 
 ## 3. Việc cần nhớ
 - Hai lớp Specs lấy cùng mã (`LTD-03`, `R-22`…). Thêm mã mới ở tài liệu thì thêm vùng/rủi ro tương ứng ở `dev-specs-data.js`.
 - Trận "đang đá" và dữ liệu giả lập chỉ ở môi trường không phải production (`matchDemoEnabled`).
-- Lỗi đã biết, chưa sửa: R-22 (tin liên quan trang trận lọc theo chuỗi con), R-23 (mùa giải 2025/2026 vs 2026/2027), R-24 (chip yêu thích “…” mở popup rỗng), R-16/R-17 (bài tường thuật mẫu hiện nhầm trận), R-21 (số 0 đầu ngày ở trang đội).
+- Lỗi đã biết, chưa sửa: R-22 (tin liên quan trang trận lọc theo chuỗi con), R-23 (mùa giải 2025/2026 vs 2026/2027), R-24 (vị trí thông báo lọc, phần popup rỗng đã sửa), R-16/R-17 (bài tường thuật mẫu hiện nhầm trận), R-21 (số 0 đầu ngày ở trang đội).

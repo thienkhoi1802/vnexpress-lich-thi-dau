@@ -7427,3 +7427,34 @@ body.page--lich-thi-dau .vne-league-group-header .vne-league-logo { width: var(-
     width: var(--vds-dimension-600);
   }
 }
+
+@media (max-width: 768px) {
+  #tab-pane-bang-xep-hang :is(.lg-league-standings, .tm-league-standings) > .vne-table-responsive > .vne-table-full {
+    --standings-rank-width: var(--vds-dimension-300);
+    /* Giữ độ rộng tên đội khi thu hẹp cột hạng. */
+    min-width: calc(var(--vds-dimension-4500) + var(--vds-dimension-1000) * 3 - var(--vds-dimension-550) + var(--standings-rank-width));
+  }
+  #tab-pane-bang-xep-hang :is(.lg-league-standings, .tm-league-standings) .vne-table-full > thead th:first-child {
+    width: var(--standings-rank-width);
+  }
+  #tab-pane-bang-xep-hang :is(.lg-league-standings, .tm-league-standings) .vne-table-full > :is(thead, tbody) > tr > :is(th, td):first-child:not([colspan]) {
+    padding-inline: var(--vds-spacing-4xs);
+  }
+  #tab-pane-bang-xep-hang :is(.lg-league-standings, .tm-league-standings) .vne-table-full > :is(thead, tbody) > tr > :is(th, td):nth-child(2):not([colspan]) {
+    inset-inline-start: var(--standings-rank-width);
+  }
+  #tab-pane-bang-xep-hang :is(.lg-league-standings, .tm-league-standings) .rank-box { width: auto; }
+}
+
+/* Che mép trên của banner sticky khi viewport mobile nằm ở tọa độ lẻ. */
+@media (max-width: 768px) {
+  body:is(.page--giai-dau, .page--doi-bong) > .vne-league-banner::after {
+    content: "";
+    position: absolute;
+    inset-inline: var(--vds-spacing-none);
+    inset-block-start: calc(-1 * var(--vds-border-weight-md));
+    block-size: var(--vds-spacing-4xs);
+    background: inherit;
+    pointer-events: none;
+  }
+}

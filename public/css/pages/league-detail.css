@@ -177,17 +177,6 @@ body.page--giai-dau .lg-day-button.is-today:not(.active) {
   border-top: var(--vds-border-weight-xl) solid var(--vds-text-accent-regular);
 }
 
-body.page--giai-dau .lg-day-section .lg-schedule-match {
-  border-inline: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular);
-  border-bottom: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-subdued);
-}
-#tab-pane-lich-thi-dau .lg-day-header:has(+ div > .lg-schedule-match:first-child) {
-  border-bottom: 0;
-}
-#tab-pane-lich-thi-dau .lg-day-section > div > :nth-child(1 of .lg-schedule-match) {
-  border-block-start: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular);
-}
-
 .lg-fixture-highlight {
   margin-block: var(--vds-spacing-xs);
   border: var(--vds-border-weight-lg) solid var(--vds-border-info-regular);
@@ -213,14 +202,6 @@ body.page--giai-dau .lg-day-section .lg-schedule-match {
 }
 
 .lg-fixture-highlight-header h4 { margin: 0; }
-
-body.page--giai-dau .lg-fixture-highlight .lg-schedule-match {
-  border-inline: 0;
-}
-
-body.page--giai-dau .lg-fixture-highlight .lg-schedule-match:last-child {
-  border-bottom: 0;
-}
 
 body.page--giai-dau .vne-subnav-item {
   display: inline-flex;
@@ -434,19 +415,6 @@ body.page--giai-dau #tab-pane-lich-thi-dau .lg-schedule-controls .vne-rounds-fil
 body.page--giai-dau #tab-pane-ket-qua .lg-schedule-controls .vne-rounds-filter-nav {
   padding-top: 0;
 }
-@media (max-width: 768px) {
-  :is(#fixtures-matches-container, #hub-matches-container) .lg-day-header {
-    border-block-end: 0;
-    padding-block-end: var(--vds-spacing-2xs);
-  }
-  :is(#fixtures-matches-container, #hub-matches-container) .lg-day-header h3 {
-    font-size: var(--vds-typography-font-size-500);
-  }
-  :is(#fixtures-matches-container, #hub-matches-container) .lg-day-header + [data-slot="matches"] > .lg-fixture-highlight:first-child {
-    margin-block-start: var(--vds-spacing-none);
-  }
-}
-
 /* Bộ lọc: tab Đội (tìm kiếm, đội yêu thích, danh sách đội) */
 body.page--giai-dau .lg-team-search {
   box-sizing: border-box;
