@@ -416,7 +416,7 @@ footer.end { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--li
           </ol></div>
         </div>
         <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body">
-          <ul class="refs"><li><code>server.js:1662 toSeoSlugServer</code></li><li><code>server.js:2727 resolveTeam</code></li><li><code>server.js:1253 renderFootballPage</code></li></ul>
+          <ul class="refs"><li><code>server.js:1652 toSeoSlugServer</code></li><li><code>server.js:2710 resolveTeam</code></li><li><code>server.js:1254 renderFootballPage</code></li></ul>
           <p>Canonical: <code>https://vnexpress-lich-thi-dau.vercel.app</code> + đường dẫn chuẩn (<code>/lich-thi-dau</code>, <code>/ket-qua</code>, <code>/live</code>, <code>/giai-dau/{slug}</code>, <code>/doi-bong/{slug}</code>) + <code>/{tab}</code> khi không phải Tổng quan. JSON-LD <code>ItemList</code> chứa URL các trận của ngày đầu.</p>
         </div></details>
       </article>
@@ -438,7 +438,7 @@ footer.end { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--li
           </ol></div>
         </div>
         <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body">
-          <ul class="refs"><li><code>server.js:1137 scheduleDay</code></li><li><code>server.js:66 getTodayYmd</code></li><li><code>app.js vnNow / getClientTodayYmd</code></li><li><code>vds-helper.js vdsFixtureDay</code></li></ul>
+          <ul class="refs"><li><code>server.js:1138 scheduleDay</code></li><li><code>server.js:67 getTodayYmd</code></li><li><code>app.js vnNow / getClientTodayYmd</code></li><li><code>vds-helper.js vdsFixtureDay</code></li></ul>
           <div class="codeblock"><pre>// ngày lịch = (event_timestamp + 7h) dạng YYYY-MM-DD
 scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
 // trận live có ngày &lt;= hôm nay → schedule_day = hôm nay</pre><button class="copy" type="button">Chép</button></div>
@@ -474,7 +474,7 @@ scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
           </tbody>
         </table></div>
         <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body">
-          <ul class="refs"><li><code>server.js:1142 scheduleKind</code></li><li><code>app.js:4162 matchState</code></li><li><code>app.js:584 LIVE_STATUS_CODES</code></li><li><code>match-detail.js:1333 MD_LIVE / MD_DONE / MD_OFF</code></li></ul>
+          <ul class="refs"><li><code>server.js:1143 scheduleKind</code></li><li><code>app.js:4149 matchState</code></li><li><code>app.js:570 LIVE_STATUS_CODES</code></li><li><code>match-detail.js:1341 MD_LIVE / MD_DONE / MD_OFF</code></li></ul>
           <p>Hàng trận và trang trận dùng chung nhãn từ 17/11 (HT = “Nghỉ giữa hiệp”). Xem <a href="#R-12">R-12</a>. Thử mọi mã ở <a href="#lab-status">Bộ thử: trạng thái</a>.</p>
         </div></details>
       </article>
@@ -491,7 +491,7 @@ scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
               <tr data-s><td>Giờ trên hàng trận</td><td>9:30</td><td class="aud-dev"><code>kickoffTime</code> (server), <code>vdsFormatMatchItemTime</code></td></tr>
               <tr data-s><td>Widget trận đầu trang giải</td><td>Hôm qua, 21:00 · Hôm nay, 2:00 · Ngày mai, 19:30 · Thứ bảy, 22/11, 22:00</td><td class="aud-dev"><code>vdsFormatFixtureWidget</code></td></tr>
               <tr data-s><td>Phong độ ở trang trận</td><td>KT / 21/8</td><td class="aud-dev"><code>match-detail.js</code> slot <code>day</code></td></tr>
-              <tr data-s><td>Đếm ngược trận sắp đá</td><td>Còn 2 ngày 5 giờ · Còn 3 giờ 12 phút · Còn 8 phút · Sắp bắt đầu</td><td class="aud-dev"><code>match-detail.js:1379 mdCountdown</code></td></tr>
+              <tr data-s><td>Đếm ngược trận sắp đá</td><td>Còn 2 ngày 5 giờ · Còn 3 giờ 12 phút · Còn 8 phút · Sắp bắt đầu</td><td class="aud-dev"><code>match-detail.js:1387 mdCountdown</code></td></tr>
               <tr data-s><td>Tên vòng</td><td>Regular Season - 8 → Vòng 8; League Stage - 3 → Lượt 3; Round of 16 → Vòng 1/8; Quarter → Tứ kết</td><td class="aud-dev"><code>app.js roundLabel</code></td></tr>
             </tbody>
           </table></div>
@@ -505,7 +505,7 @@ scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
           <p>Thứ tự ưu tiên là thứ tự trong mảng <code>LEAGUES</code>: Ngoại hạng Anh, Champions League, V-League, La Liga, Serie A, Bundesliga, Europa League, Ligue 1, Saudi Pro League, MLS, rồi các cúp và giải cấp 2. Đổi thứ tự hiển thị chỉ cần đổi thứ tự mảng này.</p>
         </div>
         <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body">
-          <ul class="refs"><li><code>server.js:33 LEAGUES</code></li><li><code>app.js:4074 mergeByLeaguePriority</code></li></ul>
+          <ul class="refs"><li><code>server.js:34 LEAGUES</code></li><li><code>app.js:4060 mergeByLeaguePriority</code></li></ul>
           <p>Mỗi giải có <code>id</code> (id API-Football), <code>slug</code>, <code>vnName</code>, <code>country</code>, <code>tier</code> (1 = giải chính, 2 = cúp/cấp 2), <code>logo</code>. <code>tier</code> quyết định giải “chính” của một đội trong danh mục đội.</p>
         </div></details>
       </article>
@@ -628,7 +628,7 @@ scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
           </ol></div>
         </div>
         <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body">
-          <ul class="refs"><li><code>server.js:1253 renderFootballPage</code></li><li><code>server.js:1201 renderHomeFootballMatches</code></li><li><code>app.js detectInitialMode</code></li></ul>
+          <ul class="refs"><li><code>server.js:1254 renderFootballPage</code></li><li><code>server.js:1202 renderHomeFootballMatches</code></li><li><code>app.js detectInitialMode</code></li></ul>
           <p>Server chèn vào chỗ <code>&lt;!-- football-metadata --&gt;</code> và <code>&lt;!-- football-matches --&gt;</code>, dựng hàng trận từ chính <code>&lt;template id="tpl-match-row"&gt;</code> của trang nên markup SSR và JS giống nhau. Phần tử có <code>data-server-fixtures</code> được JS nhận ra để không hiện trạng thái “Đang tải”.</p>
         </div></details>
       </article>
@@ -659,10 +659,10 @@ scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
               <tr data-s><td>Live</td><td>Mọi trận đang đá</td><td class="aud-dev"><code>/api/fixtures?mode=live</code></td></tr>
             </tbody>
           </table></div>
-          <div class="note warn"><b>README đã cũ.</b> README ghi “7 ngày trước + Hôm nay + 7 ngày sau”. Code hiện tải toàn bộ ngày tới (Lịch) và toàn bộ ngày quá khứ (Kết quả). Tài liệu này mô tả theo code.</div>
+          <div class="note warn"><b>README đã cập nhật 17/11</b> theo bảng này (xem <a href="#R-15">R-15</a>). Code tải toàn bộ ngày tới (Lịch) và toàn bộ ngày quá khứ (Kết quả).</div>
         </div>
         <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body">
-          <ul class="refs"><li><code>server.js:1350 sendScheduleFixtures</code></li><li><code>app.js:3560 resultWindowMatches</code></li><li><code>app.js scheduleWindowMatches</code></li><li><code>app.js scheduleFavoriteMatches</code></li><li><code>app.js scheduleLeagueMatches</code></li></ul>
+          <ul class="refs"><li><code>server.js:1351 sendScheduleFixtures</code></li><li><code>app.js:3546 resultWindowMatches</code></li><li><code>app.js scheduleWindowMatches</code></li><li><code>app.js scheduleFavoriteMatches</code></li><li><code>app.js scheduleLeagueMatches</code></li></ul>
           <p>Mỗi kết quả được giữ trong <code>scheduleLeagueCache</code> 60 giây theo khoá <code>{hôm nay}|{tham số}</code>. Request lỗi bị xoá khỏi cache để lần sau gọi lại. Mô phỏng chọn ngày ở <a href="#lab-window">Bộ thử: cửa sổ ngày</a>.</p>
         </div></details>
       </article>
@@ -698,7 +698,7 @@ scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
           </ul>
         </div>
         <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body">
-          <ul class="refs"><li><code>app.js:3238 SCROLL_DIR_THRESHOLD = 28</code></li><li><code>app.js selectDate / scrollToScheduleTop</code></li></ul>
+          <ul class="refs"><li><code>app.js:3224 SCROLL_DIR_THRESHOLD = 28</code></li><li><code>app.js selectDate / scrollToScheduleTop</code></li></ul>
           <p>Khoảng cuộn tới ngày tính theo chiều cao thật của cụm điều khiển đang hiện, không dùng số cố định.</p>
         </div></details>
       </article>
@@ -715,7 +715,7 @@ scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
           <p>Khi lọc đội hoặc nhóm đội: không ghim nhóm, trận của đội yêu thích chỉ được đưa lên đầu nhóm giải của nó.</p>
         </div>
         <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body">
-          <ul class="refs"><li><code>app.js:4211 renderTimelineView</code></li><li><code>app.js:4074 mergeByLeaguePriority</code></li></ul>
+          <ul class="refs"><li><code>app.js:4199 renderTimelineView</code></li><li><code>app.js:4060 mergeByLeaguePriority</code></li></ul>
           <p>Khoá nhóm là chuỗi <code>'L' + league_id</code> để giữ thứ tự chèn (khoá số bị JS tự sắp tăng dần).</p>
         </div></details>
       </article>
@@ -731,7 +731,7 @@ scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
           </ol></div>
         </div>
         <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body">
-          <ul class="refs"><li><code>app.js:4211 GROUP_ROWS_SHOWN = 7</code></li><li><code>app.js:4460 groupRowsSplit</code></li><li><code>app.js toggleGroupRows</code></li></ul>
+          <ul class="refs"><li><code>app.js:4197 GROUP_ROWS_SHOWN = 7</code></li><li><code>app.js:4446 groupRowsSplit</code></li><li><code>app.js toggleGroupRows</code></li></ul>
           <p>Hàng ẩn vẫn trong DOM với <code>hidden</code> + <code>data-more</code>, dồn xuống cuối danh sách. Trạng thái mở lưu ở <code>expandedGroups</code> (khoá <code>{league_id}|{ngày}</code>).</p>
         </div></details>
       </article>
@@ -768,7 +768,7 @@ scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
           </ol></div>
         </div>
         <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body">
-          <ul class="refs"><li><code>app.js applyTeamIds</code></li><li><code>app.js scheduleEmptyDay</code></li><li><code>app.js:3558 MAX_SCHEDULE_TEAM_IDS = 100</code></li><li><code>app.js scheduleTeamId</code> (gộp id cũ/mới qua <code>FEATURED_TEAMS.aliases</code>)</li></ul>
+          <ul class="refs"><li><code>app.js applyTeamIds</code></li><li><code>app.js scheduleEmptyDay</code></li><li><code>app.js:3544 MAX_SCHEDULE_TEAM_IDS = 100</code></li><li><code>app.js scheduleTeamId</code> (gộp id cũ/mới qua <code>FEATURED_TEAMS.aliases</code>)</li></ul>
           <p>Đặc tả UX gốc: <code>docs/team/favorite-team-filter-ux.md</code>.</p>
         </div></details>
       </article>
@@ -800,7 +800,7 @@ scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
             </tbody>
           </table></div>
         </div>
-        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>app.js:256 setInterval 30000</code></li><li><code>app.js:605 scheduleLiveRefresh</code></li></ul></div></details>
+        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>app.js:256 setInterval 30000</code></li><li><code>app.js:588 scheduleLiveRefresh</code></li></ul></div></details>
       </article>
 
       <article class="req" id="LTD-12" data-s>
@@ -817,9 +817,9 @@ scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
           <div class="tbl"><table>
             <thead><tr><th>Tính năng</th><th class="aud-dev">Cờ</th><th>Bật lại khi</th></tr></thead>
             <tbody>
-              <tr data-s><td>Lọc trạng thái trận: Live / Sắp đá (trong 2 giờ tới)</td><td class="aud-dev"><code>app.js:583 MATCH_STATUS_UI = false</code></td><td>Product chốt chỗ đặt nút</td></tr>
-              <tr data-s><td>Gập các ngày cũ sau nút “Xem N ngày trước”</td><td class="aud-dev"><code>app.js:3305 PAST_COLLAPSE_UI = false</code></td><td>Danh sách Kết quả quá dài trên mobile</td></tr>
-              <tr data-s><td>Kênh phát sóng trên hàng trận tab Lịch</td><td class="aud-dev"><code>app.js:4301 SHOW_CHANNELS = false</code></td><td>Có kênh do biên tập chọn (xem <a href="#CH-07">CH-07</a>)</td></tr>
+              <tr data-s><td>Lọc trạng thái trận: Live / Sắp đá (trong 2 giờ tới)</td><td class="aud-dev"><code>app.js:569 MATCH_STATUS_UI = false</code></td><td>Product chốt chỗ đặt nút</td></tr>
+              <tr data-s><td>Gập các ngày cũ sau nút “Xem N ngày trước”</td><td class="aud-dev"><code>app.js:3291 PAST_COLLAPSE_UI = false</code></td><td>Danh sách Kết quả quá dài trên mobile</td></tr>
+              <tr data-s><td>Kênh phát sóng trên hàng trận tab Lịch</td><td class="aud-dev"><code>app.js:4287 SHOW_CHANNELS = false</code></td><td>Có kênh do biên tập chọn (xem <a href="#CH-07">CH-07</a>)</td></tr>
               <tr data-s><td>Bố cục lọc kiểu cũ (hàng chip)</td><td class="aud-dev"><code>core/filter-layout.js</code>, <code>?filter=classic</code></td><td>Cần quay lại bản cũ cho mọi người</td></tr>
             </tbody>
           </table></div>
@@ -930,7 +930,7 @@ scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
             <li>Đã đăng nhập: mỗi lần thêm/bỏ được lưu lên server theo tài khoản; mở trên thiết bị khác cùng tài khoản thấy cùng danh sách và thứ tự.</li>
           </ol></div>
         </div>
-        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>app.js:205 toggleFavTeam</code></li><li><code>home-rail.js:472 railToggleFav</code></li><li><code>home-rail.js:484 railToggleFavLeague</code></li><li><code>auth.js requireLogin(cb, reason)</code></li><li><code>auth.js:175 INTROS</code></li></ul></div></details>
+        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>app.js:191 toggleFavTeam</code></li><li><code>home-rail.js:472 railToggleFav</code></li><li><code>home-rail.js:484 railToggleFavLeague</code></li><li><code>auth.js requireLogin(cb, reason)</code></li><li><code>auth.js:175 INTROS</code></li></ul></div></details>
       </article>
 
       <article class="req" id="FAV-02" data-s>
@@ -994,9 +994,9 @@ scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
         <header><span class="rid">MD-01</span><h4>Xác định trạng thái trận</h4><span class="chip ok">Đã chạy</span></header>
         <div class="body">
           <p>Trang tải <code>/api/match-detail</code>, sau đó tìm bản ghi thật của trận để lấy <code>status_short</code> mới nhất và gom về <b>upcoming</b>, <b>live</b>, <b>finished</b> hoặc <b>off</b> theo bảng <a href="#CH-02">CH-02</a>.</p>
-          <div class="note warn"><b>Rủi ro.</b> Không tìm thấy bản ghi thật thì trang mặc định coi là <b>đã kết thúc</b>. Xem <a href="#R-02">R-02</a>.</div>
+          <div class="note warn"><b>Đã sửa 17/11.</b> Không tìm thấy bản ghi thật thì trang dùng <code>status_short</code> do <code>/api/match-detail</code> trả; không rõ thì hiện <b>Chưa xác định</b>. Xem <a href="#R-02">R-02</a>.</div>
         </div>
-        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>match-detail.js:1343 fetchRealFixture</code></li><li><code>match-detail.js:1416 applyMatchState</code></li></ul>
+        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>match-detail.js:1351 fetchRealFixture</code></li><li><code>match-detail.js:1424 applyMatchState</code></li></ul>
           <p>Thứ tự tra: <code>/api/fixtures?mode=all&amp;date={ngày trong headerDateText}</code> → <code>&amp;league_id=</code> → <code>mode=all</code>. Endpoint cũ này cắt 150 trận mỗi lần.</p></div></details>
       </article>
 
@@ -1018,7 +1018,7 @@ scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
             <li>Mỗi tab có URL riêng <code>/tran-dau/{slug}/{tab}</code>.</li>
           </ol></div>
         </div>
-        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>match-detail.js:1388 mdSetTabs</code></li><li><code>match-detail.js:1413 MD_LIVEDONE_TABS</code></li><li><code>match-detail.js:2129 mdStatsTabFor</code></li><li><code>match-detail.js:2169 mdStatsLayout</code></li></ul></div></details>
+        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>match-detail.js:1396 mdSetTabs</code></li><li><code>match-detail.js:1421 MD_LIVEDONE_TABS</code></li><li><code>match-detail.js:2139 mdStatsTabFor</code></li><li><code>match-detail.js:2179 mdStatsLayout</code></li></ul></div></details>
       </article>
 
       <article class="req" id="MD-03" data-s>
@@ -1035,7 +1035,7 @@ scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
           </table></div>
           <p>Thanh ngày đầu header: “Thứ sáu 16/10/2026, 2:00 - Lượt 3”. Kênh phát sóng hiện dạng nhãn nếu có.</p>
         </div>
-        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>match-detail.js:1431 mdApplyState</code></li><li><code>match-detail.js mdApplyFinished</code></li><li><code>server.js:1673 formatVietnameseMatchHeader</code> (xem <a href="#R-05">R-05</a>)</li></ul></div></details>
+        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>match-detail.js:1442 mdApplyState</code></li><li><code>match-detail.js mdApplyFinished</code></li><li><code>server.js:1663 formatVietnameseMatchHeader</code> (xem <a href="#R-05">R-05</a>)</li></ul></div></details>
       </article>
 
       <article class="req" id="MD-04" data-s>
@@ -1049,7 +1049,7 @@ scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
           </ol></div>
           <div class="note"><b>Đã sửa 17/11/2026 (R-01).</b> Trước đó server lấy 5 trận đầu mùa trong một giải và tự sinh trận cho đủ 5.</div>
         </div>
-        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>server.js:2346 buildTeamRecent</code></li><li><code>match-detail.js:236</code> dòng trận theo mẫu trang Lịch</li><li><code>css/pages/match-detail.css</code> (cuối file, v156)</li></ul></div></details>
+        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>server.js:2339 buildTeamRecent</code></li><li><code>match-detail.js:244</code> dòng trận theo mẫu trang Lịch</li><li><code>css/pages/match-detail.css</code> (cuối file, v156)</li></ul></div></details>
       </article>
 
       <article class="req" id="MD-05" data-s>
@@ -1057,7 +1057,7 @@ scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
         <div class="body">
           <p>Trước trận: Phong độ, Đội hình dự kiến (khi có sơ đồ), Bảng xếp hạng. Sau trận: Thống kê trận đấu, Phong độ, Bảng xếp hạng, Trận sắp tới. Mỗi khối có link “Xem … chi tiết” sang tab tương ứng. Khối Diễn biến chính đang tắt.</p>
         </div>
-        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>match-detail.js:1956 MD_SUM_SHOW = { events: false, form: true, stats: true }</code></li></ul></div></details>
+        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>match-detail.js:1966 MD_SUM_SHOW = { events: false, form: true, stats: true }</code></li></ul></div></details>
       </article>
       <article class="req" id="MD-06" data-s>
         <header><span class="rid">MD-06</span><h4>Dữ liệu chi tiết trận: lấy API thật và lưu server VnE</h4><span class="chip sim">Chờ DEV</span></header>
@@ -1090,7 +1090,7 @@ scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
             <li>Cột phải: BXH rút gọn, Top 5 ghi bàn.</li>
           </ul>
         </div>
-        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>server.js:1150 selectLeagueWidgetMatches</code></li><li><code>server.js:651 getLeagueNews</code> (Bundesliga đọc trang chuyên mục, giải khác lọc RSS theo tên)</li></ul></div></details>
+        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>server.js:1151 selectLeagueWidgetMatches</code></li><li><code>server.js:652 getLeagueNews</code> (Bundesliga đọc trang chuyên mục, giải khác lọc RSS theo tên)</li></ul></div></details>
       </article>
 
       <article class="req" id="LG-02" data-s>
@@ -1170,7 +1170,7 @@ scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
         <div class="body">
           <p>Danh sách cầu thủ theo vị trí, sơ đồ chiến thuật đặt dưới danh sách trên mobile, box kiểu Tổng quan. Đã bỏ luồng hồ sơ cầu thủ. Dữ liệu đội hình, HLV, sân, năm thành lập, giá trị đội lấy từ bộ mẫu trong server; đội ngoài bộ mẫu dùng đội hình sinh tự động.</p>
         </div>
-        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>server.js:2537 buildFullTeamSquad</code></li><li><code>server.js FULL_TEAM_ROSTERS</code>, <code>TEAM_META_PRESETS</code></li></ul></div></details>
+        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>server.js:2520 buildFullTeamSquad</code></li><li><code>server.js FULL_TEAM_ROSTERS</code>, <code>TEAM_META_PRESETS</code></li></ul></div></details>
       </article>
     </section>
 
@@ -1387,19 +1387,19 @@ scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
       <div class="tbl"><table>
         <thead><tr><th>Mã</th><th>Mức</th><th>Vấn đề</th><th>Bằng chứng</th><th>Đề xuất</th></tr></thead>
         <tbody>
-          <tr id="R-01" data-s><td><b>R-01</b></td><td><span class="chip ok">Đã sửa</span></td><td>Phong độ ở trang trận lấy 5 trận đầu mùa thay vì 5 trận gần nhất; thiếu thì tự sinh trận.</td><td>Ngày 17/11 từng hiện trận 21/08. Sau sửa, gọi API thật: Brighton hiện 22/10 → 6/11 từ 3 giải, mới nhất trước.</td><td>Đã gom trận mọi giải, sắp mới → cũ, bỏ trận sinh (<code>server.js buildTeamRecent</code>). Chưa deploy.</td></tr>
-          <tr id="R-02" data-s><td><b>R-02</b></td><td><span class="sev hi">Cao</span></td><td><b>Đã sửa và deploy 17/11.</b> Trang trận coi là “đã kết thúc” khi không tra được bản ghi thật (endpoint cũ cắt 150 trận).</td><td><code>match-detail.js:1420</code> <code>let kind = 'finished'</code></td><td>Trả <code>status_short</code> ngay trong <code>/api/match-detail</code>; không rõ thì hiện Chưa xác định.</td></tr>
+          <tr id="R-01" data-s><td><b>R-01</b></td><td><span class="chip ok">Đã sửa</span></td><td>Phong độ ở trang trận lấy 5 trận đầu mùa thay vì 5 trận gần nhất; thiếu thì tự sinh trận.</td><td>Ngày 17/11 từng hiện trận 21/08. Sau sửa, gọi API thật: Brighton hiện 22/10 → 6/11 từ 3 giải, mới nhất trước.</td><td>Đã gom trận mọi giải, sắp mới → cũ, bỏ trận sinh (<code>server.js buildTeamRecent</code>). Đã deploy 17/11.</td></tr>
+          <tr id="R-02" data-s><td><b>R-02</b></td><td><span class="sev hi">Cao</span></td><td><b>Đã sửa và deploy 17/11.</b> Trang trận coi là “đã kết thúc” khi không tra được bản ghi thật (endpoint cũ cắt 150 trận).</td><td><code>match-detail.js:1430</code> <code>let kind = 'finished'</code></td><td>Trả <code>status_short</code> ngay trong <code>/api/match-detail</code>; không rõ thì hiện Chưa xác định.</td></tr>
           <tr id="R-03" data-s><td><b>R-03</b></td><td><span class="sev hi">Cao</span></td><td>Trang đội tự sinh trận cho đủ 9 trận tới và 9 trận đã đá.</td><td><code>server.js</code> trong <code>/api/team-detail</code></td><td><span class="chip ok">Đã sửa 17/11</span> Bỏ trận sinh. <b>Còn: DEV lưu trận đã đá vào server/kho</b> (xem <a href="#TM-02">TM-02</a>). Tab <b>Lịch thi đấu</b>: mọi trận của hôm nay (mọi trạng thái) + mọi trận sắp tới theo API. Tab <b>Kết quả</b>: mọi kết quả hôm nay (có thể trùng) + mọi trận đã đá theo API. Không đủ 9 thì hiện đúng số thật.</td></tr>
-          <tr id="R-04" data-s><td><b>R-04</b></td><td><span class="sev hi">Cao</span></td><td>Diễn biến, thống kê, đội hình, người ghi bàn và tỷ số dự phòng ở trang trận là dữ liệu giả.</td><td><code>server.js:2172</code> “Dynamic Generator”</td><td><span class="chip ok">Đã chốt 17/11</span> Hệ thống đang tự sinh (đúng). Quyết: lấy theo API thật; phần đã chạy dữ liệu thật phải được lưu vào server VnE để xem lại. Chi tiết <a href="#MD-06">MD-06</a>. Chờ DEV.</td></tr>
+          <tr id="R-04" data-s><td><b>R-04</b></td><td><span class="sev hi">Cao</span></td><td>Diễn biến, thống kê, đội hình, người ghi bàn và tỷ số dự phòng ở trang trận là dữ liệu giả.</td><td><code>server.js:2163</code> “Dynamic Generator”</td><td><span class="chip ok">Đã chốt 17/11</span> Hệ thống đang tự sinh (đúng). Quyết: lấy theo API thật; phần đã chạy dữ liệu thật phải được lưu vào server VnE để xem lại. Chi tiết <a href="#MD-06">MD-06</a>. Chờ DEV.</td></tr>
           <tr id="R-05" data-s><td><b>R-05</b></td><td><span class="sev mid">Trung</span></td><td><b>Đã sửa và deploy 17/11.</b> Thanh ngày trang trận tính giờ theo múi giờ máy chủ (Vercel là UTC) khi nguồn thiếu <code>display_header_date</code>: lệch 7 giờ, có thể lệch ngày.</td><td><code>server.js:1673</code> dùng <code>getDay()</code>, <code>getHours()</code></td><td>Dùng cùng cách tính GMT+7 như <code>scheduleDay</code>.</td></tr>
           <tr id="R-06" data-s><td><b>R-06</b></td><td><span class="sev mid">Trung</span></td><td><b>Rà lại 17/11: còn nguyên trong code, chưa sửa.</b> Số trận hoà tính bằng điểm − 3 × thắng, sai khi đội bị trừ điểm.</td><td><code>server.js</code> trong <code>/api/league-detail</code></td><td>Đọc trường hoà từ nguồn nếu có.</td></tr>
           <tr id="R-07" data-s><td><b>R-07</b></td><td><span class="sev mid">Trung</span></td><td>Trước đây server tự điền kênh giả khi nguồn trống; trang trận có thể hiện kênh không đúng.</td><td><code>lib/broadcast-sheet.js</code>, <code>server.js withBroadcast</code></td><td><span class="chip ok">Đã sửa 17/11</span> Bỏ kênh giả; kênh lấy từ sheet biên tập (<a href="#CH-07">CH-07</a>).</td></tr>
-          <tr id="R-08" data-s><td><b>R-08</b></td><td><span class="sev lo">Thấp</span></td><td><b>Rà lại 17/11: còn nguyên trong code, chưa sửa.</b> <code>/api/league-detail</code> với slug lạ trả Champions League thay vì 404.</td><td><code>server.js:662</code></td><td>Trả 404 như trang HTML.</td></tr>
-          <tr id="R-09" data-s><td><b>R-09</b></td><td><span class="sev lo">Thấp</span></td><td><b>Rà lại 17/11: còn nguyên trong code, chưa sửa.</b> Trận trình diễn 1001/1002 được chèn vào Champions League khi nhánh tải dự phòng chạy, không bị cờ demo chặn.</td><td><code>server.js:209 getLeagueFixtures</code></td><td>Đặt sau cờ <code>matchDemoEnabled</code>.</td></tr>
-          <tr id="R-10" data-s><td><b>R-10</b></td><td><span class="sev mid">Trung</span></td><td>Lưu yêu thích: <code>DECISIONS.md</code> (lưu cục bộ trước) mâu thuẫn với <code>AGENTS.md</code> và code (đăng nhập trước).</td><td><code>docs/team/DECISIONS.md</code>, <code>app.js:209</code></td><td><span class="chip ok">Đã chốt 17/11</span> Đăng nhập MyVnE, lưu server, đồng bộ. Đã cập nhật <code>DECISIONS.md</code>, <code>AGENTS.md</code>. Còn: làm backend.</td></tr>
-          <tr id="R-11" data-s><td><b>R-11</b></td><td><span class="sev lo">Thấp</span></td><td><code>HOT_TEAMS</code> chốt 14 đội (ID 529, 530, 33, 40, 42, 47, 49, 50, 157, 489, 496, 505, 85, 541). Code đã khớp.</td><td><code>server.js:71</code></td><td><span class="chip ok">Đã chốt 17/11</span> Không có đội thứ 15.</td></tr>
-          <tr id="R-12" data-s><td><b>R-12</b></td><td><span class="sev lo">Thấp</span></td><td><b>Đã sửa và deploy 17/11:</b> HT thống nhất “Nghỉ giữa hiệp”; BT/P/INT hiện “Nghỉ trước hiệp phụ”, “Đá luân lưu”, “Tạm ngưng” ở hàng trận (trang chủ, giải, đội) và trang trận. Trước đó hai nơi lệch chữ.</td><td><code>app.js:4162 matchState</code>, <code>match-detail.js:1431 mdApplyState</code></td><td>Dùng chung một bảng nhãn.</td></tr>
-          <tr id="R-13" data-s><td><b>R-13</b></td><td><span class="sev lo">Thấp</span></td><td><b>Đã chốt 17/11: bỏ số 0 đầu (21/8, 5/1). Đã sửa ở Phong độ, thanh ngày trang trận, trang giải và trang đội (đã deploy).</b> Ngày ở Phong độ có số 0 đầu (21/08), nơi khác không (5/1).</td><td><code>match-detail.js:261</code></td><td>Chốt một kiểu theo Content Rules.</td></tr>
+          <tr id="R-08" data-s><td><b>R-08</b></td><td><span class="sev lo">Thấp</span></td><td><b>Rà lại 17/11: còn nguyên trong code, chưa sửa.</b> <code>/api/league-detail</code> với slug lạ trả Champions League thay vì 404.</td><td><code>server.js:673</code></td><td>Trả 404 như trang HTML.</td></tr>
+          <tr id="R-09" data-s><td><b>R-09</b></td><td><span class="sev lo">Thấp</span></td><td><b>Rà lại 17/11: còn nguyên trong code, chưa sửa.</b> Trận trình diễn 1001/1002 được chèn vào Champions League khi nhánh tải dự phòng chạy, không bị cờ demo chặn.</td><td><code>server.js:210 getLeagueFixtures</code></td><td>Đặt sau cờ <code>matchDemoEnabled</code>.</td></tr>
+          <tr id="R-10" data-s><td><b>R-10</b></td><td><span class="sev mid">Trung</span></td><td>Lưu yêu thích: <code>DECISIONS.md</code> (lưu cục bộ trước) mâu thuẫn với <code>AGENTS.md</code> và code (đăng nhập trước).</td><td><code>docs/team/DECISIONS.md</code>, <code>app.js:191</code></td><td><span class="chip ok">Đã chốt 17/11</span> Đăng nhập MyVnE, lưu server, đồng bộ. Đã cập nhật <code>DECISIONS.md</code>, <code>AGENTS.md</code>. Còn: làm backend.</td></tr>
+          <tr id="R-11" data-s><td><b>R-11</b></td><td><span class="sev lo">Thấp</span></td><td><code>HOT_TEAMS</code> chốt 14 đội (ID 529, 530, 33, 40, 42, 47, 49, 50, 157, 489, 496, 505, 85, 541). Code đã khớp.</td><td><code>server.js:72</code></td><td><span class="chip ok">Đã chốt 17/11</span> Không có đội thứ 15.</td></tr>
+          <tr id="R-12" data-s><td><b>R-12</b></td><td><span class="sev lo">Thấp</span></td><td><b>Đã sửa và deploy 17/11:</b> HT thống nhất “Nghỉ giữa hiệp”; BT/P/INT hiện “Nghỉ trước hiệp phụ”, “Đá luân lưu”, “Tạm ngưng” ở hàng trận (trang chủ, giải, đội) và trang trận. Trước đó hai nơi lệch chữ.</td><td><code>app.js:4149 matchState</code>, <code>match-detail.js:1442 mdApplyState</code></td><td>Dùng chung một bảng nhãn.</td></tr>
+          <tr id="R-13" data-s><td><b>R-13</b></td><td><span class="sev lo">Thấp</span></td><td><b>Đã chốt 17/11: bỏ số 0 đầu (21/8, 5/1). Đã sửa ở Phong độ, thanh ngày trang trận, trang giải và trang đội (đã deploy).</b> Ngày ở Phong độ có số 0 đầu (21/08), nơi khác không (5/1).</td><td><code>match-detail.js:266</code></td><td>Chốt một kiểu theo Content Rules.</td></tr>
           <tr id="R-14" data-s><td><b>R-14</b></td><td><span class="sev lo">Thấp</span></td><td><b>Rà lại 17/11: chưa đổi, chờ Product chốt luật.</b> Trận nổi bật luôn dùng luật “một đội trong danh sách”, khác ghi chú trong <code>featured-teams.js</code>.</td><td><code>app.js renderTimelineView</code></td><td>Product chốt luật.</td></tr>
           <tr id="R-15" data-s><td><b>R-15</b></td><td><span class="sev lo">Thấp</span></td><td><b>Đã sửa 17/11.</b> README mô tả cửa sổ ±7 ngày và khối “Trận đáng chú ý” không còn trong code.</td><td><code>README.md</code></td><td>Cập nhật README theo tài liệu này.</td></tr>
         </tbody>
