@@ -243,7 +243,7 @@ async function getLeagueFixtures(leagueId, strict = false) {
     let data = json?.data?.[leagueId]?.data || [];
 
     // Ensure showcase matches (PSG vs Barca 1001 & Arsenal vs Porto 1002 with Penalty) in Champions League (id: 2)
-    if (parseInt(leagueId) === 2 && !data.some(m => m.fixture_id === 1001)) {
+    if (matchDemoEnabled && parseInt(leagueId) === 2 && !data.some(m => m.fixture_id === 1001)) {
       data = [
         {
           fixture_id: 1001,
@@ -669,6 +669,7 @@ app.get('/api/league-detail', async (req, res) => {
   if (!league && league_id) {
     league = LEAGUES.find(l => l.id === parseInt(league_id));
   }
+  if (!league && (slug || league_id)) return res.status(404).json({ error: 'Không tìm thấy giải đấu.' });
   if (!league) {
     league = LEAGUES[1]; // UEFA Champions League default
   }
@@ -725,8 +726,8 @@ app.get('/api/league-detail', async (req, res) => {
     const pld = s.all?.matchs_played ?? 0;
     const win = s.all?.win ?? 0;
     const pts = s.points ?? 0;
-    const draw = Math.max(0, pts - (win * 3));
-    const lose = Math.max(0, pld - win - draw);
+    const lose = s.all?.lose ?? 0; // nguồn không có trường hoà; tính từ trận − thắng − thua để không sai khi bị trừ điểm
+    const draw = Math.max(0, pld - win - lose);
     const gf = s.all?.goals_for ?? 0;
     const ga = s.all?.goals_against ?? 0;
     const gd = s.goals_diff ?? (gf - ga);
@@ -2871,8 +2872,8 @@ app.get('/api/team-detail', async (req, res) => {
     const pld = s.all?.matchs_played ?? 0;
     const win = s.all?.win ?? 0;
     const pts = s.points ?? 0;
-    const draw = Math.max(0, pts - (win * 3));
-    const lose = Math.max(0, pld - win - draw);
+    const lose = s.all?.lose ?? 0; // nguồn không có trường hoà; tính từ trận − thắng − thua để không sai khi bị trừ điểm
+    const draw = Math.max(0, pld - win - lose);
     const gf = s.all?.goals_for ?? 0;
     const ga = s.all?.goals_against ?? 0;
     const gd = s.goals_diff ?? (gf - ga);
