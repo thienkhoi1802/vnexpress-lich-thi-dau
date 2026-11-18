@@ -53,6 +53,10 @@
   html[data-filter-layout="v2"] body.page--lich-thi-dau #matches-main-container .vne-match-row.ltd-match:is([data-nostatus], [data-status="finished"], [data-status="live"]) {
     grid-template-columns: var(--vds-dimension-500) minmax(0, 1fr) var(--vds-dimension-500) !important;
   }
+  /* Chừa chỗ cho nhãn giải dài và giữ điểm giữa của hàng trận. */
+  html[data-filter-layout="v2"] body.page--lich-thi-dau #matches-main-container .vne-match-row.ltd-match[data-nostatus]:has(.vne-match-time-status > .ltd-match-league) {
+    grid-template-columns: var(--vds-dimension-700) minmax(0, 1fr) var(--vds-dimension-700) !important;
+  }
   html[data-filter-layout="v2"] body.page--lich-thi-dau #matches-main-container .vne-match-row.ltd-match .vne-match-time-status {
     padding-inline-end: 0;
     border-inline-end: 0;
@@ -571,7 +575,7 @@
 #ltd-rail-leagues .ltd-rail-heading-text { font-size: var(--vds-typography-font-size-400); }
 
 /* "Tất cả trận" khi không được chọn: nền xám + vạch xám (như "Đội bóng"); khi Active vẫn đỏ nhạt + vạch đỏ */
-#ltd-rail-quick > .ltd-rail-item:first-child .ltd-rail-btn:not(.is-active) { background: var(--vds-surface-100); }
+#ltd-rail-quick > .ltd-rail-item:first-child .ltd-rail-btn:where(:not(.is-active)) { background: var(--vds-surface-100); }
 #ltd-rail-quick > .ltd-rail-item:first-child .ltd-rail-btn:not(.is-active)::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: var(--vds-border-weight-xl); border-radius: 0; background: var(--vds-component-divider-fill-regular); }
 
 /* Tên đội trong danh sách Đội bóng: Arial */
@@ -674,3 +678,18 @@
 .ltd-rail-btn.is-parent-active.is-child-active { background: var(--vds-surface-accent); }
 .ltd-rail-btn.is-parent-active.is-child-active::before { background: var(--vds-border-accent-regular); }
 .ltd-rail-btn.is-parent-active.is-child-active :is(.ltd-rail-name, .ltd-rail-logo) { color: var(--vds-text-accent-regular); }
+
+@media (min-width: 769px) and (hover: hover) {
+  #ltd-rail-quick > .ltd-rail-item:hover > .ltd-rail-btn,
+  #ltd-rail-leagues-title:hover {
+    background-color: var(--vds-surface-300);
+  }
+  #ltd-rail-quick > .ltd-rail-item:hover > .ltd-rail-btn:is(.is-active, .is-child-active),
+  #ltd-rail-leagues:has(.ltd-rail-btn.is-active) #ltd-rail-leagues-title:hover {
+    background-color: color-mix(in srgb, var(--vds-surface-accent) 90%, var(--vds-text-accent-strong));
+  }
+}
+
+@media (min-width: 769px) and (prefers-reduced-motion: no-preference) {
+  #ltd-rail-leagues-title { transition: background-color 0.15s ease; }
+}

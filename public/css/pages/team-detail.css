@@ -778,6 +778,17 @@ body.page--doi-bong .tm-fixture-controls .vne-rounds-pills-scroll {
 }
 
 body.page--doi-bong .tm-day-toggle { display: flex; justify-content: center; padding-block: var(--vds-spacing-xs); }
+.tm-no-fixtures {
+  display: grid;
+  justify-items: center;
+  gap: var(--vds-spacing-2xs);
+  padding: var(--vds-spacing-sm);
+  border: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular);
+  border-radius: var(--vds-radii-md);
+  background: var(--vds-surface-000);
+  text-align: center;
+}
+.tm-no-fixtures p { margin: 0; }
 body.page--doi-bong .tm-schedule-match { position: relative; isolation: isolate; color: var(--vds-text-regular); }
 .tm-match-detail-link { position: absolute; inset: 0; z-index: 1; }
 .tm-schedule-match a.vne-team-side { position: relative; z-index: 2; }

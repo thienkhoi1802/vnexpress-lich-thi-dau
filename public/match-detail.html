@@ -13,9 +13,9 @@
   <link rel="stylesheet" href="/css/style.css?v=35">
   <link rel="stylesheet" href="/css/auth.css?v=15">
   <link rel="stylesheet" href="/css/vds-adaptations.css?v=331">
-  <link rel="stylesheet" href="/css/pages/match-detail.css?v=179">
+  <link rel="stylesheet" href="/css/pages/match-detail.css?v=183">
   <link rel="stylesheet" href="/css/pages/football-detail-loading.css?v=4" media="(max-width: 768px)">
-  <link rel="stylesheet" href="/css/header.css?v=13">
+  <link rel="stylesheet" href="/css/header.css?v=14">
   <script src="/vds-0.5.0/components/vds-components.js" defer></script>
   <script src="/js/core/toast.js?v=1" defer></script>
   <script src="/js/auth.js?v=20" defer></script>
@@ -32,16 +32,17 @@
     <div class="vne-container">
       <div class="vne-topbar">
         <div class="vne-header-left">
-          <nav class="vne-breadcrumbs" id="vne-header-breadcrumbs" aria-label="Đường dẫn">
+          <nav class="vne-breadcrumbs" aria-label="Đường dẫn">
             <a href="https://vnexpress.net/" class="vds-logo-link" title="Báo điện tử VnExpress">
               <vds-logo name="Logo__VnExpress__Standard" aria-label="VnExpress" class="vds-header-logo ltd-header-logo-full"></vds-logo>
               <vds-logo name="Logo__VnExpress__Logomark__Standard" aria-label="VnExpress" class="ltd-header-logo-mark"></vds-logo>
             </a>
+            <span class="vne-breadcrumb-slash ltd-header-sports" aria-hidden="true">|</span>
+            <a href="https://vnexpress.net/the-thao" class="ltd-header-sports">Thể thao</a>
             <span class="vne-breadcrumb-slash" aria-hidden="true">|</span>
-            <a href="https://vnexpress.net/the-thao">Thể thao</a>
+            <a href="/lich-thi-dau">Lịch thi đấu</a>
             <span class="vne-breadcrumb-slash" aria-hidden="true">|</span>
-            <a id="breadcrumb-parent-link" class="site-breadcrumb-current" href="/lich-thi-dau">Lịch thi đấu</a>
-            <a class="site-breadcrumb-current md-breadcrumb-schedule" href="/lich-thi-dau">Lịch thi đấu</a>
+            <a href="/ket-qua" class="ltd-header-results">Kết quả</a>
           </nav>
 
         </div>
@@ -701,7 +702,7 @@
     <section class="vne-md-live-block"><header class="vne-md-live-head"><span class="vne-md-live-time" data-slot="time"></span><h4 class="vne-md-live-title vds-text-article-title-primary-bold-sm" data-slot="title"></h4></header><div class="vne-md-live-body" data-slot="body"></div></section>
   </template>
   <template id="tpl-md-live-video">
-    <figure class="vne-md-recap-figure vne-md-live-video"><div class="vne-md-recap-photo"><img data-slot="img" alt="" loading="lazy"><span class="vne-md-live-play"><vds-icon name="Play__Filled__32"></vds-icon></span></div><figcaption class="vne-md-recap-caption" data-slot="caption"></figcaption></figure>
+    <figure class="vne-md-recap-figure vne-md-live-video"><div class="vne-md-recap-photo"><img data-slot="img" alt="" loading="lazy" data-fallback-fn="mdRemoveBrokenRecapMedia"><span class="vne-md-live-play"><vds-icon name="Play__Filled__32"></vds-icon></span></div><figcaption class="vne-md-recap-caption" data-slot="caption"></figcaption></figure>
   </template>
   <template id="tpl-md-cm-live">
     <div class="vne-md-cm-live"><i></i></div>
@@ -709,7 +710,7 @@
   <template id="tpl-md-recap-figure">
     <figure class="vne-md-recap-figure">
       <div class="vne-md-recap-photo">
-        <img data-slot="img" alt="" loading="lazy">
+        <img data-slot="img" alt="" loading="lazy" data-fallback-fn="mdRemoveBrokenRecapMedia">
         <span class="vne-md-recap-share" data-slot="share"><vds-icon name="Social__Facebook__Monotone"></vds-icon><vds-icon name="Social__XTwitter__Monotone"></vds-icon></span>
       </div>
       <figcaption class="vne-md-recap-caption" data-slot="caption"></figcaption>
@@ -761,9 +762,6 @@
   </template>
   <template id="tpl-md-sum-form-more">
     <vds-button class="md-summary-form-more" variant="uncontained" size="sm" icon-right="Chevron__Right__Regular" data-action="switchMatchTab" data-pass-event>Xem thêm</vds-button>
-  </template>
-  <template id="tpl-md-sum-empty">
-    <p class="vne-md-sum-empty"></p>
   </template>
   <template id="tpl-md-sum-sub">
     <span class="vne-md-sum-sub">5 trận gần nhất</span>
@@ -818,9 +816,9 @@
   <script src="/js/core/channels.js?v=1"></script>
   <script src="/js/match-recap-article.js?v=1"></script>
   <script src="/js/match-live-blog.js?v=1"></script>
-  <script src="/js/match-detail.js?v=140"></script>
+  <script src="/js/match-detail.js?v=144"></script>
   <!-- Công cụ Specs cho DEV: chỉ nạp ở localhost hoặc khi bật bằng ?specs=1 (tắt: ?specs=0) -->
-  <script>(function () { try { if (new URLSearchParams(location.search).get('specs') === '0') return; var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/css/dev-specs.css?v=1'; document.head.appendChild(l); ['/js/dev-specs-data.js?v=33', '/js/dev-specs.js?v=1'].forEach(function (src) { var e = document.createElement('script'); e.src = src; e.async = false; document.body.appendChild(e); }); } catch (e) { /* bỏ qua */ } })();</script>
+  <script>(function () { try { if (new URLSearchParams(location.search).get('specs') === '0') return; var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/css/dev-specs.css?v=14'; document.head.appendChild(l); ['/js/dev-specs-data.js?v=43', '/js/dev-specs.js?v=16'].forEach(function (src) { var e = document.createElement('script'); e.src = src; e.async = false; document.body.appendChild(e); }); } catch (e) { /* bỏ qua */ } })();</script>
   <!-- Công cụ nội bộ: chỉ nạp ở localhost (file dev-preview-btn.js không deploy, không lên GitHub) -->
   <script>if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { var s = document.createElement('script'); s.src = '/dev-preview-btn.js'; document.head.appendChild(s); }</script>
 </body>

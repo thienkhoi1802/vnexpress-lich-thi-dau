@@ -253,6 +253,8 @@ body .vne-md-channel-row .vne-md-ch-pill .fa-tv { color: var(--vds-text-negative
   color: var(--vds-text-regular);
 }
 .md-calendar::backdrop { background: var(--vds-icon-background-on-image-strong); }
+.md-calendar:focus { outline: none; }
+.vne-md-news:has(#md-news-list[aria-busy="false"]:empty) { display: none; }
 .md-calendar-head {
   display: flex;
   align-items: center;
@@ -573,7 +575,6 @@ body.page--tran-dau #tran-dau .vne-md-sum-table .vne-md-form-group {
   body .vne-md-sum-form-results { margin-left: auto; }
 }
 
-.ltd-site-header .vne-breadcrumbs .md-breadcrumb-schedule { display: none; }
 .vne-md-sc-more {
   font-family: var(--vds-typography-font-sans-serif-100);
   font-weight: var(--vds-typography-font-weight-regular);
@@ -585,8 +586,6 @@ body.page--tran-dau #tran-dau .vne-md-sum-table .vne-md-form-group {
 }
 
 @media (max-width: 768px) {
-  .ltd-site-header .vne-breadcrumbs #breadcrumb-parent-link { display: none; }
-  .ltd-site-header .vne-breadcrumbs .md-breadcrumb-schedule { display: inline; }
   body.page--tran-dau #tran-dau :is(.vne-md-team-name, .vne-md-team-name .vne-team-link) {
     font-size: var(--vds-typography-font-size-700) !important;
   }

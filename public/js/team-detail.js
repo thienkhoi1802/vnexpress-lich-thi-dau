@@ -971,6 +971,19 @@ function switchFixturesViewMode(mode) {
   state.fixturesViewMode = mode;
   closeTeamFixtureFilter('fixtures');
 
+  const { strip, list } = teamMatchViews.fixtures;
+  const today = window.vdsFixtureDay(Date.now());
+  const hasSchedule = Object.keys(tmFixtureGroups(today, 'fixtures', [])).some(day => day >= today);
+  const controls = document.getElementById(strip).closest('.tm-fixture-controls');
+  controls.hidden = !hasSchedule;
+  if (!hasSchedule) {
+    const empty = tmTpl('tpl-tm-no-fixtures');
+    tmSlot(empty, 'message', `Chưa có lịch thi đấu sắp tới của ${state.data.team.name}.`);
+    empty.querySelector('vds-button').setAttribute('href', `/doi-bong/${state.teamSlug}/ket-qua`);
+    document.getElementById(list).replaceChildren(empty);
+    return;
+  }
+
   if (mode === 'date') {
     renderTeamDateMenu('fixtures');
     renderFixturesMatchesByDate();
@@ -1015,7 +1028,7 @@ function tmFixtureWeek(day) {
   return date.toISOString().slice(0, 10);
 }
 
-function tmFixtureGroups(today, target) {
+function tmFixtureGroups(today, target, selected = state[`${target}SelectedTeams`]) {
   const matches = [...(state.data?.pastMatches || []), ...(state.data?.upcomingMatches || [])];
   const groups = {};
   const seen = new Set();
@@ -1029,7 +1042,6 @@ function tmFixtureGroups(today, target) {
     const day = live && date < today ? today : date;
     if (target === 'results' && (day > today || !(finished || day === today && live))) continue;
     if (target === 'fixtures' && day < today && !finished) continue;
-    const selected = state[`${target}SelectedTeams`];
     if (selected.length && !matchMatchesSelectedTeams(match, selected)) continue;
     if (match.fixture_id != null) {
       const key = String(match.fixture_id);

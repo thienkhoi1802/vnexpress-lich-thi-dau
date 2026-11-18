@@ -222,6 +222,8 @@ let scheduleSections = [];
 let scheduleScrollFrame = 0;
 let scheduleScrollTarget = null;
 let scheduleRenderId = 0;
+let scheduleDayObserver;
+const pendingScheduleDays = new WeakMap();
 let scheduleFirstRenderPending = true;
 let scheduleControlsScrollY = 0;
 let scheduleControlsUserScroll = false;
@@ -3012,6 +3014,10 @@ function scrollScheduleDateIntoView(onlyOutside = false) {
   updateDateNavigation();
 }
 
+// Giữ các nút VDS đã dựng của hai timeline mặc định để dùng lại khi chuyển tab.
+const defaultDateStrips = new Map();
+let mountedDateStrip = null;
+
 function generateDateTabsCore() {
   const container = document.getElementById('date-slider-container');
   const navBar = document.querySelector('.vne-date-nav-bar');
@@ -3033,8 +3039,7 @@ function generateDateTabsCore() {
   if (isScheduleView()) {
     for (const iso of scheduleDayDates()) {
       if (state.rangeType === 'day' && !scheduleDayAvailable(iso)) continue;
-      const label = formatDayLabel(iso);
-      tabs.push({ dateStr: iso, title: label.title, sub: label.sub });
+      tabs.push({ dateStr: iso });
     }
     // Kết quả: Hôm nay ở góc phải cùng, các ngày quá khứ nối tiếp từ phải sang trái
     if (state.currentMode === 'past') tabs.reverse();
@@ -3083,25 +3088,37 @@ function generateDateTabsCore() {
   }
 
   const weekRange = span;
-  container.replaceChildren(...tabs.map((tab, index) => {
-    if (isScheduleView()) return scheduleDateTab(tab.dateStr, weekRange);
-    const isActive = state.rangeType === 'day' && state.selectedDate === tab.dateStr;
-    const inWeek = weekRange && tab.dateStr >= weekRange.from && tab.dateStr <= weekRange.to;
-    const dow = dowOf(tab.dateStr);
-    const weekend = dow === 0 || dow === 6;
-    const newWeek = index > 0 && mondayOf(tab.dateStr) !== mondayOf(tabs[index - 1].dateStr);
-    const el = tpl('tpl-date-tab');
-    el.classList.toggle('active', isActive);
-    el.setAttribute('aria-pressed', String(isActive));
-    if (tab.dateStr === TODAY_DATE) el.classList.add('is-today');
-    if (tab.title === 'Ngày mai') el.classList.add('is-tomorrow');
-    if (inWeek) el.classList.add('in-week');
-    if (weekend) el.classList.add('is-weekend');
-    if (newWeek) el.classList.add('week-start');
-    el.setAttribute('data-arg', tab.dateStr);
-    slot(el, 'title', tab.title); slot(el, 'sub', tab.sub);
-    return el;
-  }));
+  const cacheMode = isScheduleView() && state.rangeType === 'day' && !hasMatchFilter() &&
+    !state.searchQuery && state.selectedDate === TODAY_DATE ? state.currentMode : null;
+  const cacheKey = cacheMode && `${TODAY_DATE}|${tabs.map(tab => tab.dateStr).join(',')}`;
+  if (mountedDateStrip && !mountedDateStrip.buttons) mountedDateStrip.buttons = [...container.children];
+  let savedStrip = cacheMode && defaultDateStrips.get(cacheMode);
+  if (savedStrip?.key === cacheKey) {
+    if (mountedDateStrip !== savedStrip) container.replaceChildren(...savedStrip.buttons);
+  } else {
+    container.replaceChildren(...tabs.map((tab, index) => {
+      if (isScheduleView()) return scheduleDateTab(tab.dateStr, weekRange);
+      const isActive = state.rangeType === 'day' && state.selectedDate === tab.dateStr;
+      const inWeek = weekRange && tab.dateStr >= weekRange.from && tab.dateStr <= weekRange.to;
+      const dow = dowOf(tab.dateStr);
+      const weekend = dow === 0 || dow === 6;
+      const newWeek = index > 0 && mondayOf(tab.dateStr) !== mondayOf(tabs[index - 1].dateStr);
+      const el = tpl('tpl-date-tab');
+      el.classList.toggle('active', isActive);
+      el.setAttribute('aria-pressed', String(isActive));
+      if (tab.dateStr === TODAY_DATE) el.classList.add('is-today');
+      if (tab.title === 'Ngày mai') el.classList.add('is-tomorrow');
+      if (inWeek) el.classList.add('in-week');
+      if (weekend) el.classList.add('is-weekend');
+      if (newWeek) el.classList.add('week-start');
+      el.setAttribute('data-arg', tab.dateStr);
+      slot(el, 'title', tab.title); slot(el, 'sub', tab.sub);
+      return el;
+    }));
+    savedStrip = cacheMode ? { key: cacheKey, buttons: null } : null;
+    if (savedStrip) defaultDateStrips.set(cacheMode, savedStrip);
+  }
+  mountedDateStrip = savedStrip;
   renderRangePresets();
   requestAnimationFrame(updateDateNavigation);
 }
@@ -3336,6 +3353,10 @@ function setScheduleActiveDate(date) {
     changed = true;
   });
   if (!changed) return;
+  if (mountedDateStrip) {
+    defaultDateStrips.delete(state.currentMode);
+    mountedDateStrip = null;
+  }
   window.VDS.renderTags(slider);
   if (focusedDate) slider.querySelector(`[data-arg="${focusedDate}"]`)?.focus({ preventScroll: true });
   scrollScheduleDateIntoView(true);
@@ -3399,12 +3420,14 @@ function scrollToScheduleDate(date, behavior = 'smooth', target = null) {
   const section = scheduleSections.find(element => element.dataset.scheduleDay === date && element.isConnected);
   if (!section) return;
   if (section.hidden) showPastDays(false);
+  const wasPending = pendingScheduleDays.has(section);
+  hydrateScheduleDay(section);
   scheduleControlsUserScroll = false;
   setScheduleActiveDate(date);
   const element = target || section;
   scheduleScrollTarget = { element, started: performance.now() };
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  window.scrollTo({ top: Math.max(0, element.getBoundingClientRect().top + window.scrollY - scheduleScrollOffset()), behavior: reduced ? 'instant' : behavior });
+  window.scrollTo({ top: Math.max(0, element.getBoundingClientRect().top + window.scrollY - scheduleScrollOffset()), behavior: reduced || wasPending ? 'instant' : behavior });
   queueScheduleScrollSync();
   setTimeout(queueScheduleScrollSync, 1850);
 }
@@ -3472,6 +3495,7 @@ function slideDates(direction) {
 // Mode Switcher (Lịch thi đấu / Kết quả / LIVE)
 function switchMode(mode, updateUrl = true, evt = null, focusDate = null) {
   if (evt) evt.preventDefault();
+  scheduleDayObserver?.disconnect();
   state.currentMode = mode;
   state.schedule.pastDays = 7;
   state.schedule.initial = ['future', 'past'].includes(mode);
@@ -3493,7 +3517,7 @@ function switchMode(mode, updateUrl = true, evt = null, focusDate = null) {
 
   updateModeUI(mode, updateUrl);
   window.scrollTo({ top: 0, behavior: 'instant' });
-  generateDateTabs();
+  if (!isScheduleView()) generateDateTabs();
   loadFixtures();
 }
 
@@ -3520,9 +3544,13 @@ function updateModeUI(mode, updateUrl = true) {
   if (mode === 'live') renderLiveTab();
   else title.textContent = mode === 'past' ? 'Kết quả bóng đá' : 'Lịch thi đấu bóng đá';
   const current = document.getElementById('ltd-header-current');
-  current.textContent = mode === 'past' ? 'Kết quả' : mode === 'live' ? 'Trực tiếp' : 'Lịch thi đấu';
-  current.href = mode === 'past' ? '/ket-qua' : mode === 'live' ? '/live' : '/lich-thi-dau';
-  current.dataset.arg = mode;
+  const results = document.getElementById('ltd-header-results');
+  for (const link of [current, results]) {
+    const active = link.dataset.arg === mode;
+    link.classList.toggle('site-breadcrumb-current', active);
+    if (active) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  }
   document.querySelectorAll('.vne-title-tab').forEach(t => {
     const on = t.dataset.titleMode === mode;
     t.classList.toggle('active', on);
@@ -3798,6 +3826,14 @@ async function loadScheduleFixtures(requestId) {
     state.schedule.focusDate = null;
     checkLiveMatches();
     window.ltdRailRender?.();
+    if (!hasMatchFilter() && !state.searchQuery && !navigator.connection?.saveData) {
+      // Defer the other tab's request until the current view has painted.
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (requestId !== fixturesRequestId || !isScheduleView()) return;
+        const preload = state.currentMode === 'past' ? scheduleWindowMatches : resultWindowMatches;
+        preload().catch(() => {}); // The selected tab handles a retry if needed.
+      }));
+    }
   } catch (err) {
     if (requestId !== fixturesRequestId) return;
     state.schedule.loading = false;
@@ -3891,6 +3927,16 @@ function scheduleEmptyDay(matches, day) {
   return H('div', { class: 'ltd-schedule-empty' }, scheduleTodayNotice(message));
 }
 
+function hydrateScheduleDay(section) {
+  const daily = pendingScheduleDays.get(section);
+  if (!daily) return;
+  pendingScheduleDays.delete(section);
+  scheduleDayObserver?.unobserve(section);
+  const content = section.querySelector('[data-slot="day-matches"]');
+  content.append(scheduleDayContent(daily, section.dataset.scheduleDay));
+  content.removeAttribute('data-day-loading');
+}
+
 function renderScheduleMatches(focusDate = null) {
   if (state.currentMode !== 'past' && !state.schedule.matches && !hasMatchFilter()) return;
   const container = document.getElementById('matches-main-container');
@@ -3898,6 +3944,8 @@ function renderScheduleMatches(focusDate = null) {
   const selectedDate = state.selectedDate;
   const sameView = state.schedule.renderKey === scheduleViewKey();
   const renderId = ++scheduleRenderId;
+  const renderKey = scheduleViewKey();
+  scheduleDayObserver?.disconnect();
   scheduleScrollTarget = null;
   container.replaceChildren();
   const matches = state.allFixtures;
@@ -3913,7 +3961,10 @@ function renderScheduleMatches(focusDate = null) {
       if (!matchesByDay.has(match.schedule_day)) matchesByDay.set(match.schedule_day, []);
       matchesByDay.get(match.schedule_day).push(match);
     }
-    for (const day of scheduleDayDates()) {
+    const days = scheduleDayDates();
+    const center = Math.max(0, days.indexOf(focusDate || position?.date || selectedDate));
+    const deferred = [];
+    for (const [index, day] of days.entries()) {
       const daily = matchesByDay.get(day) || [];
       const section = tpl('tpl-schedule-day');
       section.id = `ltd-day-${day}`;
@@ -3922,10 +3973,30 @@ function renderScheduleMatches(focusDate = null) {
       const heading = slot(section, 'day-title', `${formatDayLabel(day).title}, ${fmtDM(day)}/${day.slice(0, 4)}`);
       heading.id = `ltd-day-title-${day}`;
       section.setAttribute('aria-labelledby', heading.id);
-      section.querySelector('[data-slot="day-matches"]').append(daily.length ? scheduleDayContent(daily, day) : scheduleEmptyDay(matches, day));
+      const content = section.querySelector('[data-slot="day-matches"]');
+      if (!daily.length) content.append(scheduleEmptyDay(matches, day));
+      else if (!('IntersectionObserver' in window) || Math.abs(index - center) <= 1) content.append(scheduleDayContent(daily, day));
+      else {
+        content.setAttribute('data-day-loading', '');
+        pendingScheduleDays.set(section, daily);
+        deferred.push(section);
+      }
       scheduleSections.push(section);
     }
     container.append(...scheduleSections);
+    if (deferred.length) {
+      scheduleDayObserver = new IntersectionObserver(entries => {
+        if (renderId !== scheduleRenderId || !isScheduleView() || renderKey !== scheduleViewKey()) return;
+        const visible = entries.filter(entry => entry.isIntersecting && entry.target.isConnected);
+        if (!visible.length) return;
+        const anchor = scheduleScrollTarget?.element || scheduleSectionAt(scheduleSections, scheduleScrollOffset());
+        const before = anchor.getBoundingClientRect().top;
+        visible.forEach(entry => hydrateScheduleDay(entry.target));
+        const shift = anchor.getBoundingClientRect().top - before;
+        if (window.scrollY > 0 && shift) window.scrollBy({ top: shift, behavior: 'instant' });
+      }, { rootMargin: '320px 0px' });
+      deferred.forEach(section => scheduleDayObserver.observe(section));
+    }
     if (state.currentMode === 'future' && !hasMatchFilter() && scheduleSections.length) {
       scheduleSections[0].append(H('vds-button', { id: 'ltd-more-results', class: 'ltd-more-results', variant: 'accent', size: 'md', 'icon-right': 'Chevron__Down__Regular', 'full-width': true, 'data-action': 'moreResults' }, 'Xem thêm kết quả'));
     }
@@ -4264,6 +4335,7 @@ function channelLogoFallback(img) {
 const GROUP_ROWS_SHOWN = 7;
 const expandedGroups = new Set();
 function renderTimelineView(grouped, container = document.getElementById('matches-main-container')) {
+  const leagueById = new Map(Object.values(grouped).map(group => [Number(group.league.id), group.league]));
   const viewDate = state.rangeType === 'day' && state.currentMode !== 'live' && !isScheduleView() ? (state.selectedDate || TODAY_DATE) : null;
   const dateTagOf = m => {
     const d = state.currentMode === 'future' ? new Date(matchTs(m) * 1000 + 7 * 3600000).toISOString().slice(0, 10) : window.vdsFixtureDay(m.event_date);
@@ -4410,13 +4482,15 @@ function renderTimelineView(grouped, container = document.getElementById('matche
         else if (aw) { homeCls = ' is-lose'; awayCls = ' is-win'; }
       }
 
+      const matchLeague = league.pinned && !selectedLeague && !isFinished ? leagueById.get(Number(m.league_id)) : null;
       const rowEl = matchRowEl(m, {
         status: isLive ? 'live' : isFinished ? 'finished' : isOff ? 'off' : 'upcoming',
         noStatus: !statusNodes.length,
         statusNodes,
         scoreEl,
         homeCls,
-        awayCls
+        awayCls,
+        leagueName: matchLeague?.vnName || matchLeague?.name
       });
       if (isFavMatch(m)) {
         rowEl.classList.add('is-fav-team');
@@ -4459,15 +4533,25 @@ function matchDetailHref(m) {
 }
 
 // Hàng trận: liên kết trận và liên kết đội độc lập.
-function matchRowEl(m, { status, noStatus, statusNodes, scoreEl, homeCls, awayCls }) {
+function matchRowEl(m, { status, noStatus, statusNodes, scoreEl, homeCls, awayCls, leagueName }) {
   const li = tpl('tpl-match-row');
   const row = li.querySelector('.ltd-match');
   const matchLink = row.querySelector('.ltd-match-detail-link');
   matchLink.href = matchDetailHref(m);
-  matchLink.setAttribute('aria-label', `Chi tiết trận ${m.home_team.team_name} – ${m.away_team.team_name}`);
+  const matchLabel = `Chi tiết trận ${m.home_team.team_name} – ${m.away_team.team_name}`;
+  matchLink.setAttribute('aria-label', leagueName ? `${matchLabel}, ${leagueName}` : matchLabel);
   row.dataset.status = status;
   if (noStatus) row.dataset.nostatus = '1';
-  li.querySelector('[data-slot="status"]').replaceChildren(...statusNodes);
+  const statusBox = li.querySelector('[data-slot="status"]');
+  statusBox.replaceChildren(...statusNodes);
+  if (leagueName) {
+    const leagueLabel = Number(m.league_id) === 39 ? LEAGUE_CHIP_SHORT[39] : leagueName;
+    const label = H('span', { class: 'ltd-match-league vds-text-microcopy-label-regular-xs', 'aria-hidden': 'true' }, leagueLabel);
+    statusBox.prepend(label);
+    const mobileLabel = label.cloneNode(true);
+    mobileLabel.classList.add('ltd-match-league-mobile');
+    scoreEl.append(mobileLabel);
+  }
   const fillTeam = (side, team, cls) => {
     const el = li.querySelector(`[data-slot="${side}"]`);
     if (cls) el.classList.add(cls.trim());

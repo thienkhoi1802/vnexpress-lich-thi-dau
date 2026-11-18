@@ -26,9 +26,159 @@ window.VNE_SPECS = {
       rules: ['Luôn mở ở Hôm nay; giờ và ngày tính theo GMT+7 cho mọi người đọc.', 'Lịch không lọc: Hôm qua + Hôm nay + mọi ngày tới có trận. Kết quả: mọi ngày quá khứ có kết quả + Hôm nay.', 'Server dựng sẵn danh sách ngày đầu để máy tìm kiếm đọc được.'],
       regions: [
         { key: 'top-ad', sel: '.ltd-top-ad', name: 'Quảng cáo Masthead', id: 'CH-10', status: 'ok', what: 'Khối quảng cáo đầu trang, chỉ có trên mobile.', rules: ['Cao khoảng 188px, cuộn đi cùng trang.', 'Desktop không có masthead; quảng cáo nằm ở cột phải 300×600.'] },
-        { key: 'header', sel: '.ltd-site-header', name: 'Header', id: 'CH-10', status: 'ok', what: 'Logo, chuyên mục, tìm kiếm, tài khoản, thông báo. Dùng chung mọi trang.', rules: ['Ô tìm (⌘ D) tìm giải hoặc đội rồi mở trang chi tiết.', 'Đã đăng nhập: icon người đổi thành vòng tròn chữ cái đầu tên.'], mobile: 'Ô tìm thu thành icon kính lúp.', code: ['index.html .ltd-site-header', 'app.js openFilterPicker'] },
+        {
+          key: 'header', sel: '.ltd-site-header', name: 'Header', id: 'CH-10', status: 'ok',
+          what: 'Header trên Lịch thi đấu và Kết quả cho biết người đọc đang ở trang nào và mở các tiện ích dùng chung.',
+          display: [
+            { title: 'Hiển thị những gì', items: [
+              'Điều hướng gồm logo VnExpress, Thể thao, Lịch thi đấu và Kết quả. Mục bóng đá hiện tại in đậm.',
+              'Tiện ích gồm kính lúp Tìm kiếm, biểu tượng Tài khoản và chuông Thông báo. Khi đăng nhập, Tài khoản hiện chữ cái đầu của tên.',
+              'Từ 640px trở xuống, dùng biểu trưng VnExpress thu gọn. Từ 414px trở xuống, ẩn mục Thể thao và dấu phân cách đi kèm.'
+            ] },
+            { title: 'Vị trí', items: [
+              'Header nằm đầu trang, phía trên tab Lịch thi đấu và Kết quả. Điều hướng ở trái, tiện ích ở phải trên cùng một hàng.',
+              'Khi mở, bảng Thông báo nằm ngay dưới chuông và canh theo mép phải của nút.',
+              'Trên mobile, Header cuộn cùng trang. Cụm điều khiển lịch bám mép trên khi Header ra khỏi màn hình.'
+            ] }
+          ],
+          topicSummary: {
+            overview: [
+              ['Dùng chung cho ', { label: 'Lịch thi đấu', href: '/lich-thi-dau?specs=0' }, ' và ', { label: 'Kết quả', href: '/ket-qua?specs=0' }, '. Mục đang xem được in đậm.'],
+              'Có ba tiện ích: Tìm kiếm đội hoặc giải, Tài khoản và Thông báo.'
+            ],
+            display: [
+              'Nằm ở đầu trang. Logo và điều hướng ở trái, ba nút tiện ích ở phải.',
+              'Từ 640px trở xuống dùng logo thu gọn. Từ 414px trở xuống ẩn mục Thể thao. Trên mobile, Header cuộn cùng trang.'
+            ],
+            rule: [
+              'Đổi Lịch thi đấu hoặc Kết quả ngay trên trang, cập nhật URL và đưa ngày về Hôm nay.',
+              ['Kính lúp hoặc ⌘/Ctrl + K hay D mở hộp tìm. Chọn đội hoặc giải để lọc trận. Xem ', { label: 'Specs Tìm kiếm', href: '/lich-thi-dau?spec=header-search' }, '.'],
+              'Tài khoản mở hộp đăng nhập cho khách hoặc menu cho người đã đăng nhập. Chuông mở bảng Thông báo ngay bên dưới.'
+            ]
+          },
+          detail: [
+            { title: 'Điều hướng và trạng thái trang', items: [
+              ['Logo dẫn đến ', { label: 'trang chủ VnExpress', href: 'https://vnexpress.net/' }, '. Mục Thể thao dẫn đến ', { label: 'chuyên mục Thể thao', href: 'https://vnexpress.net/the-thao' }, '.'],
+              ['Bấm ', { label: 'Lịch thi đấu', href: '/lich-thi-dau?specs=0' }, ' hoặc ', { label: 'Kết quả', href: '/ket-qua?specs=0' }, ' để đổi chế độ tại chỗ. Cập nhật đường dẫn và tiêu đề trình duyệt, đặt ngày và khoảng xem về mặc định, cuộn lên đầu và nạp dữ liệu của chế độ mới.'],
+              'Chỉ mục khớp chế độ hiện tại được in đậm và có aria-current="page". Khi bấm Quay lại hoặc Tiến tới của trình duyệt, chế độ được đọc lại từ URL.',
+              'Header chỉ có hai liên kết bóng đá Lịch thi đấu và Kết quả. Trên tuyến Trực tiếp, cả hai mục đều không ở trạng thái hiện tại.'
+            ] },
+            { title: 'Tìm kiếm', items: [
+              'Bấm kính lúp hoặc dùng ⌘/Ctrl + K hay D để mở hộp tìm và đưa tiêu điểm vào ô nhập. Chọn đội hoặc giải đóng hộp và lọc danh sách trận ở chế độ đang xem.',
+              ['Xem ', { label: 'CH-11 · Specs Tìm kiếm', href: '/lich-thi-dau?spec=header-search' }, ' để biết nguồn gợi ý và cách xếp kết quả. ', { label: 'Mở hộp tìm kiếm để thử', href: '/ket-qua?search=1&specs=0' }, ' trên trang Kết quả.']
+            ] },
+            { title: 'Tài khoản và Thông báo', items: [
+              'Khách bấm Tài khoản để mở hộp đăng nhập demo. Sau khi đăng nhập, nút hiện chữ cái đầu của tên, dùng email khi thiếu tên, và mở menu tài khoản khi bấm.',
+              'Trong menu tài khoản, bấm mục yêu thích để mở quản lý yêu thích hoặc Đăng xuất để trở về trạng thái khách. Bấm ngoài menu hoặc nhấn Esc để đóng.',
+              'Chuông bật hoặc tắt bảng dưới nút và cập nhật aria-expanded. Bảng hiện “Chưa có thông báo”. Bấm ngoài bảng hoặc nhấn Esc để đóng.',
+              [{ label: 'Thử Tài khoản trên trang Lịch', href: '/lich-thi-dau?specs=0' }, ' hoặc ', { label: 'thử nút Thông báo', href: '/lich-thi-dau?specs=0#ltd-notifications-toggle' }, '.']
+            ] },
+            { title: 'Tài liệu cho DEV', items: [
+              [{ label: 'Markup Header trong index.html', href: 'https://github.com/thienkhoi1802/vnexpress-lich-thi-dau/blob/fc3ea4956c2980a0ccf61c1e6f6eee0f54d1fadd/public/index.html#L37-L106' }],
+              [{ label: 'Logic chuyển chế độ trong app.js', href: 'https://github.com/thienkhoi1802/vnexpress-lich-thi-dau/blob/fc3ea4956c2980a0ccf61c1e6f6eee0f54d1fadd/public/js/app.js#L3473-L3557' }],
+              [{ label: 'Đồng bộ trạng thái Tài khoản trong auth.js', href: 'https://github.com/thienkhoi1802/vnexpress-lich-thi-dau/blob/fc3ea4956c2980a0ccf61c1e6f6eee0f54d1fadd/public/js/auth.js#L325-L363' }]
+            ] }
+          ],
+          mobile: 'Từ 640px trở xuống dùng biểu trưng VnExpress thu gọn. Từ 414px trở xuống ẩn mục Thể thao. Trên mobile, Header cuộn đi cùng trang.',
+          code: ['index.html .ltd-site-header', 'app.js switchMode / openFilterPicker', 'auth.js syncHeader', 'css/header.css']
+        },
+        {
+          key: 'header-search', sel: '.ltd-header-search-mobile, .ltd-header-search-desktop', name: 'Tìm kiếm đội bóng, giải đấu', id: 'CH-11', status: 'ok',
+          what: 'Nút kính lúp ở Header mở hộp tìm đội bóng hoặc giải đấu để lọc danh sách trận ngay trên trang đang xem.',
+          sections: [
+            { title: 'Gợi ý khi chưa gõ', items: [
+              'Đội của tôi hiện các đội đã lưu theo thứ tự danh mục.',
+              'Đội bóng phổ biến hiện 6 đội đầu theo thứ tự biên tập sau khi bỏ các đội đã lưu.',
+              'Giải đấu hiện 6 giải đầu theo thứ tự cấu hình.'
+            ] },
+            { title: 'Thử tính năng', items: [
+              'Rê chuột lên kính lúp để thấy nhãn CH-11. Bấm để mở popup tìm kiếm.',
+              [{ label: 'Mở hộp tìm kiếm để thử', href: '/lich-thi-dau?search=1&specs=0' }, '. Gõ PSG để tìm đội hoặc C1 để tìm Champions League.']
+            ] }
+          ],
+          detail: [
+            { title: 'Mở và đóng', items: [
+              'Bấm kính lúp hoặc dùng ⌘/Ctrl + K hay D. Khi mở, ô tìm kiếm trống và tự nhận tiêu điểm.',
+              'Bấm nút Đóng, bấm ngoài hộp hoặc nhấn Esc để đóng mà không áp dụng bộ lọc.',
+              'Trong chế độ Specs, rê chuột lên kính lúp để thấy nhãn CH-11. Bấm hoặc chạm để mở ngay hộp tìm kiếm. Khi đóng hộp, bảng CH-11 vẫn mở.'
+            ] },
+            { title: 'Gợi ý khi ô tìm còn trống', items: [
+              'Đội của tôi: hiện tất cả đội đã lưu có trong danh mục đang tải, theo thứ tự của danh mục. Nếu chưa có đội khớp thì ẩn nhóm.',
+              'Đội bóng phổ biến: lấy HOT_TEAMS do biên tập xếp sẵn và bỏ các đội đã hiện ở Đội của tôi.',
+              'Với danh sách yêu thích trống, sáu đội đầu là Barcelona, Atlético Madrid, Manchester United, Liverpool, Arsenal và Tottenham.',
+              'Giải đấu lấy theo thứ tự cấu hình. Sáu giải đầu là Ngoại hạng Anh, Champions League, V-League, La Liga, Serie A và Bundesliga.',
+              'Đội bóng phổ biến và Giải đấu có nút Xem tất cả kèm tổng số mục nếu còn mục ngoài sáu mục ban đầu. Mỗi nút mở rộng nhóm tương ứng và đổi thành Thu gọn.'
+            ] },
+            { title: 'Nguồn dữ liệu và xếp kết quả', items: [
+              ['Lấy danh sách đội phổ biến và giải từ ', { label: 'GET /api/config', href: '/api/config' }, '. Tìm trong các đội phổ biến trong lúc chờ danh mục đầy đủ.'],
+              [{ label: 'GET /api/teams', href: '/api/teams' }, ' giữ đội phổ biến ở đầu rồi thêm đội nhà, đội khách từ lịch VnExpress theo thứ tự giải trong cấu hình. Gộp theo ID chuẩn, giữ các tên đã gặp và lấy thông tin giải ưu tiên cao hơn cho đội ngoài danh sách phổ biến.'],
+              'Tìm theo tên đội, tên khác, tên viết tắt hoặc quốc gia. Với giải, tìm cả tên tiếng Việt và tên gốc. Chuẩn hóa chữ thường, dấu tiếng Việt, dấu gạch và khoảng trắng.',
+              'Ưu tiên theo thứ tự: trùng tên hoặc tên viết tắt, khớp đầu tên, khớp đầu một từ, chứa từ khóa từ 3 ký tự, rồi khớp quốc gia.',
+              'Đội và giải xếp riêng. Cùng mức khớp thì giữ thứ tự danh mục. Với từ khóa tối đa 3 ký tự, nhóm có kết quả chính xác chỉ hiển thị kết quả chính xác. Ví dụ PSG và C1.'
+            ] },
+            { title: 'Trạng thái dữ liệu', items: [
+              'Khi tải danh mục đội, hiện “Đang tải đầy đủ các đội...” và vẫn cho tìm trong các đội phổ biến cùng danh sách giải.',
+              'Nếu tải lỗi, hiện thông báo kèm nút Thử lại. Nếu tải thành công và cả hai nhóm đều không khớp, hiện “Không tìm thấy kết quả phù hợp.”'
+            ] },
+            { title: 'Chọn kết quả', items: [
+              'Chọn một đội hoặc giải để đóng hộp và lọc danh sách trận tại chỗ. Dùng phím mũi tên để di chuyển, Enter để chọn.',
+              'Từ 640px trở xuống, hộp tìm kiếm là bottom sheet có tiêu đề và nút Đóng.',
+              [{ label: 'Mở hộp tìm kiếm để thử', href: '/lich-thi-dau?search=1&specs=0' }, '. Gõ PSG, rồi chọn đội để kiểm tra danh sách trận. Mở lại và gõ C1 để thử lọc theo giải.']
+            ] },
+            { title: 'Tài liệu cho DEV', items: [
+              [{ label: 'Hướng dẫn duy trì Specs trong repo', href: 'https://github.com/thienkhoi1802/vnexpress-lich-thi-dau/blob/fc3ea4956c2980a0ccf61c1e6f6eee0f54d1fadd/docs/SPECS-HUONG-DAN.md' }],
+              [{ label: 'Mã mở popup và xếp kết quả trong app.js', href: 'https://github.com/thienkhoi1802/vnexpress-lich-thi-dau/blob/fc3ea4956c2980a0ccf61c1e6f6eee0f54d1fadd/public/js/app.js#L1653-L1869' }],
+              [{ label: 'Mã dựng danh mục đội trong server.js', href: 'https://github.com/thienkhoi1802/vnexpress-lich-thi-dau/blob/fc3ea4956c2980a0ccf61c1e6f6eee0f54d1fadd/server.js#L472-L530' }]
+            ] }
+          ],
+          mobile: 'Chạm kính lúp để mở. Từ 640px trở xuống, hộp tìm kiếm là bottom sheet có tiêu đề và nút Đóng.',
+          code: ['index.html .ltd-header-search-mobile / #modal-filter-picker', 'app.js ensureAllTeams / searchEntities / renderFilterPickerOptions', 'server.js HOT_TEAMS / LEAGUES / GET /api/teams', 'dev-specs.js swallow']
+        },
         { key: 'modes', sel: '.ltd-controls .vne-schedule-heading', name: 'Tab chế độ', id: 'LTD-01', status: 'ok', what: 'Chuyển Lịch thi đấu · Kết quả · Trực tiếp.', rules: ['URL đổi theo chế độ: /lich-thi-dau, /ket-qua, /live (History API, không tải lại).', 'Tab Trực tiếp chỉ hiện khi đang có trận đá; /live mà không có trận thì về Lịch.'], code: ['app.js switchMode'] },
-        { key: 'datebar', sel: '.ltd-controls .vne-date-nav-bar', name: 'Thanh ngày', id: 'LTD-05', status: 'ok', what: 'Các ngày có trận: Hôm qua, Hôm nay, Ngày mai, rồi thứ + ngày.', rules: ['Bấm ngày: cuộn tới ngày đó, không tải lại trang.', 'Ngày đang xem tô đỏ; cuộn danh sách thì ô ngày đổi theo.', 'Ngày viết bỏ số 0 đầu: 5/1, 21/8.'], mobile: 'Dính khi cuộn cùng tab chế độ và hàng chip.', code: ['app.js selectDate, slideDates'] },
+        {
+          key: 'datebar', sel: '.ltd-controls .vne-date-nav-bar', name: 'Thanh ngày', id: 'LTD-05', status: 'ok',
+          what: 'Thanh ngày cho biết đang xem trận của ngày nào và cho phép chuyển nhanh đến một nhóm ngày trong Lịch thi đấu hoặc Kết quả.',
+          sections: [
+            { title: 'Mô tả thanh ngày', items: [
+              'Mỗi ô có nhãn ngày và ngày/tháng. Ô đang xem có nền đỏ.',
+              'Bấm một ô để cuộn đến nhóm trận của ngày đó. Cuộn danh sách trận để đổi ô đang chọn.',
+              ['Mũi tên trượt dải ngày. Nút lịch mở Tuỳ chọn xem để chọn Ngày, Tuần hoặc Vòng. Xem ', { label: 'Specs Tuỳ chọn xem', href: '/lich-thi-dau?spec=calendar' }, '.']
+            ] },
+            { title: 'Thử tính năng', items: [
+              [{ label: 'Thử trên Lịch thi đấu', href: '/lich-thi-dau?specs=0' }, '. Bấm một ngày có trận, rồi cuộn xuống nhóm ngày khác.'],
+              [{ label: 'Thử trên Kết quả', href: '/ket-qua?specs=0' }, '. Kiểm tra ngày mới nhất ở bên phải và trượt về các ngày cũ.']
+            ] }
+          ],
+          detail: [
+            { title: 'Nguồn và thứ tự ngày', items: [
+              'Ngày lấy từ ngày thi đấu theo giờ Việt Nam (GMT+7) trong dữ liệu trận của chế độ và bộ lọc đang dùng. Mỗi ngày chỉ có một ô.',
+              'Lịch thi đấu mặc định hiện Hôm qua nếu có trận, luôn có Hôm nay, rồi các ngày tới có trận. Dải ngày tăng dần từ trái sang phải.',
+              'Kết quả lấy mọi ngày có kết quả trong dữ liệu. Khi không lọc luôn có thêm Hôm nay. Dải ngày đặt ngày cũ bên trái, ngày mới bên phải và mở ở đầu bên phải.',
+              'Khi lọc đội hoặc giải, chỉ hiện ngày có trận khớp bộ lọc. Luồng lọc đội có thể giữ ngày mà bộ lọc đang nhắm tới. Chế độ Trực tiếp ẩn thanh ngày.',
+              'Ngày liền trước và liền sau Hôm nay dùng nhãn Hôm qua và Ngày mai khi có trong dải. Các ngày khác dùng tên thứ. Dòng dưới theo dạng ngày/tháng, bỏ số 0 đầu, ví dụ 5/1.'
+            ] },
+            { title: 'Chọn ngày và đồng bộ cuộn', items: [
+              'Bấm ngày đã có nhóm trong timeline để cuộn tại chỗ. Tiêu đề ngày dừng dưới cụm điều khiển đang ghim, theo chiều cao thực tế của cụm.',
+              'Nếu nhóm chưa có sẵn cho trạng thái đang xem, tải dữ liệu cần thiết. Chọn ngày ngoài khoảng hiện có trong nút lịch sẽ chuyển sang xem riêng ngày đó.',
+              'Khi người đọc cuộn dọc ở chế độ xem theo ngày, nhóm ngày ngay dưới cụm ghim quyết định ô đang chọn. Ô đang xem có aria-current="date" và aria-pressed="true".',
+              'Mũi tên trái/phải trượt mỗi lần 140 px. Mũi tên phải ẩn khi đã tới cuối dải. Mũi tên trái chỉ hiện khi dải đã trượt đủ để ô đầu lệch khỏi mép trái hơn 40 px.',
+              'Khi timeline chưa có dữ liệu, thanh ngày hiện các ô giữ chỗ và đặt aria-busy="true".',
+              ['Nút lịch có đặc tả riêng tại ', { label: 'LTD-12 · Tuỳ chọn xem', href: '/lich-thi-dau?spec=calendar' }, '.']
+            ] },
+            { title: 'Desktop và mobile', items: [
+              'Desktop cuộn trong dải ô ngày. Khi đưa ô đang chọn vào vùng nhìn thấy, dải có thể để lộ một phần ô trước đó để báo còn ngày.',
+              'Từ 640px trở xuống, vuốt ngang trên thanh ngày. Dải được căn để thấy trọn ô liền trước ô đang chọn khi còn đủ chỗ. Nút lịch nằm ở mép phải.',
+              'Thanh ngày ghim cùng cụm điều khiển. Hàng bộ lọc có thể thu gọn khi cuộn xuống và hiện lại khi cuộn lên.'
+            ] },
+            { title: 'Tài liệu cho DEV', items: [
+              [{ label: 'API dữ liệu Lịch thi đấu', href: '/api/fixtures?view=schedule&match_days=upcoming' }, ' và ', { label: 'API dữ liệu Kết quả', href: '/api/fixtures?view=results&match_days=all' }, '.'],
+              [{ label: 'Markup thanh ngày và nút lịch trong index.html', href: 'https://github.com/thienkhoi1802/vnexpress-lich-thi-dau/blob/fc3ea4956c2980a0ccf61c1e6f6eee0f54d1fadd/public/index.html#L155-L182' }],
+              [{ label: 'Mã dựng dải ngày, chọn ngày và đồng bộ cuộn trong app.js', href: 'https://github.com/thienkhoi1802/vnexpress-lich-thi-dau/blob/fc3ea4956c2980a0ccf61c1e6f6eee0f54d1fadd/public/js/app.js#L3015-L3471' }]
+            ] }
+          ],
+          mobile: 'Từ 640px trở xuống, vuốt ngang dải ngày. Thanh ngày ghim cùng cụm điều khiển khi cuộn danh sách trận.',
+          code: ['index.html #date-slider-container', 'app.js generateDateTabsCore / scheduleDayDates', 'app.js selectDate / syncScheduleScroll / slideDates', 'css/pages/home.css .vne-date-nav-bar']
+        },
         { key: 'calendar', sel: '.ltd-controls .vne-cal-wrap', name: 'Tuỳ chọn xem (nút lịch)', id: 'LTD-12', status: 'ok', what: 'Chọn cách xem: Ngày · Tuần · Vòng, lưới tháng, link Hôm nay.', rules: ['Chọn xong là lọc ngay.', 'Chỉ bật Đặt lại khi đã áp dụng ngày khác Hôm nay, tuần hoặc vòng. Nút lịch có chấm đỏ khi đang lọc theo thời gian.'], mobile: 'Bottom sheet “Tuỳ chọn xem” có tiêu đề và X. Lớp phủ che toàn màn hình. Sheet co theo nội dung; khi thiếu chỗ, chỉ phần giữa hàng tab và nút Đặt lại cuộn.', code: ['app.js toggleCalendar'] },
         { key: 'chips', sel: '#mobile-league-chips-container', name: 'Hàng chip giải và yêu thích', id: 'LTD-08', status: 'ok', what: 'Danh sách (tất cả) · ★ Yêu thích · logo và tên từng giải · nút Bộ lọc.', rules: ['Bấm chip giải: chỉ hiện trận của giải đó; bấm Danh sách để bỏ lọc.', 'Khách bấm ★: mở sheet Đội bóng có lời nhắc đăng nhập.', 'Đã đăng nhập bấm ★: lọc ngay theo đội yêu thích, hàng chip hiện logo ba đội đầu. Khi lọc theo một đội, nút đội đó có nền đỏ accent.'], mobile: 'Nút mũi tên xuống hiển thị số đội còn lại. Bấm nút để mở bottom sheet có đầy đủ đội yêu thích. Chọn một đội để lọc hoặc bấm Thêm đội yêu thích để mở trang chọn đội. Cuộn ngang; nút Bộ lọc (thanh trượt) thay cho cột lọc trái. Trong nhóm Giải đấu của Bộ lọc, các giải yêu thích lên đầu danh sách. Khi lọc một đội ngoài danh sách yêu thích, hàng chip tự cuộn về đầu để hiện đội đang lọc.', risks: ['R-24', 'R-10'], code: ['app.js selectLeague, toggleFavoritesFilter, pickMobileFavoriteTeam'] },
         { key: 'rail', sel: '#ltd-rail', name: 'Cột lọc trái', id: 'RL-01', status: 'ok', what: 'Ô tìm, Tất cả trận, Đội bóng, Giải đấu. Dùng lại state và hàm lọc của trang.', rules: ['Chỉ hiện khi màn hình ≥769px và cột chính đủ rộng.', 'Phím / đưa con trỏ vào ô tìm.', 'Mục đang lọc: nền đỏ nhạt, vạch đỏ trái.', 'Icon cờ và sao chuyển động khi rê chuột; icon Tất cả chuyển động khi rê chuột hoặc khi mục được chọn.'], mobile: 'Không có. Thay bằng sheet Bộ lọc mở từ hàng chip.', code: ['home-rail.js renderQuick, computeStats'] },

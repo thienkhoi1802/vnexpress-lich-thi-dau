@@ -80,6 +80,17 @@
   .ltd-header-actions { gap: 0; }
 }
 
+/* Giữ hai liên kết bóng đá và các nút tiện ích trên cùng một hàng. */
+@media (max-width: 414px) {
+  .ltd-site-header .vne-breadcrumbs .ltd-header-sports { display: none; }
+}
+@media (max-width: 360px) {
+  .ltd-site-header .vne-breadcrumbs:has(.ltd-header-results) {
+    gap: var(--vds-spacing-4xs);
+    font-size: var(--vds-typography-font-size-100);
+  }
+}
+
 .ltd-top-ad { display: none; }
 @media (max-width: 768px) {
   .ltd-top-ad { display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 2 / 1; background: var(--vds-color-gold-600); color: var(--vds-text-regular-lighter); text-align: center; }

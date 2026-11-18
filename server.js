@@ -2,8 +2,11 @@ const express = require('express');
 const cors = require('cors');
 const path = require('path');
 const { readFile } = require('node:fs/promises');
+const { promisify } = require('node:util');
+const { gzip, constants: { Z_BEST_SPEED } } = require('node:zlib');
 const { getBroadcastData, withBroadcast } = require('./lib/broadcast-sheet');
 
+const gzipFixtures = promisify(gzip);
 const app = express();
 const PORT = process.env.PORT || 3000;
 const matchDemoEnabled = process.env.VERCEL
@@ -1434,12 +1437,18 @@ async function sendScheduleFixtures(req, res) {
     const days = {};
     matches.forEach(match => { days[match.schedule_day] = (days[match.schedule_day] || 0) + 1; });
     const dates = Object.keys(days).sort();
-    return res.json({
+    const payload = {
       from: byMatchDays ? dates[0] || today : from,
       to: byMatchDays ? dates.at(-1) || today : to,
       matchDays: byMatchDays && !upcomingDays && !unlimitedDays ? 7 : undefined,
       complete: true, totalMatches: matches.length, days, matches
-    });
+    };
+    res.vary('Accept-Encoding');
+    if (matches.length > 100 && req.get('Accept-Encoding') && req.acceptsEncodings('gzip', 'identity') === 'gzip') {
+      const body = await gzipFixtures(JSON.stringify(payload), { level: Z_BEST_SPEED });
+      return res.type('json').set('Content-Encoding', 'gzip').send(body);
+    }
+    return res.json(payload);
   } catch (err) {
     console.error('Không tải đủ dữ liệu lịch thi đấu:', err.message);
     return res.status(503).json({ error: 'Chưa tải được đầy đủ lịch thi đấu. Vui lòng thử lại.' });

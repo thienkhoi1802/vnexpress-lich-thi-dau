@@ -4,7 +4,16 @@
 (function () {
   'use strict';
   const DATA = window.VNE_SPECS;
-  if (!DATA || window.top !== window || document.getElementById('vs-launch')) return;
+  if (!DATA || document.getElementById('vs-launch')) return;
+  let previewPanel = null;
+  if (window.top !== window) {
+    try {
+      if (window.frameElement?.id !== 'framePhone' || window.parent.location.pathname !== '/mobile-preview.html' ||
+          !window.parent.document.body.classList.contains('is-mobile-specs')) return;
+      previewPanel = window.parent.document.getElementById('mobile-specs-panel');
+    } catch (e) { return; }
+    if (!previewPanel) return;
+  }
   const page = DATA.pages.find(p => p.match.test(location.pathname));
   if (!page) return;
 
@@ -155,7 +164,9 @@
     place(hl, hit.el);
   }
   function hideHover() { state.hover = null; hl.hidden = true; }
+  const searchIsOpen = () => document.getElementById('modal-filter-picker')?.classList.contains('open');
   function onMove(e) {
+    if (searchIsOpen()) return hideHover();
     if (!state.on || isUi(e.target)) { if (!isUi(e.target)) hideHover(); return; }
     const hit = regionAt(e.target);
     if (!hit) return hideHover();
@@ -163,11 +174,15 @@
     showHover(hit);
   }
   function swallow(e) {
-    if (!state.on || state.pass || isUi(e.target)) return;
+    if (!state.on || state.pass || isUi(e.target) || searchIsOpen()) return;
+    const hit = e.type === 'click' ? regionAt(e.target) : null;
+    if (hit?.r.key === 'header-search') {
+      openRegion(hit);
+      return;
+    }
     e.preventDefault();
     e.stopPropagation();
     if (e.type !== 'click') return;
-    const hit = regionAt(e.target);
     if (hit) openRegion(hit);
     else toast('Vùng này chưa có specs. Mở danh sách vùng của trang để xem các vùng đã có.');
   }
@@ -193,20 +208,51 @@
 
   // ---------- Panel ----------
   let panel = null;
+  let detailPanel = null;
+  let detailTrigger = null;
+  function closeDetail(restoreFocus = true) {
+    if (!detailPanel) return;
+    detailPanel.remove();
+    detailPanel = null;
+    panel.classList.remove('has-detail');
+    detailTrigger.setAttribute('aria-expanded', 'false');
+    if (restoreFocus) detailTrigger.focus({ preventScroll: true });
+    detailTrigger = null;
+  }
   function closePanel() {
     if (!panel) return;
+    closeDetail(false);
     panel.remove(); panel = null; state.panel = null; state.sel = null; sel.hidden = true;
     try { history.replaceState(history.state, '', withParam('spec', null)); } catch (e) { /* bỏ qua */ }
     pageBtn.setAttribute('aria-pressed', 'false');
   }
+  function deviceSwitch() {
+    if (!['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) return null;
+    return ui(h('div', { class: 'vs-device-switch', role: 'group', 'aria-label': 'Chế độ xem Specs',
+      onclick: e => {
+        const mode = e.target.closest('[data-spec-device]')?.dataset.specDevice;
+        if (!mode || (mode === 'mobile') === !!previewPanel) return;
+        const path = withParam('spec', new URLSearchParams(location.search).get('spec') || 'page');
+        window.top.location.href = mode === 'mobile'
+          ? '/mobile-preview.html?' + new URLSearchParams({ mode: 'specs', path })
+          : path;
+      } },
+      h('vds-button', { 'data-spec-device': 'desktop', size: 'sm', variant: 'ghost-on-color',
+        'aria-pressed': String(!previewPanel) }, 'Desktop'),
+      h('vds-button', { 'data-spec-device': 'mobile', size: 'sm', variant: 'ghost-on-color',
+        'aria-pressed': String(!!previewPanel) }, 'Mobile')));
+  }
+
   function mountPanel(label, head, body, foot) {
     const wasOpen = !!panel;
+    closeDetail(false);
     if (panel) panel.remove();
     panel = ui(h('aside', { class: 'vs-panel', role: 'dialog', 'aria-label': label },
       h('div', { class: 'vs-panel-head' }, h('div', { class: 'vs-handle', 'aria-hidden': 'true' }), head),
       body, foot || null));
     if (wasOpen) panel.style.animation = 'none';
-    document.body.append(panel);
+    (previewPanel || document.body).append(panel);
+    if (previewPanel) window.parent.VDS?.renderTags(previewPanel);
     return panel;
   }
   const closeBtn = () => h('button', { type: 'button', class: 'vs-icon-btn', 'aria-label': 'Đóng bảng specs', title: 'Đóng (Esc)', onclick: closePanel }, icon('Dismiss__Regular__20', '20'));
@@ -223,7 +269,73 @@
     });
     return b;
   }
-  const sec = (title, iconName, ...kids) => h('section', { class: 'vs-sec' }, h('h3', { class: 'vs-sec-h vds-text-microcopy-label-bold-xs' }, icon(iconName, '16'), title), ...kids);
+  const sec = (title, iconName, ...kids) => h('section', { class: 'vs-sec' }, h('h3', { class: 'vs-sec-h vds-text-heading-sm' }, icon(iconName, '16'), title), ...kids);
+  const sectionItem = item => h('li', null, h('span', null,
+    (Array.isArray(item) ? item : [item]).map(part => typeof part === 'string' ? part :
+      h('a', { href: part.href, target: '_blank', rel: 'noopener' }, part.label))));
+  const renderSections = (sections, bullets) => sections.map(({ title, items }) =>
+    sec(title, 'TextBulletList__Regular__20',
+      h('ul', { class: bullets ? 'vs-bullets' : 'vs-rules', role: 'list' }, items.map(sectionItem))));
+
+  function detailButton(label, open, attrs = {}) {
+    return h('div', { onclick: e => { const trigger = e.target.closest('button'); if (trigger) open(trigger); } },
+      h('vds-button', { variant: 'contained-bordered', size: 'sm', 'icon-right': 'Chevron__Right__Regular',
+        'aria-controls': 'vs-detail-panel', 'aria-expanded': 'false', ...attrs }, label));
+  }
+
+  function headerPreview(el) {
+    const current = el?.querySelector('.vne-breadcrumbs [aria-current="page"]')?.dataset.arg;
+    const mode = (label, value) => h('span', { 'aria-current': current === value ? 'page' : null }, label);
+    return h('figure', { class: 'vs-header-preview' },
+      h('div', { class: 'vs-header-preview-row' },
+        h('vds-logo', { class: 'vs-header-preview-logo', name: innerWidth <= 640 ? 'Logo__VnExpress__Logomark__Standard' : 'Logo__VnExpress__Standard', 'aria-label': 'VnExpress' }),
+        innerWidth > 414 && h('span', null, 'Thể thao'),
+        mode('Lịch thi đấu', 'future'), mode('Kết quả', 'past')),
+      h('div', { class: 'vs-header-preview-row' },
+        ...[['Tìm kiếm', 'Search__Regular__20'], ['Tài khoản', 'Person__Regular__20'], ['Thông báo', 'Alert__Regular__20']]
+          .map(([label, name]) => h('span', null, icon(name, '20'), label))),
+      h('figcaption', null, 'Bên trái là điều hướng, bên phải là tiện ích.'));
+  }
+
+  function headerTopics(r, el) {
+    const topics = [
+      { label: 'Tổng quan', summary: r.topicSummary.overview },
+      { label: 'Hiển thị', summary: r.topicSummary.display, sections: r.display },
+      { label: 'Rule', summary: r.topicSummary.rule, sections: r.detail }
+    ];
+    return h('ul', { class: 'vs-topic-list', role: 'list' }, topics.map(topic =>
+      h('li', null, h('h3', { class: 'vds-text-heading-sm' }, topic.label),
+        h('ul', { class: 'vs-bullets', role: 'list' }, topic.summary.map(sectionItem)),
+        topic.sections?.length && detailButton('Xem thêm', trigger => showDetail(r, trigger, {
+          title: `${topic.label} · ${r.name}`,
+          sections: topic.sections,
+          preview: topic.sections === r.display ? headerPreview(el) : null
+        }), { variant: 'link', 'aria-label': `Xem thêm ${topic.label}` }))));
+  }
+
+  function showDetail(r, trigger, { title: heading = `Chi tiết ${r.id}`, sections = r.detail, preview = null } = {}) {
+    if (detailTrigger === trigger) {
+      detailPanel.querySelector('h2').focus({ preventScroll: true });
+      return;
+    }
+    closeDetail(false);
+    const title = h('h2', { class: 'vs-title vds-text-heading-sm', id: 'vs-detail-title', tabindex: '-1' }, heading);
+    detailPanel = ui(h('aside', { class: 'vs-panel vs-detail-panel', id: 'vs-detail-panel', role: 'dialog',
+      'aria-labelledby': 'vs-detail-title', onkeydown: e => {
+        if (e.key === 'Escape' && detailPanel) { e.preventDefault(); closeDetail(); }
+      } },
+      h('div', { class: 'vs-panel-head' }, h('div', { class: 'vs-handle', 'aria-hidden': 'true' }),
+        h('div', { class: 'vs-detail-head' }, title,
+          h('span', { onclick: () => closeDetail() },
+            h('vds-button-touch', { icon: 'Dismiss__Regular', 'aria-label': 'Đóng chi tiết' })))),
+      h('div', { class: 'vs-body' }, preview, renderSections(sections, true))));
+    panel.after(detailPanel);
+    panel.classList.add('has-detail');
+    detailTrigger = trigger;
+    detailTrigger.setAttribute('aria-expanded', 'true');
+    if (previewPanel) window.parent.VDS?.renderTags(previewPanel);
+    title.focus({ preventScroll: true });
+  }
 
   function openRegion(hit) {
     const { r, el } = hit;
@@ -232,7 +344,7 @@
     state.sel = el ? hit : null;
     if (el) { fillTag(sel, hit); sel.hidden = false; place(sel, el); } else sel.hidden = true;
     // Mobile: sheet che nửa dưới, đưa vùng lên phần còn thấy được (dưới thanh dính của trang).
-    if (el && isMobile()) {
+    if (el && isMobile() && !previewPanel) {
       const top = el.getBoundingClientRect().top, safe = stickyBottom() + 8;
       if (top < safe || top > innerHeight * 0.3) window.scrollBy({ top: top - safe, behavior: smooth() });
     }
@@ -246,21 +358,23 @@
     const head = [
       h('div', { class: 'vs-head-row' }, crumbs, closeBtn()),
       h('h2', { class: 'vs-title vds-text-heading-sm' }, r.name),
-      h('div', { class: 'vs-chips' }, idChip(r.id), statusChip(r.status), r.mobile ? h('span', { class: 'vs-chip vds-text-microcopy-label-regular-xs' }, icon('Phone__Regular__16', '16'), 'Mobile khác') : null)
+      h('div', { class: 'vs-chips' }, r.detail ? h('span', { class: 'vs-chip vs-chip-mono' }, r.id) : idChip(r.id), statusChip(r.status), r.mobile ? h('span', { class: 'vs-chip vds-text-microcopy-label-regular-xs' }, icon('Phone__Regular__16', '16'), 'Mobile khác') : null)
     ];
 
     const rect = el && el.getBoundingClientRect();
     const body = h('div', { class: 'vs-body' },
-      h('p', { class: 'vs-what vds-text-article-paragraph-standard-regular-md' }, r.what),
-      !el && h('div', { class: 'vs-callout vds-text-microcopy-label-regular-sm' }, icon('EyeOff__Regular__20', '20'), h('p', null, h('b', null, 'Không thấy trên màn hình'),
+      h('p', { class: 'vs-what' }, r.what),
+      !el && h('div', { class: 'vs-callout' }, icon('EyeOff__Regular__20', '20'), h('p', null, h('b', null, 'Không thấy trên màn hình'),
         r.tab && !tabButton(r.tab) ? 'Vùng này chỉ có ở trạng thái khác của trang, ví dụ trận chưa đá thì không có tab Diễn biến, Thống kê.' : 'Vùng này đang ẩn ở trạng thái hoặc kích thước màn hình hiện tại (vd chỉ có trên mobile).')),
-      r.rules && r.rules.length && sec('Luật hiển thị', 'TextBulletList__Regular__20', h('ol', { class: 'vs-rules vds-text-microcopy-label-regular-md' }, r.rules.map(x => h('li', null, x)))),
-      r.mobile && h('div', { class: 'vs-callout vds-text-microcopy-label-regular-sm' }, icon('Phone__Regular__16', '20'), h('p', null, h('b', null, 'Trên mobile'), r.mobile)),
-      r.data && sec('Dữ liệu', 'Info__Regular__16', h('p', { class: 'vs-what vds-text-microcopy-label-regular-md' }, r.data)),
+      r.rules && r.rules.length && sec('Luật hiển thị', 'TextBulletList__Regular__20', h('ol', { class: 'vs-rules' }, r.rules.map(x => h('li', null, x)))),
+      r.detail && !r.display && detailButton('Xem thông tin chi tiết', trigger => showDetail(r, trigger), { id: 'vs-detail-toggle', size: 'md' }),
+      r.display ? headerTopics(r, el) : renderSections(r.sections || [], !!r.detail),
+      r.mobile && !r.display && h('div', { class: 'vs-callout' }, icon('Phone__Regular__16', '20'), h('p', null, h('b', null, 'Trên mobile'), r.mobile)),
+      r.data && sec('Dữ liệu', 'Info__Regular__16', h('p', { class: 'vs-what' }, r.data)),
       r.risks && r.risks.length && sec('Rủi ro đã biết', 'Warning__Regular__16', ...r.risks.map(id => {
         const [sev, text] = DATA.risks[id] || ['mid', ''];
         return h('a', { class: `vs-risk is-${sev}`, href: docUrl(id), target: '_blank', rel: 'noopener' },
-          h('span', { class: 'vs-risk-id' }, id), h('span', { class: 'vds-text-microcopy-label-regular-sm' }, h('b', null, `${SEV[sev]}. `), text));
+          h('span', { class: 'vs-risk-id' }, id), h('span', null, h('b', null, `${SEV[sev]}. `), text));
       })),
       sec('Cho DEV', 'CodeBlock__Regular__16',
         h('dl', { class: 'vs-kv vds-text-microcopy-label-regular-sm' },
@@ -275,7 +389,11 @@
         h('button', { type: 'button', class: 'vs-icon-btn', 'aria-label': 'Vùng trước', title: 'Vùng trước (←)', onclick: () => step(-1) }, icon('Chevron__Left__Regular__16', '16')),
         h('span', { class: 'vs-step-n' }, `${r.n}/${regions.length}`),
         h('button', { type: 'button', class: 'vs-icon-btn', 'aria-label': 'Vùng sau', title: 'Vùng sau (→)', onclick: () => step(1) }, icon('Chevron__Right__Regular__16', '16'))),
-      h('a', { class: 'vs-doc vds-text-microcopy-label-bold-sm', href: docUrl(r.id), target: '_blank', rel: 'noopener' }, 'Specs đầy đủ', icon('Open__Regular__16', '16')));
+      r.detail && !r.display
+        ? h('span', { class: 'vs-detail-foot', onclick: e => { const trigger = e.target.closest('button'); if (trigger) showDetail(r, trigger); } },
+          h('vds-button', { variant: 'link', 'icon-right': 'Chevron__Right__Regular',
+            'aria-controls': 'vs-detail-panel', 'aria-expanded': 'false' }, 'Specs đầy đủ'))
+        : h('a', { class: 'vs-doc vds-text-microcopy-label-bold-sm', href: docUrl(r.id), target: '_blank', rel: 'noopener' }, 'Specs đầy đủ', icon('Open__Regular__16', '16')));
     mountPanel(`Specs: ${r.name}`, head, body, foot);
     dock(el);
     state.step = step;
@@ -284,7 +402,7 @@
 
   // Desktop: vùng nằm dưới panel (cột phải) thì đưa panel sang trái để không che chính vùng đang xem.
   function dock(el) {
-    if (!panel || !el || isMobile()) return;
+    if (!panel || !el || isMobile() || previewPanel) return;
     const w = panel.getBoundingClientRect().width + 24, b = el.getBoundingClientRect();
     panel.classList.toggle('is-left', b.right > innerWidth - w && b.left > w);
   }
@@ -319,8 +437,8 @@
       h('div', { class: 'vs-chips' }, idChip(page.id), h('span', { class: 'vs-chip vds-text-microcopy-label-regular-xs' }, `${regions.length} vùng`), h('span', { class: 'vs-chip vds-text-microcopy-label-regular-xs' }, `Cập nhật ${DATA.updated}`))
     ];
     const body = h('div', { class: 'vs-body' },
-      h('p', { class: 'vs-what vds-text-article-paragraph-standard-regular-md' }, page.what),
-      page.rules && sec('Luật chung', 'TextBulletList__Regular__20', h('ol', { class: 'vs-rules vds-text-microcopy-label-regular-md' }, page.rules.map(x => h('li', null, x)))),
+      h('p', { class: 'vs-what' }, page.what),
+      page.rules && sec('Luật chung', 'TextBulletList__Regular__20', h('ol', { class: 'vs-rules' }, page.rules.map(x => h('li', null, x)))),
       h('div', { class: 'vs-summary' }, ...Object.keys(STATUS).filter(s => counts[s]).map(s => h('span', { class: `vs-chip vs-st-${s} vds-text-microcopy-label-bold-xs` }, h('span', { class: 'vs-dot' }), `${counts[s]} ${STATUS[s].toLowerCase()}`))),
       sec('Các vùng', 'List__Regular__20', h('div', { class: 'vs-search' }, icon('Search__Regular__16', '16'), input), list, empty),
       h('div', { class: 'vs-keys vds-text-microcopy-label-regular-xs' },
@@ -329,6 +447,8 @@
     const foot = h('div', { class: 'vs-foot' }, h('span', { class: 'vds-text-microcopy-label-regular-xs vs-item-sub' }, 'Bấm một vùng để xem đặc tả.'),
       h('a', { class: 'vs-doc vds-text-microcopy-label-bold-sm', href: docUrl(page.id), target: '_blank', rel: 'noopener' }, 'Specs đầy đủ', icon('Open__Regular__16', '16')));
     mountPanel(`Specs trang ${page.name}`, head, body, foot);
+    const searchRegion = regions.find(r => r.key === 'header-search');
+    if (searchRegion) dock(firstVisible(searchRegion));
     if (!matchMedia('(max-width: 768px)').matches) input.focus({ preventScroll: true });
     try { history.replaceState(history.state, '', withParam('spec', null)); } catch (e) { /* bỏ qua */ }
   }
@@ -338,7 +458,7 @@
     state.on = on;
     document.documentElement.classList.toggle('vs-inspecting', on);
     launch.setAttribute('aria-pressed', String(on));
-    bar.hidden = !on;
+    controls.hidden = !on;
     if (!on) { hideHover(); closePanel(); setLabels(false); }
   }
   function withParam(key, val) {
@@ -358,12 +478,25 @@
     icon('DocumentBulletList__Regular__20', '20'), h('span', { class: 'vs-launch-label' }, 'Specs'), h('span', { class: 'vs-launch-count vds-text-microcopy-label-bold-xs', 'aria-label': `${regions.length} vùng` }, regions.length), h('kbd', null, '⌥S')));
   const labelBtn = h('button', { type: 'button', class: 'vs-bar-btn vds-text-microcopy-label-bold-sm', 'aria-pressed': 'false', title: 'Hiện nhãn mọi vùng (L)', onclick: () => setLabels(!state.labels) }, icon('Eye__Regular__20', '16'), h('span', { class: 'vs-bar-btn-label' }, 'Nhãn'));
   const pageBtn = h('button', { type: 'button', class: 'vs-bar-btn vds-text-microcopy-label-bold-sm', 'aria-pressed': 'false', title: 'Danh sách vùng của trang (P)', onclick: () => (state.panel === 'page' ? closePanel() : openPage()) }, icon('List__Regular__20', '16'), h('span', { class: 'vs-bar-btn-label' }, 'Trang này'));
-  const bar = ui(h('div', { class: 'vs-bar vds-text-microcopy-label-regular-sm', hidden: true, role: 'toolbar', 'aria-label': 'Chế độ soi specs' },
+  const switcher = deviceSwitch();
+  const bar = ui(h('div', { class: 'vs-bar vds-text-microcopy-label-regular-sm', role: 'toolbar', 'aria-label': 'Chế độ soi specs' },
     h('span', { class: 'vs-bar-hint' }, h('span', { class: 'vs-bar-dot', 'aria-hidden': 'true' }), h('span', { class: 'vs-bar-hint-text' }, matchMedia('(hover: none)').matches ? 'Chạm vào một vùng' : 'Di chuột rồi bấm vào một vùng')),
     h('span', { class: 'vs-bar-sep', 'aria-hidden': 'true' }), labelBtn, pageBtn,
     h('button', { type: 'button', class: 'vs-bar-btn vds-text-microcopy-label-bold-sm', title: 'Thoát (Esc)', 'aria-label': 'Thoát chế độ soi', onclick: () => setOn(false) }, icon('Dismiss__Regular__20', '16'), h('span', { class: 'vs-bar-btn-label' }, 'Thoát'))));
 
-  document.body.append(hl, sel, pins, bar, launch);
+  const controls = switcher ? ui(h('div', { class: 'vs-controls' }, switcher, bar)) : bar;
+  controls.hidden = true;
+  if (switcher) {
+    const host = previewPanel ? previewPanel.ownerDocument.body : document.body;
+    host.append(controls);
+    if (previewPanel) {
+      window.parent.VDS?.renderTags(controls);
+      addEventListener('pageshow', () => { if (!controls.isConnected) host.append(controls); });
+      addEventListener('pagehide', () => { controls.remove(); closeDetail(false); panel?.remove(); });
+    }
+  }
+  document.body.append(hl, sel, pins, launch);
+  if (!switcher) document.body.append(controls);
   document.addEventListener('pointermove', onMove, { passive: true });
   // Chặn thao tác của trang khi đang soi; không chặn touch để vẫn cuộn được trên mobile.
   ['click', 'mousedown', 'pointerdown', 'mouseup', 'pointerup'].forEach(t => document.addEventListener(t, swallow, { capture: true, passive: false }));
@@ -372,8 +505,8 @@
   document.addEventListener('keydown', e => {
     const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable;
     if (e.altKey && e.code === 'KeyS') { e.preventDefault(); setOn(!state.on); if (state.on && !state.panel && !isMobile()) openPage(); return; }
-    if (!state.on) return;
-    if (e.key === 'Escape') { e.preventDefault(); if (panel) closePanel(); else setOn(false); return; }
+    if (!state.on || searchIsOpen()) return;
+    if (e.key === 'Escape') { e.preventDefault(); if (detailPanel) closeDetail(); else if (panel) closePanel(); else setOn(false); return; }
     if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key.toLowerCase() === 'l') setLabels(!state.labels);
     else if (e.key.toLowerCase() === 'p') (state.panel === 'page' ? closePanel() : openPage());
@@ -382,7 +515,10 @@
 
   // Mở thẳng một vùng: ?spec=news hoặc ?spec=MD-08 (đợi dữ liệu trang tải xong)
   const want = new URLSearchParams(location.search).get('spec');
-  if (want) {
+  if (want === 'page') {
+    setOn(true);
+    openPage();
+  } else if (want) {
     let tries = 0;
     const t = setInterval(() => {
       const r = regions.find(x => x.key === want) || regions.find(x => x.id === want);

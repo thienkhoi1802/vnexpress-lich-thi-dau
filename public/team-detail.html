@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="/css/style.css?v=35">
   <link rel="stylesheet" href="/css/auth.css?v=15">
   <link rel="stylesheet" href="/css/vds-adaptations.css?v=340">
-  <link rel="stylesheet" href="/css/pages/team-detail.css?v=158">
+  <link rel="stylesheet" href="/css/pages/team-detail.css?v=159">
   <script src="/vds-0.5.0/components/vds-components.js" defer></script>
   <script src="/js/core/toast.js?v=1" defer></script>
   <script src="/js/auth.js?v=20" defer></script>
@@ -59,7 +59,7 @@
 
   <link rel="stylesheet" href="/css/pages/football-detail-fixtures.css?v=1">
   <link rel="stylesheet" href="/css/pages/football-detail-loading.css?v=4">
-  <link rel="stylesheet" href="/css/header.css?v=13">
+  <link rel="stylesheet" href="/css/header.css?v=14">
 </head>
 <body class="page page--doi-bong">
   <a class="skip-link" href="#main">Bỏ qua tới nội dung chính</a>
@@ -75,10 +75,12 @@
               <vds-logo name="Logo__VnExpress__Standard" aria-label="VnExpress" class="vds-header-logo ltd-header-logo-full"></vds-logo>
               <vds-logo name="Logo__VnExpress__Logomark__Standard" aria-label="VnExpress" class="ltd-header-logo-mark"></vds-logo>
             </a>
+            <span class="vne-breadcrumb-slash ltd-header-sports" aria-hidden="true">|</span>
+            <a href="https://vnexpress.net/the-thao" class="ltd-header-sports">Thể thao</a>
             <span class="vne-breadcrumb-slash" aria-hidden="true">|</span>
-            <a href="https://vnexpress.net/the-thao">Thể thao</a>
+            <a href="/lich-thi-dau">Lịch thi đấu</a>
             <span class="vne-breadcrumb-slash" aria-hidden="true">|</span>
-            <a class="site-breadcrumb-current" href="/lich-thi-dau">Lịch thi đấu</a>
+            <a href="/ket-qua" class="ltd-header-results">Kết quả</a>
           </nav>
 
         </div>
@@ -516,6 +518,12 @@
   <template id="tpl-tm-fixture-empty">
     <vds-alert-inline context="info"></vds-alert-inline>
   </template>
+  <template id="tpl-tm-no-fixtures">
+    <div class="tm-no-fixtures">
+      <p class="vds-text-article-paragraph-standard-regular-sm" data-slot="message"></p>
+      <vds-button variant="contained-bordered" size="sm" icon-right="Chevron__Right__Regular" data-action="switchLeagueTab" data-arg="ket-qua" data-pass-event>Xem kết quả đã diễn ra</vds-button>
+    </div>
+  </template>
   <template id="tpl-tm-day-button">
     <vds-button variant="contained-bordered" size="sm" class="tm-day-button vne-date-item-btn" data-action="selectFixturesDate"><span class="tm-day-label"><span data-slot="weekday"></span><span class="date-day-sub" data-slot="date"></span></span></vds-button>
   </template>
@@ -626,7 +634,7 @@
   <template id="tpl-header-search-result"><a class="ltd-search-result"><img class="ltd-search-logo" alt="" loading="lazy"><span><span data-slot="name"></span></span></a></template>
   <script src="/js/header.js?v=5"></script>
   <script src="/js/footer.js?v=2"></script>
-  <script src="/js/team-detail.js?v=85"></script>
+  <script src="/js/team-detail.js?v=86"></script>
 
   <!-- =========================================================================
        MODAL POP-UP: CHỌN ĐỘI BÓNG (DÙNG CHUNG CHO LỊCH THI ĐẤU & KẾT QUẢ)
@@ -675,7 +683,7 @@
   </div>
 
   <!-- Công cụ Specs cho DEV: chỉ nạp ở localhost hoặc khi bật bằng ?specs=1 (tắt: ?specs=0) -->
-  <script>(function () { try { if (new URLSearchParams(location.search).get('specs') === '0') return; var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/css/dev-specs.css?v=1'; document.head.appendChild(l); ['/js/dev-specs-data.js?v=33', '/js/dev-specs.js?v=1'].forEach(function (src) { var e = document.createElement('script'); e.src = src; e.async = false; document.body.appendChild(e); }); } catch (e) { /* bỏ qua */ } })();</script>
+  <script>(function () { try { if (new URLSearchParams(location.search).get('specs') === '0') return; var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/css/dev-specs.css?v=14'; document.head.appendChild(l); ['/js/dev-specs-data.js?v=43', '/js/dev-specs.js?v=16'].forEach(function (src) { var e = document.createElement('script'); e.src = src; e.async = false; document.body.appendChild(e); }); } catch (e) { /* bỏ qua */ } })();</script>
   <!-- Công cụ nội bộ: chỉ nạp ở localhost (file dev-preview-btn.js không deploy, không lên GitHub) -->
   <script>if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { var s = document.createElement('script'); s.src = '/dev-preview-btn.js'; document.head.appendChild(s); }</script>
 </body>

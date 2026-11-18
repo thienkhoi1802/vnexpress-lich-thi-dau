@@ -631,12 +631,44 @@ scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
       <article class="req" id="CH-10" data-s>
         <header><span class="rid">CH-10</span><h4>Desktop và mobile khác nhau ở đâu (tổng hợp)</h4><span class="chip ok">Đã chạy</span></header>
         <div class="body">
+          <h5>1. Tổng quan</h5>
+          <p>Header trên Lịch thi đấu và Kết quả cho biết người đọc đang ở trang nào và mở các tiện ích dùng chung.</p>
+          <ul>
+            <li>Điều hướng gồm logo VnExpress, Thể thao và hai mục Lịch thi đấu, Kết quả.</li>
+            <li>Tiện ích gồm Tìm kiếm, Tài khoản và Thông báo.</li>
+          </ul>
+          <h5>2. Hiển thị</h5>
+          <ul>
+            <li>Header nằm đầu trang, phía trên tab Lịch thi đấu và Kết quả. Logo và điều hướng ở trái, các nút tiện ích ở phải trên cùng hàng.</li>
+            <li>Từ 640px trở xuống, dùng biểu trưng VnExpress thu gọn. Từ 414px trở xuống, ẩn mục Thể thao và dấu phân cách đi kèm.</li>
+            <li>Khi mở, bảng Thông báo nằm dưới nút chuông và canh theo mép phải của nút.</li>
+            <li>Mở Xem thêm ở mục Hiển thị để xem minh họa bằng logo và icon VDS, kèm các nhãn và trạng thái mục hiện tại.</li>
+          </ul>
+          <h5>3. Rule</h5>
+          <p>Danh sách Tổng quan, Hiển thị và Rule trình bày các ý chính ngay trong bảng Header. Bấm Xem thêm ở Hiển thị hoặc Rule để mở bảng chi tiết bên phải. Khung hẹp hiển thị chi tiết tại vị trí bảng Header và có nút đóng để quay lại.</p>
+          <div class="tbl"><table>
+            <thead><tr><th>Thành phần</th><th>Khi bấm</th><th>Hiệu ứng và quy tắc hiển thị</th></tr></thead>
+            <tbody>
+              <tr><td>Logo VnExpress</td><td>Về <a href="https://vnexpress.net/">trang chủ VnExpress</a></td><td>Dùng biểu trưng thu gọn từ 640px trở xuống.</td></tr>
+              <tr><td>Thể thao</td><td>Mở <a href="https://vnexpress.net/the-thao">chuyên mục Thể thao</a></td><td>Ẩn mục này từ 414px trở xuống.</td></tr>
+              <tr><td>Lịch thi đấu, Kết quả</td><td>Mở <a href="https://vnexpress-lich-thi-dau.vercel.app/lich-thi-dau?specs=0">Lịch thi đấu</a> hoặc <a href="https://vnexpress-lich-thi-dau.vercel.app/ket-qua?specs=0">Kết quả</a></td><td>Đổi nội dung tại chỗ, cập nhật URL và tiêu đề trình duyệt, về đầu trang, đặt ngày và khoảng xem về mặc định. Mục hiện tại in đậm và có <code>aria-current="page"</code>. Quay lại hoặc Tiến tới đọc lại chế độ từ URL.</td></tr>
+              <tr><td><a href="#CH-11">Tìm kiếm</a></td><td><a href="https://vnexpress-lich-thi-dau.vercel.app/lich-thi-dau?search=1&amp;specs=0">Thử tìm đội hoặc giải</a></td><td>Chọn kết quả để lọc danh sách trận ngay trên trang. Có thể mở bằng ⌘/Ctrl + D hoặc K.</td></tr>
+              <tr><td>Tài khoản</td><td>Mở <a href="https://vnexpress-lich-thi-dau.vercel.app/lich-thi-dau?specs=0">trang Lịch để thử đăng nhập</a> rồi bấm Tài khoản.</td><td>Khách mở hộp đăng nhập demo. Đã đăng nhập thì hiện chữ cái đầu của tên, dùng email khi thiếu tên. Bấm để mở menu quản lý yêu thích hoặc đăng xuất. Bấm ngoài menu hoặc nhấn Esc để đóng.</td></tr>
+              <tr><td>Thông báo</td><td>Mở <a href="https://vnexpress-lich-thi-dau.vercel.app/lich-thi-dau?specs=0#ltd-notifications-toggle">trang Lịch để thử thông báo</a> rồi bấm chuông để bật hoặc tắt bảng.</td><td>Cập nhật <code>aria-expanded</code>. Bảng hiện “Chưa có thông báo”. Bấm ngoài bảng hoặc nhấn Esc để đóng.</td></tr>
+            </tbody>
+          </table></div>
+          <h5>Lưu ý</h5>
+          <ul>
+            <li>LIVE không hiện thành tab trên Header. Đăng nhập hiện là demo. Bảng thông báo hiển thị “Chưa có thông báo”.</li>
+            <li>Trên mobile, Header cuộn đi cùng trang. Thanh điều khiển Lịch và Kết quả bám mép trên khi cuộn.</li>
+          </ul>
+          <h5>So sánh Desktop và Mobile</h5>
           <p>Soi trên production ở khung 375×812 ngày 17/11/2026. Breakpoint: trang Lịch ≤640px (hàng trận), trang giải/đội/trận ≤768px.</p>
           <div class="tbl"><table>
             <thead><tr><th>Thành phần</th><th>Desktop</th><th>Mobile</th></tr></thead>
             <tbody>
               <tr data-s><td>Quảng cáo đầu trang</td><td>Không có masthead; ô 300×600 ở cột phải (và cột trái trang trận)</td><td><b>Ads Masthead</b> cao ~188px ở đầu mọi trang; không có ô 300×600</td></tr>
-              <tr data-s><td>Header</td><td>Logo, chuyên mục, ô tìm có phím tắt ⌘ D, tài khoản, chuông</td><td>Logo, “Thể thao | Lịch thi đấu”, icon tìm, tài khoản, chuông</td></tr>
+              <tr data-s><td>Header</td><td>Logo, Thể thao, Lịch thi đấu, Kết quả và ba nút tiện ích</td><td>Giữ Lịch thi đấu, Kết quả và ba nút tiện ích. Logo thu gọn từ 640px, mục Thể thao ẩn từ 414px trở xuống</td></tr>
               <tr data-s><td>Cột lọc trái (trang Lịch)</td><td>Có (≥769px)</td><td>Không có; thay bằng nút <b>Bộ lọc</b> (icon thanh trượt) cuối hàng chip, mở sheet</td></tr>
               <tr data-s><td>Popup, popover</td><td>Droplist hoặc popover dưới nút</td><td><b>Bottom sheet</b> toàn chiều rộng, luôn có tiêu đề + nút X, khoá cuộn trang</td></tr>
               <tr data-s><td>Hàng trận</td><td>Một dòng: giờ · đội nhà · tỷ số · đội khách</td><td>Hai dòng đội xếp chồng, tỷ số bên phải, cột trạng thái (KT + giờ) ngoài cùng</td></tr>
@@ -650,6 +682,47 @@ scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
           </table></div>
         </div>
         <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>app.js scrollToScheduleStart (#ltd-back-to-start)</code></li><li><code>league-detail.js:618 lgPositionOverviewWidgets</code></li><li><code>team-detail.js:427 positionOverviewSchedule</code></li><li><code>css/pages/*.css @media (max-width: 768px)</code></li></ul></div></details>
+      </article>
+
+      <article class="req" id="CH-11" data-s>
+        <header><span class="rid">CH-11</span><h4>Tìm kiếm đội bóng, giải đấu trên Header</h4><span class="chip ok">Đã chạy</span></header>
+        <div class="body">
+          <p>Nút kính lúp mở hộp “Tìm đội bóng, giải đấu” để lọc danh sách trận ngay trên trang đang xem.</p>
+          <h5>Mở và đóng</h5>
+          <ul>
+            <li>Bấm kính lúp hoặc dùng <kbd>⌘</kbd>/<kbd>Ctrl</kbd> + <kbd>K</kbd> hay <kbd>D</kbd>. Khi mở, ô tìm kiếm trống và tự nhận tiêu điểm.</li>
+            <li>Bấm Đóng, bấm ngoài hộp hoặc nhấn <kbd>Esc</kbd> để đóng mà không áp dụng bộ lọc.</li>
+            <li>Từ 640px trở xuống, hộp tìm kiếm là bottom sheet có tiêu đề và nút Đóng.</li>
+          </ul>
+          <h5>Gợi ý khi ô tìm còn trống</h5>
+          <ul>
+            <li><b>Đội của tôi.</b> Hiện toàn bộ đội đã lưu có trong danh mục đang tải, theo thứ tự của danh mục. Ẩn nhóm nếu chưa có đội khớp.</li>
+            <li><b>Đội bóng phổ biến.</b> Lấy <code>HOT_TEAMS</code> theo thứ tự biên tập, bỏ đội đã hiện ở Đội của tôi rồi lấy 6 đội đầu. Với danh sách yêu thích trống, thứ tự hiện tại là Barcelona, Atlético Madrid, Manchester United, Liverpool, Arsenal và Tottenham. Xem tất cả mở phần còn lại của danh sách phổ biến.</li>
+            <li><b>Giải đấu.</b> Theo thứ tự cấu hình, sáu giải đầu là Ngoại hạng Anh, Champions League, V-League, La Liga, Serie A và Bundesliga. Xem tất cả mở các giải còn lại trong cấu hình.</li>
+          </ul>
+          <h5>Nguồn dữ liệu và xếp kết quả</h5>
+          <ul>
+            <li>Dùng <code>HOT_TEAMS</code> từ <code>/api/config</code> khi chờ <code>/api/teams</code>. Danh mục đầy đủ giữ các đội phổ biến ở đầu, sau đó thêm đội nhà và đội khách từ nguồn lịch bóng đá VnExpress theo thứ tự giải trong cấu hình. Các đội trùng ID chuẩn được gộp và giữ các tên từng gặp.</li>
+            <li>Đội và giải xếp riêng. Tìm được bằng từ khóa không dấu, không phân biệt hoa thường. Ưu tiên trùng cả tên hoặc tên viết tắt, khớp đầu tên, khớp đầu một từ, chứa chuỗi từ 3 ký tự, rồi khớp quốc gia. Cùng mức khớp thì giữ thứ tự danh mục.</li>
+            <li>Với từ khóa tối đa 3 ký tự, nếu nhóm có kết quả chính xác thì chỉ hiện các kết quả chính xác của nhóm đó. Ví dụ PSG và C1.</li>
+            <li>Danh sách đội có trạng thái đang tải và nút Thử lại khi lỗi. Khi tải thành công và cả hai nhóm đều không khớp, hiện “Không tìm thấy kết quả phù hợp.”</li>
+          </ul>
+          <h5>Tiêu chí chấp nhận</h5>
+          <ul>
+            <li>Bật Specs trên trang Lịch. Rê chuột lên kính lúp để thấy nhãn CH-11. Bấm hoặc chạm để mở ngay hộp tìm kiếm. Khi đóng hộp, bảng CH-11 vẫn mở.</li>
+            <li>Chọn Xem thông tin chi tiết trong CH-11. Trên khung đủ rộng, bảng chi tiết mở bên phải phần tóm tắt. Trên khung hẹp, bảng chi tiết hiện trong cùng vị trí và có nút Đóng để quay lại.</li>
+            <li><a href="https://vnexpress-lich-thi-dau.vercel.app/lich-thi-dau?search=1&amp;specs=0">Mở hộp tìm kiếm để thử</a>. Gõ PSG và chọn đội để kiểm tra danh sách trận. Mở lại, gõ C1 và chọn giải để kiểm tra lọc theo giải. Có thể dùng phím mũi tên để di chuyển và <kbd>Enter</kbd> để chọn.</li>
+          </ul>
+        </div>
+        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs">
+          <li><a href="SPECS-HUONG-DAN.md">Hướng dẫn duy trì Specs</a></li>
+          <li><a href="https://vnexpress-lich-thi-dau.vercel.app/api/config">Cấu hình gợi ý và giải đấu</a></li>
+          <li><a href="https://vnexpress-lich-thi-dau.vercel.app/api/teams">Danh mục đội</a></li>
+          <li><code>index.html .ltd-header-search-mobile / #modal-filter-picker</code></li>
+          <li><code>app.js ensureAllTeams / searchEntities / renderFilterPickerOptions</code></li>
+          <li><code>server.js HOT_TEAMS / LEAGUES / GET /api/teams</code></li>
+          <li><code>dev-specs.js swallow / showDetail</code></li>
+        </ul></div></details>
       </article>
     </section>
 
@@ -740,19 +813,45 @@ scheduleDay = ts => new Date(ts * 1000 + 7 * 3600000).toISOString().slice(0, 10)
       </article>
 
       <article class="req" id="LTD-05" data-s>
-        <header><span class="rid">LTD-05</span><h4>Timeline ngày và cuộn</h4><span class="chip ok">Đã chạy</span></header>
+        <header><span class="rid">LTD-05</span><h4>Thanh ngày và đồng bộ cuộn</h4><span class="chip ok">Đã chạy</span></header>
         <div class="body">
-          <ul class="plain">
-            <li>Thanh ngày ghim dưới header. Ngày active tự đổi theo nhóm ngày đang nằm dưới thanh (scrollspy).</li>
-            <li>Bấm một ngày: cuộn tới nhóm ngày đó ngay trong trang, không tải lại danh sách.</li>
-            <li>Cuộn xuống: thu gọn menu, giữ timeline. Cuộn lên quá 28px: hiện lại bộ lọc.</li>
-            <li>Nút mũi tên góc phải đưa về Hôm nay hoặc đầu danh sách đang lọc.</li>
-            <li>Mobile: bấm <b>Tất cả</b> đưa lịch về Hôm nay. Nền đặc cạnh nút Chọn lịch che chữ của dải ngày khi trượt.</li>
+          <p>Thanh ngày cho biết đang xem trận của ngày nào và cho phép chuyển nhanh đến một nhóm ngày trong Lịch thi đấu hoặc Kết quả.</p>
+          <h5>Nguồn và thứ tự ngày</h5>
+          <ul>
+            <li>Ngày lấy từ ngày thi đấu theo giờ Việt Nam (GMT+7) của các trận trong chế độ và bộ lọc đang dùng. Mỗi ngày chỉ có một ô.</li>
+            <li><b>Lịch thi đấu.</b> Dải mặc định tăng dần từ trái sang phải, gồm Hôm qua nếu có trận, Hôm nay và các ngày tới có trận.</li>
+            <li><b>Kết quả.</b> Dải gồm mọi ngày có kết quả trong dữ liệu. Khi không lọc luôn có thêm Hôm nay. Ngày cũ bên trái, ngày mới bên phải và dải mở ở đầu bên phải.</li>
+            <li>Khi lọc đội hoặc giải, chỉ hiện ngày có trận phù hợp. Luồng lọc đội có thể giữ ngày mà bộ lọc đang nhắm tới. Trực tiếp ẩn thanh ngày.</li>
+            <li>Mỗi ô có nhãn Hôm qua, Hôm nay, Ngày mai hoặc tên thứ. Dòng dưới là ngày/tháng bỏ số 0 đầu, ví dụ 5/1.</li>
+          </ul>
+          <h5>Chọn ngày và đồng bộ cuộn</h5>
+          <ul>
+            <li>Bấm ô ngày có nhóm trong timeline để cuộn tại chỗ. Tiêu đề ngày dừng dưới cụm ghim, theo chiều cao thực tế. Nếu nhóm chưa có sẵn, tải dữ liệu cần thiết.</li>
+            <li>Ở chế độ xem theo ngày, nhóm ngay dưới cụm ghim quyết định ô đang chọn. Ô đang xem có nền đỏ, <code>aria-current="date"</code> và <code>aria-pressed="true"</code>.</li>
+            <li>Mũi tên trái/phải trượt dải 140 px. Mũi tên phải ẩn khi đến cuối dải. Mũi tên trái chỉ hiện khi ô đầu đã lệch khỏi mép trái hơn 40 px.</li>
+            <li>Nút lịch mở <a href="#LTD-12">Tuỳ chọn xem</a> để chọn Ngày, Tuần hoặc Vòng. Chọn ngày ngoài khoảng hiện có sẽ chuyển sang xem riêng ngày đó.</li>
+            <li>Khi timeline chưa có dữ liệu, thanh ngày hiện ô giữ chỗ và đặt <code>aria-busy="true"</code>.</li>
+          </ul>
+          <h5>Desktop và mobile</h5>
+          <ul>
+            <li>Desktop cuộn trong dải ô ngày. Dải có thể để lộ một phần ô trước đó khi đưa ô đang chọn vào vùng nhìn thấy.</li>
+            <li>Từ 640px trở xuống, vuốt ngang trên thanh ngày. Dải căn theo ô liền trước ô đang chọn khi còn đủ chỗ. Nút lịch nằm ở mép phải.</li>
+            <li>Thanh ngày ghim cùng cụm điều khiển. Hàng bộ lọc có thể thu gọn khi cuộn xuống và hiện lại khi cuộn lên.</li>
+          </ul>
+          <h5>Tiêu chí chấp nhận</h5>
+          <ul>
+            <li><a href="https://vnexpress-lich-thi-dau.vercel.app/lich-thi-dau?specs=0">Mở Lịch thi đấu</a>, chọn một ngày có trận và kiểm tra tiêu đề ngày dừng dưới thanh ghim. Cuộn sang nhóm khác và kiểm tra ô đang chọn đổi theo.</li>
+            <li><a href="https://vnexpress-lich-thi-dau.vercel.app/ket-qua?specs=0">Mở Kết quả</a> và kiểm tra ngày mới ở bên phải. Trượt dải sang ngày cũ và kiểm tra thao tác này chỉ di chuyển dải ngày.</li>
           </ul>
         </div>
         <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body">
-          <ul class="refs"><li><code>app.js:3224 SCROLL_DIR_THRESHOLD = 28</code></li><li><code>app.js selectDate / scrollToScheduleTop</code></li></ul>
-          <p>Khoảng cuộn tới ngày tính theo chiều cao thật của cụm điều khiển đang hiện, không dùng số cố định.</p>
+          <ul class="refs">
+            <li><a href="https://vnexpress-lich-thi-dau.vercel.app/api/fixtures?view=schedule&amp;match_days=upcoming">API dữ liệu Lịch thi đấu</a></li>
+            <li><a href="https://vnexpress-lich-thi-dau.vercel.app/api/fixtures?view=results&amp;match_days=all">API dữ liệu Kết quả</a></li>
+            <li><code>index.html #date-slider-container</code></li>
+            <li><code>app.js generateDateTabsCore / scheduleDayDates / selectDate / syncScheduleScroll / slideDates</code></li>
+            <li><code>css/pages/home.css .vne-date-nav-bar</code></li>
+          </ul>
         </div></details>
       </article>
 
