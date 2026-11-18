@@ -137,7 +137,7 @@ const state = {
 // ---------------- Đội của tôi (theo dõi đội yêu thích, lưu localStorage) ----------------
 const FAV_STORAGE_KEY = 'vne_fav_teams';
 function isScheduleView() {
-  return state.currentMode === 'future' && state.rangeType !== 'date' || state.currentMode === 'past' && state.rangeType === 'day';
+  return ['future', 'past'].includes(state.currentMode) && state.rangeType !== 'date';
 }
 function loadFavTeams() {
   try {
@@ -222,6 +222,7 @@ let scheduleSections = [];
 let scheduleScrollFrame = 0;
 let scheduleScrollTarget = null;
 let scheduleRenderId = 0;
+let schedulePageTopVersion = 0;
 let scheduleDayObserver;
 const pendingScheduleDays = new WeakMap();
 let scheduleFirstRenderPending = true;
@@ -2188,7 +2189,7 @@ function scrollToScheduleTop(instant) {
 function applyRangePreset(key) {
   const def = presetDefs().find(d => d.key === key);
   if (!def) return;
-  if (def.type === 'day') { selectDate(TODAY_DATE); return; }
+  if (def.type === 'day') { selectDate(TODAY_DATE, true); return; }
   state.rangeType = def.type;
   state.rangeOffset = def.offset || 0;
   state.rangeRound = null;
@@ -2271,9 +2272,9 @@ async function loadRangeFixtures(requestId) {
     let live = [];
     if (state.rangeType === 'round') {
       const all = state.currentMode === 'future' && state.selectedLeague
-        ? filterScheduleMatches(await fetchLeagueWindow(state.selectedLeague))
+        ? scheduleRoundMatches(filterScheduleMatches(await fetchLeagueWindow(state.selectedLeague)))
         : await fetchFixtures(base);
-      const rounds = limitRounds(roundKeysByDate(all), all);
+      const rounds = roundKeysByDate(all);
       state.rounds = rounds;
       if (state.rangeRound == null || !rounds.includes(state.rangeRound)) {
         state.rangeRound = state.currentMode === 'past' ? rounds[rounds.length - 1] : firstUpcomingRound(rounds, all);
@@ -2399,12 +2400,16 @@ function roundLastDate(all, key) {
   return all.filter(match => match.round === key).map(match => window.vdsFixtureDay(match.event_date)).filter(Boolean).sort().at(-1) || '';
 }
 
-// Lịch thi đấu: chỉ các vòng sắp tới và 2 vòng đã qua gần nhất
-function limitRounds(keys, all) {
-  if (state.currentMode !== 'future') return keys;
-  const upcoming = keys.filter(key => roundLastDate(all, key) >= TODAY_DATE);
-  const done = keys.filter(key => roundLastDate(all, key) < TODAY_DATE).slice(-2);
-  return keys.filter(key => done.includes(key) || upcoming.includes(key));
+// Dùng cùng tập trận cho bộ chọn vòng và danh sách trận đã lọc.
+function scheduleRoundMatches(matches) {
+  const { from, to } = computeRangeFor('week', 0);
+  return matches.filter(match => {
+    const day = match.schedule_day;
+    return match.round && (
+      schedulePending(match) && day >= TODAY_DATE ||
+      match.schedule_kind === 'finished' && day >= from && day <= to
+    );
+  });
 }
 
 function firstUpcomingRound(rounds, all) {
@@ -2770,18 +2775,21 @@ function calRoundBody() {
   const badge = { done: 'Đã đá', live: 'Đang diễn ra', next: 'Sắp tới' };
   let body;
   if (list === undefined) body = [H('div', { class: 'cal-hint' }, 'Đang tải vòng đấu…')];
-  else if (!list.length) body = [H('div', { class: 'cal-hint' }, 'Giải này chưa có thông tin vòng đấu.')];
+  else if (!list.length) body = [H('div', { class: 'cal-hint' }, 'Giải này chưa có vòng phù hợp.')];
   else {
     const isPast = state.currentMode === 'past';
     const anchor = calRoundAnchor();
-    const cur = list.find(r => anchor && r.from <= anchor && anchor <= r.to) || (isPast ? list[list.length - 1] : list.find(r => r.status !== 'done') || list[0]);
+    const cur = isPast ? list.find(r => anchor && r.from <= anchor && anchor <= r.to) || list[0] : null;
     body = [H('div', { class: 'cal-list cal-round-list', role: 'list' }, ...list.map((r, i) => {
       const on = state.rangeType === 'round' && state.selectedLeague === lid && state.rangeRound === r.key;
-      return H('button', { type: 'button', class: `cal-list-row${on ? ' selected' : ''}${r === cur ? ' is-current' : ''}`, 'aria-pressed': String(on), 'data-action': 'pickCalRound', 'data-arg': String(i) },
+      const current = isPast ? r === cur : r.current;
+      return H('button', { type: 'button', class: `cal-list-row${on ? ' selected' : ''}${current ? ' is-current' : ''}`, 'aria-pressed': String(on), 'data-action': 'pickCalRound', 'data-arg': String(i) },
         H('span', { class: 'cal-list-main' }, H('strong', null, roundLabel(r.key)), H('span', null, r.from === r.to ? fmtDM(r.from) : `${fmtDM(r.from)} – ${fmtDM(r.to)}`)),
         H('span', { class: `cal-badge ${r.status}` }, badge[r.status]));
     })),
-      H('div', { class: 'cal-foot' }, H('button', { type: 'button', class: 'cal-link', 'data-action': 'scrollCalRoundTo' }, isPast ? 'Về vòng gần nhất' : 'Về vòng sắp tới'))];
+      isPast || list.some(r => r.status !== 'done')
+        ? H('div', { class: 'cal-foot' }, H('button', { type: 'button', class: 'cal-link', 'data-action': 'scrollCalRoundTo' }, isPast ? 'Về vòng gần nhất' : 'Về vòng sắp tới'))
+        : null].filter(Boolean);
   }
   const open = state.cal.leagueOpen || lid == null; // chưa chọn giải: mở sẵn danh sách (giải nổi bật trước)
   const caret = () => H('vds-icon', { class: 'cal-combo-caret', name: 'Chevron__Down__Regular__12', size: '12', 'aria-hidden': 'true' });
@@ -2799,7 +2807,7 @@ function calRoundBody() {
     H('div', { class: 'cal-field' }, H('span', { id: 'cal-league-label' }, 'Giải đấu'),
       H('button', { type: 'button', class: 'cal-select cal-combo', 'aria-haspopup': 'listbox', 'aria-expanded': 'false', 'aria-labelledby': 'cal-league-label', 'data-action': 'toggleCalLeague' },
         calLeagueLogo(cur), H('span', { class: 'cal-combo-name' }, cur ? (cur.vnName || cur.name) : 'Chọn giải'), caret())),
-    H('div', { class: 'cal-hint cal-note' }, 'Chọn vòng sẽ lọc trang theo giải này.'),
+    ...(list?.length ? [H('div', { class: 'cal-hint cal-note' }, 'Chọn vòng sẽ lọc trang theo giải này.')] : []),
     ...body
   ];
 }
@@ -2841,7 +2849,10 @@ function chooseCalLeague(id) {
 }
 
 function scrollCalRoundTo() {
-  const el = document.querySelector('#cal-popover .cal-round-list .is-current');
+  const list = document.querySelector('#cal-popover .cal-round-list');
+  const el = state.currentMode === 'past'
+    ? list?.querySelector('.is-current')
+    : list?.querySelector('.cal-list-row:has(.cal-badge.live, .cal-badge.next)');
   if (el) el.scrollIntoView({ block: 'center' });
 }
 
@@ -2864,16 +2875,21 @@ async function ensureCalRounds() {
   let rounds = [];
   try {
     const past = state.currentMode === 'past';
-    const p = new URLSearchParams({ mode: past ? 'past' : 'future', league_id: lid });
-    const all = past ? await fetchFixtures(p) : filterScheduleMatches(await fetchLeagueWindow(lid));
-    rounds = limitRounds(roundKeysByDate(all), all).map(key => {
-      const dates = all.filter(m => m.round === key).map(m => window.vdsFixtureDay(m.event_date)).filter(Boolean).sort();
+    const all = past ? await resultWindowMatches(lid) : scheduleRoundMatches(await scheduleLeagueMatches(lid));
+    const week = computeRangeFor('week', 0);
+    rounds = roundKeysByDate(all).map(key => {
+      const matches = all.filter(m => m.round === key);
+      const dates = matches.map(m => m.schedule_day).filter(Boolean).sort();
       const from = dates[0], to = dates[dates.length - 1];
-      return { key, from, to, status: past || to < TODAY_DATE ? 'done' : (from <= TODAY_DATE ? 'live' : 'next') };
+      const current = dates.some(day => day >= week.from && day <= week.to);
+      const status = past || !matches.some(schedulePending) ? 'done'
+        : matches.some(m => m.schedule_kind === 'live') ? 'live' : 'next';
+      return { key, from, to, current, status };
     }).filter(r => r.from);
+    if (past) rounds.sort((a, b) => b.to.localeCompare(a.to) || b.from.localeCompare(a.from));
   } catch (err) { console.error('Không tải được vòng đấu:', err); }
   state.cal.rounds[key] = rounds;
-  if (state.cal.open && state.cal.tab === 'round' && state.cal.roundLeague === lid) { renderCalendar(); scrollCalRoundTo(); }
+  if (state.cal.open && state.cal.tab === 'round' && calRoundKey(state.cal.roundLeague) === key) { renderCalendar(); scrollCalRoundTo(); }
 }
 
 function setCalRoundLeague(v) {
@@ -2903,7 +2919,7 @@ function pickCalRound(i) {
 function pickCalDay(iso) {
   if (isCalDayDisabled(iso, calDaySet())) return;
   closeCalendar(false);
-  selectDate(iso);
+  selectDate(iso, true);
 }
 
 function pickCalWeek(mondayIso) {
@@ -2971,13 +2987,13 @@ function generateDateTabs() {
 
 function scrollScheduleDateIntoView(onlyOutside = false) {
   const slider = document.getElementById('date-slider-container');
-  const active = slider?.querySelector('.active, .in-week');
+  const active = slider?.querySelector('.active');
   const bar = document.querySelector('.vne-date-nav-bar');
   const mobile = window.innerWidth <= 640;
   const scrollBox = mobile ? bar : slider;
   const other = mobile ? slider : bar;
   other?.scrollTo({ left: 0, behavior: 'instant' });
-  if (state.currentMode === 'past' && scrollBox && onlyOutside !== true) {
+  if (state.currentMode === 'past' && state.rangeType === 'day' && scrollBox && onlyOutside !== true) {
     scrollBox.scrollTo({ left: scrollBox.scrollWidth, behavior: 'instant' });
     updateDateNavigation();
     return;
@@ -2990,8 +3006,9 @@ function scrollScheduleDateIntoView(onlyOutside = false) {
       updateDateNavigation();
       return;
     }
-    const left = rect.left - bounds.left + scrollBox.scrollLeft;
-    if (mobile) {
+    if (state.rangeType !== 'day') {
+      scrollBox.scrollTo({ left: Math.max(0, rect.left - bounds.left + scrollBox.scrollLeft), behavior: 'instant' });
+    } else if (mobile) {
       // Mobile: ngày liền trước ngày đang chọn đứng sát mép trái (vd Hôm qua | Hôm nay | Ngày mai), không để tab bị cắt dở
       let before = active.previousElementSibling;
       while (before && !before.classList.contains('vne-date-item-btn')) before = before.previousElementSibling;
@@ -3149,8 +3166,12 @@ function selectFarDate(dateStr) {
   loadFixtures();
 }
 
-function selectDate(dateStr) {
+function selectDate(dateStr, fromCalendar = false) {
   if (dateStr !== teamFilterFocusDate) teamFilterFocusDate = null;
+  if (isScheduleView() && state.rangeType !== 'day' && !fromCalendar) {
+    scrollToScheduleDate(dateStr);
+    return;
+  }
   if (state.rangeType === 'date') state.rangeType = 'day';
   if (isScheduleView()) {
     const bounds = scheduleDateBounds();
@@ -3181,7 +3202,7 @@ function selectDate(dateStr) {
 function scheduleDateTab(date, span = null) {
   const button = tpl('tpl-schedule-date-tab');
   const label = formatDayLabel(date);
-  const active = state.rangeType === 'day' && state.selectedDate === date;
+  const active = state.selectedDate === date;
   button.dataset.arg = date;
   button.classList.toggle('active', active);
   button.classList.toggle('is-today', date === TODAY_DATE);
@@ -3191,7 +3212,7 @@ function scheduleDateTab(date, span = null) {
   button.classList.toggle('in-week', !!span && date >= span.from && date <= span.to);
   button.setAttribute('aria-pressed', String(active));
   if (state.rangeType === 'day' && !scheduleDayAvailable(date)) button.setAttribute('disabled', '');
-  else if (state.rangeType === 'day') button.setAttribute('aria-controls', `ltd-day-${date}`);
+  else button.setAttribute('aria-controls', `ltd-day-${date}`);
   button.setAttribute('aria-label', `${label.title}, ${fmtDM(date)}/${date.slice(0, 4)}`);
   if (active) {
     button.setAttribute('selected', 'a');
@@ -3216,7 +3237,17 @@ function scheduleDayAvailable(day) {
   return state.currentMode !== 'future' || day === TODAY_DATE || state.allFixtures.some(match => match.schedule_day === day);
 }
 
-function scheduleDayDates() {
+function scheduleRangeMatches(matches) {
+  const span = activeSpan();
+  return matches.filter(match => (!span || (match.schedule_day >= span.from && match.schedule_day <= span.to)) &&
+    (state.rangeType !== 'round' || match.round === state.rangeRound));
+}
+
+function scheduleDayDates(rangeType = state.rangeType) {
+  if (rangeType !== 'day' && rangeType !== 'date') {
+    const days = [...new Set(scheduleRangeMatches(state.allFixtures).map(match => match.schedule_day))].sort();
+    return state.currentMode === 'past' ? days.reverse() : days;
+  }
   if (state.currentMode === 'past') {
     // Mọi ngày có kết quả trong API (không giới hạn số ngày); không lọc thì luôn có thêm hôm nay
     const days = new Set(state.allFixtures.map(match => match.schedule_day));
@@ -3224,14 +3255,12 @@ function scheduleDayDates() {
     if (keepTeamFilterDate(teamFilterFocusDate)) days.add(teamFilterFocusDate);
     return [...days].sort().reverse();
   }
-  if (!hasMatchFilter() && state.rangeType === 'day') {
+  if (!hasMatchFilter() && rangeType === 'day') {
     // Hôm qua chỉ hiện khi thật sự có trận; không có thì ẩn tab
     const yesterday = addDaysIso(TODAY_DATE, -1);
     const days = state.allFixtures.map(match => match.schedule_day).filter(day => day > TODAY_DATE || day === yesterday);
     return [...new Set([TODAY_DATE, ...days, ...(keepTeamFilterDate(teamFilterFocusDate) ? [teamFilterFocusDate] : [])])].sort();
   }
-  const dates = Array.from({ length: 15 }, (_, index) => addDaysIso(TODAY_DATE, index - 7));
-  if (!hasMatchFilter() || state.rangeType !== 'day') return dates;
   const matchDays = new Set(state.allFixtures
     .filter(match => !state.selectedLeague || Number(match.league_id) === Number(state.selectedLeague))
     .map(match => match.schedule_day));
@@ -3240,7 +3269,7 @@ function scheduleDayDates() {
 }
 
 function scheduleDateBounds() {
-  const dates = scheduleDayDates().slice().sort();
+  const dates = scheduleDayDates('day').slice().sort();
   return { from: dates[0] || TODAY_DATE, to: dates.at(-1) || TODAY_DATE };
 }
 
@@ -3330,8 +3359,9 @@ function scheduleScrollOffset() {
     const gap = parseFloat(rootStyle.getPropertyValue('--vds-spacing-sm'));
     const cs = getComputedStyle(controls);
     // Hàng lọc đã ẩn thì không còn phần treo bên dưới: không cộng marginBottom, nếu không tiêu đề ngày dừng thấp hơn thanh dính ~61px
-    const hanging = controls.classList.contains('is-filters-hidden') ? 0 : (parseFloat(cs.marginBottom) || 0);
-    return parseFloat(cs.top) + controls.offsetHeight + hanging + gap;
+    const filterHeight = controls.querySelector('.ltd-filter-bar')?.offsetHeight || 0;
+    const hanging = controls.classList.contains('is-filters-hidden') ? 0 : Math.max(parseFloat(cs.marginBottom) || 0, filterHeight);
+    return (parseFloat(cs.top) || 0) + controls.offsetHeight + hanging + gap;
   }
   const bar = document.querySelector('.vne-date-nav-bar');
   const header = document.querySelector('.vne-header-wrapper');
@@ -3349,7 +3379,7 @@ function setScheduleActiveDate(date) {
   let changed = false;
   slider.querySelectorAll('.ltd-date-tab').forEach(button => {
     if (button.classList.contains('active') === (button.dataset.arg === date)) return;
-    button.replaceWith(scheduleDateTab(button.dataset.arg));
+    button.replaceWith(scheduleDateTab(button.dataset.arg, activeSpan()));
     changed = true;
   });
   if (!changed) return;
@@ -3363,7 +3393,7 @@ function setScheduleActiveDate(date) {
 }
 
 function queueScheduleScrollSync() {
-  if (scheduleScrollFrame || !isScheduleView() || state.rangeType !== 'day') return;
+  if (scheduleScrollFrame || !isScheduleView()) return;
   scheduleScrollFrame = requestAnimationFrame(() => {
     scheduleScrollFrame = 0;
     syncScheduleScroll();
@@ -3405,7 +3435,7 @@ function scheduleSectionAt(visible, boundary) {
 }
 
 function syncScheduleScroll() {
-  if (!isScheduleView() || state.rangeType !== 'day' || !scheduleSections[0]?.isConnected) return;
+  if (!isScheduleView() || !scheduleSections[0]?.isConnected) return;
   if (scheduleScrollTarget) {
     const top = scheduleScrollTarget.element.getBoundingClientRect().top + window.scrollY - scheduleScrollOffset();
     if (Math.abs(window.scrollY - Math.max(0, top)) > 1 && performance.now() - scheduleScrollTarget.started < 1800) return;
@@ -3433,25 +3463,14 @@ function scrollToScheduleDate(date, behavior = 'smooth', target = null) {
 }
 
 function scrollToScheduleStart() {
-  const container = document.getElementById('matches-main-container');
-  if (!container) return;
+  schedulePageTopVersion++;
+  scheduleScrollTarget = null;
   resetScheduleControls();
-  if (isScheduleView() && state.rangeType === 'day') {
-    const date = hasMatchFilter() ? scheduleSections[0]?.dataset.scheduleDay : TODAY_DATE;
-    if (scheduleSections.some(section => section.isConnected && section.dataset.scheduleDay === date)) {
-      scrollToScheduleDate(date);
-      return;
-    }
-  }
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  window.scrollTo({
-    top: Math.max(0, container.getBoundingClientRect().top + window.scrollY - scheduleScrollOffset()),
-    behavior: reduced ? 'instant' : 'smooth'
-  });
+  window.scrollFootballPageToTop();
 }
 
 function captureSchedulePosition() {
-  if (!isScheduleView() || state.rangeType !== 'day' || !scheduleSections[0]?.isConnected) return null;
+  if (!isScheduleView() || !scheduleSections[0]?.isConnected) return null;
   const boundary = scheduleScrollOffset();
   const visible = scheduleSections.filter(candidate => !candidate.hidden);
   const section = scheduleSectionAt(visible, boundary + 1);
@@ -3468,7 +3487,7 @@ function captureSchedulePosition() {
 
 function onCustomDateSelect(dateVal) {
   if (dateVal) {
-    selectDate(dateVal);
+    selectDate(dateVal, true);
   }
 }
 
@@ -3632,9 +3651,11 @@ let scheduleWindowRequest = null;
 const scheduleLeagueCache = new Map();
 const MAX_SCHEDULE_TEAM_IDS = 100;
 
-async function resultWindowMatches() {
+async function resultWindowMatches(leagueId = null) {
   const params = new URLSearchParams({ view: 'results' });
-  if (state.favMode || state.selectedTeam) {
+  if (leagueId) {
+    params.set('league_id', leagueId);
+  } else if (state.favMode || state.selectedTeam) {
     const ids = [...new Set(activeTeamFilterIds().map(scheduleTeamId))].sort((first, second) => first - second);
     // Danh sách dài hơn giới hạn API dùng dữ liệu đầy đủ để lọc ở trình duyệt.
     if (ids.length <= MAX_SCHEDULE_TEAM_IDS) params.set('team_ids', ids.join(','));
@@ -3750,6 +3771,7 @@ function schedulePending(match) {
 }
 
 async function loadScheduleFixtures(requestId) {
+  const pageTopVersion = schedulePageTopVersion;
   const day = getClientTodayYmd();
   if (day !== TODAY_DATE) {
     const wasToday = state.selectedDate === TODAY_DATE;
@@ -3772,24 +3794,26 @@ async function loadScheduleFixtures(requestId) {
     showFixtureSkeleton(container);
   }
   try {
-    let all = state.currentMode === 'past' ? await resultWindowMatches()
+    const week = ['week', 'weekend'].includes(state.rangeType) ? computeRange() : null;
+    const all = state.currentMode === 'past' ? await resultWindowMatches()
+      : week ? await fetchScheduleRange(week.from, week.to, state.selectedLeague)
       : state.favMode && state.rangeType === 'day'
       ? await scheduleFavoriteMatches()
       : state.selectedTeam && state.rangeType === 'day'
       ? await scheduleFavoriteMatches([state.selectedTeam])
-      : state.selectedLeague && state.rangeType === 'day'
+      : state.selectedLeague && ['day', 'round'].includes(state.rangeType)
       ? await scheduleLeagueMatches(state.selectedLeague)
       : await scheduleWindowMatches();
-    if (state.rangeType === 'week' || state.rangeType === 'weekend') {
-      const { from, to } = computeRange();
-      if (from < addDaysIso(TODAY_DATE, -7) || to > addDaysIso(TODAY_DATE, 7)) all = await fetchScheduleMatches(from, to);
-    }
     if (requestId !== fixturesRequestId) return;
     const filtered = filterScheduleMatches(all);
     state.schedule.todayFinished = filtered.some(match => match.schedule_day === TODAY_DATE && match.schedule_kind === 'finished');
-    const matches = state.currentMode === 'future' && (state.selectedTeam || state.selectedLeague || state.selectedLeagues.length || state.favMode)
-      ? filtered.filter(match => schedulePending(match) && match.schedule_day >= TODAY_DATE)
-      : filtered;
+    let matches = filtered;
+    if (state.currentMode === 'future') {
+      if (state.rangeType === 'round') matches = scheduleRoundMatches(filtered);
+      else if (state.selectedTeam || state.selectedLeague || state.selectedLeagues.length || state.favMode) {
+        matches = filtered.filter(match => schedulePending(match) && match.schedule_day >= TODAY_DATE);
+      }
+    }
     const initial = state.schedule.initial;
     if (initial && state.rangeType === 'day') state.selectedDate = TODAY_DATE;
     state.schedule.initial = false;
@@ -3816,13 +3840,21 @@ async function loadScheduleFixtures(requestId) {
         state.schedule.focusDate = dates.length ? state.selectedDate : null;
       }
     }
+    if (state.rangeType !== 'day') {
+      const dates = scheduleDayDates();
+      const rangeChanged = state.schedule.renderKey !== scheduleViewKey();
+      if (rangeChanged || !dates.includes(state.selectedDate)) {
+        state.selectedDate = dates[0] || TODAY_DATE;
+        state.schedule.focusDate = dates[0] || null;
+      }
+    }
     // Vừa lọc: cuộn danh sách tới ngày đang active (ngày có trận gần nhất)
     if (hasMatchFilter() && state.rangeType === 'day' && state.schedule.focusDate) state.schedule.focusDate = state.selectedDate;
     state.schedule.loading = false;
     container.setAttribute('aria-busy', 'false');
     setTimelineLoading(false);
     generateDateTabs();
-    renderScheduleMatches(initial ? state.selectedDate : state.schedule.focusDate);
+    renderScheduleMatches(initial ? state.selectedDate : state.schedule.focusDate, pageTopVersion);
     state.schedule.focusDate = null;
     checkLiveMatches();
     window.ltdRailRender?.();
@@ -3937,10 +3969,11 @@ function hydrateScheduleDay(section) {
   content.removeAttribute('data-day-loading');
 }
 
-function renderScheduleMatches(focusDate = null) {
-  if (state.currentMode !== 'past' && !state.schedule.matches && !hasMatchFilter()) return;
+function renderScheduleMatches(focusDate = null, pageTopVersion = schedulePageTopVersion) {
+  if (state.currentMode !== 'past' && state.rangeType === 'day' && !state.schedule.matches && !hasMatchFilter()) return;
   const container = document.getElementById('matches-main-container');
-  const position = captureSchedulePosition();
+  const keepPageTop = () => pageTopVersion !== schedulePageTopVersion;
+  const position = keepPageTop() ? null : captureSchedulePosition();
   const selectedDate = state.selectedDate;
   const sameView = state.schedule.renderKey === scheduleViewKey();
   const renderId = ++scheduleRenderId;
@@ -3948,13 +3981,14 @@ function renderScheduleMatches(focusDate = null) {
   scheduleDayObserver?.disconnect();
   scheduleScrollTarget = null;
   container.replaceChildren();
-  const matches = state.allFixtures;
+  const isDay = state.rangeType === 'day';
+  const matches = isDay ? state.allFixtures : scheduleRangeMatches(state.allFixtures);
   const filteredSchedule = state.currentMode === 'future' && (state.selectedTeam || state.selectedLeague || state.selectedLeagues.length || state.favMode);
-  if (state.rangeType === 'day' && filteredSchedule && !matches.length && !keepTeamFilterDate(selectedDate)) {
+  if (isDay && filteredSchedule && !matches.length && !keepTeamFilterDate(selectedDate)) {
     scheduleSections = [];
     const label = state.selectedTeamMeta?.name || currentFilterLabel();
     container.append(scheduleNoUpcoming(`Chưa có lịch thi đấu sắp tới của ${label}.`));
-  } else if (state.rangeType === 'day') {
+  } else {
     scheduleSections = [];
     const matchesByDay = new Map();
     for (const match of matches) {
@@ -3970,7 +4004,7 @@ function renderScheduleMatches(focusDate = null) {
       section.id = `ltd-day-${day}`;
       section.dataset.scheduleDay = day;
       if (day === TODAY_DATE) section.dataset.today = '';
-      const heading = slot(section, 'day-title', `${formatDayLabel(day).title}, ${fmtDM(day)}/${day.slice(0, 4)}`);
+      const heading = slot(section, 'day-title', `${formatDayLabel(day).title}, ${fmtDM(day)}${isDay ? '/' + day.slice(0, 4) : ''}`);
       heading.id = `ltd-day-title-${day}`;
       section.setAttribute('aria-labelledby', heading.id);
       const content = section.querySelector('[data-slot="day-matches"]');
@@ -3997,27 +4031,17 @@ function renderScheduleMatches(focusDate = null) {
       }, { rootMargin: '320px 0px' });
       deferred.forEach(section => scheduleDayObserver.observe(section));
     }
-    if (state.currentMode === 'future' && !hasMatchFilter() && scheduleSections.length) {
+    if (isDay && state.currentMode === 'future' && !hasMatchFilter() && scheduleSections.length) {
       scheduleSections[0].append(H('vds-button', { id: 'ltd-more-results', class: 'ltd-more-results', variant: 'accent', size: 'md', 'icon-right': 'Chevron__Down__Regular', 'full-width': true, 'data-action': 'moreResults' }, 'Xem thêm kết quả'));
     }
-    applyPastCollapse();
-    if (!scheduleSections.length) {
+    if (isDay) applyPastCollapse();
+    if (!scheduleSections.length && isDay) {
       container.append(H('div', { class: 'ltd-schedule-empty' },
         scheduleTodayNotice(state.currentMode === 'past' ? 'Chưa có kết quả phù hợp với bộ lọc đã chọn.' : state.favMode
           ? 'Chưa có lịch thi đấu hoặc kết quả của các đội đã chọn.'
           : state.selectedTeam ? 'Chưa có lịch thi đấu hoặc kết quả của đội đã chọn.'
           : 'Không có trận của giải này trong khoảng thời gian đang xem.')));
-    }
-  } else {
-    scheduleSections = [];
-    const span = activeSpan();
-    const ranged = matches.filter(match => (!span || match.schedule_day >= span.from && match.schedule_day <= span.to) &&
-      (state.rangeType !== 'round' || match.round === state.rangeRound));
-    const days = [...new Set(ranged.map(match => match.schedule_day))].sort();
-    days.forEach(date => container.append(H('section', { class: 'vne-range-day', 'aria-labelledby': `ltd-range-${date}` },
-      H('h2', { id: `ltd-range-${date}`, class: 'vds-text-heading-xs' }, `${formatDayLabel(date).title}, ${fmtDM(date)}`),
-      scheduleDayContent(ranged.filter(match => match.schedule_day === date), date))));
-    if (!days.length) {
+    } else if (!scheduleSections.length) {
       const message = 'Không có trận phù hợp trong khoảng thời gian này.';
       container.append(filteredSchedule ? scheduleNoUpcoming(message)
         : H('p', { class: 'ltd-schedule-empty vds-text-article-paragraph-standard-regular-xs' }, message));
@@ -4026,28 +4050,27 @@ function renderScheduleMatches(focusDate = null) {
   state.schedule.renderKey = scheduleViewKey();
   renderScheduleNotice();
   requestAnimationFrame(() => {
-    if (renderId !== scheduleRenderId || !isScheduleView() || state.rangeType !== 'day') return;
+    if (renderId !== scheduleRenderId || !isScheduleView() || renderKey !== scheduleViewKey()) return;
     scheduleControlsUserScroll = false;
     if (scheduleFirstRenderPending) {
       scheduleFirstRenderPending = false;
-      if (!focusDate) return;
+      if (!focusDate || keepPageTop()) return;
       if (PAST_COLLAPSE_UI && document.querySelector('.ltd-top-ad') && window.matchMedia('(max-width: 768px)').matches) {
         window.scrollTo({ top: 0, behavior: 'instant' });
         return;
       }
     }
+    if (keepPageTop()) return;
     if (!scheduleSections.length) {
       window.scrollTo({ top: Math.max(0, container.getBoundingClientRect().top + window.scrollY - scheduleScrollOffset()), behavior: 'instant' });
       return;
     }
     if (focusDate) {
-      // mobile: header sẽ ẩn ngay khi cuộn xuống quá banner ads → ẩn trước để tính đúng vị trí dừng
-      if (document.querySelector('.ltd-top-ad') && window.matchMedia('(max-width: 768px)').matches) document.body.classList.add('is-header-hidden');
       scrollToScheduleDate(focusDate, 'instant');
       const realign = () => {
-        if (renderId === scheduleRenderId && isScheduleView() && state.rangeType === 'day' &&
+        if (renderId === scheduleRenderId && isScheduleView() && renderKey === scheduleViewKey() &&
             state.selectedDate === focusDate && document.getElementById('ltd-controls').dataset.view === 'full' &&
-            !scheduleControlsUserScroll) scrollToScheduleDate(focusDate, 'instant');
+            !scheduleControlsUserScroll && !keepPageTop()) scrollToScheduleDate(focusDate, 'instant');
       };
       document.fonts.ready.then(realign);
       // logo/ảnh tải xong làm các hàng phía trên cao hơn → căn lại vài lần cho tới khi người dùng cuộn

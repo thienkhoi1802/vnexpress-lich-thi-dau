@@ -14,10 +14,10 @@
   <link rel="stylesheet" href="/css/style.css?v=35">
   <link rel="stylesheet" href="/css/auth.css?v=15">
   <link rel="stylesheet" href="/css/vds-adaptations.css?v=340">
-  <link rel="stylesheet" href="/css/pages/league-detail.css?v=139">
-  <link rel="stylesheet" href="/css/pages/football-detail-fixtures.css?v=1">
+  <link rel="stylesheet" href="/css/pages/league-detail.css?v=141">
+  <link rel="stylesheet" href="/css/pages/football-detail-fixtures.css?v=3">
   <link rel="stylesheet" href="/css/pages/football-detail-loading.css?v=4">
-  <link rel="stylesheet" href="/css/header.css?v=14">
+  <link rel="stylesheet" href="/css/header.css?v=19">
   <script src="/vds-0.5.0/components/vds-components.js" defer></script>
   <script src="/js/core/toast.js?v=1" defer></script>
   <script src="/js/auth.js?v=20" defer></script>
@@ -195,7 +195,7 @@
           <!-- News Feed List (20 items per page) -->
           <div class="vne-league-news-list" id="league-news-list-container" data-detail-placeholder="rows"></div>
 
-          <!-- News Pagination (20 tin một trang) -->
+          <!-- News Pagination (30 tin một trang) -->
           <nav class="lg-news-pagination" id="league-news-pagination" aria-label="Phân trang tin tức" hidden></nav>
         </section>
 
@@ -269,10 +269,10 @@
             <!-- Rendered dynamically -->
           </div>
 
-          <!-- 20 TIN TỨC MỚI NHẤT CỦA GIẢI ĐẤU (Sau khi kết thúc lịch thi đấu) -->
+          <!-- 30 TIN TỨC MỚI NHẤT CỦA GIẢI ĐẤU (Sau khi kết thúc lịch thi đấu) -->
           <section class="vne-results-news-section" id="fixtures-results-news-section" aria-label="Tin tức mới nhất giải đấu">
             <div class="vne-results-news-grid" id="fixtures-league-news-container">
-              <!-- Rendered dynamically: 20 cards -->
+              <!-- Rendered dynamically: up to 30 cards -->
             </div>
           </section>
         </div>
@@ -335,17 +335,17 @@
             <!-- Rendered dynamically -->
           </div>
 
-          <!-- 20 TIN TỨC MỚI NHẤT CỦA GIẢI ĐẤU (Sau khi kết thúc kết quả) -->
+          <!-- 30 TIN TỨC MỚI NHẤT CỦA GIẢI ĐẤU (Sau khi kết thúc kết quả) -->
           <section class="vne-results-news-section" id="hub-results-news-section" aria-label="Tin tức mới nhất giải đấu">
             <div class="vne-results-news-header">
               <div class="vne-news-header-title">
                 <vds-icon size="20" name="News__Regular__20" class="lg-icon-accent" aria-hidden="true"></vds-icon>
                 <span>Tin tức <span class="lg-icon-accent" id="results-news-league-name"></span> mới nhất</span>
               </div>
-              <span class="vne-news-header-badge">20 bài viết mới</span>
+              <span class="vne-news-header-badge"></span>
             </div>
             <div class="vne-results-news-grid" id="results-league-news-container">
-              <!-- Rendered dynamically: 20 cards -->
+              <!-- Rendered dynamically: up to 30 cards -->
             </div>
           </section>
         </div>
@@ -474,6 +474,9 @@
 
   <!-- Footer -->
   <footer class="vne-footer site-footer"></footer>
+  <vds-button class="football-back-to-top" variant="contained-bordered" size="lg"
+              circle icon="Chevron__Up__Regular" data-action="scrollFootballPageToTop"
+              aria-label="Về đầu trang" title="Về đầu trang"></vds-button>
 
   <!-- Mẫu markup lặp lại — JS nhân bản bằng lgTpl(id), điền chữ bằng lgSlot (data-slot) -->
   <template id="tpl-lg-widget-match">
@@ -564,7 +567,7 @@
     <section class="lg-day-section"><header class="lg-day-header"><h3 class="vds-text-heading-sm" data-slot="title"></h3></header><div></div></section>
   </template>
   <template id="tpl-lg-match-row">
-    <a class="vne-match-row lg-schedule-match"><div class="vne-match-time-status" data-slot="status"></div><div class="vne-match-teams-score"><div class="vne-team-side home"><span class="vne-team-name"></span><img class="vne-team-logo" alt="" loading="lazy"></div><div class="vne-team-side away"><img class="vne-team-logo" alt="" loading="lazy"><span class="vne-team-name"></span></div></div><div class="vne-match-action-col"><span class="vne-btn-highlight vne-match-detail-arrow" aria-hidden="true"><vds-icon name="Chevron__Right__Regular__16" size="16"></vds-icon></span></div></a>
+    <div class="vne-match-row lg-schedule-match"><div class="vne-match-time-status" data-slot="status"></div><div class="vne-match-teams-score"><div class="vne-team-side home"><span class="vne-team-name"></span><img class="vne-team-logo" alt="" loading="lazy"></div><div class="vne-team-side away"><img class="vne-team-logo" alt="" loading="lazy"><span class="vne-team-name"></span></div></div><div class="vne-match-action-col"><span class="vne-btn-highlight vne-match-detail-arrow" aria-hidden="true"><vds-icon name="Chevron__Right__Regular__16" size="16"></vds-icon></span></div><a class="lg-match-detail-link"></a></div>
   </template>
   <template id="tpl-lg-score-finished">
     <div class="vne-score-box"><span class="vne-score-num" data-slot="h"></span><span class="vne-score-dash">–</span><span class="vne-score-num" data-slot="a"></span></div>
@@ -600,10 +603,10 @@
   </template>
   <template id="tpl-header-search-group"><section class="ltd-search-group"><h3 class="ltd-search-group-title"></h3><div class="ltd-search-grid"></div><vds-button-inline class="ltd-search-more" icon-right="Chevron__Down__Regular" data-action="expandHeaderSearch" hidden>Xem tất cả</vds-button-inline></section></template>
   <template id="tpl-header-search-result"><a class="ltd-search-result"><img class="ltd-search-logo" alt="" loading="lazy"><span><span data-slot="name"></span></span></a></template>
-  <script src="/js/header.js?v=5"></script>
+  <script src="/js/header.js?v=7"></script>
   <script src="/js/footer.js?v=2"></script>
   <script src="/js/featured-teams.js?v=3"></script>
-  <script src="/js/league-detail.js?v=90"></script>
+  <script src="/js/league-detail.js?v=93"></script>
 
   <!-- =========================================================================
        MODAL POP-UP: CHỌN ĐỘI BÓNG (DÙNG CHUNG CHO LỊCH THI ĐẤU & KẾT QUẢ)
@@ -652,7 +655,7 @@
   </div>
 
   <!-- Công cụ Specs cho DEV: chỉ nạp ở localhost hoặc khi bật bằng ?specs=1 (tắt: ?specs=0) -->
-  <script>(function () { try { if (new URLSearchParams(location.search).get('specs') === '0') return; var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/css/dev-specs.css?v=15'; document.head.appendChild(l); ['/js/dev-specs-data.js?v=47', '/js/dev-specs.js?v=18'].forEach(function (src) { var e = document.createElement('script'); e.src = src; e.async = false; document.body.appendChild(e); }); } catch (e) { /* bỏ qua */ } })();</script>
+  <script>(function () { try { if (new URLSearchParams(location.search).get('specs') === '0') return; var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/css/dev-specs.css?v=20'; document.head.appendChild(l); ['/js/dev-specs-data.js?v=64', '/js/dev-specs.js?v=26'].forEach(function (src) { var e = document.createElement('script'); e.src = src; e.async = false; document.body.appendChild(e); }); } catch (e) { /* bỏ qua */ } })();</script>
   <!-- Công cụ nội bộ: chỉ nạp ở localhost (file dev-preview-btn.js không deploy, không lên GitHub) -->
   <script>if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { var s = document.createElement('script'); s.src = '/dev-preview-btn.js'; document.head.appendChild(s); }</script>
 </body>

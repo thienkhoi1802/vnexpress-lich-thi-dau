@@ -364,6 +364,22 @@ body.page--giai-dau .lg-fixtures-actions .lg-fixtures-filter {
   margin-left: 0;
 }
 
+@media (max-width: 768px) {
+  #fixtures-controls .lg-fixtures-actions:has(> .lg-fav-star:not([hidden])) {
+    position: relative;
+    background: var(--vds-surface-000);
+  }
+  #fixtures-controls .lg-fixtures-actions:has(> .lg-fav-star:not([hidden]))::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 100%;
+    width: var(--vds-spacing-lg);
+    background: linear-gradient(to right, transparent, var(--vds-surface-000));
+    pointer-events: none;
+  }
+}
+
 body.page--giai-dau .lg-view-popover {
   z-index: 100001;
   margin: 0;
@@ -1287,13 +1303,17 @@ body.page--giai-dau #fixtures-favorites-manage {
   display: none !important;
 }
 
-/* Logo + tên đội trong thẻ trận là link tới trang đội. */
-body :is(.lg-schedule-match, .tm-schedule-match) a.vne-team-side {
-  color: inherit;
+.lg-schedule-match { position: relative; isolation: isolate; }
+.lg-match-detail-link { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+.lg-schedule-match a.vne-team-name {
+  position: relative;
+  z-index: 2;
   text-decoration: none;
 }
-body :is(.lg-schedule-match, .tm-schedule-match) a.vne-team-side:hover .vne-team-name {
-  text-decoration: underline;
+.lg-schedule-match a.vne-team-name:is(:hover, :focus-visible) { text-decoration: underline; }
+.lg-schedule-match :is(.lg-match-detail-link, a.vne-team-name):focus-visible {
+  outline: var(--vds-border-weight-md) solid var(--vds-border-focus);
+  outline-offset: calc(-1 * var(--vds-border-weight-md));
 }
 
 /* Ngôi sao đội yêu thích cạnh nút lọc: sáng khi đang lọc theo đội yêu thích. */

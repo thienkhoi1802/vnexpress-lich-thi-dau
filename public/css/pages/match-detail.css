@@ -71,7 +71,8 @@ body.page--tran-dau #md-pane-bang-xep-hang .vne-md-inline-team a {
   font-weight: var(--vds-typography-font-weight-regular) !important;
   color: var(--vds-text-regular);
 }
-body.page--tran-dau #md-pane-bang-xep-hang table.vne-md-inline-table .vne-md-inline-row-highlight td { background: var(--vds-surface-200) !important; }
+body.page--tran-dau #md-pane-bang-xep-hang table.vne-md-inline-table .vne-md-inline-row-highlight td,
+#md-news-tab-list .vne-md-sum-table .vne-md-inline-row-highlight td { background: var(--vds-surface-200) !important; }
 body.page--tran-dau #md-pane-bang-xep-hang .vne-md-inline-row-highlight .vne-md-inline-team a { font-weight: var(--vds-typography-font-weight-bold) !important; }
 body.page--tran-dau #md-pane-bang-xep-hang table.vne-md-inline-table tr.md-zone-champions .td-rank-colored { border-inline-start: var(--vds-border-weight-xl) solid var(--vds-border-info-regular); }
 body.page--tran-dau #md-pane-bang-xep-hang table.vne-md-inline-table tr.md-zone-europa .td-rank-colored { border-inline-start: var(--vds-border-weight-xl) solid var(--vds-border-warning-regular); }
@@ -139,22 +140,6 @@ body.page--tran-dau #md-pane-bang-xep-hang .md-standings-notes .vne-md-form-badg
 .md-zone-key.md-zone-conference { background: var(--vds-border-positive-regular); }
 .md-zone-key.md-zone-relegation { background: var(--vds-border-negative-regular); }
 .md-standings-zone-note { grid-column: 1 / -1; margin: 0; }
-body.page--tran-dau #tran-dau .md-standings-la-liga .md-standings-form-symbol {
-  position: relative;
-  border-radius: var(--vds-radii-circle) !important;
-}
-body.page--tran-dau #tran-dau .md-standings-la-liga .md-standings-form-symbol.draw {
-  background: var(--vds-component-divider-fill-strong) !important;
-  color: var(--vds-text-regular) !important;
-}
-.md-standings-la-liga .vne-md-form-group .md-standings-form-symbol:last-child::after {
-  content: "";
-  position: absolute;
-  inset: var(--vds-spacing-4xs);
-  border: var(--vds-border-weight-md) solid var(--vds-color-white);
-  border-radius: inherit;
-  pointer-events: none;
-}
 .md-standings-abbreviations dt { color: var(--vds-text-regular); font-weight: var(--vds-typography-font-weight-bold); }
 .md-standings-abbreviations dd { margin: 0; }
 @media (width > 768px) {
@@ -629,13 +614,6 @@ body.page--tran-dau #tran-dau .vne-md-sum-table .vne-md-form-group {
   body.page--tran-dau #md-timeline-container .vne-md-tl-row.is-sub {
     opacity: 1;
   }
-  body.page--tran-dau.md-header-hidden #vne-sticky-header {
-    transform: translateY(-100%);
-    visibility: hidden;
-  }
-  body.page--tran-dau.md-header-hidden .vne-md-dock-wrap {
-    top: var(--vds-spacing-none);
-  }
   body.page--tran-dau :is(.vne-md-tabs-bar, .vne-md-dock-tabs) {
     justify-content: safe center !important;
     gap: var(--vds-spacing-2xs) !important;
@@ -915,6 +893,10 @@ body.page--tran-dau #tran-dau .vne-md-lineup-col :is(.vne-md-roster-row, .vne-md
 body.page--tran-dau #tran-dau .md-roster-more {
   margin-top: var(--vds-spacing-2xs);
 }
+body.page--tran-dau #tran-dau .vne-md-lineup-grid > .md-roster-more {
+  grid-column: 1 / -1;
+  margin-top: var(--vds-spacing-none);
+}
 .md-roster-more-content {
   display: inline-flex;
   align-items: center;
@@ -1005,6 +987,10 @@ a.vne-standings-header { color: var(--vds-text-on-color-regular); }
 .vne-table-mini th.md-th-28 { width: 28px; }
 /* Link tên đội trong bảng: giữ màu chữ, không gạch chân (trước đây style nội tuyến) */
 .vne-team-link { color: inherit; text-decoration: none; }
+:is(.vne-md-sum-team, .vne-md-sum-lu-name) .vne-team-link:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-decoration-thickness: var(--vds-border-weight-md);
+}
 
 /* Ảnh tin lỗi: ẩn nhưng giữ chỗ */
 img.is-broken { visibility: hidden; }
@@ -1124,6 +1110,7 @@ img.is-broken { visibility: hidden; }
 @media (max-width: 768px) {
   body.page--tran-dau #tran-dau #md-news-tab-list .vne-md-sum-card > .vne-md-sum-act {
     justify-content: center;
+    padding: var(--vds-spacing-4xs) var(--vds-spacing-xs);
   }
   body.page--tran-dau #tran-dau #md-news-tab-list .vne-md-sum-card .md-summary-form-more {
     margin-inline: auto;
@@ -1532,16 +1519,22 @@ body.page--tran-dau.md-abar-on .vne-md-dock-wrap { display: none; }
   }
 }
 
-/* Trận liên quan (mobile): cột trạng thái ẩn nên bỏ cột trống, cụm giờ/ngày nằm sát lề phải như hàng lịch thi đấu không có trạng thái */
+/* Hàng trận sắp tới trên mobile không có cột trạng thái. */
 @media (max-width: 640px) {
-  body.page--tran-dau #md-pane-tran-lien-quan .md-related-match-item .vne-match-row { grid-template-columns: minmax(0, 1fr) 56px !important; }
+  body.page--tran-dau :is(#md-pane-tran-lien-quan .md-related-match-item, #md-news-tab-list .vne-md-sum-rows) .md-upcoming-match {
+    grid-template-columns: minmax(0, 1fr) var(--vds-dimension-700) !important;
+  }
 }
 
 /* Trận tiếp theo của hai đội (mobile): hai khối đội cách nhau 4px */
 @media (max-width: 768px) {
   body.page--tran-dau #md-pane-tran-lien-quan .vne-md-recent-grid { gap: var(--vds-spacing-lg) !important; }
-  body.page--tran-dau #md-pane-tran-lien-quan .md-related-match-item .vne-score-box.upcoming {
+  body.page--tran-dau :is(#md-pane-tran-lien-quan .md-related-match-item, #md-news-tab-list .vne-md-sum-rows) .vne-score-box.upcoming {
     justify-content: center !important;
+    align-items: flex-end !important;
+  }
+  :is(#md-pane-tran-lien-quan .md-related-match-item, #md-news-tab-list .vne-md-sum-rows) .vne-score-box.upcoming.has-date > :is(time, .vne-score-date) {
+    text-align: right;
   }
 }
 
@@ -1730,6 +1723,36 @@ body.page--tran-dau #tran-dau #md-pane-ket-qua-gan-day .md-recent-match :is(.vne
   }
 }
 
+@media (max-width: 768px) {
+  body.page--tran-dau #tran-dau #md-pane-ket-qua-gan-day .md-recent-match .vne-team-logo {
+    width: var(--vds-dimension-300) !important;
+    height: var(--vds-dimension-300) !important;
+  }
+  body.page--tran-dau #tran-dau #md-pane-ket-qua-gan-day .md-recent-match .vne-score-num {
+    font-size: var(--vds-typography-font-size-500) !important;
+    font-weight: var(--vds-typography-font-weight-bold) !important;
+    color: var(--vds-text-strong) !important;
+  }
+  body.page--tran-dau #tran-dau #md-pane-ket-qua-gan-day .md-recent-match .vne-score-num.is-lead::after {
+    transform: translate(-100%, -50%);
+  }
+  body.page--tran-dau #tran-dau #md-pane-ket-qua-gan-day .md-recent-match .vne-match-time-status {
+    gap: var(--vds-spacing-4xs);
+  }
+  body.page--tran-dau #tran-dau #md-pane-ket-qua-gan-day .md-recent-match .vne-match-time-status :is(.vne-match-status-label, .vne-match-kickoff, .md-recent-day-only) {
+    color: var(--vds-text-subdued) !important;
+  }
+  body.page--tran-dau #tran-dau #md-pane-ket-qua-gan-day .md-recent-match .vne-match-status-label {
+    min-height: 0;
+    height: auto;
+    line-height: 1;
+  }
+  body.page--tran-dau #tran-dau #md-pane-ket-qua-gan-day .md-recent-match .vne-match-kickoff {
+    margin-top: 0 !important;
+    line-height: 1.2 !important;
+  }
+}
+
 /* 2 kênh phát sóng: cách nhau */
 body.page--tran-dau #tran-dau .vne-md-hero #md-channel-row { gap: var(--vds-spacing-xs); flex-wrap: wrap; }
 
@@ -1770,3 +1793,5 @@ body.page--tran-dau #tran-dau .vne-md-ch-item + .vne-md-ch-item {
   .md-loading-tabs > span { height: var(--vds-dimension-150); }
   .md-related-team[hidden]:has([aria-busy="true"]) { display: block !important; }
 }
+
+body.page--tran-dau .vne-md-dock-wrap { top: var(--football-header-offset); }

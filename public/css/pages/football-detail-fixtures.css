@@ -1,4 +1,14 @@
 /* Kiểu danh sách Lịch thi đấu và Kết quả dùng chung trên trang giải và đội. */
+body:is(.page--giai-dau, .page--doi-bong) > .vne-league-banner {
+  top: var(--football-header-offset);
+}
+body.page--doi-bong :is(#tab-pane-lich-thi-dau, #tab-pane-ket-qua) .tm-fixture-controls {
+  top: calc(var(--football-header-offset) + var(--tm-bar-h));
+}
+body.page--giai-dau .lg-schedule-controls {
+  top: calc(var(--football-header-offset) + var(--lg-bar-h));
+}
+
 :is(#fixtures-matches-container, #hub-matches-container)
   :is(.lg-day-section, .tm-day-section) + :is(.lg-day-section, .tm-day-section) {
   margin-block-start: var(--vds-spacing-sm);
@@ -34,7 +44,6 @@ body:is(.page--giai-dau, .page--doi-bong) :is(.lg-day-section, .tm-day-section) 
 .lg-day-section > [data-slot="matches"] > .lg-fixture-highlight:first-child { margin-block-start: 0; }
 .lg-day-section > [data-slot="matches"] > .lg-fixture-highlight:last-child { margin-block-end: 0; }
 body.page--giai-dau .lg-day-section .lg-fixture-highlight .lg-schedule-match { border-inline: 0; }
-body.page--giai-dau .lg-day-section .lg-fixture-highlight .lg-schedule-match:last-child { border-bottom: 0; }
 
 @media (max-width: 768px) {
   :is(#fixtures-matches-container, #hub-matches-container) :is(.lg-day-header, .tm-day-header) {
@@ -54,8 +63,5 @@ body.page--giai-dau .lg-day-section .lg-fixture-highlight .lg-schedule-match:las
   }
   body:is(.page--giai-dau, .page--doi-bong) :is(#fixtures-matches-container, #hub-matches-container) .vne-score-num.is-lead::after {
     transform: translate(-100%, -50%);
-  }
-  #tab-pane-ket-qua :is(.lg-day-section, .tm-day-section) > div > :nth-last-child(1 of .lg-schedule-match, .tm-schedule-match) {
-    border-bottom: 0;
   }
 }

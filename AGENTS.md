@@ -105,6 +105,15 @@ Tự kiểm từng mục; mục nào chưa đạt thì sửa trước khi báo x
 
 ### Quy trình dùng công cụ
 
+**Mặc định cho sửa nhỏ, áp dụng ngay từ phiên sau.** Người dùng đánh giá GPT 6.1 xử lý tốt và nhanh hơn GPT 6.2 ở các lượt sửa vừa qua. Mục tiêu là giảm thời gian từ yêu cầu đến bản sửa đã kiểm. Ưu tiên giảm số lượt gọi công cụ và số dòng đọc.
+
+1. **Khoanh vùng từ selector.** Nếu người dùng gửi selector hoặc tên hàm, dùng chúng làm từ khoá truy vấn Graphify đầu tiên, với `--budget 600` làm mức khởi đầu. Sau đó dùng `rg -n` trong các file đã xác định để tìm định nghĩa và nơi gọi. Gộp các lượt đọc độc lập. Chỉ mở rộng khi chưa rõ luồng đang chạy hoặc bản sửa có thể ảnh hưởng nơi dùng chung.
+2. **Sửa một lượt theo Ponytail.** Dùng lại logic và component hiện có. Kiểm cả nơi hiển thị lẫn nơi áp dụng thao tác nếu cùng dùng một quy tắc. Với asset giao diện, tăng `?v=` ở HTML nạp đúng file đã sửa.
+3. **Gộp kiểm tra.** Chạy `node --check` cho JS đã sửa và `git diff --check` trong cùng lượt. Nếu đổi hành vi, kiểm thêm ca chính và biên liên quan. Chạy `graphify update .` sau khi sửa code. Chỉ mở trình duyệt khi người dùng yêu cầu hoặc khi cần tái hiện lỗi chưa xác định được qua code.
+4. **Giữ đầu ra gọn.** Chạy lệnh thường nếu hook RTK đã tự xử lý. Nếu chưa, dùng `rtk` cho lệnh được hỗ trợ. Dùng lại skill và ngữ cảnh đã đọc trong phiên. Báo ngắn theo Caveman, gồm kết quả, kiểm tra đã chạy và phần chưa kiểm.
+
+**Ví dụ đã áp dụng nhanh.** Yêu cầu sắp xếp vòng ở trang Kết quả có selector `cal-round-list`. Một lượt công cụ gộp truy vấn Graphify, tìm bằng `rg -n` và đọc đoạn tạo danh sách trong `public/js/app.js`. Lượt tiếp theo sửa thứ tự theo ngày thi đấu cuối của vòng và cập nhật mục mặc định trỏ đến vòng gần nhất, tăng `?v=` trong `public/index.html`, rồi chạy kiểm cú pháp, diff và cập nhật graph. Với yêu cầu tương tự, dùng hai lượt này khi đủ bằng chứng. Mở rộng kiểm tra nếu phát hiện thêm nơi dùng chung hoặc trường hợp biên.
+
 1. **Tìm chỗ sửa bằng `graphify`.** Đọc skill `.codex/skills/graphify/SKILL.md`. Khi có `graphify-out/graph.json`, chạy `graphify query "<tên trang, selector hoặc hàm>"` trước khi tìm trong mã nguồn. Dùng kết quả để mở đúng đoạn cần sửa. Sau khi sửa code, chạy `graphify update .`. Xem thêm mục [graphify](#graphify).
 2. **Sửa theo `ponytail`.** Đọc skill `~/.codex/skills/ponytail/SKILL.md`. Kiểm tra các nơi gọi chung, dùng lại logic sẵn có và chọn bản sửa nhỏ nhất giải quyết trọn yêu cầu. Chạy kiểm tra cú pháp, diff và trường hợp bị ảnh hưởng.
 3. **Tìm phần tử và kiểm web bằng `agent-browser` khi cần.** Dùng khi người dùng yêu cầu kiểm trên trình duyệt hoặc khi chưa thể xác định lỗi qua mã nguồn. Đọc skill `~/.config/magpie/library/skills/agent-browser/SKILL.md`, rồi chạy `agent-browser skills get core` trước khi thao tác. Dùng session riêng, tìm phần tử qua snapshot và chỉ kiểm vùng liên quan.

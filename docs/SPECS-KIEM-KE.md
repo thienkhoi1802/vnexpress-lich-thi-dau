@@ -1,10 +1,23 @@
-# Kiểm kê Specs bóng đá
+# Danh sách vùng đặc tả bóng đá
 
-Bản rà soát 18/11/2026. Phạm vi gồm Lịch thi đấu / Kết quả / Live, Chi tiết giải, Chi tiết đội và Chi tiết trận. Đơn vị đếm là khai báo trong mã nguồn. Các hàng trận, đội và giải lặp theo dữ liệu dùng chung một mẫu.
+Bản rà soát ngày 18/11/2026 bao gồm Lịch thi đấu, Kết quả, Live, Chi tiết giải, Chi tiết đội và Chi tiết trận. Số liệu tính theo khai báo trong mã nguồn. Ví dụ, nhiều hàng trận trên trang có thể cùng dùng một mẫu HTML.
 
-[Danh sách từng phần tử HTML và template](SPECS-ELEMENTS.tsv) ghi file, dòng, thẻ, ID, class, vai trò, hành động, liên kết và cờ trạng thái. Bảng bên dưới đối chiếu toàn bộ vùng đã khai báo trong Specs với các vùng còn cần đặc tả riêng.
+[Bảng kiểm kê gốc](SPECS-ELEMENTS.tsv) ghi từng phần tử và mẫu HTML, kèm tệp, dòng, thẻ, ID, class, vai trò, hành động, liên kết và cờ trạng thái. [Đặc tả theo từng vùng](specs-lich-thi-dau.html#theo-vung) lấy nội dung từ dữ liệu hiện tại của công cụ Specs.
 
-## Số lượng
+## Rà soát toàn bộ Specs ngày 18/11/2026
+
+| Trang | Trước | Hiện tại | Vùng soi bổ sung |
+| --- | ---: | ---: | --- |
+| Lịch/Kết quả/Live | 26 | 35 | Tài khoản, hộp đăng nhập, thông báo, chân trang, hai loại hàng cột trái, hộp Bộ lọc, Đội yêu thích mở rộng và phản hồi tải/lỗi/rỗng |
+| Chi tiết giải | 40 | 48 | Tài khoản, hộp đăng nhập, thông báo, chân trang, về đầu trang, danh sách chọn giải và hai hộp lọc Lịch/Kết quả |
+| Chi tiết đội | 48 | 56 | Tài khoản, hộp đăng nhập, thông báo, chân trang, về đầu trang, hai hộp lọc Lịch/Kết quả và hàng cầu thủ |
+| Chi tiết trận | 32 | 40 | Tài khoản, hộp đăng nhập, thông báo, chân trang, về đầu trang, hộp Thêm vào lịch, mở rộng Diễn biến và hộp Ý kiến |
+
+Đã cập nhật mô tả của thanh đầu trang phụ khi cuộn, thanh ngày, nút về đầu trang và hộp Giải đấu yêu thích. Các bảng ví dụ cho biết trang phản hồi ra sao khi thao tác với hàng giải, tài khoản, bộ lọc và nút lưu lịch. Bảng cũng mô tả lúc đang tải, tải lỗi hoặc không có dữ liệu. Các danh sách trận dùng chung một mẫu hàng trận. Ô nhỏ không có thao tác riêng được mô tả cùng vùng chứa nó.
+
+Lượt kiểm tự động đã đối chiếu cấu trúc 179 vùng, 345 tham chiếu đến 28 tệp trong bản Git đã đẩy và 37 liên kết trên máy cùng các mục mà liên kết trỏ tới. Trong 21 URL mẫu, mọi selector hợp lệ và 162 vùng đã có phần tử trong DOM trước khi thao tác. Các vùng còn lại phụ thuộc vào việc mở hộp thoại, đăng nhập, có đội yêu thích, có dữ liệu đội hoặc trạng thái của trận. Cần thử từng thao tác để kiểm tra các trạng thái này.
+
+## Số lượng ở lượt kiểm kê gốc
 
 | Trang | Vùng Specs | Mẫu HTML | Phần tử trong mã HTML | Liên kết và điều khiển | Lượt mở localhost |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -55,7 +68,7 @@ Danh sách gồm cả quy tắc chung và yêu cầu kỹ thuật. Đối chiế
 
 ## Lượt 3 – 18/11/2026: trang Trận và trang Lịch chi tiết hơn
 
-- **Guide nguồn API (bổ sung):** hai mục “Guide · Nguồn API 28 giải đang chạy” (link fixture từng giải, nhóm theo khu vực) và “Guide · Cách server đọc và dùng API” gắn vào Rule · Xem thêm của 6 vùng: Một ngày, Giải đấu (cột trái), Banner giải, Bộ chọn giải, Banner đội, Header trận. Danh sách khớp 28 giải trong `LEAGUES`. Kiểm 18/11/2026: 26 giải trả danh sách trận; Giải hạng nhất (637) và AFC Champions League Two (18) trả `code 200` nhưng `data.{id}` rỗng.
+- **Guide nguồn API (bổ sung):** hai mục “Guide · Nguồn API 28 giải đang chạy” (link fixture từng giải, nhóm theo khu vực) và “Guide · Cách server đọc và dùng API” gắn vào Quy tắc · Xem thêm của 6 vùng: Một ngày, Giải đấu (cột trái), Banner giải, Bộ chọn giải, Banner đội, Header trận. Danh sách khớp 28 giải trong `LEAGUES`. Kiểm 18/11/2026: 26 giải trả danh sách trận; Giải hạng nhất (637) và AFC Champions League Two (18) trả `code 200` nhưng `data.{id}` rỗng.
 
 Tổng **144 vùng** (Lịch 24, Giải 40, Đội 48, Trận 32).
 
@@ -67,7 +80,7 @@ Tổng **144 vùng** (Lịch 24, Giải 40, Đội 48, Trận 32).
 
 ## Lượt chi tiết hóa 18/11/2026 (lượt 2)
 
-Specs tăng từ 63 lên **129 vùng**. Mỗi block, tab và box cột phải của trang Giải, Đội có vùng riêng; trang Giải, Đội, Trận có thêm Header, Tìm kiếm, Masthead; trang Trận có thanh gọn mobile. Vùng dùng lại nội dung chung có nhãn **Dùng chung** và dòng “Chung / riêng” nêu điểm khác. 16 tính năng lớn có mục **Luồng** (các bước đánh số) trong Rule · Xem thêm.
+Specs tăng từ 63 lên **129 vùng**. Mỗi block, tab và box cột phải của trang Giải, Đội có vùng riêng; trang Giải, Đội, Trận có thêm Header, Tìm kiếm, Masthead; trang Trận có thanh gọn mobile. Vùng dùng lại nội dung chung có nhãn **Dùng chung** và dòng “Cách dùng trên các trang” nêu điểm khác. 16 tính năng lớn có mục **Luồng** (các bước đánh số) trong Quy tắc · Xem thêm.
 
 | Trang | Vùng | Có Xem thêm | Có luồng | Dùng chung | `bug` / `sim` / `hidden` |
 | --- | ---: | ---: | ---: | ---: | --- |
@@ -126,7 +139,7 @@ Cả **63/63 vùng** dùng mẫu danh sách Header CH-10 (Tổng quan, Hiển th
 
 ## Vùng con cần đối chiếu khi chuẩn hóa
 
-Các mục sau đang được gộp trong một vùng lớn, chỉ ghi trong tài liệu hoặc có mẫu/điều khiển riêng trong code. Ghi rõ từng trạng thái trong Rule. Tách vùng riêng khi cần soi và thử độc lập.
+Các mục dưới đây có thể nằm trong một vùng lớn, chỉ có trong tài liệu hoặc có mẫu HTML hay nút điều khiển riêng trong mã nguồn. Ghi từng trạng thái trong mục Quy tắc. Tạo vùng riêng khi cần mở đặc tả hoặc kiểm tra độc lập.
 
 ### Kết quả cần xử lý khi rà Specs
 
@@ -552,7 +565,7 @@ Lượt mở mẫu ghi nhận 19/19 selector có phần tử và 18/19 vùng hi�
 
 ## Tương tác được tạo từ JavaScript
 
-Danh sách dưới đây lấy các giá trị tĩnh khai báo dưới dạng chuỗi cho thuộc tính hành động. Hàm tạo nút bằng biến, listener gắn trực tiếp và dữ liệu từ API cần tra thêm trong các file đã liệt kê.
+Danh sách ghi các giá trị cố định của thuộc tính hành động. Với nút tạo từ biến, sự kiện gắn trực tiếp hoặc dữ liệu từ API, tra thêm trong các tệp được liệt kê.
 
 - `public/js/app.js`: `data-action=chooseCalLeague` (2816), `data-action=clearMatchStatus` (757), `data-action=closeCalendar` (2625), `data-action=ensureAllTeams` (1731), `data-action=goNextMatchDay` (4246), `data-action=moreResults` (4001), `data-action=openMobileFavManager` (1518/1529), `data-action=openMobileFavSort` (1513), `data-action=openTeamFilter` (555), `data-action=openTeamFilterScreen` (1494/1508/1530), `data-action=pickCalRound` (2780), `data-action=pickCalWeek` (2704), `data-action=pickMoreLeague` (890), `data-action=resetCalView` (2624), `data-action=retrySchedule` (3846), `data-action=scrollCalRoundTo` (2784), `data-action=selectLeagueTab` (532/533/549/800/2232), `data-action=selectTeamFilterLeague` (1054), `data-action=setCalTab` (2623), `data-action=setMatchStatus` (634), `data-action=showPastDays` (3381), `data-action=stepCalMonth` (2682/2684), `data-action=stepRange` (2226), `data-action=switchMode` (4247), `data-action=toggleCalLeague` (2794/2800), `data-action=toggleFavoriteTeamsMore` (678), `data-action=toggleFavoritesFilter` (674), `data-action=toggleFilterFavLeague` (1504), `data-action=toggleLeagueMore` (553), `data-action=togglePopularTeams` (1528), `data-action=toggleTeamStripMore` (759), `data-input-action=renderCalLeagueList` (2793).
 - `public/js/home-rail.js`: `data-action=favManagerClose` (990/1074/1142/1152/1178).
@@ -564,6 +577,6 @@ Danh sách dưới đây lấy các giá trị tĩnh khai báo dưới dạng ch
 
 ## Phần kiểm riêng khi triển khai
 
-- Mở từng popup, nhập tìm kiếm, mở/thu gọn và kiểm bằng bàn phím. Kiểm khách và đã đăng nhập bằng phiên thử riêng.
-- Tái hiện tải chậm, dữ liệu rỗng, lỗi API, thiếu logo, giải nhiều bảng và các trạng thái trận hiếm bằng mẫu dữ liệu phù hợp.
-- Đối chiếu các liên kết và tab chuyển hướng. Việc một trang mở được chưa xác nhận thao tác hoặc dữ liệu trong mọi biến thể.
+- Mở từng hộp thoại, nhập từ khóa tìm kiếm, thử mở rộng và thu gọn bằng bàn phím. Dùng phiên thử riêng cho người chưa đăng nhập và người đã đăng nhập.
+- Dùng mẫu phù hợp để thử khi tải chậm, không có dữ liệu, API báo lỗi, thiếu logo, giải chia nhiều bảng hoặc trận có trạng thái hiếm.
+- Kiểm tra từng liên kết và tab có chuyển đúng trang hoặc đúng mục. Thử thao tác và đối chiếu dữ liệu trong từng trường hợp.

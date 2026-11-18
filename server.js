@@ -2894,8 +2894,9 @@ app.get('/api/team-detail', async (req, res) => {
 
   let teamFixtures = Array.from(teamFixturesMap.values());
 
-  // Format standings & ensure current team is present and flagged
-  let standings = (rawStandings || []).map((s, idx) => {
+  // Chỉ đánh dấu đội đang xem trên hàng có sẵn từ nguồn.
+  const currentTeamId = Number(FEATURED_TEAMS.aliases[foundTeam.id] ?? foundTeam.id);
+  const standings = (rawStandings || []).map((s, idx) => {
     const pld = s.all?.matchs_played ?? 0;
     const win = s.all?.win ?? 0;
     const pts = s.points ?? 0;
@@ -2904,7 +2905,10 @@ app.get('/api/team-detail', async (req, res) => {
     const gf = s.all?.goals_for ?? 0;
     const ga = s.all?.goals_against ?? 0;
     const gd = s.goals_diff ?? (gf - ga);
-    const isCurrentTeam = s.team_id === foundTeam.id || toSeoSlugServer(s.team_name) === teamSlugNorm;
+    const rowTeamId = Number(s.team_id);
+    const isCurrentTeam = rowTeamId > 0
+      ? Number(FEATURED_TEAMS.aliases[rowTeamId] ?? rowTeamId) === currentTeamId
+      : Boolean(teamSlugNorm && toSeoSlugServer(s.team_name) === teamSlugNorm);
     return {
       ...s,
       rank: s.rank || idx + 1,
@@ -2918,44 +2922,10 @@ app.get('/api/team-detail', async (req, res) => {
         goalsAgainst: ga,
         goalDiff: gd,
         points: pts,
-        forme: s.forme || 'WWDWW'
+        forme: s.forme || ''
       }
     };
   });
-
-  if (standings.length === 0) {
-    standings = SHOWCASE_UCL_STANDINGS.map((s, idx) => ({
-      rank: s.rank || idx + 1,
-      team_id: s.team_id,
-      team_name: s.team_name,
-      logo: s.logo,
-      points: s.points,
-      goals_diff: s.gd,
-      forme: s.forme,
-      isCurrentTeam: s.team_id === foundTeam.id || toSeoSlugServer(s.team_name) === teamSlugNorm,
-      calculated: {
-        played: s.played,
-        win: s.win,
-        draw: s.draw,
-        lose: s.lose,
-        goalsFor: s.gf,
-        goalsAgainst: s.ga,
-        goalDiff: s.gd,
-        points: s.points,
-        forme: s.forme
-      }
-    }));
-  }
-
-  if (!standings.some(s => s.isCurrentTeam) && standings.length > 0) {
-    standings[0] = {
-      ...standings[0],
-      team_id: foundTeam.id,
-      team_name: foundTeam.name,
-      logo: foundTeam.logo,
-      isCurrentTeam: true
-    };
-  }
 
   // Split into upcomingMatches and pastMatches
   let upcomingMatches = teamFixtures.filter(m => {

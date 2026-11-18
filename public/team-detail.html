@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="/css/style.css?v=35">
   <link rel="stylesheet" href="/css/auth.css?v=15">
   <link rel="stylesheet" href="/css/vds-adaptations.css?v=340">
-  <link rel="stylesheet" href="/css/pages/team-detail.css?v=159">
+  <link rel="stylesheet" href="/css/pages/team-detail.css?v=163">
   <script src="/vds-0.5.0/components/vds-components.js" defer></script>
   <script src="/js/core/toast.js?v=1" defer></script>
   <script src="/js/auth.js?v=20" defer></script>
@@ -57,9 +57,9 @@
   }
   </script>
 
-  <link rel="stylesheet" href="/css/pages/football-detail-fixtures.css?v=1">
+  <link rel="stylesheet" href="/css/pages/football-detail-fixtures.css?v=3">
   <link rel="stylesheet" href="/css/pages/football-detail-loading.css?v=4">
-  <link rel="stylesheet" href="/css/header.css?v=14">
+  <link rel="stylesheet" href="/css/header.css?v=19">
 </head>
 <body class="page page--doi-bong">
   <a class="skip-link" href="#main">Bỏ qua tới nội dung chính</a>
@@ -195,7 +195,7 @@
           <section id="tm-sidebar-standings" class="tm-sidebar-schedule tm-sidebar-standings" aria-labelledby="tm-sidebar-standings-title" hidden>
             <header class="tm-topscorers-header"><h2 id="tm-sidebar-standings-title" class="vds-text-heading-sm">Bảng xếp hạng</h2></header>
             <table class="tm-topscorers-table tm-sb-standings-table" aria-labelledby="tm-sidebar-standings-title">
-              <thead><tr><th scope="col">#</th><th scope="col">Đội</th><th scope="col">Trận</th><th scope="col">Điểm</th></tr></thead>
+              <thead><tr><th scope="col">#</th><th scope="col">Đội</th><th scope="col">Trận</th><th scope="col" aria-label="Thắng">T</th><th scope="col" aria-label="Hòa">H</th><th scope="col" aria-label="Bại">B</th><th scope="col">Điểm</th></tr></thead>
               <tbody id="tm-sidebar-standings-body"></tbody>
             </table>
             <div class="tm-topscorers-footer"><vds-button id="tm-sidebar-standings-more" variant="uncontained" size="sm" icon-right="Chevron__Right__Regular" href="#">Xem thêm</vds-button></div>
@@ -251,10 +251,10 @@
             <!-- Rendered dynamically -->
           </div>
 
-          <!-- 20 TIN TỨC MỚI NHẤT CỦA GIẢI ĐẤU (Sau khi kết thúc lịch thi đấu) -->
+          <!-- 30 TIN TỨC MỚI NHẤT CỦA GIẢI ĐẤU (Sau khi kết thúc lịch thi đấu) -->
           <section class="vne-results-news-section" id="fixtures-results-news-section" aria-label="Tin liên quan">
             <div class="vne-results-news-grid" id="fixtures-league-news-container">
-              <!-- Rendered dynamically: 20 cards -->
+              <!-- Rendered dynamically: up to 30 cards -->
             </div>
           </section>
         </div>
@@ -265,7 +265,7 @@
           <section id="tm-fixtures-standings" class="tm-sidebar-schedule tm-sidebar-standings" aria-labelledby="tm-fixtures-standings-title" hidden>
             <header class="tm-topscorers-header"><h2 id="tm-fixtures-standings-title" class="vds-text-heading-sm">Bảng xếp hạng</h2></header>
             <table class="tm-topscorers-table tm-sb-standings-table" aria-labelledby="tm-fixtures-standings-title">
-              <thead><tr><th scope="col">#</th><th scope="col">Đội</th><th scope="col">Trận</th><th scope="col">Điểm</th></tr></thead>
+              <thead><tr><th scope="col">#</th><th scope="col">Đội</th><th scope="col">Trận</th><th scope="col" aria-label="Thắng">T</th><th scope="col" aria-label="Hòa">H</th><th scope="col" aria-label="Bại">B</th><th scope="col">Điểm</th></tr></thead>
               <tbody ></tbody>
             </table>
             <div class="tm-topscorers-footer"><vds-button  variant="uncontained" size="sm" icon-right="Chevron__Right__Regular" href="#">Xem thêm</vds-button></div>
@@ -314,10 +314,10 @@
             <!-- Rendered dynamically -->
           </div>
 
-          <!-- 20 TIN TỨC MỚI NHẤT CỦA GIẢI ĐẤU (Sau khi kết thúc kết quả) -->
+          <!-- 30 TIN TỨC MỚI NHẤT CỦA GIẢI ĐẤU (Sau khi kết thúc kết quả) -->
           <section class="vne-results-news-section" id="hub-results-news-section" aria-label="Tin liên quan">
             <div class="vne-results-news-grid" id="results-league-news-container">
-              <!-- Rendered dynamically: 20 cards -->
+              <!-- Rendered dynamically: up to 30 cards -->
             </div>
           </section>
         </div>
@@ -333,7 +333,7 @@
           <section id="tm-results-standings" class="tm-sidebar-schedule tm-sidebar-standings" aria-labelledby="tm-results-standings-title" hidden>
             <header class="tm-topscorers-header"><h2 id="tm-results-standings-title" class="vds-text-heading-sm">Bảng xếp hạng</h2></header>
             <table class="tm-topscorers-table tm-sb-standings-table" aria-labelledby="tm-results-standings-title">
-              <thead><tr><th scope="col">#</th><th scope="col">Đội</th><th scope="col">Trận</th><th scope="col">Điểm</th></tr></thead>
+              <thead><tr><th scope="col">#</th><th scope="col">Đội</th><th scope="col">Trận</th><th scope="col" aria-label="Thắng">T</th><th scope="col" aria-label="Hòa">H</th><th scope="col" aria-label="Bại">B</th><th scope="col">Điểm</th></tr></thead>
               <tbody ></tbody>
             </table>
             <div class="tm-topscorers-footer"><vds-button  variant="uncontained" size="sm" icon-right="Chevron__Right__Regular" href="#">Xem thêm</vds-button></div>
@@ -485,7 +485,7 @@
           <section id="tm-squad-standings" class="tm-sidebar-schedule tm-sidebar-standings" aria-labelledby="tm-squad-standings-title" hidden>
             <header class="tm-topscorers-header"><h2 id="tm-squad-standings-title" class="vds-text-heading-sm">Bảng xếp hạng</h2></header>
             <table class="tm-topscorers-table tm-sb-standings-table" aria-labelledby="tm-squad-standings-title">
-              <thead><tr><th scope="col">#</th><th scope="col">Đội</th><th scope="col">Trận</th><th scope="col">Điểm</th></tr></thead>
+              <thead><tr><th scope="col">#</th><th scope="col">Đội</th><th scope="col">Trận</th><th scope="col" aria-label="Thắng">T</th><th scope="col" aria-label="Hòa">H</th><th scope="col" aria-label="Bại">B</th><th scope="col">Điểm</th></tr></thead>
               <tbody ></tbody>
             </table>
             <div class="tm-topscorers-footer"><vds-button  variant="uncontained" size="sm" icon-right="Chevron__Right__Regular" href="#">Xem thêm</vds-button></div>
@@ -501,6 +501,9 @@
 
   <!-- Footer -->
   <footer class="vne-footer site-footer"></footer>
+  <vds-button class="football-back-to-top" variant="contained-bordered" size="lg"
+              circle icon="Chevron__Up__Regular" data-action="scrollFootballPageToTop"
+              aria-label="Về đầu trang" title="Về đầu trang"></vds-button>
 
   <!-- Mẫu markup lặp lại — JS nhân bản bằng tmTpl(id), điền chữ bằng tmSlot (data-slot) -->
   <template id="tpl-tm-match-row">
@@ -579,7 +582,7 @@
     <article class="vne-results-news-card"><a class="vne-news-thumb-wrap"><img class="vne-news-thumb" alt="" loading="lazy" data-fallback="https://s1.vnecdn.net/vnexpress/restruct/i/v9525/v2_2019/pc/graphics/placeholder.png"></a><div class="vne-news-card-content"><div class="vne-news-card-meta"><span class="vne-news-cat" data-slot="cat"></span><span>•</span><span class="vne-news-time" data-slot="time"></span></div><h3 class="vne-news-card-title"><a data-slot="title"></a></h3><p class="vne-news-card-desc" data-slot="desc"></p></div></article>
   </template>
   <template id="tpl-tm-sb-st-row">
-    <tr><td data-slot="rank"></td><td><div class="tm-sb-st-team"><img class="tm-sb-st-logo" alt="" data-fallback="hide"><a class="tm-sidebar-team-link" data-slot="name"></a></div></td><td data-slot="played"></td><td class="tm-sb-st-pts" data-slot="pts"></td></tr>
+    <tr><td data-slot="rank"></td><td><div class="tm-sb-st-team"><img class="tm-sb-st-logo" alt="" data-fallback="hide"><a class="tm-sidebar-team-link" data-slot="name"></a></div></td><td data-slot="played"></td><td data-slot="win"></td><td data-slot="draw"></td><td data-slot="lose"></td><td class="tm-sb-st-pts" data-slot="pts"></td></tr>
   </template>
   <template id="tpl-tm-st-group-row">
     <tr class="tm-st-group-row"><th class="td-left" colspan="11" data-slot="name"></th></tr>
@@ -597,7 +600,7 @@
     <span class="forme-badge"></span>
   </template>
   <template id="tpl-tm-forme-empty">
-    <span class="tm-forme-empty">-</span>
+    <span class="tm-forme-empty"><span aria-hidden="true">–</span><span class="vds-visually-hidden">Chưa có dữ liệu phong độ</span></span>
   </template>
   <template id="tpl-tm-squad-stat">
     <div class="vne-squad-stat-box"><dt class="vne-squad-stat-label" data-slot="label"></dt><dd class="vne-squad-stat-val" data-slot="val"></dd></div>
@@ -632,9 +635,9 @@
   </template>
   <template id="tpl-header-search-group"><section class="ltd-search-group"><h3 class="ltd-search-group-title"></h3><div class="ltd-search-grid"></div><vds-button-inline class="ltd-search-more" icon-right="Chevron__Down__Regular" data-action="expandHeaderSearch" hidden>Xem tất cả</vds-button-inline></section></template>
   <template id="tpl-header-search-result"><a class="ltd-search-result"><img class="ltd-search-logo" alt="" loading="lazy"><span><span data-slot="name"></span></span></a></template>
-  <script src="/js/header.js?v=5"></script>
+  <script src="/js/header.js?v=7"></script>
   <script src="/js/footer.js?v=2"></script>
-  <script src="/js/team-detail.js?v=86"></script>
+  <script src="/js/team-detail.js?v=91"></script>
 
   <!-- =========================================================================
        MODAL POP-UP: CHỌN ĐỘI BÓNG (DÙNG CHUNG CHO LỊCH THI ĐẤU & KẾT QUẢ)
@@ -683,7 +686,7 @@
   </div>
 
   <!-- Công cụ Specs cho DEV: chỉ nạp ở localhost hoặc khi bật bằng ?specs=1 (tắt: ?specs=0) -->
-  <script>(function () { try { if (new URLSearchParams(location.search).get('specs') === '0') return; var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/css/dev-specs.css?v=15'; document.head.appendChild(l); ['/js/dev-specs-data.js?v=47', '/js/dev-specs.js?v=18'].forEach(function (src) { var e = document.createElement('script'); e.src = src; e.async = false; document.body.appendChild(e); }); } catch (e) { /* bỏ qua */ } })();</script>
+  <script>(function () { try { if (new URLSearchParams(location.search).get('specs') === '0') return; var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/css/dev-specs.css?v=20'; document.head.appendChild(l); ['/js/dev-specs-data.js?v=64', '/js/dev-specs.js?v=26'].forEach(function (src) { var e = document.createElement('script'); e.src = src; e.async = false; document.body.appendChild(e); }); } catch (e) { /* bỏ qua */ } })();</script>
   <!-- Công cụ nội bộ: chỉ nạp ở localhost (file dev-preview-btn.js không deploy, không lên GitHub) -->
   <script>if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { var s = document.createElement('script'); s.src = '/dev-preview-btn.js'; document.head.appendChild(s); }</script>
 </body>

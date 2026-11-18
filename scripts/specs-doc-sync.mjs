@@ -1,4 +1,4 @@
-// Sinh mục “Đặc tả theo vùng soi” trong docs/specs-lich-thi-dau.html từ public/js/dev-specs-data.js.
+// Sinh mục “Đặc tả theo từng vùng” trong docs/specs-lich-thi-dau.html từ public/js/dev-specs-data.js.
 // Chạy: node scripts/specs-doc-sync.mjs  (ghi đè phần giữa hai dấu specs-regions:start / end).
 import { readFileSync, writeFileSync } from 'node:fs';
 import vm from 'node:vm';
@@ -10,38 +10,51 @@ const SAMPLE = { lich: '/lich-thi-dau', giai: '/giai-dau/ngoai-hang-anh', doi: '
 const CHIP = { ok: ['ok', 'Đã chạy'], sim: ['sim', 'Mô phỏng'], hidden: ['flag', 'Đang ẩn'], bug: ['ask', 'Có lỗi đã biết'] };
 const START = '<!-- specs-regions:start -->';
 const END = '<!-- specs-regions:end -->';
-const TOC = '<li><a href="#theo-vung"><span class="n">17</span>Đặc tả theo vùng soi</a></li>';
+const TOC = '<li><a href="#theo-vung"><span class="n">17</span>Đặc tả theo từng vùng</a></li>';
 
 const sandbox = { window: {} };
 vm.runInNewContext(readFileSync(DATA, 'utf8'), sandbox);
 const specs = sandbox.window.VNE_SPECS;
 
 const esc = value => String(value).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const url = href => (href.startsWith('/') ? ORIGIN + href : href);
+const url = href => {
+  if (href.startsWith(specs.doc + '#')) return href.slice(specs.doc.length);
+  return href.startsWith('/') ? ORIGIN + href : href;
+};
 const item = part => (Array.isArray(part) ? part : [part])
   .map(piece => (typeof piece === 'string' ? esc(piece) : `<a href="${esc(url(piece.href))}">${esc(piece.label)}</a>`)).join('');
 const list = items => `<ul>${items.map(x => `<li>${item(x)}</li>`).join('')}</ul>`;
 const olist = items => `<ol>${items.map(x => `<li>${item(x)}</li>`).join('')}</ol>`;
-const more = (label, sections = []) => sections.map(s => `<h5>${label} · ${esc(s.title)}</h5>${s.flow ? olist(s.items) : list(s.items)}`).join('');
+const table = (columns, rows) => `<table><thead><tr>${columns.map(column => `<th scope="col">${esc(column)}</th>`).join('')}</tr></thead><tbody>${rows.map(([code, ...values]) => `<tr><th scope="row">${esc(code)}</th>${values.map(value => `<td>${esc(value)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+const more = (label, sections = []) => sections.map(s => `<h5>${label} · ${esc(s.title)}</h5>${s.columns ? table(s.columns, s.items) : s.flow ? olist(s.items) : list(s.items)}`).join('');
+const taskflow = flow => flow ? `<h5>Luồng thao tác</h5><details><summary>Xem đầy đủ</summary>
+  <p>${esc(flow.start)}</p><ul>${flow.branches.map(({ label, steps }) => `<li><b>${esc(label)}</b>${olist(steps)}</li>`).join('')}</ul>
+  <p>${esc(flow.finish)}</p><dl>${flow.alternatives.map(({ label, text }) => `<dt><b>${esc(label)}</b></dt><dd>${esc(text)}</dd>`).join('')}</dl></details>` : '';
 const TAB = { 'tong-quan': 'Tab Tổng quan', 'lich-thi-dau': 'Tab Lịch thi đấu', 'ket-qua': 'Tab Kết quả', 'bang-xep-hang': 'Tab Bảng xếp hạng', 'doi-hinh': 'Tab Đội hình', 'tin-tuc': 'Tab Tin tức', 'ket-qua-gan-day': 'Tab Phong độ', 'doi-hinh-ra-san': 'Tab Đội hình', 'tran-lien-quan': 'Tab Trận liên quan', 'dien-bien': 'Tab Diễn biến', 'thong-ke': 'Tab Thống kê', 'tuong-thuat': 'Tab Tường thuật', 'tong-thuat': 'Tab Tổng thuật' };
 
 function region(page, r) {
   const [chip, status] = CHIP[r.status] || CHIP.ok;
   const t = r.topicSummary;
-  const tryUrl = `${ORIGIN}${SAMPLE[page.key]}?spec=${encodeURIComponent(r.key)}`;
+  let sample = SAMPLE[page.key];
+  if (r.key === 'fx-empty' && page.key === 'doi') sample = '/doi-bong/duc-25';
+  if (page.key === 'tran' && (['dien-bien', 'thong-ke', 'tuong-thuat', 'tong-thuat'].includes(r.tab) || r.key === 'sum-stats')) {
+    sample = '/tran-dau/atletico-vs-barca-1570443';
+  }
+  const path = r.tab && r.tab !== 'tong-quan' ? `${sample}/${r.tab}` : sample;
+  const tryUrl = `${ORIGIN}${path}?spec=${encodeURIComponent(r.key)}`;
   return `
       <article class="req" id="vung-${page.key}-${esc(r.key)}" data-s>
         <header><span class="rid">${esc(r.id)}</span><h4>${esc(r.name)}</h4><span class="chip ${chip}">${status}</span></header>
         <div class="body">
           <p>${esc(r.what)} <a href="${esc(tryUrl)}">Mở vùng trên trang</a> · <a href="#${esc(r.id)}">Yêu cầu ${esc(r.id)}</a></p>${r.shared ? `
-          <div class="note"><b>Chung / riêng.</b> ${esc(r.shared)}</div>` : ''}
+          <div class="note"><b>Cách dùng trên các trang.</b> ${esc(r.shared)}</div>` : ''}
           <h5>Tổng quan</h5>${list(t.overview)}
           <h5>Hiển thị</h5>${list(t.display)}${more('Hiển thị', r.display)}
-          <h5>Rule</h5>${list(t.rule)}${more('Rule', r.detail)}${r.mobile ? `
-          <div class="note"><b>Mobile.</b> ${esc(r.mobile)}</div>` : ''}${r.risks?.length ? `
+          <h5>Quy tắc</h5>${list(t.rule)}${taskflow(r.taskflow)}${more('Quy tắc', r.detail)}${r.mobile ? `
+          <div class="note"><b>Trên điện thoại.</b> ${esc(r.mobile)}</div>` : ''}${r.risks?.length ? `
           <p>Rủi ro: ${r.risks.map(id => `<a href="#${esc(id)}">${esc(id)}</a>`).join(', ')}</p>` : ''}
         </div>
-        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>${esc(r.sel)}</code></li>${(r.code || []).map(c => `<li><code>${esc(c)}</code></li>`).join('')}</ul></div></details>
+        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>${esc(r.sel)}</code></li>${r.sources.map(ref => `<li><a href="${esc(ref.href)}"><code>${esc(ref.label)}</code></a></li>`).join('')}</ul></div></details>
       </article>`;
 }
 
@@ -55,8 +68,8 @@ const total = specs.pages.reduce((n, p) => n + p.regions.length, 0);
 const section = `${START}
     <!-- 17 · sinh tự động bởi scripts/specs-doc-sync.mjs, không sửa tay -->
     <section class="sec" id="theo-vung" aria-labelledby="h-theo-vung">
-      <div class="sec-head"><span class="sec-num">17</span><h2 id="h-theo-vung">Đặc tả theo vùng soi</h2></div>
-      <p class="sec-intro">${total} vùng của công cụ Specs trên trang, cập nhật ${esc(specs.updated)}. Mỗi vùng có Tổng quan, Hiển thị, Rule và phần Xem thêm; nội dung trùng với bảng Specs khi bấm vào vùng trên trang.</p>${body}
+      <div class="sec-head"><span class="sec-num">17</span><h2 id="h-theo-vung">Đặc tả theo từng vùng</h2></div>
+      <p class="sec-intro">Có ${total} vùng, cập nhật ${esc(specs.updated)}. Mỗi vùng cho biết phần đó dùng để làm gì, người đọc thấy gì và trang phản hồi ra sao. Mục Cho DEV dẫn tới bản mã nguồn đã đưa lên GitHub. Dùng tên hàm hoặc selector để tìm phần tương ứng trong bản đang chạy.</p>${body}
     </section>
     ${END}`;
 
@@ -67,7 +80,7 @@ else {
   if (anchor < 0) throw new Error('Không thấy </main> trong tài liệu');
   doc = `${doc.slice(0, anchor)}    ${section}\n${doc.slice(anchor)}`;
 }
-if (!doc.includes(TOC)) doc = doc.replace('<li><a href="#qa"><span class="n">16</span>Checklist QA</a></li>', m => `${m}\n      ${TOC}`);
+if (!doc.includes(TOC)) doc = doc.replace(/<li><a href="#qa"><span class="n">16<\/span>[^<]+<\/a><\/li>/, m => `${m}\n      ${TOC}`);
 if (!doc.includes(TOC)) throw new Error('Không chèn được mục lục');
 writeFileSync(DOC, doc);
 console.log(`Đã ghi ${total} vùng vào ${DOC}`);

@@ -108,24 +108,7 @@ function mdFilterItemEl(href, logo, name, sub, active, fallback) {
   mdSlot(a, 'sub', sub);
   return el;
 }
-function mdStandingsFormSymbol(result) {
-  const badge = mdTpl('tpl-md-standings-form-symbol');
-  badge.classList.add(result);
-  const label = { win: 'Thắng', draw: 'Hòa', loss: 'Thua' }[result];
-  badge.title = label;
-  badge.setAttribute('role', 'img');
-  badge.setAttribute('aria-label', label);
-  if (result === 'draw') {
-    badge.textContent = '−';
-  } else {
-    const icon = document.createElement('vds-icon');
-    icon.setAttribute('name', result === 'win' ? 'Checkmark__Regular__16' : 'Dismiss__Regular__12');
-    icon.setAttribute('aria-hidden', 'true');
-    badge.append(icon);
-  }
-  return badge;
-}
-function mdStandingRowEl(s, idx, defaultForme, fullTable = false, useFormSymbols = false) {
+function mdStandingRowEl(s, idx, defaultForme, fullTable = false) {
   const rank = s.rank || idx + 1;
   const hl = !!(s.isHome || s.isAway);
   const el = mdTpl('tpl-md-st-row');
@@ -149,10 +132,6 @@ function mdStandingRowEl(s, idx, defaultForme, fullTable = false, useFormSymbols
   const group = el.querySelector('.vne-md-form-group');
   String(s.forme || defaultForme || '').toUpperCase().split('').filter(ch => 'WTDHLB'.includes(ch)).slice(-5).forEach(ch => {
     const k = (ch === 'W' || ch === 'T') ? ['win', 'T'] : (ch === 'D' || ch === 'H') ? ['draw', 'H'] : ['loss', 'B'];
-    if (useFormSymbols) {
-      group.append(mdStandingsFormSymbol(k[0]));
-      return;
-    }
     const b = document.createElement('span');
     b.className = 'vne-md-form-badge ' + k[0]; b.textContent = k[1];
     b.title = k[1] === 'T' ? 'Thắng' : k[1] === 'H' ? 'Hòa' : 'Bại';
@@ -261,8 +240,9 @@ function mdRecentMatchEl(item) {
   hn.title = h.team_name; an.title = a.team_name;
   const [hl, al] = el.querySelectorAll('img');
   hl.src = h.logo; hl.alt = h.team_name; al.src = a.logo; al.alt = a.team_name;
-  mdSlot(el, 'hs', ok ? hs : '');
-  mdSlot(el, 'as', ok ? as : '');
+  const homeScore = mdSlot(el, 'hs', ok ? hs : '');
+  const awayScore = mdSlot(el, 'as', ok ? as : '');
+  if (decided) (hs > as ? homeScore : awayScore).classList.add('is-lead');
   const date = item.event_date ? mdKickoffDate(item.event_date) : '';
   const kickoff = date ? new Intl.DateTimeFormat('vi-VN', { hour: 'numeric', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date(item.event_date)) : '';
   const day = date ? new Intl.DateTimeFormat('vi-VN', { day: 'numeric', month: 'numeric', timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date(item.event_date)) : '';
@@ -1018,20 +998,12 @@ function renderStandingsTab(standings, groupTitle, tables) {
     const scroll = section.querySelector('.md-standings-scroll');
     scroll.setAttribute('aria-label', `Bảng xếp hạng ${title}`);
     scroll.setAttribute('aria-describedby', hint.id);
-    section.querySelector('tbody').replaceChildren(...table.rows.map((row, rowIndex) => mdStandingRowEl(row, rowIndex, '', true, isLaLiga)));
+    section.querySelector('tbody').replaceChildren(...table.rows.map((row, rowIndex) => mdStandingRowEl(row, rowIndex, '', true)));
     if (mdStandingsMobile.matches) mdPositionStandingsPoints(section.querySelector('table'));
     const hasZones = table.rows.some(row => row.zone);
     section.querySelector('[data-slot="zones"]').hidden = !hasZones;
     section.querySelector('[data-slot="conference-zone"]').hidden = !table.rows.some(row => row.zone === 'conference');
     section.querySelector('[data-slot="zone-note"]').hidden = !isLaLiga || !hasZones;
-    if (isLaLiga) {
-      section.classList.add('md-standings-la-liga');
-      section.querySelectorAll('.md-standings-form-key .vne-md-form-badge').forEach((badge, index) => {
-        const symbol = mdStandingsFormSymbol(['win', 'draw', 'loss'][index]);
-        symbol.setAttribute('aria-hidden', 'true');
-        badge.replaceWith(symbol);
-      });
-    }
     if (groups.length > 1 && index >= matchingGroups.length) {
       section.querySelector('.md-standings-notes').remove();
     }
@@ -1168,21 +1140,29 @@ function renderLineupsTab(match, lineups) {
   mdRosterMore();
 }
 
+const mdRosterDesktop = window.matchMedia('(min-width: 1081px)');
+mdRosterDesktop.addEventListener('change', mdRosterMore);
+
 function mdRosterMore() {
-  [['md-lineup-home-col', 'lu-home-starters'], ['md-lineup-away-col', 'lu-away-starters']].forEach(([cid, sid]) => {
-    const col = document.getElementById(cid), st = document.getElementById(sid);
-    if (!col || !st) return;
-    col.querySelectorAll(':scope > .md-roster-more').forEach(button => button.remove());
-    const subs = col.querySelector('[id$="-subs"]');
-    const hasMore = st.children.length > 5 || !!subs?.children.length;
-    if (hasMore) {
-      const button = mdTpl('tpl-md-roster-more');
-      button.setAttribute('aria-controls', `${sid} ${subs.id}`);
-      button.setAttribute('aria-label', `Xem thêm đội hình ${col.querySelector('[id$="-name"]').textContent}`);
-      col.append(button);
-    }
-    mdSetRosterExpanded(col, hasMore && col.classList.contains('is-open'));
-  });
+  const grid = document.querySelector('#md-pane-doi-hinh-ra-san > .vne-md-lineup-grid');
+  if (!grid) return;
+  grid.querySelectorAll('.md-roster-more').forEach(button => button.remove());
+  const columns = [...grid.querySelectorAll('.vne-md-lineup-col')];
+  const hasMore = col => col.querySelector('[id$="-starters"]').children.length > 5 ||
+    col.querySelector('[id$="-subs"]').children.length > 0;
+  const groups = mdRosterDesktop.matches ? [columns] : columns.map(col => [col]);
+
+  for (const group of groups) {
+    const expandable = group.some(hasMore);
+    const expanded = expandable && group.some(col => col.classList.contains('is-open'));
+    group.forEach(col => mdSetRosterExpanded(col, expanded && hasMore(col)));
+    if (!expandable) continue;
+    const button = mdTpl('tpl-md-roster-more');
+    const targetIds = group.flatMap(col => [...col.querySelectorAll('[id$="-starters"], [id$="-subs"]')].map(list => list.id));
+    button.setAttribute('aria-controls', targetIds.join(' '));
+    (mdRosterDesktop.matches ? grid : group[0]).append(button);
+    mdSetRosterButton(button, expanded);
+  }
 }
 
 function mdSetRosterExpanded(col, expanded) {
@@ -1191,11 +1171,14 @@ function mdSetRosterExpanded(col, expanded) {
   Array.from(starters.children).forEach((row, index) => { row.hidden = !expanded && index >= 5; });
   const subs = col.querySelector('[id$="-subs"]');
   if (subs) subs.closest('.vne-md-roster-card').hidden = !expanded || !subs.children.length;
-  const button = col.querySelector('.md-roster-more');
-  if (!button) return;
-  button.setAttribute('aria-expanded', String(expanded));
+}
+
+function mdSetRosterButton(button, expanded) {
+  const col = button.closest('.vne-md-lineup-col');
+  const teams = col ? col.querySelector('[id$="-name"]').textContent : 'hai đội';
   const label = expanded ? 'Thu gọn' : 'Xem thêm';
-  button.setAttribute('aria-label', `${label} đội hình ${col.querySelector('[id$="-name"]').textContent}`);
+  button.setAttribute('aria-label', `${label} đội hình ${teams}`);
+  button.setAttribute('aria-expanded', String(expanded));
   mdSlot(button, 'label', label);
   const icon = document.createElement('vds-icon');
   icon.setAttribute('name', `Chevron__${expanded ? 'Up' : 'Down'}__Regular__16`);
@@ -1205,7 +1188,10 @@ function mdSetRosterExpanded(col, expanded) {
 
 function toggleMatchRoster(button) {
   const col = button.closest('.vne-md-lineup-col');
-  if (col) mdSetRosterExpanded(col, !col.classList.contains('is-open'));
+  const columns = col ? [col] : button.closest('.vne-md-lineup-grid').querySelectorAll('.vne-md-lineup-col');
+  const expanded = button.getAttribute('aria-expanded') !== 'true';
+  columns.forEach(column => mdSetRosterExpanded(column, expanded));
+  mdSetRosterButton(button, expanded);
 }
 
 // Switch Mobile Lineup Roster View (PSG vs Barca)
@@ -1605,13 +1591,7 @@ function mdApplyFinished(match) {
   const ht = document.getElementById('md-halftime-text');
   if (ht) ht.hidden = goals === 0;
   const grid = document.getElementById('md-scorers-grid');
-  if (grid) {
-    grid.hidden = false;
-    let nb = document.getElementById('md-no-goals');
-    if (goals === 0) {
-      if (!nb) { nb = document.createElement('div'); nb.id = 'md-no-goals'; nb.className = 'vne-md-no-goals'; nb.textContent = 'Không có bàn thắng'; grid.after(nb); }
-    } else if (nb) nb.remove();
-  }
+  if (grid) grid.hidden = false;
 
   mdTimelineTidy(false);
 }
@@ -1732,20 +1712,10 @@ function mdOrderAndCollapse(box) {
   wrap.append(mdTpl('tpl-md-dock'));
   col.insertBefore(wrap, col.firstChild);
   const header = $('vne-sticky-header');
-  const mobile = window.matchMedia('(max-width: 768px)');
-  const hdr = () => document.body.classList.contains('md-header-hidden') ? 0 : (header?.offsetHeight || 64);
-  let lastScrollY = window.scrollY;
   let raf = 0, sig = '';
   function sync() {
     raf = 0;
-    const currentScrollY = Math.max(0, window.scrollY);
-    if (!mobile.matches || currentScrollY <= (header?.offsetHeight || 0)) {
-      document.body.classList.remove('md-header-hidden');
-    } else {
-      document.body.classList.add('md-header-hidden');
-    }
-    lastScrollY = currentScrollY;
-    const stuck = hero.getBoundingClientRect().bottom <= hdr();
+    const stuck = hero.getBoundingClientRect().bottom <= Math.max(0, header.getBoundingClientRect().bottom);
     wrap.classList.toggle('is-stuck', stuck);
     if (!stuck) return;
     const sp = $('md-score-pill');
@@ -1948,7 +1918,6 @@ function mdDemoSet(kind) {
   const score = document.getElementById('md-score-pill');
   if (pill) pill.classList.remove('live', 'upcoming');
   if (score) score.classList.remove('is-kickoff', 'has-pen');
-  document.getElementById('md-no-goals')?.remove();
   renderMatchHeader(b.match);
 
   // reset timeline (đã bị đảo thứ tự / thu gọn ở lần áp trước)
@@ -2173,7 +2142,7 @@ function mdRenderNewsSummary() {
     const el = mdTpl('tpl-md-sum-form-team');
     el.querySelector('.vne-md-sum-form-head').setAttribute('aria-label', `Phong độ 5 trận gần nhất của ${team.team_name}`);
     el.querySelector('.vne-md-sum-team').prepend(logo(team));
-    mdSlot(el, 'name', team.team_name);
+    bindTeamNameElement(el.querySelector('[data-slot="name"]'), team);
     const known = res.filter(({ r }) => r);
     mdSlot(el, 'count', known.length ? `${known.filter(({ r }) => r === 'win').length}/${known.length} thắng` : 'Chưa có kết quả');
     el.querySelector('.vne-md-sum-form-icons').replaceChildren(...res.map(({ it, r }) => {
@@ -2188,8 +2157,8 @@ function mdRenderNewsSummary() {
   let formBody = [];
   if (formTeams.length) { const grid = mdTpl('tpl-md-sum-form-grid'); grid.append(...formTeams); formBody = [mdTpl('tpl-md-sum-sub'), grid]; }
 
-  // 2. Bảng xếp hạng: hàng của 2 đội — desktop đủ cột, mobile gọn (Trận, +/-, Điểm)
-  const standingsTable = mdMatchStandingsTable(d);
+  // 2. Bảng xếp hạng: top 5 và hai đội của trận
+  const standingsTable = mdMatchStandingsTable(d, 5);
   const stBody = standingsTable ? [standingsTable] : [];
 
   // 3. Trận sắp tới của mỗi đội (1 trận) — dùng chung mẫu dòng trận của trang Lịch thi đấu (desktop và mobile)
@@ -2204,7 +2173,8 @@ function mdRenderNewsSummary() {
   const luBox = mdTpl('tpl-md-sum-lineups');
   luBox.append(...[[H, lu.home], [A, lu.away]].map(([t, l]) => {
     const el = mdTpl('tpl-md-sum-lu');
-    mdSlot(el, 'name', t.team_name); mdSlot(el, 'form', (l && l.formation) || '—');
+    bindTeamNameElement(el.querySelector('[data-slot="name"]'), t);
+    mdSlot(el, 'form', (l && l.formation) || '—');
     el.prepend(logo(t));
     return el;
   }));
@@ -2231,20 +2201,26 @@ function mdStatsTabFor(tab) {
   return ['live', 'finished'].includes(mdState.kind) && ['doi-hinh-ra-san', 'ket-qua-gan-day', 'tran-lien-quan'].includes(tab) ? 'thong-ke' : tab;
 }
 
-function mdMatchStandingsTable(data) {
+function mdMatchStandingsTable(data, topCount = 0) {
   const teams = [data.match?.home_team?.team_id, data.match?.away_team?.team_id].filter(id => id != null).map(String);
   const groups = (data.standingsTables || []).map(table => table.rows || []);
-  const rows = groups.flat().filter(row => row.isHome || row.isAway || (row.team_id != null && teams.includes(String(row.team_id))))
+  const isMatchTeam = row => row.isHome || row.isAway || (row.team_id != null && teams.includes(String(row.team_id)));
+  const matchRows = groups.flat().filter(isMatchTeam);
+  const rankedGroup = groups.find(group => group.filter(isMatchTeam).length >= 2)
+    || groups.find(group => group.some(isMatchTeam)) || groups.find(group => group.length) || [];
+  const rows = [...rankedGroup.slice(0, topCount), ...matchRows]
     .filter((row, index, all) => all.findIndex(other => row.team_id != null ? String(other.team_id) === String(row.team_id) : other.team_name === row.team_name) === index);
   if (!rows.length) return null;
   const table = mdTpl('tpl-md-sum-table');
-  table.querySelector('table').setAttribute('aria-label', 'Bảng xếp hạng hai đội trong trận đấu');
+  table.querySelector('table').setAttribute('aria-label', topCount ? 'Bảng xếp hạng tóm tắt' : 'Bảng xếp hạng hai đội trong trận đấu');
   table.querySelector('tbody').replaceChildren(...rows.map(row => {
     const tr = mdTpl('tpl-md-sum-st-row');
+    if (topCount && isMatchTeam(row)) tr.classList.add('vne-md-inline-row-highlight');
     ['rank', 'played', 'win', 'draw', 'lose', 'gf', 'ga', 'gd', 'points'].forEach(key => mdSlot(tr, key, row[key]));
     const logo = mdTpl('tpl-md-sum-logo');
     logo.src = row.logo || '';
-    tr.querySelector('.vne-md-sum-team').append(logo, row.team_name);
+    tr.querySelector('.vne-md-sum-team').prepend(logo);
+    bindTeamNameElement(tr.querySelector('[data-slot="name"]'), row);
     tr.querySelector('.vne-md-form-group').replaceChildren(...String(row.forme || '').split('').slice(-5).map(result => {
       if (result === 'W' || result === 'T') return mdFormBadgeEl('win', 'T');
       if (result === 'D' || result === 'H') return mdFormBadgeEl('draw', 'H');

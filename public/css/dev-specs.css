@@ -144,10 +144,76 @@ a.vs-chip:hover, button.vs-chip:hover { border-color: var(--vds-border-info-regu
   font-size: var(--vds-typography-font-size-500);
   line-height: 1.5;
 }
-.vs-topic-list { margin: 0; padding-inline-start: var(--vds-spacing-md); list-style: disc; }
-.vs-topic-list > li + li { margin-block-start: var(--vds-spacing-sm); }
+.vs-topic-list { margin: 0; padding: 0; list-style: none; }
+.vs-topic-list > li + li {
+  margin-block-start: var(--vds-spacing-sm);
+  padding-block-start: var(--vds-spacing-sm);
+  border-block-start: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular);
+}
 .vs-topic-list h3 { margin: 0 0 var(--vds-spacing-4xs); }
 .vs-topic-list .vs-bullets { margin-block-end: var(--vds-spacing-4xs); }
+.vs-taskflow-section {
+  display: grid;
+  gap: var(--vds-spacing-2xs);
+  margin-block-start: var(--vds-spacing-sm);
+}
+.vs-taskflow-section h4 { margin: 0; }
+.vs-taskflow {
+  margin: 0;
+  padding: var(--vds-spacing-xs);
+  border: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular);
+}
+.vs-taskflow-node {
+  padding: var(--vds-spacing-3xs);
+  border-radius: var(--vds-radii-sm);
+  background: var(--vds-surface-100);
+  text-align: center;
+}
+.vs-taskflow-arrow {
+  display: grid;
+  place-items: center;
+  color: var(--vds-icon-fill-regular);
+  min-block-size: var(--vds-dimension-200);
+}
+.vs-taskflow-branches {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--vds-spacing-3xs);
+  margin: 0;
+  padding: var(--vds-spacing-2xs) 0 0;
+  list-style: none;
+}
+.vs-taskflow-branch { position: relative; min-inline-size: 0; }
+.vs-taskflow-branch::before {
+  content: "";
+  position: absolute;
+  inset-block-start: calc(-1 * var(--vds-spacing-2xs));
+  inset-inline: calc(var(--vds-spacing-3xs) / -2);
+  border-block-start: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular);
+}
+.vs-taskflow-branch:first-child::before { inset-inline-start: 50%; }
+.vs-taskflow-branch:last-child::before { inset-inline-end: 50%; }
+.vs-taskflow-branch::after {
+  content: "";
+  position: absolute;
+  inset-block-start: calc(-1 * var(--vds-spacing-2xs));
+  inset-inline-start: 50%;
+  block-size: var(--vds-spacing-2xs);
+  border-inline-start: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular);
+}
+.vs-taskflow-steps {
+  margin: var(--vds-spacing-2xs) 0 0;
+  padding-inline-start: var(--vds-spacing-sm);
+  font: var(--vds-font-article-paragraph-standard-regular-sm);
+}
+.vs-taskflow-steps li + li { margin-block-start: var(--vds-spacing-2xs); }
+.vs-taskflow-alternatives {
+  margin: var(--vds-spacing-sm) 0 0;
+  padding-block-start: var(--vds-spacing-xs);
+  border-block-start: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular);
+}
+.vs-taskflow-alternatives dd { margin: 0 0 var(--vds-spacing-xs); }
 .vs-header-preview {
   margin: 0;
   padding: var(--vds-spacing-xs);
@@ -257,6 +323,13 @@ html.vs-inspecting [data-vs-ui] input { cursor: text !important; }
   .vs-sel { box-shadow: none; }
   .vs-keys { display: none; }
   .vs-pin-name { display: none; }
+
+  body:has(> #cal-popover:not([hidden])) > .vs-panel {
+    bottom: 62dvh;
+    height: 27dvh;
+    animation: none;
+  }
+  body:has(> .vs-panel) > #cal-popover:not([hidden]) { max-height: 62dvh; }
 }
 
 @keyframes vs-slide { from { opacity: 0; transform: translateX(16px); } }
@@ -275,3 +348,51 @@ html.vs-inspecting [data-vs-ui] input { cursor: text !important; }
 }
 @keyframes vs-slide-left { from { opacity: 0; transform: translateX(-16px); } }
 body:has(.vs-panel.is-left) .vs-launch { opacity: 0; pointer-events: none; }
+
+/* Specs đi cùng hộp thoại đang mở để nằm trên cùng lớp hiển thị. */
+.ltd-managing-favorites > .vs-panel:not(.has-detail) { display: flex; }
+dialog > .vs-panel {
+  --vs-panel-width: min(calc(var(--vds-dimension-4500) + var(--vds-dimension-700)),
+    calc((100vw - var(--vds-dimension-4500) - var(--vds-dimension-1000) * 2) / 2 - var(--vds-spacing-md)));
+}
+@media (max-width: 1100px) {
+  dialog > .vs-panel {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 30dvh;
+  }
+}
+
+.vs-examples {
+  width: 100%;
+  border-collapse: collapse;
+  font: var(--vds-font-microcopy-label-regular-xs);
+}
+.vs-examples th, .vs-examples td {
+  padding: var(--vds-spacing-2xs) var(--vds-spacing-3xs);
+  border-block-end: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular);
+  text-align: start;
+  vertical-align: top;
+}
+.vs-examples thead th { background: var(--vds-surface-100); }
+.vs-examples--score td:last-child {
+  font-family: var(--vds-typography-font-mono-100);
+  color: var(--vds-text-regular);
+}
+
+.vs-source {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--vds-spacing-3xs);
+}
+.vs-source > a {
+  color: var(--vds-text-link-regular);
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+.vs-source .vs-code { padding: var(--vds-spacing-4xs); }
+.vs-source .vs-code > span { position: absolute; clip-path: inset(50%); }

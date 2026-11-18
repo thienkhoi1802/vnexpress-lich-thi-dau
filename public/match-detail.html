@@ -13,9 +13,9 @@
   <link rel="stylesheet" href="/css/style.css?v=35">
   <link rel="stylesheet" href="/css/auth.css?v=15">
   <link rel="stylesheet" href="/css/vds-adaptations.css?v=331">
-  <link rel="stylesheet" href="/css/pages/match-detail.css?v=183">
+  <link rel="stylesheet" href="/css/pages/match-detail.css?v=192">
   <link rel="stylesheet" href="/css/pages/football-detail-loading.css?v=4" media="(max-width: 768px)">
-  <link rel="stylesheet" href="/css/header.css?v=14">
+  <link rel="stylesheet" href="/css/header.css?v=19">
   <script src="/vds-0.5.0/components/vds-components.js" defer></script>
   <script src="/js/core/toast.js?v=1" defer></script>
   <script src="/js/auth.js?v=20" defer></script>
@@ -278,10 +278,10 @@
                     <thead>
                       <tr>
                         <th colspan="2" class="th-group-name" id="md-inline-table-title">Bảng e</th>
-                        <th>Trận</th>
-                        <th>Thắng</th>
-                        <th>Hòa</th>
-                        <th>Bại</th>
+                        <th scope="col" aria-label="Trận">Tr</th>
+                        <th scope="col" aria-label="Thắng">T</th>
+                        <th scope="col" aria-label="Hòa">H</th>
+                        <th scope="col" aria-label="Bại">B</th>
                         <th>Bàn thắng</th>
                         <th>Bàn bại</th>
                         <th>+/-</th>
@@ -475,6 +475,9 @@
 
   <!-- Footer dùng chung — nội dung do /js/footer.js dựng -->
   <footer class="vne-footer site-footer"></footer>
+  <vds-button class="football-back-to-top" variant="contained-bordered" size="lg"
+              circle icon="Chevron__Up__Regular" data-action="scrollFootballPageToTop"
+              aria-label="Về đầu trang" title="Về đầu trang"></vds-button>
 
   <!-- Mẫu markup lặp lại — JS nhân bản bằng mdTpl(id), điền chữ bằng mdSlot (data-slot) -->
   <template id="tpl-md-filter-item">
@@ -502,7 +505,7 @@
       <div class="vne-table-responsive md-standings-scroll" tabindex="0" role="region">
         <table class="vne-md-inline-table">
           <caption class="md-standings-caption" data-slot="caption"></caption>
-          <thead><tr><th colspan="2" scope="colgroup" class="th-group-name" data-slot="rank-head">Thứ hạng</th><th scope="col">Trận</th><th scope="col">Thắng</th><th scope="col">Hòa</th><th scope="col">Bại</th><th scope="col" data-slot="gf">BT</th><th scope="col">BB</th><th scope="col">+/-</th><th scope="col" data-slot="points">Điểm</th><th scope="col">Kết quả gần đây</th></tr></thead>
+          <thead><tr><th colspan="2" scope="colgroup" class="th-group-name" data-slot="rank-head">Thứ hạng</th><th scope="col" aria-label="Trận">Tr</th><th scope="col" aria-label="Thắng">T</th><th scope="col" aria-label="Hòa">H</th><th scope="col" aria-label="Bại">B</th><th scope="col" data-slot="gf">BT</th><th scope="col">BB</th><th scope="col">+/-</th><th scope="col" data-slot="points">Điểm</th><th scope="col">Kết quả gần đây</th></tr></thead>
           <tbody></tbody>
         </table>
       </div>
@@ -520,13 +523,18 @@
           <span><b class="vne-md-form-badge draw" aria-hidden="true">H</b>Hòa</span>
           <span><b class="vne-md-form-badge loss" aria-hidden="true">B</b>Thua</span>
         </div>
-        <dl class="md-standings-abbreviations"><div><dt>BT</dt><dd>Bàn thắng</dd></div><div><dt>BB</dt><dd>Bàn bại</dd></div><div><dt>+/-</dt><dd>Hiệu số</dd></div></dl>
+        <dl class="md-standings-abbreviations">
+          <div><dt>Tr</dt><dd>Trận</dd></div>
+          <div><dt>T</dt><dd>Thắng</dd></div>
+          <div><dt>H</dt><dd>Hòa</dd></div>
+          <div><dt>B</dt><dd>Bại</dd></div>
+          <div><dt>BT</dt><dd>Bàn thắng</dd></div>
+          <div><dt>BB</dt><dd>Bàn bại</dd></div>
+          <div><dt>+/-</dt><dd>Hiệu số</dd></div>
+        </dl>
         <p class="md-standings-zone-note" data-slot="zone-note" hidden>Mốc tham chiếu theo thứ hạng. Suất dự cúp châu Âu có thể thay đổi theo mùa.</p>
       </div>
     </section>
-  </template>
-  <template id="tpl-md-standings-form-symbol">
-    <span class="vne-md-form-badge md-standings-form-symbol"></span>
   </template>
   <template id="tpl-md-standings-empty">
     <vds-alert-inline context="info-alternative">Chưa có dữ liệu bảng xếp hạng cho giải này. Giải đấu loại trực tiếp có thể không có bảng điểm.</vds-alert-inline>
@@ -644,7 +652,7 @@
     </div>
     <div class="md-calendar-options">
       <vds-button id="md-calendar-google" href="#" variant="accent" icon-left="Calendar__Regular" target="_blank" rel="noopener" full-width>Thêm vào Google Calendar</vds-button>
-      <vds-button id="md-calendar-file" href="#" variant="contained-bordered" icon-left="ArrowDownload__Regular" full-width>Thêm vào ứng dụng lịch trên máy</vds-button>
+      <vds-button id="md-calendar-file" href="#" variant="contained-bordered" icon-left="ArrowDownload__Regular" full-width>Thêm vào lịch</vds-button>
     </div>
   </dialog>
   <template id="tpl-md-score-kickoff">
@@ -788,7 +796,7 @@
     <div class="vne-md-sum-tablewrap"><table class="vne-md-sum-table"><thead><tr><th></th><th>Đội</th><th>Trận</th><th class="opt">Thắng</th><th class="opt">Hòa</th><th class="opt">Bại</th><th class="opt">BT</th><th class="opt">BB</th><th>+/-</th><th>Điểm</th><th class="opt">Kết quả gần đây</th></tr></thead><tbody></tbody></table></div>
   </template>
   <template id="tpl-md-sum-st-row">
-    <tr><td data-slot="rank"></td><td><span class="vne-md-sum-team"></span></td><td data-slot="played"></td><td class="opt" data-slot="win"></td><td class="opt" data-slot="draw"></td><td class="opt" data-slot="lose"></td><td class="opt" data-slot="gf"></td><td class="opt" data-slot="ga"></td><td data-slot="gd"></td><td><b data-slot="points"></b></td><td class="opt"><div class="vne-md-form-group"></div></td></tr>
+    <tr><td data-slot="rank"></td><td><span class="vne-md-sum-team"><span data-slot="name"></span></span></td><td data-slot="played"></td><td class="opt" data-slot="win"></td><td class="opt" data-slot="draw"></td><td class="opt" data-slot="lose"></td><td class="opt" data-slot="gf"></td><td class="opt" data-slot="ga"></td><td data-slot="gd"></td><td><b data-slot="points"></b></td><td class="opt"><div class="vne-md-form-group"></div></td></tr>
   </template>
   <template id="tpl-md-sum-rows">
     <div class="vne-league-group vne-md-sum-rows"><div></div></div>
@@ -811,14 +819,14 @@
   </template>
   <template id="tpl-header-search-group"><section class="ltd-search-group"><h3 class="ltd-search-group-title"></h3><div class="ltd-search-grid"></div><vds-button-inline class="ltd-search-more" icon-right="Chevron__Down__Regular" data-action="expandHeaderSearch" hidden>Xem tất cả</vds-button-inline></section></template>
   <template id="tpl-header-search-result"><a class="ltd-search-result"><img class="ltd-search-logo" alt="" loading="lazy"><span><span data-slot="name"></span></span></a></template>
-  <script src="/js/header.js?v=5"></script>
+  <script src="/js/header.js?v=7"></script>
   <script src="/js/footer.js?v=2"></script>
   <script src="/js/core/channels.js?v=1"></script>
   <script src="/js/match-recap-article.js?v=1"></script>
   <script src="/js/match-live-blog.js?v=1"></script>
-  <script src="/js/match-detail.js?v=144"></script>
+  <script src="/js/match-detail.js?v=151"></script>
   <!-- Công cụ Specs cho DEV: chỉ nạp ở localhost hoặc khi bật bằng ?specs=1 (tắt: ?specs=0) -->
-  <script>(function () { try { if (new URLSearchParams(location.search).get('specs') === '0') return; var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/css/dev-specs.css?v=15'; document.head.appendChild(l); ['/js/dev-specs-data.js?v=47', '/js/dev-specs.js?v=18'].forEach(function (src) { var e = document.createElement('script'); e.src = src; e.async = false; document.body.appendChild(e); }); } catch (e) { /* bỏ qua */ } })();</script>
+  <script>(function () { try { if (new URLSearchParams(location.search).get('specs') === '0') return; var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/css/dev-specs.css?v=20'; document.head.appendChild(l); ['/js/dev-specs-data.js?v=64', '/js/dev-specs.js?v=26'].forEach(function (src) { var e = document.createElement('script'); e.src = src; e.async = false; document.body.appendChild(e); }); } catch (e) { /* bỏ qua */ } })();</script>
   <!-- Công cụ nội bộ: chỉ nạp ở localhost (file dev-preview-btn.js không deploy, không lên GitHub) -->
   <script>if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { var s = document.createElement('script'); s.src = '/dev-preview-btn.js'; document.head.appendChild(s); }</script>
 </body>

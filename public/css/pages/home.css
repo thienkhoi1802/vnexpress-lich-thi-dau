@@ -376,11 +376,12 @@ body.page--lich-thi-dau #date-slider-container > .ltd-date-tab .date-day-sub {
 .ltd-schedule-no-upcoming { display: grid; gap: var(--vds-spacing-2xs); }
 .ltd-schedule-no-upcoming > :last-child { justify-self: center; }
 @media (prefers-reduced-motion: no-preference) {
-  .ltd-schedule-no-upcoming .vds-alert-inline__icon { animation: ltd-empty-icon-enter 360ms ease-out; }
+  .ltd-schedule-no-upcoming .vds-alert-inline__icon { animation: ltd-empty-icon-enter 600ms ease-in-out; }
 }
 @keyframes ltd-empty-icon-enter {
-  from { opacity: 0; transform: translateY(var(--vds-spacing-3xs)); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; transform: scale(.75); }
+  55% { opacity: 1; transform: translateY(calc(-1 * var(--vds-spacing-3xs))) scale(1.2); }
+  to { opacity: 1; transform: none; }
 }
 .ltd-schedule-day-notice:has(.ltd-today-context) { padding-top: 0; }
 .ltd-schedule-message { width: 100%; padding: var(--vds-spacing-xs); border: var(--vds-component-divider-thickness-regular) solid var(--vds-component-divider-fill-regular); border-radius: var(--vds-radii-md); background: var(--vds-surface-000); box-sizing: border-box; }
@@ -564,6 +565,12 @@ body.page--lich-thi-dau .ltd-controls .ltd-filter-anchor .ltd-team-search { disp
 .ltd-team-strip-label { display: inline-flex; align-items: center; justify-content: center; min-width: var(--vds-dimension-300); }
 .ltd-controls[data-view="timeline"] .ltd-team-strip { display: none; }
 body.page--lich-thi-dau .vne-calendar-btn { border-radius: var(--vds-radii-md) !important; }
+body.page--lich-thi-dau .vne-date-nav-bar #btn-date-next {
+  margin-inline-start: calc(-1 * var(--vds-dimension-550));
+  justify-content: flex-end;
+  padding-inline-end: var(--vds-spacing-3xs);
+  background: linear-gradient(to right, transparent, var(--vds-surface-000) 50%) !important;
+}
 @media (max-width: 768px) {
   body.page--lich-thi-dau .vne-cal-wrap { position: relative; background: var(--vds-surface-000); padding-inline-end: var(--vds-spacing-xs); }
   body.page--lich-thi-dau .vne-date-nav-bar.has-next-dates .vne-cal-wrap::before { content: ""; position: absolute; top: 0; bottom: 0; right: 100%; width: var(--vds-spacing-lg); background: linear-gradient(to right, transparent, var(--vds-surface-000)); pointer-events: none; z-index: 2; }
@@ -778,6 +785,17 @@ body.page--lich-thi-dau #btn-calendar.is-active {
 
 /* Tuỳ chọn xem: trên mobile chỉ cuộn phần nội dung giữa tab và nút Đặt lại. */
 .cal-sheet-content { display: contents; }
+@media (min-width: 769px) {
+  #cal-popover :is(#cal-league-label, .cal-combo-group, #cal-league-search) {
+    font-family: Arial, sans-serif;
+  }
+  #cal-popover #cal-league-search { font-size: var(--vds-typography-font-size-400); }
+  #cal-popover .cal-seg-btn[aria-selected="true"] {
+    background: var(--vds-surface-accent);
+    border: var(--vds-border-weight-md) solid var(--vds-border-accent-regular);
+    color: var(--vds-text-accent-regular);
+  }
+}
 @media (max-width: 768px) {
   body .vne-cal:not([hidden]) { display: flex; flex-direction: column; height: auto; max-height: min(88dvh, calc(var(--vds-dimension-500) * 16)); overflow: hidden; padding-bottom: 0; }
   body .vne-cal > * { flex-shrink: 0; }
@@ -796,6 +814,17 @@ body.page--lich-thi-dau #btn-calendar.is-active {
   body .vne-cal .cal-nav { width: var(--vds-dimension-550); height: var(--vds-dimension-550); }
   body .vne-cal .cal-head { margin-bottom: var(--vds-spacing-3xs); }
   body .vne-cal .cal-list, body .vne-cal .cal-combo-list { max-height: none; overflow: visible; }
+  #cal-popover .cal-combo { height: var(--vds-dimension-550); }
+  #cal-popover .cal-combo-input .cal-combo-search {
+    align-self: stretch;
+    height: auto;
+    font-size: var(--vds-typography-font-size-500);
+  }
+  #cal-popover .cal-combo-opt { font-size: var(--vds-typography-font-size-500); }
+  #cal-popover .cal-combo-group {
+    font-family: Arial, sans-serif;
+    font-size: var(--vds-typography-font-size-200);
+  }
   body .vne-cal .cal-link { min-height: var(--vds-dimension-550); font-size: var(--vds-typography-font-size-300); }
   body .vne-cal .cal-reset-row { margin-inline: calc(var(--vds-spacing-sm) * -1); padding: var(--vds-spacing-xs) var(--vds-spacing-sm) calc(var(--vds-spacing-xs) + env(safe-area-inset-bottom, 0px)); background: var(--vds-surface-000); }
   body .vne-cal .cal-reset { width: 100%; height: calc(var(--vds-dimension-550) + var(--vds-spacing-4xs)); font-size: var(--vds-typography-font-size-400); }
@@ -1128,6 +1157,9 @@ body.page--lich-thi-dau #matches-main-container .ltd-match .vne-team-side .vne-t
   }
   .ltd-fav-manager-panel > #ltd-fav-manager-leagues {
     padding-inline-start: var(--vds-spacing-sm);
+  }
+  #ltd-fav-manager-panel > .ltd-team-filter-search .vds-input-text-field__field {
+    height: var(--vds-dimension-550);
   }
   .ltd-mobile-fav-toggle {
     flex: none;

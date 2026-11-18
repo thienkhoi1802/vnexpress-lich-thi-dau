@@ -1010,7 +1010,8 @@
     if (!isFavoriteManagerInFilter()) { closeFavManager(); return; }
     detachFavoriteManager();
     ltdRailRender();
-    renderTeamFilter();
+    if (state.teamFilterMode === 'favorites' && !state.favTeams.length) teamFilterBack();
+    else renderTeamFilter();
   }
 
   function detachFavoriteManager() {

@@ -8,7 +8,43 @@
   }
 
   const header = document.querySelector('.ltd-site-header');
-  if (!header || document.body.classList.contains('page--lich-thi-dau')) return;
+  if (!header) return;
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  window.scrollFootballPageToTop = () => {
+    window.scrollTo({ top: 0, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+  };
+
+  const detailPage = document.body.matches('.page--doi-bong, .page--giai-dau, .page--tran-dau');
+  if (detailPage) {
+    const body = document.body;
+    const measureHeader = () => body.style.setProperty('--football-header-height', `${header.offsetHeight}px`);
+    new ResizeObserver(measureHeader).observe(header);
+    measureHeader();
+
+    const revealHeader = () => body.classList.remove('is-football-header-hidden');
+    let lastScrollY = Math.max(0, window.scrollY);
+    window.addEventListener('scroll', () => {
+      const scrollY = Math.max(0, window.scrollY);
+      if (scrollY === 0 || scrollY < lastScrollY) revealHeader();
+      else if (scrollY > lastScrollY && !header.querySelector(':focus-visible')) {
+        body.classList.add('is-football-header-hidden');
+      }
+      lastScrollY = scrollY;
+    }, { passive: true });
+    header.addEventListener('focusin', revealHeader);
+
+    const detailBanner = document.querySelector('body > .vne-league-banner');
+    if (detailBanner) window.scrollToFootballDateSection = (section, controls, behavior = 'smooth') => {
+      const sectionTop = section.getBoundingClientRect().top + window.scrollY;
+      const topWithBanner = sectionTop - (controls?.offsetHeight || 0) - detailBanner.offsetHeight;
+      const topWithBoth = topWithBanner - header.offsetHeight;
+      const top = topWithBoth > window.scrollY ? topWithBanner : topWithBoth;
+      window.scrollTo({ top: Math.max(0, top), behavior: reducedMotion.matches ? 'instant' : behavior });
+    };
+  }
+
+  if (document.body.classList.contains('page--lich-thi-dau')) return;
 
   const panel = document.getElementById('ltd-notifications');
   const toggle = document.getElementById('ltd-notifications-toggle');
