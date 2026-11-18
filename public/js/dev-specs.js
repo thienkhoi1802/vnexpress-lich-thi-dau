@@ -18,6 +18,9 @@
   if (!page) return;
 
   const STATUS = { ok: 'Đã chạy', sim: 'Mô phỏng', hidden: 'Đang ẩn', bug: 'Có lỗi đã biết' };
+  const TAB_NAMES = { 'tong-quan': 'Tab Tổng quan', 'lich-thi-dau': 'Tab Lịch thi đấu', 'ket-qua': 'Tab Kết quả', 'bang-xep-hang': 'Tab Bảng xếp hạng',
+    'doi-hinh': 'Tab Đội hình', 'tin-tuc': 'Tab Tin tức', 'ket-qua-gan-day': 'Tab Phong độ', 'doi-hinh-ra-san': 'Tab Đội hình', 'tran-lien-quan': 'Tab Trận liên quan',
+    'dien-bien': 'Tab Diễn biến', 'thong-ke': 'Tab Thống kê', 'tuong-thuat': 'Tab Tường thuật', 'tong-thuat': 'Tab Tổng thuật' };
   const SEV = { hi: 'Cao', mid: 'Trung', lo: 'Thấp' };
   const regions = page.regions.map((r, i) => Object.assign({ n: i + 1 }, r));
   const state = { on: false, labels: false, panel: null, sel: null, hover: null, raf: 0 };
@@ -273,9 +276,10 @@
   const sectionItem = item => h('li', null, h('span', null,
     (Array.isArray(item) ? item : [item]).map(part => typeof part === 'string' ? part :
       h('a', { href: part.href, target: '_blank', rel: 'noopener' }, part.label))));
-  const renderSections = (sections, bullets) => sections.map(({ title, items }) =>
-    sec(title, 'TextBulletList__Regular__20',
-      h('ul', { class: bullets ? 'vs-bullets' : 'vs-rules', role: 'list' }, items.map(sectionItem))));
+  // flow: true → các bước của luồng, đánh số theo thứ tự.
+  const renderSections = (sections, bullets) => sections.map(({ title, items, flow }) =>
+    sec(title, flow ? 'ArrowSync__Regular__16' : 'TextBulletList__Regular__20',
+      h(flow ? 'ol' : 'ul', { class: flow ? 'vs-rules' : bullets ? 'vs-bullets' : 'vs-rules', role: 'list' }, items.map(sectionItem))));
 
   function detailButton(label, open, attrs = {}) {
     return h('div', { onclick: e => { const trigger = e.target.closest('button'); if (trigger) open(trigger); } },
@@ -297,20 +301,22 @@
       h('figcaption', null, 'Bên trái là điều hướng, bên phải là tiện ích.'));
   }
 
-  function headerTopics(r, el) {
+  // Danh sách Tổng quan · Hiển thị · Rule (mẫu Header CH-10) dùng cho mọi vùng có topicSummary.
+  function regionTopics(r, el) {
     const topics = [
       { label: 'Tổng quan', summary: r.topicSummary.overview },
       { label: 'Hiển thị', summary: r.topicSummary.display, sections: r.display },
       { label: 'Rule', summary: r.topicSummary.rule, sections: r.detail }
     ];
-    return h('ul', { class: 'vs-topic-list', role: 'list' }, topics.map(topic =>
+    const shared = r.shared && h('p', { class: 'vs-what' }, h('b', null, 'Chung / riêng: '), r.shared);
+    return h('div', null, shared, h('ul', { class: 'vs-topic-list', role: 'list' }, topics.filter(topic => topic.summary?.length).map(topic =>
       h('li', null, h('h3', { class: 'vds-text-heading-sm' }, topic.label),
         h('ul', { class: 'vs-bullets', role: 'list' }, topic.summary.map(sectionItem)),
         topic.sections?.length && detailButton('Xem thêm', trigger => showDetail(r, trigger, {
           title: `${topic.label} · ${r.name}`,
           sections: topic.sections,
-          preview: topic.sections === r.display ? headerPreview(el) : null
-        }), { variant: 'link', 'aria-label': `Xem thêm ${topic.label}` }))));
+          preview: topic.sections === r.display && r.key === 'header' && page.key === 'lich' ? headerPreview(el) : null
+        }), { variant: 'link', 'aria-label': `Xem thêm ${topic.label}` })))));
   }
 
   function showDetail(r, trigger, { title: heading = `Chi tiết ${r.id}`, sections = r.detail, preview = null } = {}) {
@@ -358,7 +364,7 @@
     const head = [
       h('div', { class: 'vs-head-row' }, crumbs, closeBtn()),
       h('h2', { class: 'vs-title vds-text-heading-sm' }, r.name),
-      h('div', { class: 'vs-chips' }, r.detail ? h('span', { class: 'vs-chip vs-chip-mono' }, r.id) : idChip(r.id), statusChip(r.status), r.mobile ? h('span', { class: 'vs-chip vds-text-microcopy-label-regular-xs' }, icon('Phone__Regular__16', '16'), 'Mobile khác') : null)
+      h('div', { class: 'vs-chips' }, r.detail ? h('span', { class: 'vs-chip vs-chip-mono' }, r.id) : idChip(r.id), statusChip(r.status), r.shared ? h('span', { class: 'vs-chip vds-text-microcopy-label-regular-xs', title: r.shared }, icon('Link__Regular__16', '16'), 'Dùng chung') : null, r.mobile ? h('span', { class: 'vs-chip vds-text-microcopy-label-regular-xs' }, icon('Phone__Regular__16', '16'), 'Mobile khác') : null)
     ];
 
     const rect = el && el.getBoundingClientRect();
@@ -367,9 +373,9 @@
       !el && h('div', { class: 'vs-callout' }, icon('EyeOff__Regular__20', '20'), h('p', null, h('b', null, 'Không thấy trên màn hình'),
         r.tab && !tabButton(r.tab) ? 'Vùng này chỉ có ở trạng thái khác của trang, ví dụ trận chưa đá thì không có tab Diễn biến, Thống kê.' : 'Vùng này đang ẩn ở trạng thái hoặc kích thước màn hình hiện tại (vd chỉ có trên mobile).')),
       r.rules && r.rules.length && sec('Luật hiển thị', 'TextBulletList__Regular__20', h('ol', { class: 'vs-rules' }, r.rules.map(x => h('li', null, x)))),
-      r.detail && !r.display && detailButton('Xem thông tin chi tiết', trigger => showDetail(r, trigger), { id: 'vs-detail-toggle', size: 'md' }),
-      r.display ? headerTopics(r, el) : renderSections(r.sections || [], !!r.detail),
-      r.mobile && !r.display && h('div', { class: 'vs-callout' }, icon('Phone__Regular__16', '20'), h('p', null, h('b', null, 'Trên mobile'), r.mobile)),
+      r.detail && !r.topicSummary && detailButton('Xem thông tin chi tiết', trigger => showDetail(r, trigger), { id: 'vs-detail-toggle', size: 'md' }),
+      r.topicSummary ? regionTopics(r, el) : renderSections(r.sections || [], !!r.detail),
+      r.mobile && !r.topicSummary && h('div', { class: 'vs-callout' }, icon('Phone__Regular__16', '20'), h('p', null, h('b', null, 'Trên mobile'), r.mobile)),
       r.data && sec('Dữ liệu', 'Info__Regular__16', h('p', { class: 'vs-what' }, r.data)),
       r.risks && r.risks.length && sec('Rủi ro đã biết', 'Warning__Regular__16', ...r.risks.map(id => {
         const [sev, text] = DATA.risks[id] || ['mid', ''];
@@ -389,7 +395,7 @@
         h('button', { type: 'button', class: 'vs-icon-btn', 'aria-label': 'Vùng trước', title: 'Vùng trước (←)', onclick: () => step(-1) }, icon('Chevron__Left__Regular__16', '16')),
         h('span', { class: 'vs-step-n' }, `${r.n}/${regions.length}`),
         h('button', { type: 'button', class: 'vs-icon-btn', 'aria-label': 'Vùng sau', title: 'Vùng sau (→)', onclick: () => step(1) }, icon('Chevron__Right__Regular__16', '16'))),
-      r.detail && !r.display
+      r.detail && !r.topicSummary
         ? h('span', { class: 'vs-detail-foot', onclick: e => { const trigger = e.target.closest('button'); if (trigger) showDetail(r, trigger); } },
           h('vds-button', { variant: 'link', 'icon-right': 'Chevron__Right__Regular',
             'aria-controls': 'vs-detail-panel', 'aria-expanded': 'false' }, 'Specs đầy đủ'))
@@ -416,7 +422,17 @@
     const empty = h('p', { class: 'vs-empty vds-text-microcopy-label-regular-sm', hidden: true }, 'Không có vùng khớp.');
     const render = () => {
       const q = input.value.trim().toLowerCase();
-      const rows = regions.filter(r => !q || [r.name, r.id, r.sel, r.what].join(' ').toLowerCase().includes(q)).map(r => {
+      let group = null;
+      const rows = regions.filter(r => !q || [r.name, r.id, r.sel, r.what, r.shared || ''].join(' ').toLowerCase().includes(q)).flatMap(r => {
+        const label = r.tab ? TAB_NAMES[r.tab] || r.tab : 'Chung của trang';
+        const head = label !== group ? h('li', { class: 'vs-list-group vds-text-microcopy-label-bold-xs', role: 'presentation' }, label) : null;
+        group = label;
+        return [head, row(r)].filter(Boolean);
+      });
+      list.replaceChildren(...rows);
+      empty.hidden = rows.length > 0;
+    };
+    const row = r => {
         const on = !!firstVisible(r);
         const item = h('button', { type: 'button', class: `vs-item${on ? '' : ' is-off'}`, onclick: () => select(r) },
           h('span', { class: 'vs-item-n' }, r.n),
@@ -425,9 +441,6 @@
         item.addEventListener('mouseenter', () => { const el = firstInView(r) || firstVisible(r); if (el && inView(el)) showHover({ r, el }); });
         item.addEventListener('mouseleave', hideHover);
         return h('li', null, item);
-      });
-      list.replaceChildren(...rows);
-      empty.hidden = rows.length > 0;
     };
     input.addEventListener('input', render);
     render();

@@ -53,16 +53,87 @@ Danh sách gồm cả quy tắc chung và yêu cầu kỹ thuật. Đối chiế
 
 </details>
 
+## Lượt 3 – 18/11/2026: trang Trận và trang Lịch chi tiết hơn
+
+- **Guide nguồn API (bổ sung):** hai mục “Guide · Nguồn API 28 giải đang chạy” (link fixture từng giải, nhóm theo khu vực) và “Guide · Cách server đọc và dùng API” gắn vào Rule · Xem thêm của 6 vùng: Một ngày, Giải đấu (cột trái), Banner giải, Bộ chọn giải, Banner đội, Header trận. Danh sách khớp 28 giải trong `LEAGUES`. Kiểm 18/11/2026: 26 giải trả danh sách trận; Giải hạng nhất (637) và AFC Champions League Two (18) trả `code 200` nhưng `data.{id}` rỗng.
+
+Tổng **144 vùng** (Lịch 24, Giải 40, Đội 48, Trận 32).
+
+- **Trận:** tách khối tóm tắt Tin tức thành 5 vùng (Thống kê trận đấu, Phong độ, Bảng xếp hạng, Trận sắp tới, Đội hình dự kiến); tab BXH thêm vùng bảng cuộn ngang và chú thích, mô tả vùng màu, chia bảng, ký hiệu La Liga; thêm Hàng giải đấu (liên kết /giai-dau/{slug}), Nút Chia sẻ (desktop/mobile), viết lại Người ghi bàn (gập 2 bàn mỗi bên) và Kênh phát sóng (cấu trúc sheet, Apps Script, luồng gắn kênh).
+- **Lịch:** tách Tất cả trận, Mục Đội bóng, Nút lọc ở Đội bóng, Nút Xem thêm đội, Hộp Quản lý yêu thích; viết lại Đội bóng (cột trái) với khác biệt desktop/mobile khi đã theo dõi; thêm Cụm điều khiển dính; Nhóm giải mô tả liên kết và tiêu đề dính; vùng Một ngày thêm “Quy tắc listing” 5 bước.
+- **Phát hiện khi đo:** vùng màu Ngoại hạng Anh ở trang Trận (1–5 C1, 6 Europa League) lệch trang Giải (1–4, 5); Hộp Quản lý yêu thích vẫn mời “Đăng nhập” khi người dùng đã đăng nhập nhưng chưa có đội; khối tóm tắt chèn sau tin cuối khi có ít hơn 3 tin; Người ghi bàn gập trên cả desktop (không chỉ mobile).
+- **Đã kiểm:** Atletico – Barca ở 1.440 px và 375 px (khối tóm tắt, BXH, người ghi bàn, chia sẻ), trang Lịch 1.440 px (cột trái, cụm dính khi cuộn 2.600 px, Hộp Quản lý mở từ Xem thêm đội), liên kết sâu `?spec=sum-stats` và `?spec=rail-settings` hiện đúng chuỗi cha › con.
+- **Chưa xác minh:** luồng có đội yêu thích (không ghi localStorage khi kiểm), kênh phát sóng thật, bảng chia nhóm ở trang Trận.
+
+## Lượt chi tiết hóa 18/11/2026 (lượt 2)
+
+Specs tăng từ 63 lên **129 vùng**. Mỗi block, tab và box cột phải của trang Giải, Đội có vùng riêng; trang Giải, Đội, Trận có thêm Header, Tìm kiếm, Masthead; trang Trận có thanh gọn mobile. Vùng dùng lại nội dung chung có nhãn **Dùng chung** và dòng “Chung / riêng” nêu điểm khác. 16 tính năng lớn có mục **Luồng** (các bước đánh số) trong Rule · Xem thêm.
+
+| Trang | Vùng | Có Xem thêm | Có luồng | Dùng chung | `bug` / `sim` / `hidden` |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Lịch thi đấu · Kết quả · Live | 18 | 15 | 3 | 6 | 0 / 0 / 0 |
+| Chi tiết giải | 40 | 12 | 5 | 29 | 0 / 0 / 1 |
+| Chi tiết đội | 48 | 14 | 6 | 34 | 9 / 8 / 1 |
+| Chi tiết trận | 23 | 3 | 2 | 5 | 3 / 4 / 0 |
+
+### Phần tử chung và riêng
+
+Nội dung chung viết một lần trong `SH` (`public/js/dev-specs-data.js`), vùng cụ thể chỉ thêm key, selector, tab, mã, trạng thái.
+
+| Phần tử | Dùng ở | Vùng (key) | Điểm riêng |
+| --- | --- | --- | --- |
+| Header | Lịch, Giải, Đội, Trận | `header` | Lịch đổi chế độ tại chỗ, đánh dấu mục hiện tại; trang khác là liên kết tải trang. Trận mobile ẩn Header khi cuộn. |
+| Tìm kiếm đội, giải | Lịch, Giải, Đội, Trận | `header-search` | Lịch: chọn để lọc tại chỗ (app.js). Trang khác: kết quả là liên kết sang trang đội/giải (header.js). |
+| Quảng cáo Masthead | Lịch, Giải, Đội, Trận | `top-ad` | Không khác. |
+| Quảng cáo 300×600 | Mọi tab Giải, Đội; Lịch; Trận | `ad-*`, `fx-ad`, `rs-ad`, `st-ad`, `sq-ad`, `ad-right`, `ads` | Trận có thêm cột trái. Ẩn từ 768px. |
+| Thanh ngày giải/đội | Giải, Đội × Lịch thi đấu, Kết quả | `fx-days`, `rs-days` | Giải có nút ★ và tab Đội trong Bộ lọc; ngày neo khác. |
+| Danh sách theo ngày | Giải, Đội × Lịch thi đấu, Kết quả | `fx-list`, `rs-list` | Giải có khối Đội yêu thích / Trận nổi bật, ngày bỏ số 0; Đội gom nhiều giải, ngày còn số 0 (R-21). |
+| Hàng trận giải/đội | Giải, Đội × Lịch thi đấu, Kết quả; box Lịch đội | `fx-row`, `rs-row` | Giải: cả hàng là thẻ a; Đội: lớp liên kết phủ hàng. Khác hàng trận trang Lịch (`row`, có phút). |
+| Tin cuối tab | Giải, Đội × Lịch thi đấu, Kết quả | `fx-news`, `rs-news` | Giải ẩn khi rỗng, Kết quả có tiêu đề + nhãn số bài; Đội hiện câu rỗng, lẫn tin khác (R-18). |
+| Tin lớn, danh sách tin, phân trang | Tổng quan Giải, Đội | `hero`, `news`, `news-pager` | Giải 20 tin/trang, chỉ tin có tên giải; Đội 30 tin/trang, lấp tin chung. |
+| Box Vua phá lưới | Giải × Tổng quan, Lịch thi đấu, Kết quả | `scorers`, `fx-scorers`, `rs-scorers` | Tên “Top cầu thủ ghi bàn” ở Tổng quan. Mobile: Tổng quan chèn trong luồng tin, tab khác nằm cuối. |
+| Box Lịch thi đấu đội | Đội × Tổng quan, Kết quả, BXH, Đội hình | `side-schedule`, `rs-schedule`, `st-schedule`, `sq-schedule` | Tổng quan có thể đổi thành “Kết quả” và hiện trên mobile; tab khác chỉ desktop. |
+| Box BXH đội | Đội × Tổng quan, Lịch thi đấu, Kết quả, Đội hình | `side-standings`, `fx-standings`, `rs-standings`, `sq-standings` | Chỉ Tổng quan hiện trên mobile. Khác BXH rút gọn trang Giải (7 cột, không tô đội). |
+| Bộ lọc Ngày/Tuần/Vòng | Lịch (Tuỳ chọn xem), Giải, Đội | `calendar`, `view`, `rs-filter`, `filter` | Giải thêm tab Đội + Áp dụng; Lịch thêm chọn giải ở tab Vòng; Đội chỉ ba tab. |
+| BXH đầy đủ + chú giải | Giải, Đội, Trận | `st-table`, `st-legend`, `standings` | Giải tô vùng theo cấu hình từng giải; Đội tô theo hạng cố định, hỗ trợ chia bảng; Trận tô hai đội. |
+| Khối Đội yêu thích / Trận nổi bật | Lịch, Giải | `featured`, `fx-highlight` | Lịch: khối đầu ngày; Giải: khối trong từng ngày của tab Lịch/Kết quả. |
+| Nút Theo dõi + luồng đăng nhập | Giải, Đội (cột trái, hàng chip Lịch) | `follow` | Cùng luồng auth.js; khoá vne_fav_leagues / vne_fav_teams. |
+
+Phần tử riêng (không dùng lại): Bộ chọn giải, Dải trận giải, Dự đoán tỷ số (ẩn), Bảng cầu thủ ghi bàn đầy đủ (Giải); Không còn lịch sắp tới, Hàng đội đang xem, Nhóm bảng, toàn bộ tab Đội hình (Đội); thanh gọn, Nhắc lịch, các tab theo trạng thái trận (Trận); cột lọc trái, hàng chip, thanh ngày, nút về đầu (Lịch).
+
+### Kiểm lượt 2
+
+- Đo từng selector theo tab ở 1.440 px và 375 px trên Ngoại hạng Anh, Barcelona, Barca – Villarreal. Vùng không thấy đều khớp mô tả: Masthead (desktop), quảng cáo và box cột phải trang Đội ngoài Tổng quan (mobile), phân trang khi chỉ một trang, Dự đoán tỷ số, dải đội đang lọc khi chưa lọc, `fx-empty` và `st-groups` (Barcelona không có), các tab live/kết thúc ở trận chưa đá.
+- Sửa sau khi đo: nhãn trạng thái trận bị CSS ẩn ở trận chưa đá, hoãn/hủy; thanh gọn trang Trận chỉ thấy ở mobile; selector Top ghi bàn cũ bắt nhầm BXH rút gọn.
+- 35 link thử: 34 trả 200, link slug sai trả 404 đúng mô tả.
+
+## Kết quả chuẩn hóa 18/11/2026
+
+Cả **63/63 vùng** dùng mẫu danh sách Header CH-10 (Tổng quan, Hiển thị, Rule, Xem thêm khi có nội dung bổ sung). Nội dung được đối chiếu với HTML, CSS, JS, server/API và mở thử trên localhost.
+
+| Trang | Vùng cập nhật | Có Xem thêm | Trạng thái `bug` / `sim` / `hidden` |
+| --- | ---: | ---: | --- |
+| Lịch thi đấu · Kết quả · Live | 18 | 15 | 0 / 0 / 0 |
+| Chi tiết giải | 13 | 7 | 0 / 0 / 0 |
+| Chi tiết đội | 13 | 5 | 3 / 3 / 1 |
+| Chi tiết trận | 19 | 2 | 3 / 4 / 0 |
+
+- **Quyết định tách / gộp:** không thêm vùng mới. Hộp Bộ lọc (`#ltd-team-filter`), Đội yêu thích (`#ltd-favorite-overflow`) mô tả trong LTD-08; Quản lý yêu thích (`#ltd-fav-manager`) trong RL-02; Tài khoản, Thông báo trong Header CH-10; Tìm kiếm trong CH-11; Nhắc lịch là vùng `add-calendar` (chỉ có ở trận chưa đá); tab Thông tin trong `tabs` (MD-02). Lý do: các hộp chỉ hiện sau thao tác, chế độ soi chặn thao tác nên vùng riêng không soi được.
+- **Sai lệch đã sửa trong Specs:** hàng trận trang Lịch không hiện kênh (`SHOW_CHANNELS = false`); Lịch Hôm nay không lọc vẫn gồm trận đã kết thúc; cột trái không đánh dấu giải đang đá và hiện đủ 28 giải; trang giải và trang đội không gập ngày (không có Mở rộng); thanh ngày trận chỉ còn “Thứ, d/m/yyyy”; tab Tin tức trận nhận tối đa 40 tin; FA Cup ẩn bảng xếp hạng.
+- **Lỗi xác nhận lại trên localhost:** R-16, R-17 (Tường thuật, Tổng thuật trận Atletico – Barca hiện bài Việt Nam – Đài Loan); R-18 (tin trang Barcelona có cờ vua, quần vợt); R-21 (tiêu đề ngày tab Lịch đội “Thứ năm, 03/12/2026”); R-23 (tiêu đề tab Lịch giải 2025/2026, tiêu đề trình duyệt trang đội 2025/2026); số pen mặc định 4–2 ở dải trận giải/đội khi nguồn thiếu.
+- **Luồng đã thử:** đủ 63 selector có trong DOM ở 1.440 px (Nhắc lịch chỉ có ở trận chưa đá); LTD-08 và Xem thêm Rule ở 375 px; liên kết sâu `?spec=standings` tự mở tab BXH giải; Header CH-10 giữ minh hoạ; trận chưa diễn ra (Barca – Villarreal), đã kết thúc (Atletico – Barca), đang diễn ra (nút demo localhost); 34 link thử trong Specs (33 trả 200, slug giải sai trả 404 đúng mô tả).
+- **Chưa xác minh:** kênh phát sóng ở trang trận (chưa gặp trận có kênh), trạng thái hoãn/hủy với dữ liệu thật, Live có trận thật, luồng đã đăng nhập với hơn 5 đội yêu thích, giải chia bảng ở trang đội và trang trận, lỗi API thật.
+
 ## Vùng con cần đối chiếu khi chuẩn hóa
 
 Các mục sau đang được gộp trong một vùng lớn, chỉ ghi trong tài liệu hoặc có mẫu/điều khiển riêng trong code. Ghi rõ từng trạng thái trong Rule. Tách vùng riêng khi cần soi và thử độc lập.
 
 ### Kết quả cần xử lý khi rà Specs
 
-- **LTD-08 · Hàng chip giải và yêu thích.** Selector hiện tại trỏ đến `#mobile-league-chips-container`, phần tử có trong DOM nhưng không hiện ở cả hai chiều rộng đã thử. CSS ẩn dải chip cũ trên mobile và các điều khiển đang dùng nằm trong `#league-tabs`. Đối chiếu phạm vi dải chính trước khi cập nhật target.
+- **LTD-08 · Hàng lọc đội và giải (đã xử lý 18/11/2026).** Selector đổi từ `#mobile-league-chips-container` (luôn ẩn bằng CSS) sang `.ltd-controls .ltd-filter-bar`, chứa `#league-tabs` và nút Bộ lọc. Đã kiểm hiện 335×52 px ở 375 px; ở 1.440 px vùng ẩn vì cột lọc trái thay thế, đúng thiết kế.
 - **TM-04 · Dải trận của đội.** Có DOM, không hiện trong mẫu Barcelona. Specs hiện đã đánh dấu đang ẩn.
 - **CH-07 · Kênh phát sóng ở chi tiết trận.** Có DOM, chưa ghi nhận hàng kênh hiện. Cần mẫu có dữ liệu kênh.
-- **Tab Thông tin của trận.** Có `#md-tab-btn-thong-tin` và `#md-pane-thong-tin` trong markup. Chưa có vùng soi riêng. Kiểm điều kiện kích hoạt trước khi mô tả đây là tab đang dùng.
+- **Tab Thông tin của trận (đã quyết định 18/11/2026).** Có `#md-tab-btn-thong-tin` và `#md-pane-thong-tin` trong markup nhưng không trạng thái nào đưa tab vào danh sách hiện; URL `/thong-tin` chuyển về tab mặc định. Mô tả trong vùng cha `tabs` (MD-02), không tách vùng.
 
 ### Dùng chung
 
@@ -111,7 +182,7 @@ HTML `public/index.html` · JS `public/js/app.js`, `public/js/home-rail.js`.
 | LTD-01 | Tab chế độ | `modes` | `.ltd-controls .vne-schedule-heading` | Đã chạy | 375, 1440 / 375, 1440 |
 | LTD-05 | Thanh ngày | `datebar` | `.ltd-controls .vne-date-nav-bar` | Đã chạy | 375, 1440 / 375, 1440 |
 | LTD-12 | Tuỳ chọn xem (nút lịch) | `calendar` | `.ltd-controls .vne-cal-wrap` | Đã chạy | 375, 1440 / 375, 1440 |
-| LTD-08 | Hàng chip giải và yêu thích | `chips` | `#mobile-league-chips-container` | Đã chạy | — / 375, 1440 |
+| LTD-08 | Hàng lọc đội và giải | `chips` | `.ltd-controls .ltd-filter-bar` | Đã chạy | 375 / 375, 1440 |
 | RL-01 | Cột lọc trái | `rail` | `#ltd-rail` | Đã chạy | 1440 / 375, 1440 |
 | RL-02 | Đội bóng (cột trái) | `rail-teams` | `#ltd-rail-fav-list` | Đã chạy | 1440 / 1440 |
 | RL-01 | Giải đấu (cột trái) | `rail-leagues` | `#ltd-rail-leagues` | Đã chạy | 1440 / 375, 1440 |

@@ -8,6 +8,7 @@ Dự án có **hai** lớp Specs cùng mô tả trang Lịch thi đấu, Giải,
 - Bản đăng: https://claude.ai/artifact/JTKxZtV88czQjKYTFzsooJ (có thể nhảy thẳng tới mục, vd `#chi-tiet-doi`).
 - Cấu trúc: `<section class="sec" id="...">` là từng phần; `<article class="req" id="XX-nn">` là một yêu cầu (LTD = Lịch, LG = Giải, TM = Đội, MD = Trận, RL = cột trái, FAV = yêu thích, CH = bộ lọc, VDS, DEV…); rủi ro nằm ở bảng `<tr id="R-nn">`. Mỗi yêu cầu có: mô tả, bảng luật, **Tiêu chí chấp nhận**, và khối `<details class="dev">` (tham chiếu file:dòng cho DEV).
 - Quy ước khi sửa: giữ nguyên id đã có (nơi khác link tới); rủi ro đã sửa thì đổi trạng thái chứ không xoá; số dòng code trong khối DEV cần cập nhật khi code đổi; ngày dạng `17/11/2026`.
+- **Mục 17 “Đặc tả theo vùng soi”** (`#theo-vung`, mỗi vùng có id `vung-{trang}-{key}`) được sinh từ `public/js/dev-specs-data.js`. Không sửa tay phần giữa hai dấu `specs-regions:start/end`; sửa dữ liệu rồi chạy `node scripts/specs-doc-sync.mjs`.
 
 ### Chạy / xem local
 ```bash
@@ -27,12 +28,15 @@ Mục đích: DEV rê chuột hoặc bấm vào một khối/trang/khu vực đ�
 - **Bật:** nút Specs hiện mặc định trên localhost và production. Thêm `?specs=0` để ẩn công cụ ở URL đang xem. Phím `Alt+S` bật/tắt, `Esc` đóng, `P` mở danh sách trang, ←/→ chuyển vùng. Liên kết sâu: `?spec=<key|ID>`, vd `?spec=tran` hoặc `?spec=LTD-03`.
 - Chế độ soi chỉ bật khi bấm nút Specs, dùng phím tắt hoặc mở liên kết sâu.
 - **File:**
-  - `public/js/dev-specs-data.js`: **dữ liệu** `window.VNE_SPECS` (doc, updated, risks, pages[] → regions[]). Mỗi vùng: `key`, `sel` (CSS selector), `tab` (nếu nằm trong tab khác), `name`, `id` (khớp mã trong tài liệu), `status` (`ok` | `sim` giả lập | `hidden` | `bug`), `what`, `rules`, `mobile`, `data`, `risks`, `code`.
+  - `public/js/dev-specs-data.js`: **dữ liệu** `window.VNE_SPECS` (doc, updated, risks, pages[] → regions[]). Mỗi vùng: `key`, `sel` (CSS selector), `tab` (nếu nằm trong tab khác), `name`, `id` (khớp mã trong tài liệu), `status` (`ok` | `sim` giả lập | `hidden` | `bug`), `what`, `topicSummary { overview, display, rule }` (bullet ý chính), `display` / `detail` (các mục Xem thêm của Hiển thị / Rule, mỗi mục `{ title, items }`), `mobile`, `risks`, `code`. Liên kết viết `a('nhãn', '/đường-dẫn')`.
   - `public/js/dev-specs.js`: logic (soi vùng, ghim số, bảng đặc tả, chuyển tab, dock panel, mobile bottom sheet). Không dùng innerHTML.
   - `public/css/dev-specs.css`: giao diện, dùng token VDS.
   - Nạp bằng đoạn script inline ở cuối `index.html`, `league-detail.html`, `team-detail.html`, `match-detail.html` (trước loader của `dev-preview-btn.js`).
 - **Khi đổi UI/selector/hành vi:** cập nhật vùng tương ứng trong `dev-specs-data.js` (selector đổi thì vùng báo "không thấy"), và cập nhật tài liệu mục 1; tăng `?v=` của ba file trong 4 trang HTML nếu sửa chúng.
-- Hiện có 18 vùng Lịch/Kết quả/Live, 13 Giải, 13 Đội và 19 Trận. Xem [báo cáo kiểm kê](SPECS-KIEM-KE.md) và [danh sách phần tử](SPECS-ELEMENTS.tsv) để rà cả mẫu, vùng con và điểm vào thao tác.
+- Hiện có 144 vùng: 24 Lịch/Kết quả/Live, 40 Giải, 48 Đội, 32 Trận; tất cả dùng mẫu danh sách CH-10 (18/11/2026, lượt 3). Vùng con của khối động có thể dùng selector `:has()` (vd box tóm tắt trận).
+- Khối dùng chung viết một lần trong `SH` (vd `SH.dayStrip('giai', true)`, `SH.tmStand()`), vùng dùng `block(SH.x(), { key, sel, tab, id, status })`. Trường `shared` hiện nhãn **Dùng chung** và dòng “Chung / riêng”. Luồng tính năng lớn khai báo trong `FLOWS[trang][key]` (mục `flow: true` hiển thị các bước đánh số); ghi chú dùng chung cho vùng cũ ở `SHARED_BY_KEY` / `SHARED_NOTES`.
+- Bảng “Trang này” nhóm vùng theo tab (`TAB_NAMES` trong dev-specs.js). Xem [báo cáo kiểm kê](SPECS-KIEM-KE.md) và [danh sách phần tử](SPECS-ELEMENTS.tsv) để rà cả mẫu, vùng con và điểm vào thao tác.
+- Renderer: `regionTopics()` trong `dev-specs.js` dựng danh sách cho mọi vùng có `topicSummary`; Xem thêm chỉ hiện khi vùng có `display` hoặc `detail`, mở bằng `showDetail()`. Minh hoạ logo/icon chỉ dùng cho Header CH-10.
 
 ## 3. Việc cần nhớ
 - Hai lớp Specs lấy cùng mã (`LTD-03`, `R-22`…). Thêm mã mới ở tài liệu thì thêm vùng/rủi ro tương ứng ở `dev-specs-data.js`.
@@ -40,6 +44,8 @@ Mục đích: DEV rê chuột hoặc bấm vào một khối/trang/khu vực đ�
 - Lỗi đã biết, chưa sửa: R-22 (tin liên quan trang trận lọc theo chuỗi con), R-23 (mùa giải 2025/2026 vs 2026/2027), R-24 (vị trí thông báo lọc, phần popup rỗng đã sửa), R-16/R-17 (bài tường thuật mẫu hiện nhầm trận), R-21 (số 0 đầu ngày ở trang đội).
 
 ## 4. Mẫu CH-10 và prompt cho lượt chuẩn hóa
+
+**Trạng thái 18/11/2026:** đã chuẩn hóa và chi tiết hóa 144 vùng. Prompt dưới đây dùng khi thêm trang mới; để làm tiếp Specs hiện có, dùng “Prompt tiếp tục Specs” trong `PROMPT_TIEP_TUC.md`.
 
 Mở [Header CH-10](http://localhost:3001/ket-qua?spec=header). Nội dung đang dùng ba mục Tổng quan, Hiển thị và Rule trên một danh sách dọc. Mỗi mục có bullet ý chính. Tổng quan đủ ngắn để đọc tại chỗ. Xem thêm của Hiển thị và Rule mở minh họa hoặc logic chi tiết bên phải từ 900 px. Khung hẹp dùng cùng vị trí và có nút đóng. Hiện cách dựng danh sách nằm trong `headerTopics()`, bảng mở rộng dùng chung qua `showDetail()`.
 

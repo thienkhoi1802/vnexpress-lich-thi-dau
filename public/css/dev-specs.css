@@ -223,6 +223,7 @@ a.vs-chip:hover, button.vs-chip:hover { border-color: var(--vds-border-info-regu
 }
 .vs-search input:focus { outline: none; border-color: var(--vds-border-focus); box-shadow: var(--vds-shadow-component-textfield-focus); }
 .vs-list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--vds-border-subdued); }
+.vs-list-group { padding: var(--vds-spacing-xs) var(--vds-spacing-2xs) var(--vds-spacing-4xs); color: var(--vds-text-subdued); text-transform: uppercase; border-bottom: 1px solid var(--vds-border-subdued); }
 .vs-item { display: grid; grid-template-columns: 24px 1fr auto; align-items: center; gap: var(--vds-spacing-2xs); width: 100%; padding: var(--vds-spacing-xs) var(--vds-spacing-3xs); border: 0; border-bottom: 1px solid var(--vds-border-subdued); background: none; text-align: left; }
 .vs-item:hover { background: var(--vds-surface-info); }
 .vs-item-n { font-family: var(--vds-typography-font-mono-100); font-size: var(--vds-typography-font-size-100); color: var(--vds-text-subdued); text-align: right; }
