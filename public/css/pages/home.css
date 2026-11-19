@@ -1284,7 +1284,11 @@ body.page--lich-thi-dau #news-list-container .vne-news-meta {
   pointer-events: none;
 }
 .ltd-filter-bar > .ltd-filter-toast { inset-block-end: calc(100% + var(--vds-spacing-4xs)); }
-.vne-schedule-heading > .ltd-filter-toast { inset-block-start: calc(100% + var(--vds-spacing-4xs)); }
+.ltd-site-header .vne-topbar { position: relative; }
+.ltd-site-header .vne-topbar > .ltd-filter-toast {
+  inset-block-start: 50%;
+  transform: translate(-50%, -50%);
+}
 .ltd-filter-toast .ltd-filter-toast-message {
   align-items: center;
   padding-block: var(--vds-spacing-2xs);

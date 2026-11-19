@@ -539,15 +539,6 @@ body.page--doi-bong .tm-favorite-team[aria-pressed="true"] {
   color: var(--vds-text-on-color-strong);
 }
 body.page--doi-bong .tm-favorite-team[aria-pressed="true"] .vds-button__label { color: inherit; }
-@media (prefers-reduced-motion: no-preference) {
-  #tm-favorite-team:not([disabled]) > :is(vds-icon, svg) {
-    animation: tm-favorite-star-turn 3.2s ease-out infinite;
-  }
-}
-@keyframes tm-favorite-star-turn {
-  0% { transform: rotateY(0deg); }
-  55%, 100% { transform: rotateY(360deg); }
-}
 .tm-fav-toast {
   position: fixed;
   top: calc(var(--vds-spacing-sm) + var(--vne-header-h, 64px));

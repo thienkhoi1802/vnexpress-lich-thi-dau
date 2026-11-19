@@ -16,8 +16,8 @@
   <link rel="stylesheet" href="/css/style.css?v=35">
   <link rel="stylesheet" href="/css/auth.css?v=16">
   <link rel="stylesheet" href="/css/vds-adaptations.css?v=332">
-  <link rel="stylesheet" href="/css/pages/home.css?v=307">
-  <link rel="stylesheet" href="/css/header.css?v=19">
+  <link rel="stylesheet" href="/css/pages/home.css?v=308">
+  <link rel="stylesheet" href="/css/header.css?v=20">
   <link rel="stylesheet" href="/css/pages/home-rail.css?v=139">
 
   <script src="/js/core/filter-layout.js?v=2"></script>
@@ -99,6 +99,7 @@
             </section>
           </div>
         </nav>
+        <div id="ltd-filter-toast" class="ltd-filter-toast" hidden></div>
       </div>
     </div>
   </header>
@@ -191,7 +192,6 @@
                     <div id="ltd-team-strip" class="ltd-team-strip" role="group" aria-label="Đội đang lọc" hidden></div>
                   </nav>
                   <div id="ltd-filter-anchor" class="ltd-filter-anchor"></div>
-                  <div id="ltd-filter-toast" class="ltd-filter-toast" hidden></div>
                   <div id="ltd-team-overflow" class="ltd-team-overflow" role="region" aria-label="Các đội đang lọc khác" hidden></div>
                 </div>
                 </div>
@@ -664,8 +664,8 @@
   <script src="/js/footer.js?v=2"></script>
   <script src="/js/featured-teams.js?v=4"></script>
   <script src="/js/header.js?v=7"></script>
-  <script src="/js/app.js?v=327"></script>
-  <script src="/js/home-rail.js?v=151"></script>
+  <script src="/js/app.js?v=328"></script>
+  <script src="/js/home-rail.js?v=152"></script>
   <!-- Công cụ Specs cho DEV: chỉ nạp ở localhost hoặc khi bật bằng ?specs=1 (tắt: ?specs=0) -->
   <script>(function () { try { if (new URLSearchParams(location.search).get('specs') === '0') return; var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/css/dev-specs.css?v=31'; document.head.appendChild(l); ['/js/dev-specs-data.js?v=114', '/js/dev-specs.js?v=51'].forEach(function (src) { var e = document.createElement('script'); e.src = src; e.async = false; document.body.appendChild(e); }); } catch (e) { /* bỏ qua */ } })();</script>
   <!-- Công cụ nội bộ: chỉ nạp ở localhost (file dev-preview-btn.js không deploy, không lên GitHub) -->

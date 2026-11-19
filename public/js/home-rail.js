@@ -297,7 +297,9 @@
     if (favs.length <= LIMIT.shown) expanded.teams = false;
     const visible = rows.slice(0, expanded.teams ? rows.length : LIMIT.shown);
     const remaining = Math.max(0, LIMIT.shown - visible.length);
-    list.replaceChildren(...visible, ...suggested.slice(0, remaining).map(team => teamRow(team, stats)));
+    const suggestedRows = suggested.slice(0, remaining).map(team => teamRow(team, stats));
+    suggestedRows[0]?.classList.add('is-first-suggested');
+    list.replaceChildren(...visible, ...suggestedRows);
     more.hidden = favs.length <= LIMIT.shown;
     more.setAttribute('aria-expanded', String(expanded.teams));
     const hidden = favs.length - LIMIT.shown;

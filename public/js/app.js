@@ -1082,7 +1082,7 @@ function showFilterToast(label) {
   if (!label) { window.vneToast.close(toast); return; }
   toast.replaceChildren();
   const anchor = document.querySelector(filterIsMobile()
-    ? '#ltd-controls .ltd-filter-bar' : '#ltd-controls > .vne-schedule-heading');
+    ? '#ltd-controls .ltd-filter-bar' : '.ltd-site-header .vne-topbar');
   if (toast.parentElement !== anchor) anchor.append(toast);
   toast.append(H('vds-alert-toast', { context: 'info', dismissible: true, class: 'ltd-filter-toast-message' }, `Đang lọc theo ${label}`));
   window.vneToast.show(toast);

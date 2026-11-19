@@ -217,3 +217,13 @@ body.is-football-header-hidden {
 body.is-football-header-hidden > .ltd-site-header {
   top: calc(-1 * var(--football-header-height, var(--vne-header-h)));
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(#tm-favorite-team, #lg-favorite-league)[aria-pressed="false"]:not([disabled]) > .vds-button__icon {
+    animation: ltd-follow-star-turn 3.2s ease-out infinite;
+  }
+}
+@keyframes ltd-follow-star-turn {
+  0% { transform: rotateY(0deg); }
+  55%, 100% { transform: rotateY(360deg); }
+}
