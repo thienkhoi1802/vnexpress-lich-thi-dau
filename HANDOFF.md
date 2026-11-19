@@ -4,7 +4,7 @@
 
 ## 1. Trạng thái hiện tại
 
-- **Production 18/11/2026:** `https://vnexpress-lich-thi-dau.vercel.app` trỏ tới `dpl_8xb6ZRvPLNkvf9Z2aSfRpR1LEwx6` (Ready), từ cây làm việc local trên commit `1e96b6d` cùng các thay đổi chưa commit. Deployment trước là `dpl_CYBUumo66nXd9uA2PmhnPWMQG5QA`.
+- **Production 19/11/2026:** `https://vnexpress-lich-thi-dau.vercel.app` trỏ tới `dpl_AJuBiMKqUhRcehcH2niFbB9z1rU9` (Ready), từ commit `cea523f`. Deployment trước là `dpl_8xb6ZRvPLNkvf9Z2aSfRpR1LEwx6`.
 - **Mốc Git trước hotfix:** Các mốc production trước nằm trong Git và nhật ký bàn giao.
 - **Local:** `http://localhost:3001/`. Lịch/Kết quả nạp app.js v326, home-rail.js v137 và home.css v294. Header bóng đá dùng CSS v19. Chi tiết giải dùng CSS v142/JS v95, đội dùng CSS v163/JS v91, trận dùng CSS v193/JS v154. API Lịch/Kết quả hỗ trợ gzip và tải trước dữ liệu tab còn lại.
 - **Tuỳ chọn xem:** Lịch chỉ liệt kê vòng có trận tuần hiện tại (thứ Hai đến Chủ nhật) hoặc trận sắp tới. Kết quả sắp vòng theo ngày thi đấu cuối từ gần đến xa. Desktop đổi nhãn và ô tìm giải sang Arial, tab hiện tại có nền và viền nhấn. Mobile ô chọn giải cao 44px, tên giải và ô tìm 16px. Quản lý yêu thích quay lại Bộ lọc gốc nếu chưa có đội yêu thích.
@@ -21,9 +21,9 @@
 - **Specs:** 185 vùng (38 Lịch, 51 Giải, 56 Đội, 40 Trận), dữ liệu v108, JS v49, CSS v30. Nhóm Đọc trước có thứ tự, điều hướng và chi tiết mở tại chỗ. Có mẫu Live trên localhost, ảnh và link nguồn phát sóng, luồng Nhắc lịch và các mẫu đọc nhanh theo trang. Tài liệu đã đồng bộ. Bản Claude chưa đăng lại.
 - **Tài liệu Specs:** Sau khi sửa dữ liệu, chạy `node scripts/specs-doc-sync.mjs` để cập nhật mục 17 của `docs/specs-lich-thi-dau.html`. Kết quả kiểm kê trong `docs/SPECS-KIEM-KE.md`.
 - **Kiểm Specs 19/11:** Chromium 375×812 mở được 181 vùng theo danh sách, hiện đúng vùng và khung không tràn ngang. Kiểm riêng liên kết mở chi tiết, luồng đổi cụm và khung Mobile ở 1440×1000. Chưa thử Safari hay điện thoại thật.
-- **Kiểm production sau publish:** Ở lượt Specs, các trang chính và API config trả 200; preview và tài liệu nội bộ trả 404.
+- **Kiểm production 19/11:** Lịch, Kết quả, Giải, Đội, Trận, API cấu hình, ảnh demo và JS Specs v108 trả 200. API Live mô phỏng trả 0 trận. Preview, trang Design System, trang logo kênh và tài liệu Specs nội bộ trả 404.
 
-- **Kiểm mốc bàn giao:** cú pháp JS và diff đạt. Localhost trả 200 cho Lịch thi đấu, Kết quả và các trang chi tiết giải, đội, trận. Một số luồng lọc vòng, Quay lại khi chưa có yêu thích và chọn top 5 đã kiểm logic với dữ liệu mẫu. Các chỉnh sửa giao diện mới chưa rà lại trực quan và chưa deploy.
+- **Kiểm mốc bàn giao:** cú pháp JS và diff đạt. Localhost trả 200 cho Lịch thi đấu, Kết quả và các trang chi tiết giải, đội, trận. Một số luồng lọc vòng, Quay lại khi chưa có yêu thích và chọn top 5 đã kiểm logic với dữ liệu mẫu. Các lần rà giao diện ghi ở dòng Kiểm Specs và lịch sử phiên.
 
 - **R-19 đã sửa và đã deploy:** BXH Đội giữ dữ liệu nguồn, hiện “–” khi thiếu phong độ; đã kiểm nguồn rỗng, thiếu đội và giải chia nhóm.
 
