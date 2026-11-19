@@ -1245,6 +1245,7 @@ function teamPickItem(team) {
 }
 
 let teamSuggestCache = { key: '', list: [] };
+let managerHotTeams = { source: null, list: [] };
 function shuffled(list) {
   const copy = [...list];
   for (let index = copy.length - 1; index > 0; index--) {
@@ -1258,17 +1259,20 @@ function shuffled(list) {
 const FAMOUS_TEAM_IDS = [165, 492, 497, 34, 66, 211, 212, 194, 168, 81, 80, 91, 2932, 645, 536];
 
 // Gợi ý đội: toàn bộ đội hot theo đúng thứ tự biên tập, rồi các đội nổi tiếng có trong danh mục
-function suggestedTeams() {
+function suggestedTeams(randomizeHot = false) {
   const hot = state.config?.hotTeams || [];
   const all = state.allTeams || [];
+  if (randomizeHot && managerHotTeams.source !== hot) {
+    managerHotTeams = { source: hot, list: shuffled(hot) };
+  }
   const key = `${hot.length}|${all.length}`;
-  if (teamSuggestCache.key === key) return teamSuggestCache.list;
-  const byId = new Map(all.map(team => [Number(team.id), team]));
-  const hotIds = new Set(hot.map(team => Number(team.id)));
-  const famous = FAMOUS_TEAM_IDS.filter(id => !hotIds.has(id)).map(id => byId.get(id)).filter(Boolean);
-  const list = [...hot, ...famous];
-  teamSuggestCache = { key, list };
-  return list;
+  if (teamSuggestCache.key !== key) {
+    const byId = new Map(all.map(team => [Number(team.id), team]));
+    const hotIds = new Set(hot.map(team => Number(team.id)));
+    const famous = FAMOUS_TEAM_IDS.filter(id => !hotIds.has(id)).map(id => byId.get(id)).filter(Boolean);
+    teamSuggestCache = { key, list: [...hot, ...famous] };
+  }
+  return randomizeHot ? [...managerHotTeams.list, ...teamSuggestCache.list.slice(hot.length)] : teamSuggestCache.list;
 }
 
 function teamFilterGroups() {
@@ -4094,6 +4098,29 @@ function renderScheduleMatches(focusDate = null, pageTopVersion = schedulePageTo
 async function loadFixtures() {
   const requestId = ++fixturesRequestId;
   renderLiveTab();
+  if (isLiveDemo()) {
+    setTimelineLoading(false);
+    let matches = [];
+    try {
+      const response = await fetch('/api/live-matches', { cache: 'no-store' });
+      if (response.ok) ({ matches } = await response.json());
+    } catch (error) {
+      console.error('Không tải được trận Live mô phỏng:', error);
+    }
+    if (requestId !== fixturesRequestId || !isLiveDemo()) return;
+    const search = (state.searchQuery || '').trim().toLocaleLowerCase('vi');
+    state.allFixtures = [];
+    state.liveMatches = applyFavFilter(matches.filter(match => {
+      const teams = [match.home_team, match.away_team];
+      return (!state.selectedLeague || Number(match.league_id) === Number(state.selectedLeague)) &&
+        (!state.selectedTeam || teams.some(team => scheduleTeamId(team.team_id) === scheduleTeamId(state.selectedTeam))) &&
+        (!search || [...teams.map(team => team.team_name), match.league_meta?.vnName, match.league_meta?.name]
+          .join(' ').toLocaleLowerCase('vi').includes(search));
+    }).map(match => ({ ...match, event_date: new Date(match.event_timestamp * 1000).toISOString() })));
+    renderLiveTab(matches.length);
+    renderMatches();
+    return;
+  }
   if (state.rangeType === 'round' && !state.selectedLeague) resetRange();
   if (isScheduleView()) {
     ++matchDaysRequestId;
@@ -4155,14 +4182,22 @@ async function loadFixtures() {
   }
 }
 
-function renderLiveTab() {
+function isLiveDemo() {
+  return state.currentMode === 'live' &&
+    ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) &&
+    new URLSearchParams(location.search).get('demo-live') === '1';
+}
+
+function renderLiveTab(demoCount = 1) {
   const today = getClientTodayYmd();
   if (state.currentMode === 'live') {
     const title = document.getElementById('page-title');
     const text = `Các trận đang diễn ra hôm nay, ${today.slice(8)}/${today.slice(5, 7)}`;
     if (title.textContent !== text) title.textContent = text;
   }
-  const count = liveAvailability.day === today ? liveAvailability.count : 0;
+  const demo = isLiveDemo();
+  document.getElementById('ltd-live-demo-notice').hidden = !demo;
+  const count = demo ? demoCount : liveAvailability.day === today ? liveAvailability.count : 0;
   document.getElementById('live-count-badge').innerText = count;
   document.querySelectorAll('#tab-live, .ltd-mode-tabs [data-title-mode="live"]').forEach(tab => {
     tab.hidden = count === 0;
@@ -4170,13 +4205,14 @@ function renderLiveTab() {
 }
 
 async function checkLiveMatches() {
+  if (isLiveDemo()) return;
   try {
     const day = getClientTodayYmd();
     const res = await fetch('/api/fixtures?mode=live');
     if (!res.ok) throw new Error('Không thể tải số trận live');
     const data = await res.json();
     const count = data.totalMatches || 0;
-    if (day !== getClientTodayYmd()) return;
+    if (day !== getClientTodayYmd() || isLiveDemo()) return;
     liveAvailability = { day, count };
     renderLiveTab();
     if (count === 0 && state.currentMode === 'live') {
@@ -4412,7 +4448,7 @@ function renderTimelineView(grouped, container = document.getElementById('matche
   if (boxed && window.VneFeatured) {
     const featured = [];
     const rest = {};
-    const wanted = m => window.VneFeatured.isFeaturedMatch(m, scheduleTeamId, true);
+    const wanted = m => window.VneFeatured.isFeaturedMatch(m, scheduleTeamId);
     Object.entries(grouped).forEach(([key, group]) => {
       if (group.league?.pinned) { rest[key] = group; return; }
       const keep = group.matches.filter(m => !wanted(m));

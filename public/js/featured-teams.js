@@ -1,7 +1,6 @@
 // Đội được người đọc Việt Nam quan tâm (id API-Football). Dùng để chọn "Trận nổi bật" trong Lịch thi đấu / Kết quả.
 (function () {
   const VIETNAM = [1542, 10964]; // Đội tuyển Việt Nam, U23 Việt Nam
-  const EXCLUDED_IDS = new Set([2939, 9568]); // Al-Nassr, Inter Miami
   const IDS = new Set([
     ...VIETNAM,
     // V.League
@@ -19,15 +18,12 @@
     // Ả Rập Xê Út
     2938, 2929
   ]);
-  // Trận nổi bật: có Việt Nam/U23, hoặc cả hai đội cùng thuộc danh sách.
-  // loose = true (đang lọc theo một giải): chỉ cần một đội thuộc danh sách.
-  function isFeaturedMatch(match, canonicalId, loose) {
+  // Chỉ cần một trong hai đội thuộc Danh sách Quan tâm.
+  function isFeaturedMatch(match, canonicalId) {
     const norm = canonicalId || (id => Number(id));
     const home = norm(match?.home_team?.team_id);
     const away = norm(match?.away_team?.team_id);
-    if (EXCLUDED_IDS.has(home) || EXCLUDED_IDS.has(away)) return false;
-    if (VIETNAM.includes(home) || VIETNAM.includes(away)) return true;
-    return loose ? IDS.has(home) || IDS.has(away) : IDS.has(home) && IDS.has(away);
+    return IDS.has(home) || IDS.has(away);
   }
   window.VneFeatured = { ids: IDS, vietnam: VIETNAM, isFeaturedMatch };
 })();

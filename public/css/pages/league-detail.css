@@ -121,8 +121,20 @@ a.vne-match-row, a.vne-match-row:hover, a.vne-match-row:visited { color: inherit
 }
 
 #top-widget-matches-container > .vne-widget-match-item {
+  --lg-widget-match-width: calc(2 * var(--vds-dimension-1000) + var(--vds-dimension-500));
+  flex: 0 0 var(--lg-widget-match-width);
+  inline-size: var(--lg-widget-match-width);
   min-height: 0;
   padding: var(--vds-spacing-2xs) var(--vds-spacing-xs);
+}
+
+#top-widget-matches-container .vne-widget-team-row {
+  gap: var(--vds-spacing-2xs);
+}
+
+#top-widget-matches-container .vne-widget-match-score {
+  flex: none;
+  white-space: nowrap;
 }
 
 body.page--giai-dau .vne-top-schedule-widget .vne-widget-match-time {

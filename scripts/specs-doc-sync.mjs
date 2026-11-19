@@ -12,7 +12,7 @@ const START = '<!-- specs-regions:start -->';
 const END = '<!-- specs-regions:end -->';
 const TOC = '<li><a href="#theo-vung"><span class="n">17</span>Đặc tả theo từng vùng</a></li>';
 
-const sandbox = { window: {} };
+const sandbox = { window: {}, URLSearchParams };
 vm.runInNewContext(readFileSync(DATA, 'utf8'), sandbox);
 const specs = sandbox.window.VNE_SPECS;
 
@@ -26,15 +26,27 @@ const item = part => (Array.isArray(part) ? part : [part])
 const list = items => `<ul>${items.map(x => `<li>${item(x)}</li>`).join('')}</ul>`;
 const olist = items => `<ol>${items.map(x => `<li>${item(x)}</li>`).join('')}</ol>`;
 const table = (columns, rows) => `<table><thead><tr>${columns.map(column => `<th scope="col">${esc(column)}</th>`).join('')}</tr></thead><tbody>${rows.map(([code, ...values]) => `<tr><th scope="row">${esc(code)}</th>${values.map(value => `<td>${esc(value)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
-const more = (label, sections = []) => sections.map(s => `<h5>${label} · ${esc(s.title)}</h5>${s.columns ? table(s.columns, s.items) : s.flow ? olist(s.items) : list(s.items)}`).join('');
-const taskflow = flow => flow ? `<h5>Luồng thao tác</h5><details><summary>Xem đầy đủ</summary>
-  <p>${esc(flow.start)}</p><ul>${flow.branches.map(({ label, steps }) => `<li><b>${esc(label)}</b>${olist(steps)}</li>`).join('')}</ul>
+const sections = (entries = [], prefix = '') => entries.map(s => `<h5>${prefix}${esc(s.title)}</h5>${s.columns ? table(s.columns, s.items) : s.flow ? olist(s.items) : list(s.items)}`).join('');
+const more = (label, entries = []) => entries.length ? `<details><summary>Xem thêm ${label.toLowerCase()}</summary>${sections(entries, `${label} · `)}</details>` : '';
+const matchExamples = ({ comparison, states, edgeCases }) => {
+  const status = sample => [sample.status, sample.kind === 'live' && 'LIVE', sample.kind === 'finished' && sample.time].filter(Boolean).join(' · ') || '—';
+  const result = sample => sample.score
+    ? sample.score.map((goals, i) => sample.penalties ? `${goals} (${sample.penalties[i]})` : goals).join(' – ')
+    : sample.time;
+  return `<p>Mở vùng trên trang để xem cùng trận ${esc(comparison.teams.map(team => team.name).join(' – '))} trên hai thiết bị và các vùng bấm.</p>
+    ${table(['Mẫu minh họa', 'Trạng thái', 'Giờ hoặc tỷ số'], states.map(sample => [sample.label, status(sample), result(sample)]))}
+    ${table(['Dữ liệu đặc biệt', 'Giờ hoặc tỷ số', 'Cách hiển thị'], edgeCases.map(sample => [sample.label, result(sample), sample.note]))}`;
+};
+const taskflow = flow => flow ? `<h5>Luồng thao tác</h5><details><summary>${flow.title ? esc(flow.title) : 'Xem đầy đủ'}</summary>
+  <p>${esc(flow.start)}</p>${flow.decision ? `<p><b>${esc(flow.decision)}</b></p>` : ''}<ul>${flow.branches.map(({ label, steps }) => `<li><b>${esc(label)}</b>${olist(steps)}</li>`).join('')}</ul>
   <p>${esc(flow.finish)}</p><dl>${flow.alternatives.map(({ label, text }) => `<dt><b>${esc(label)}</b></dt><dd>${esc(text)}</dd>`).join('')}</dl></details>` : '';
 const TAB = { 'tong-quan': 'Tab Tổng quan', 'lich-thi-dau': 'Tab Lịch thi đấu', 'ket-qua': 'Tab Kết quả', 'bang-xep-hang': 'Tab Bảng xếp hạng', 'doi-hinh': 'Tab Đội hình', 'tin-tuc': 'Tab Tin tức', 'ket-qua-gan-day': 'Tab Phong độ', 'doi-hinh-ra-san': 'Tab Đội hình', 'tran-lien-quan': 'Tab Trận liên quan', 'dien-bien': 'Tab Diễn biến', 'thong-ke': 'Tab Thống kê', 'tuong-thuat': 'Tab Tường thuật', 'tong-thuat': 'Tab Tổng thuật' };
 
 function region(page, r) {
   const [chip, status] = CHIP[r.status] || CHIP.ok;
   const t = r.topicSummary;
+  const parts = r.anatomy?.parts || r.anatomy;
+  const anatomy = parts ? `<details><summary>Thành phần minh họa</summary><dl>${parts.map(([name, note]) => `<dt><b>${esc(name)}</b></dt><dd>${esc(note)}</dd>`).join('')}</dl></details>` : '';
   let sample = SAMPLE[page.key];
   if (r.key === 'fx-empty' && page.key === 'doi') sample = '/doi-bong/duc-25';
   if (page.key === 'tran' && (['dien-bien', 'thong-ke', 'tuong-thuat', 'tong-thuat'].includes(r.tab) || r.key === 'sum-stats')) {
@@ -46,20 +58,28 @@ function region(page, r) {
       <article class="req" id="vung-${page.key}-${esc(r.key)}" data-s>
         <header><span class="rid">${esc(r.id)}</span><h4>${esc(r.name)}</h4><span class="chip ${chip}">${status}</span></header>
         <div class="body">
-          <p>${esc(r.what)} <a href="${esc(tryUrl)}">Mở vùng trên trang</a> · <a href="#${esc(r.id)}">Yêu cầu ${esc(r.id)}</a></p>${r.shared ? `
-          <div class="note"><b>Cách dùng trên các trang.</b> ${esc(r.shared)}</div>` : ''}
+          <p><a href="${esc(tryUrl)}">Mở vùng trên trang</a> · <a href="#${esc(r.id)}">Yêu cầu ${esc(r.id)}</a></p>
           <h5>Tổng quan</h5>${list(t.overview)}
-          <h5>Hiển thị</h5>${list(t.display)}${more('Hiển thị', r.display)}
-          <h5>Quy tắc</h5>${list(t.rule)}${taskflow(r.taskflow)}${more('Quy tắc', r.detail)}${r.mobile ? `
-          <div class="note"><b>Trên điện thoại.</b> ${esc(r.mobile)}</div>` : ''}${r.risks?.length ? `
+          <h5>Hiển thị</h5>${r.matchExamples ? matchExamples(r.matchExamples) : anatomy}${list(t.display)}${r.toastExample ? `<p>Mẫu thông báo “${esc(r.toastExample.message)}” có nút <b>${esc(r.toastExample.action)}</b>.</p>` : ''}${more('Hiển thị', r.display)}
+          <h5>Quy tắc</h5>${list(t.rule)}${taskflow(r.taskflow)}${more('Quy tắc', r.detail)}${r.risks?.length ? `
           <p>Rủi ro: ${r.risks.map(id => `<a href="#${esc(id)}">${esc(id)}</a>`).join(', ')}</p>` : ''}
         </div>
-        <details class="dev aud-dev"><summary>Cho DEV</summary><div class="dev-body"><ul class="refs"><li><code>${esc(r.sel)}</code></li>${r.sources.map(ref => `<li><a href="${esc(ref.href)}"><code>${esc(ref.label)}</code></a></li>`).join('')}</ul></div></details>
+        <details class="dev aud-dev"><summary>Thông tin kỹ thuật</summary><div class="dev-body">${r.shared ? `<p>${esc(r.shared)}</p>` : ''}${r.mobile ? `<p><b>Trên điện thoại.</b> ${esc(r.mobile)}</p>` : ''}<ul class="refs"><li><code>${esc(r.sel)}</code></li>${r.sources.map(ref => `<li><a href="${esc(ref.href)}"><code>${esc(ref.label)}</code></a></li>`).join('')}</ul>${sections(r.technical)}</div></details>
       </article>`;
 }
 
+function readingGuide(page) {
+  const regions = new Map(page.regions.map(r => [r.key, r]));
+  const link = (key, label = regions.get(key).name) => `<a href="#vung-${page.key}-${esc(key)}">${esc(label)}</a>`;
+  return `<h4>Đọc trước</h4><ol>${page.readingGuide.map(({ key, label, summary, related }) => `
+        <li>${link(key, label)}<p>${esc(summary)}</p>
+          <details><summary>Đọc thêm trong cụm</summary><ul>${related.map(child => `<li>${link(child)}</li>`).join('')}</ul></details>
+        </li>`).join('')}</ol>`;
+}
+
 const body = specs.pages.map(page => `
-      <h3 id="theo-vung-${page.key}">${esc(page.name)} · ${page.regions.length} vùng</h3>${page.regions.map((r, i, all) => {
+      <h3 id="theo-vung-${page.key}">${esc(page.name)} · ${page.regions.length} vùng</h3>
+      ${readingGuide(page)}${page.regions.map((r, i, all) => {
         const label = r.tab ? TAB[r.tab] || r.tab : 'Chung của trang';
         const prev = i ? (all[i - 1].tab ? TAB[all[i - 1].tab] || all[i - 1].tab : 'Chung của trang') : null;
         return (label !== prev ? `\n      <p class="eyebrow">${esc(label)}</p>` : '') + region(page, r);

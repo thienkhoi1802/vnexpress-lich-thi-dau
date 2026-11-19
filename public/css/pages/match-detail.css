@@ -691,6 +691,15 @@ body.page--tran-dau .md-summary-form-more { display: none; }
   body.page--tran-dau .vne-md-sum-card .md-summary-form-more { display: inline-flex; }
 }
 
+#md-news-tab-list { scroll-margin-top: calc(var(--vds-dimension-500) * 4); }
+.md-news-pagination:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--vds-spacing-2xs);
+  padding-block-start: var(--vds-spacing-sm);
+}
+
 .md-stats-section {
   min-width: 0;
   scroll-margin-top: calc(var(--vds-dimension-500) * 4);

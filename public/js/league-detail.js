@@ -1364,11 +1364,10 @@ function renderLeagueDayMatches(target) {
   if (!container) return;
   const { today, dates, groups, hasMore, expanded, view } = leagueDayData(target);
   const fixtures = target === 'fixtures';
-  if (fixtures) {
-    document.getElementById('fixtures-controls').hidden =
-      view.type === 'default' && !state.fixturesFavoritesOnly && !state.fixturesSelectedTeams.length &&
-      dates.length === 1 && groups[dates[0]]?.length === 1;
-  }
+  const selectedTeams = fixtures ? state.fixturesSelectedTeams : state.resultsSelectedTeams;
+  document.getElementById(`${target}-controls`).hidden =
+    view.type === 'default' && !(fixtures && state.fixturesFavoritesOnly) &&
+    !selectedTeams.length && dates.length === 1;
   if (!dates.length) {
     container.replaceChildren(lgEmptyState(target === 'results' ? 'Chưa có kết quả trận đấu.' : 'Chưa có lịch thi đấu phù hợp.'));
     return;
@@ -1377,7 +1376,7 @@ function renderLeagueDayMatches(target) {
   const favoriteIds = new Set(lgFavTeamIds().map(teamId));
   const matchPriority = match => {
     if (favoriteIds.has(teamId(match.home_team?.team_id)) || favoriteIds.has(teamId(match.away_team?.team_id))) return 0;
-    return window.VneFeatured?.isFeaturedMatch(match, teamId, true) ? 1 : 2;
+    return window.VneFeatured?.isFeaturedMatch(match, teamId) ? 1 : 2;
   };
   container.replaceChildren(...dates.map(day => {
     const section = lgTpl('tpl-lg-day-section');

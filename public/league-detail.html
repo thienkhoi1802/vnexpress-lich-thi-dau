@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="/css/style.css?v=35">
   <link rel="stylesheet" href="/css/auth.css?v=15">
   <link rel="stylesheet" href="/css/vds-adaptations.css?v=340">
-  <link rel="stylesheet" href="/css/pages/league-detail.css?v=141">
+  <link rel="stylesheet" href="/css/pages/league-detail.css?v=142">
   <link rel="stylesheet" href="/css/pages/football-detail-fixtures.css?v=3">
   <link rel="stylesheet" href="/css/pages/football-detail-loading.css?v=4">
   <link rel="stylesheet" href="/css/header.css?v=19">
@@ -192,7 +192,7 @@
           <!-- Hero Featured Article -->
           <div id="league-hero-article-container" data-detail-placeholder="news"></div>
 
-          <!-- News Feed List (20 items per page) -->
+          <!-- News Feed List (30 tin mỗi trang, tính cả tin lớn) -->
           <div class="vne-league-news-list" id="league-news-list-container" data-detail-placeholder="rows"></div>
 
           <!-- News Pagination (30 tin một trang) -->
@@ -605,8 +605,8 @@
   <template id="tpl-header-search-result"><a class="ltd-search-result"><img class="ltd-search-logo" alt="" loading="lazy"><span><span data-slot="name"></span></span></a></template>
   <script src="/js/header.js?v=7"></script>
   <script src="/js/footer.js?v=2"></script>
-  <script src="/js/featured-teams.js?v=3"></script>
-  <script src="/js/league-detail.js?v=93"></script>
+  <script src="/js/featured-teams.js?v=4"></script>
+  <script src="/js/league-detail.js?v=95"></script>
 
   <!-- =========================================================================
        MODAL POP-UP: CHỌN ĐỘI BÓNG (DÙNG CHUNG CHO LỊCH THI ĐẤU & KẾT QUẢ)
@@ -655,7 +655,7 @@
   </div>
 
   <!-- Công cụ Specs cho DEV: chỉ nạp ở localhost hoặc khi bật bằng ?specs=1 (tắt: ?specs=0) -->
-  <script>(function () { try { if (new URLSearchParams(location.search).get('specs') === '0') return; var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/css/dev-specs.css?v=20'; document.head.appendChild(l); ['/js/dev-specs-data.js?v=64', '/js/dev-specs.js?v=26'].forEach(function (src) { var e = document.createElement('script'); e.src = src; e.async = false; document.body.appendChild(e); }); } catch (e) { /* bỏ qua */ } })();</script>
+  <script>(function () { try { if (new URLSearchParams(location.search).get('specs') === '0') return; var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/css/dev-specs.css?v=30'; document.head.appendChild(l); ['/js/dev-specs-data.js?v=108', '/js/dev-specs.js?v=49'].forEach(function (src) { var e = document.createElement('script'); e.src = src; e.async = false; document.body.appendChild(e); }); } catch (e) { /* bỏ qua */ } })();</script>
   <!-- Công cụ nội bộ: chỉ nạp ở localhost (file dev-preview-btn.js không deploy, không lên GitHub) -->
   <script>if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { var s = document.createElement('script'); s.src = '/dev-preview-btn.js'; document.head.appendChild(s); }</script>
 </body>

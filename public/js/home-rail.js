@@ -830,7 +830,7 @@
     const byId = new Map(all.map(item => [Number(item.id), item]));
     const ids = leagueTab ? favLeagues : state.favTeams;
     const saved = ids.map(id => byId.get(id) || { id, name: `${leagueTab ? 'Giải' : 'Đội'} #${id}` });
-    let candidates = q || leagueTab || mgr.league !== null ? all : suggestedTeams();
+    let candidates = q || leagueTab || mgr.league !== null ? all : suggestedTeams(true);
     candidates = candidates.filter(item => !ids.includes(Number(item.id)));
     const inScope = item => leagueTab || mgr.league === null || Number(item.leagueId) === mgr.league;
     candidates = candidates.filter(inScope);
@@ -896,7 +896,7 @@
     // 3. Thêm đội yêu thích
     let candidates;
     if (mgr.league !== null) candidates = pool.filter(team => Number(team.leagueId) === mgr.league);
-    else candidates = q ? pool : suggestedTeams();
+    else candidates = q ? pool : suggestedTeams(true);
     candidates = q ? searchEntities(candidates, q, teamSearchRank) : (mgr.league !== null ? candidates.sort(byName) : candidates);
     const favSet = new Set(state.favTeams.map(Number));
     candidates = candidates.filter(team => !favSet.has(Number(team.id)));
