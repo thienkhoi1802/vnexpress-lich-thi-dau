@@ -374,7 +374,10 @@ function switchLeagueTab(tab, evt, updateHistory = true) {
     renderUpcomingFixtures();
   }
 
-  if (tab === 'lich-thi-dau' && state.fixturesViewMode === 'date' || tab === 'ket-qua' && state.resultsViewMode === 'date') {
+  if (evt) {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  } else if ((tab === 'lich-thi-dau' && state.fixturesViewMode === 'date') ||
+             (tab === 'ket-qua' && state.resultsViewMode === 'date')) {
     const target = tab === 'lich-thi-dau' ? 'fixtures' : 'results';
     requestAnimationFrame(() => leagueFocusDay(target, leagueAnchorDay(leagueDayData(target).dates, leagueToday())));
   }
@@ -574,9 +577,7 @@ function renderTopMatchWidget(matches) {
   const matchItems = matches.map(m => {
     const isFinished = ['FT', 'AET', 'PEN', 'Match Finished'].includes(m.status_short) || m.status === 'Match Finished';
     const isLive = ['1H', '2H', 'HT', 'LIVE', 'ET', 'P'].includes(m.status_short);
-    const isPen = m.status_short === 'PEN' || m.penalty_home !== undefined || (m.score && m.score.penalty);
-    const penH = m.penalty_home ?? (m.score?.penalty ? m.score.penalty.split('-')[0].trim() : 4);
-    const penA = m.penalty_away ?? (m.score?.penalty ? m.score.penalty.split('-')[1].trim() : 2);
+    const [penH, penA] = window.fixturePenaltyScores(m);
 
     const el = lgTpl('tpl-lg-widget-match');
     el.setAttribute('data-arg', m.fixture_id);
@@ -591,7 +592,7 @@ function renderTopMatchWidget(matches) {
     [[rows[0], m.home_team, m.goals_home_team, penH], [rows[1], m.away_team, m.goals_away_team, penA]].forEach(([row, team, goals, pen]) => {
       lgSetTeamLogo(row.querySelector('img'), team.logo);
       lgTeamLink(row.querySelector('.vne-widget-team-name'), team.team_name, team.team_id, true);
-      if (isFinished || isLive) row.append(lgWidgetScore(goals ?? 0, isPen ? pen : null, isLive));
+      if (isFinished || isLive) row.append(lgWidgetScore(goals ?? '–', pen, isLive));
     });
     return el;
   });

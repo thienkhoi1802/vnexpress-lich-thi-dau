@@ -2,6 +2,14 @@
 
 Dự án có hai cách xem đặc tả cho các trang Lịch thi đấu, Giải, Đội và Trận. Tài liệu đầy đủ mô tả các yêu cầu của sản phẩm. Công cụ Specs cho xem yêu cầu của từng vùng ngay trên trang. Khi hành vi thay đổi, cập nhật cả hai nơi.
 
+### Đọc thử một vùng trên cả hai thiết bị
+
+Mở [Chọn giải đấu](http://localhost:3001/giai-dau/ngoai-hang-anh?spec=picker). Đọc **Hiển thị** để hình dung hộp nằm ở đâu. Chuyển sang **Mobile** để xem hộp mở từ đáy. Các ghi chú riêng cho điện thoại cũng hiện khi đọc Specs trên desktop.
+
+- **DEV** mở **DEV · Thông tin kỹ thuật**, sao chép selector và tìm hàm trong bản đang chạy. Kích thước đang đo phụ thuộc khung xem và dữ liệu hiện tại. Khi dựng lại giao diện, dùng breakpoint của vùng và token trong CSS được dẫn.
+- **QC** mở **QC · Ca kiểm tại vùng**. Mỗi ca cho biết cần chuẩn bị gì, bấm ở đâu và phải thấy gì. Mở bản chạy với `specs=0` khi cần bấm phần tử thật. Có thể chia sẻ liên kết mở thẳng ca kiểm bằng `spec-detail=qc`. [Ca kiểm Chọn giải đấu](http://localhost:3001/giai-dau/ngoai-hang-anh?spec=picker&spec-detail=qc)
+- **Người duyệt luồng** mở **Quy tắc → Các bước và trường hợp khác** ở vùng có sơ đồ. Ở khung hẹp, các lựa chọn xếp dọc. Chọn một nhánh để đọc từ đầu đến kết quả. [Luồng Nhắc lịch trên mẫu trận chưa đá](http://localhost:3001/tran-dau/barca-vs-villarreal-1570455?demo-state=upcoming&spec=add-calendar&spec-detail=flow)
+
 ## 1. Tài liệu đầy đủ
 
 - **Bản gốc là `docs/specs-lich-thi-dau.html`.** Mở thẳng tệp HTML này để đọc. Bản trên claude.ai được đăng từ tệp này.

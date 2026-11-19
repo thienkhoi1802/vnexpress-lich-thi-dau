@@ -14,16 +14,16 @@
   <link rel="stylesheet" href="/vds-0.5.0/components/vds-components.css">
   <!-- 2. CSS dự án: nền cũ → ghi đè VDS → CSS riêng trang chủ (cấu trúc mới) -->
   <link rel="stylesheet" href="/css/style.css?v=35">
-  <link rel="stylesheet" href="/css/auth.css?v=15">
+  <link rel="stylesheet" href="/css/auth.css?v=16">
   <link rel="stylesheet" href="/css/vds-adaptations.css?v=332">
-  <link rel="stylesheet" href="/css/pages/home.css?v=294">
+  <link rel="stylesheet" href="/css/pages/home.css?v=307">
   <link rel="stylesheet" href="/css/header.css?v=19">
-  <link rel="stylesheet" href="/css/pages/home-rail.css?v=131">
+  <link rel="stylesheet" href="/css/pages/home-rail.css?v=139">
 
   <script src="/js/core/filter-layout.js?v=2"></script>
   <script src="/vds-0.5.0/components/vds-components.js" defer></script>
   <script src="/js/core/toast.js?v=1" defer></script>
-  <script src="/js/auth.js?v=20" defer></script>
+  <script src="/js/auth.js?v=21" defer></script>
   <script src="/vds/vds-helper.js?v=5"></script>
   <script src="/js/vds-icons.js?v=1"></script>
 </head>
@@ -121,7 +121,9 @@
                 <div class="ltd-rail-search" role="search">
                   <vds-input-text-field id="ltd-rail-q" size="sm" label="Tìm giải đấu, đội bóng" label-hidden icon="Search__Regular"
                                         type="search" placeholder="Tìm giải, đội bóng" autocomplete="off" spellcheck="false"
-                                        aria-describedby="ltd-rail-hint" aria-controls="ltd-rail-results"></vds-input-text-field>
+                                        aria-describedby="ltd-rail-hint" aria-controls="ltd-rail-results">
+                    <vds-button-inline id="ltd-rail-clear" icon-right="Dismiss__Regular" aria-label="Xoá nội dung tìm kiếm" data-action="railClearSearch" hidden></vds-button-inline>
+                  </vds-input-text-field>
                   <kbd class="ltd-rail-kbd" aria-hidden="true" title="Nhấn / để tìm">/</kbd>
                   <p class="vds-visually-hidden" id="ltd-rail-hint">Gõ để lọc ngay. Mũi tên xuống để chọn kết quả, Esc để xoá.</p>
                 </div>
@@ -303,7 +305,7 @@
     </div>
     <div class="ltd-team-filter-footer">
       <vds-button variant="contained-bordered" full-width icon-left="Add__Regular"
-                  data-action="openMobileFavoriteFilter">Thêm đội yêu thích</vds-button>
+                  data-action="openMobileFavoriteFilter">Thêm &amp; quản lý đội yêu thích</vds-button>
     </div>
   </dialog>
 
@@ -662,10 +664,10 @@
   <script src="/js/footer.js?v=2"></script>
   <script src="/js/featured-teams.js?v=4"></script>
   <script src="/js/header.js?v=7"></script>
-  <script src="/js/app.js?v=326"></script>
-  <script src="/js/home-rail.js?v=137"></script>
+  <script src="/js/app.js?v=327"></script>
+  <script src="/js/home-rail.js?v=151"></script>
   <!-- Công cụ Specs cho DEV: chỉ nạp ở localhost hoặc khi bật bằng ?specs=1 (tắt: ?specs=0) -->
-  <script>(function () { try { if (new URLSearchParams(location.search).get('specs') === '0') return; var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/css/dev-specs.css?v=30'; document.head.appendChild(l); ['/js/dev-specs-data.js?v=108', '/js/dev-specs.js?v=49'].forEach(function (src) { var e = document.createElement('script'); e.src = src; e.async = false; document.body.appendChild(e); }); } catch (e) { /* bỏ qua */ } })();</script>
+  <script>(function () { try { if (new URLSearchParams(location.search).get('specs') === '0') return; var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/css/dev-specs.css?v=31'; document.head.appendChild(l); ['/js/dev-specs-data.js?v=114', '/js/dev-specs.js?v=51'].forEach(function (src) { var e = document.createElement('script'); e.src = src; e.async = false; document.body.appendChild(e); }); } catch (e) { /* bỏ qua */ } })();</script>
   <!-- Công cụ nội bộ: chỉ nạp ở localhost (file dev-preview-btn.js không deploy, không lên GitHub) -->
   <script>if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { var s = document.createElement('script'); s.src = '/dev-preview-btn.js'; document.head.appendChild(s); }</script>
 </body>

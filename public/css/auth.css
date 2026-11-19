@@ -72,17 +72,11 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .vne-auth[open] .vne-auth__intro { animation: vne-auth-intro-in 240ms ease-out both; }
-  .vne-auth[open] .vne-auth__intro > [data-auth-continue] {
-    background-image: linear-gradient(110deg, transparent 42%, var(--vds-color-white-alpha-020) 50%, transparent 58%);
-    background-size: 280% 100%;
-    background-repeat: no-repeat;
-    animation: vne-auth-cta-shine 950ms 420ms ease-in-out both;
-  }
   .vne-auth[open] .vne-auth__benefits li:first-child > :first-child {
     animation: vne-auth-star 700ms ease-in-out 2;
   }
   .vne-auth[open] .vne-auth__benefits li:nth-child(2) > :first-child {
-    animation: vne-auth-calendar 2.4s 140ms ease-in-out infinite;
+    animation: vne-auth-calendar 2.4s 140ms ease-in-out;
   }
 }
 @keyframes vne-auth-intro-in {
@@ -97,8 +91,4 @@
 @keyframes vne-auth-calendar {
   0%, 24%, 100% { transform: translateY(0); }
   12% { transform: translateY(calc(-1 * var(--vds-spacing-3xs))); }
-}
-@keyframes vne-auth-cta-shine {
-  from { background-position: 100% center; }
-  to { background-position: 0% center; }
 }

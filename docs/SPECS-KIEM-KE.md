@@ -4,6 +4,16 @@ Bản rà soát ngày 18/11/2026 bao gồm Lịch thi đấu, Kết quả, Live,
 
 [Bảng kiểm kê gốc](SPECS-ELEMENTS.tsv) ghi từng phần tử và mẫu HTML, kèm tệp, dòng, thẻ, ID, class, vai trò, hành động, liên kết và cờ trạng thái. [Đặc tả theo từng vùng](specs-lich-thi-dau.html#theo-vung) lấy nội dung từ dữ liệu hiện tại của công cụ Specs.
 
+## Đối chiếu UX ngày 19/11/2026
+
+Các tình huống dưới đây được đối chiếu trong mã nguồn. Cột cuối là đề xuất để duyệt. Các ca QC mới trong bản xem trước mô tả kết quả mong đợi.
+
+| Ưu tiên · độ tin cậy | Tình huống để QC tái hiện | Hiện trạng và bằng chứng | Đề xuất |
+| --- | --- | --- | --- |
+| R-25 · Đã sửa local | Cho dải trận Giải hoặc Đội một trận PEN có tỷ số trận 1–1 và thiếu tỷ số luân lưu. | Dải hiện 1–1. Trước đây có thể tự điền 4–2. | Với dữ liệu luân lưu 0–3, kiểm tra cả hai số đều hiện trong ngoặc. |
+| Cao · 0,99 | Mở BXH cùng mùa Ngoại hạng Anh ở trang Giải rồi sang trang Trận. So sánh chú giải hạng 5. | Trang Giải gán hạng 5 cho Europa League, nguồn của trang Trận gán Champions League. Xem `public/js/league-detail.js:2601` và `server.js:2323`. | Chốt nguồn phân hạng theo giải và mùa với biên tập. Dùng cùng nguồn cho màu, chú giải và tên đọc bằng trình đọc màn hình. |
+| R-27 · Đã sửa local | Mở Quản lý yêu thích khi tài khoản đã đăng nhập và danh sách trống. | Trước đây hộp vẫn mời đăng nhập. | Hộp hiện lời nhắc chọn đội hoặc giải để theo dõi. Khách vẫn thấy lời mời đăng nhập. |
+
 ## Rà soát toàn bộ Specs ngày 18/11/2026
 
 | Trang | Trước | Hiện tại | Vùng soi bổ sung |

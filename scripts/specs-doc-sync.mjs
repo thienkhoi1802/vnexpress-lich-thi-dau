@@ -60,11 +60,12 @@ function region(page, r) {
         <div class="body">
           <p><a href="${esc(tryUrl)}">Mở vùng trên trang</a> · <a href="#${esc(r.id)}">Yêu cầu ${esc(r.id)}</a></p>
           <h5>Tổng quan</h5>${list(t.overview)}
-          <h5>Hiển thị</h5>${r.matchExamples ? matchExamples(r.matchExamples) : anatomy}${list(t.display)}${r.toastExample ? `<p>Mẫu thông báo “${esc(r.toastExample.message)}” có nút <b>${esc(r.toastExample.action)}</b>.</p>` : ''}${more('Hiển thị', r.display)}
+          <h5>Hiển thị</h5>${r.matchExamples ? matchExamples(r.matchExamples) : anatomy}${list(t.display)}${r.toastExample ? `<p>Mẫu thông báo “${esc(r.toastExample.message)}” có nút <b>${esc(r.toastExample.action)}</b>.</p>` : ''}${r.mobile ? `<p><b>Trên điện thoại.</b> ${esc(r.mobile)}</p>` : ''}${more('Hiển thị', r.display)}
           <h5>Quy tắc</h5>${list(t.rule)}${taskflow(r.taskflow)}${more('Quy tắc', r.detail)}${r.risks?.length ? `
           <p>Rủi ro: ${r.risks.map(id => `<a href="#${esc(id)}">${esc(id)}</a>`).join(', ')}</p>` : ''}
+${r.acceptance ? `<details><summary>QC · Ca kiểm tại vùng</summary><ol>${r.acceptance.map(([condition, action, result]) => `<li><b>${esc(condition)}</b><p>${esc(action)}</p><p><b>Mong đợi.</b> ${esc(result)}</p></li>`).join('')}</ol></details>` : ''}
         </div>
-        <details class="dev aud-dev"><summary>Thông tin kỹ thuật</summary><div class="dev-body">${r.shared ? `<p>${esc(r.shared)}</p>` : ''}${r.mobile ? `<p><b>Trên điện thoại.</b> ${esc(r.mobile)}</p>` : ''}<ul class="refs"><li><code>${esc(r.sel)}</code></li>${r.sources.map(ref => `<li><a href="${esc(ref.href)}"><code>${esc(ref.label)}</code></a></li>`).join('')}</ul>${sections(r.technical)}</div></details>
+        <details class="dev aud-dev"><summary>DEV · Thông tin kỹ thuật</summary><div class="dev-body">${r.shared ? `<p>${esc(r.shared)}</p>` : ''}<ul class="refs"><li><code>${esc(r.sel)}</code></li>${r.sources.map(ref => `<li><a href="${esc(ref.href)}"><code>${esc(ref.label)}</code></a></li>`).join('')}</ul>${sections(r.technical)}</div></details>
       </article>`;
 }
 
@@ -89,7 +90,7 @@ const section = `${START}
     <!-- 17 · sinh tự động bởi scripts/specs-doc-sync.mjs, không sửa tay -->
     <section class="sec" id="theo-vung" aria-labelledby="h-theo-vung">
       <div class="sec-head"><span class="sec-num">17</span><h2 id="h-theo-vung">Đặc tả theo từng vùng</h2></div>
-      <p class="sec-intro">Có ${total} vùng, cập nhật ${esc(specs.updated)}. Mỗi vùng cho biết phần đó dùng để làm gì, người đọc thấy gì và trang phản hồi ra sao. Mục Cho DEV dẫn tới bản mã nguồn đã đưa lên GitHub. Dùng tên hàm hoặc selector để tìm phần tương ứng trong bản đang chạy.</p>${body}
+      <p class="sec-intro">Có ${total} vùng, cập nhật ${esc(specs.updated)}. Mỗi vùng cho biết phần đó dùng để làm gì, người đọc thấy gì và trang phản hồi ra sao. Mở “QC · Ca kiểm tại vùng” ở các vùng có tình huống nghiệm thu. “DEV · Thông tin kỹ thuật” dẫn tới bản mã nguồn đã đưa lên GitHub. Dùng tên hàm hoặc selector để tìm phần tương ứng trong bản đang chạy.</p>${body}
     </section>
     ${END}`;
 

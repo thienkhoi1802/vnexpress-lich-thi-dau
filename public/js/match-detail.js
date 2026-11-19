@@ -190,13 +190,22 @@ function mdFormBadgeEl(cls, ch, title) {
 // Dòng trận sắp diễn ra theo mẫu thẻ trận của trang Lịch thi đấu (tab Trận liên quan, khối tóm tắt Tin tức)
 // Tên + logo đội trong hàng trận là link tới trang đội (bỏ qua khi thiếu team_id).
 function mdTeamSideLink(side, team) {
-  if (!side || !team || team.team_id == null || team.team_id === '') return side;
-  const link = document.createElement('a');
+  if (!side) return side;
+  if (!team || team.team_id == null || team.team_id === '') {
+    if (side.matches('a')) {
+      side.removeAttribute('href');
+      side.removeAttribute('title');
+    }
+    return side;
+  }
+  const link = side.matches('a') ? side : document.createElement('a');
   link.className = side.className;
   link.href = `/doi-bong/${toTeamSlug(team.team_name, team.team_id)}`;
   link.title = `Xem chi tiết ${team.team_name}`;
-  link.append(...side.childNodes);
-  side.replaceWith(link);
+  if (link !== side) {
+    link.append(...side.childNodes);
+    side.replaceWith(link);
+  }
   return link;
 }
 function mdUpcomingMatchEl(mt) {
@@ -845,9 +854,15 @@ function renderStatsTab(match, stats, standings, groupTitle) {
   const stAwayName = document.getElementById('st-away-name');
 
   if (stHomeLogo) stHomeLogo.src = match.home_team.logo;
-  bindTeamNameElement(stHomeName, match.home_team);
+  if (stHomeName) {
+    stHomeName.textContent = match.home_team.team_name;
+    mdTeamSideLink(stHomeName.parentElement, match.home_team);
+  }
   if (stAwayLogo) stAwayLogo.src = match.away_team.logo;
-  bindTeamNameElement(stAwayName, match.away_team);
+  if (stAwayName) {
+    stAwayName.textContent = match.away_team.team_name;
+    mdTeamSideLink(stAwayName.parentElement, match.away_team);
+  }
 
   const statsContainer = document.getElementById('md-stats-rows-container');
   if (statsContainer) {
@@ -2186,6 +2201,7 @@ function mdRenderNewsSummary() {
     const [homeTeam, awayTeam] = box.querySelectorAll('.vne-md-sum-team');
     mdSlot(box, 'home', H.team_name); mdSlot(box, 'away', A.team_name);
     homeTeam.prepend(logo(H, 'big')); awayTeam.append(logo(A, 'big'));
+    mdTeamSideLink(homeTeam, H); mdTeamSideLink(awayTeam, A);
     box.append(...pick.map(mdStatRowEl));
     statBody = [box];
   }

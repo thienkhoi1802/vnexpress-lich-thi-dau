@@ -699,6 +699,16 @@ body.page--giai-dau .lg-league-picker-group {
 body.page--giai-dau .lg-league-picker-option { grid-template-columns: var(--vds-dimension-400) minmax(0, 1fr) auto; }
 body.page--giai-dau .lg-league-picker-option[aria-selected="true"] { color: var(--vds-text-accent-regular); cursor: default; }
 .lg-league-picker-chevron { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  #league-picker-toggle[aria-expanded="false"]:not(:active) svg {
+    animation: lg-picker-arrow-nudge 3.2s 600ms ease-in-out infinite;
+  }
+}
+@keyframes lg-picker-arrow-nudge {
+  0%, 16%, 32%, 100% { transform: translateY(0); }
+  8% { transform: translateY(var(--vds-spacing-3xs)); }
+  24% { transform: translateY(var(--vds-spacing-4xs)); }
+}
 /* Cụm logo giải lớn hơn (thanh cao 48px) */
 body.page--giai-dau .vne-league-banner-img { width: var(--vds-dimension-500); height: var(--vds-dimension-500); }
 body.page--giai-dau .vne-league-banner-name { font-size: var(--vds-typography-font-size-700); }
@@ -1064,7 +1074,7 @@ body.page--giai-dau #tab-pane-bang-xep-hang .vne-subpage-title {
 }
 body.page--giai-dau .lg-league-standings {
   border: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular);
-  border-radius: 0;
+  border-radius: var(--vds-radii-md);
 }
 body.page--giai-dau :is(.lg-league-standings, .lg-full-scorers) .vne-table-full {
   min-width: calc(var(--vds-dimension-4500) * 2);

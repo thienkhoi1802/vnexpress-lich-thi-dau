@@ -398,7 +398,7 @@ body.page--tran-dau #tran-dau .vne-match-row[data-status="upcoming"] .vne-match-
 body .vne-md-tabs-bar { gap: var(--vds-spacing-sm) !important; }
 body .vne-md-tabs-bar .vne-md-tab-btn { padding-inline: var(--vds-spacing-xs) !important; }
 body .vne-md-tabs-bar .vne-md-tab-btn,
-body .vne-md-dock-wrap .vne-md-dock-tabs .vne-md-tab-btn { font-size: var(--vds-typography-font-size-400) !important; }
+body .vne-md-dock-wrap .vne-md-dock-tabs .vne-md-tab-btn { font-size: var(--vds-typography-font-size-300) !important; }
 @media (min-width: 769px) {
   body.page--tran-dau :is(.vne-md-tabs-bar, .vne-md-dock-tabs) {
     gap: var(--vds-spacing-2xs) !important;
@@ -1287,6 +1287,10 @@ body.page--tran-dau #md-league-title-link .vne-md-league-link-hint {
   font-size: var(--vds-typography-font-size-300) !important;
   color: var(--vds-text-regular);
 }
+body.page--tran-dau #md-league-bar { border-block-end: 0; }
+body.page--tran-dau #md-header-date-bar {
+  border-block-start: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-subdued);
+}
 @media (max-width: 768px) {
   body.page--tran-dau #md-league-bar {
     display: flex !important;
@@ -1416,6 +1420,9 @@ body.page--tran-dau #tran-dau .vne-md-ch-pill .vne-md-ch-text {
 /* Tường thuật: bố cục bài viết theo Figma (21352:98781) */
 #md-commentary.vne-md-cm-wrap { gap: var(--vds-spacing-sm); padding: 16px 16px 24px; }
 #md-commentary .vne-md-cm-title { margin: 0; color: var(--vds-text-regular); }
+@media (min-width: 769px) {
+  #md-commentary > .vne-md-cm-title { font-size: var(--vds-typography-font-size-1200); }
+}
 #md-commentary .vne-md-cm-live { padding: 0; font-family: var(--vds-article-paragraph-standard-font-family); color: var(--vds-text-regular); }
 #md-commentary .vne-md-cm-row {
   display: block; margin: 0; padding: 0; border: 0;
@@ -1433,6 +1440,9 @@ body.page--tran-dau #tran-dau .vne-md-ch-pill .vne-md-ch-text {
 /* Tổng thuật: bố cục bài viết theo Figma (21352:98781) */
 #md-recap.vne-md-recap { display: flex; flex-direction: column; gap: var(--vds-spacing-sm); padding: 16px 16px 24px; }
 #md-recap .vne-md-recap-title { margin: 0; color: var(--vds-text-regular); line-height: 1.2; }
+@media (min-width: 769px) {
+  #md-recap .vne-md-recap-title { font-size: var(--vds-typography-font-size-1300); }
+}
 #md-recap .vne-md-recap-text { margin: 0; color: var(--vds-text-regular); line-height: 1.6; }
 
 #md-recap .vne-md-recap-figure { margin: 0; display: flex; flex-direction: column; gap: 8px; }

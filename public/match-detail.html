@@ -11,14 +11,14 @@
   <link rel="stylesheet" href="/vds-0.5.0/tokens/vds.css">
   <link rel="stylesheet" href="/vds-0.5.0/components/vds-components.css">
   <link rel="stylesheet" href="/css/style.css?v=35">
-  <link rel="stylesheet" href="/css/auth.css?v=15">
+  <link rel="stylesheet" href="/css/auth.css?v=16">
   <link rel="stylesheet" href="/css/vds-adaptations.css?v=331">
-  <link rel="stylesheet" href="/css/pages/match-detail.css?v=193">
+  <link rel="stylesheet" href="/css/pages/match-detail.css?v=198">
   <link rel="stylesheet" href="/css/pages/football-detail-loading.css?v=4" media="(max-width: 768px)">
   <link rel="stylesheet" href="/css/header.css?v=19">
   <script src="/vds-0.5.0/components/vds-components.js" defer></script>
   <script src="/js/core/toast.js?v=1" defer></script>
-  <script src="/js/auth.js?v=20" defer></script>
+  <script src="/js/auth.js?v=21" defer></script>
   <script src="/vds/vds-helper.js?v=4"></script>
   <!-- Lucide icons fallback -->
   <script src="/js/vds-icons.js?v=1"></script>
@@ -257,14 +257,14 @@
             <div id="md-pane-thong-ke" class="vne-md-pane">
               <div class="vne-md-stats-box">
                 <div class="vne-md-stats-header">
-                  <div class="vne-md-stats-team">
+                  <a class="vne-md-stats-team vne-team-link">
                     <img id="st-home-logo" src="https://is.vnecdn.net/objects/teams/85.png?v=1" alt="">
                     <span id="st-home-name">PSG</span>
-                  </div>
-                  <div class="vne-md-stats-team">
+                  </a>
+                  <a class="vne-md-stats-team vne-team-link">
                     <span id="st-away-name">Barca</span>
                     <img id="st-away-logo" src="https://is.vnecdn.net/objects/teams/529.png?v=1" alt="">
-                  </div>
+                  </a>
                 </div>
                 <div id="md-stats-rows-container">
                   <!-- Populated dynamically -->
@@ -788,7 +788,7 @@
     <div class="vne-md-sum-ev"><span class="vne-md-sum-min" data-slot="min"></span><vds-icon></vds-icon><span class="vne-md-sum-ev-main"><span class="vne-md-sum-ev-name" data-slot="name"></span><span class="vne-md-sum-ev-label" data-slot="label"></span></span><span class="vne-md-sum-ev-score" data-slot="score"></span><span class="vne-md-sum-ev-team"><span class="vne-md-sum-ev-teamname" data-slot="teamname"></span></span></div>
   </template>
   <template id="tpl-md-sum-stats">
-    <div class="vne-md-sum-stats"><div class="vne-md-sum-stats-head"><span class="vne-md-sum-team"><b data-slot="home"></b></span><span class="vne-md-sum-team"><b data-slot="away"></b></span></div></div>
+    <div class="vne-md-sum-stats"><div class="vne-md-sum-stats-head"><a class="vne-md-sum-team vne-team-link"><b data-slot="home"></b></a><a class="vne-md-sum-team vne-team-link"><b data-slot="away"></b></a></div></div>
   </template>
   <template id="tpl-md-sum-form-grid">
     <div class="vne-md-sum-form-grid"></div>
@@ -828,9 +828,9 @@
   <script src="/js/core/channels.js?v=1"></script>
   <script src="/js/match-recap-article.js?v=1"></script>
   <script src="/js/match-live-blog.js?v=1"></script>
-  <script src="/js/match-detail.js?v=154"></script>
+  <script src="/js/match-detail.js?v=155"></script>
   <!-- Công cụ Specs cho DEV: chỉ nạp ở localhost hoặc khi bật bằng ?specs=1 (tắt: ?specs=0) -->
-  <script>(function () { try { if (new URLSearchParams(location.search).get('specs') === '0') return; var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/css/dev-specs.css?v=30'; document.head.appendChild(l); ['/js/dev-specs-data.js?v=108', '/js/dev-specs.js?v=49'].forEach(function (src) { var e = document.createElement('script'); e.src = src; e.async = false; document.body.appendChild(e); }); } catch (e) { /* bỏ qua */ } })();</script>
+  <script>(function () { try { if (new URLSearchParams(location.search).get('specs') === '0') return; var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/css/dev-specs.css?v=31'; document.head.appendChild(l); ['/js/dev-specs-data.js?v=114', '/js/dev-specs.js?v=51'].forEach(function (src) { var e = document.createElement('script'); e.src = src; e.async = false; document.body.appendChild(e); }); } catch (e) { /* bỏ qua */ } })();</script>
   <!-- Công cụ nội bộ: chỉ nạp ở localhost (file dev-preview-btn.js không deploy, không lên GitHub) -->
   <script>if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { var s = document.createElement('script'); s.src = '/dev-preview-btn.js'; document.head.appendChild(s); }</script>
 </body>

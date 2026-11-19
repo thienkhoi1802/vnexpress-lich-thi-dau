@@ -8,7 +8,7 @@
   let previewPanel = null;
   if (window.top !== window) {
     try {
-      if (window.frameElement?.id !== 'framePhone' || window.parent.location.pathname !== '/mobile-preview.html' ||
+      if (window.frameElement?.id !== 'framePhone' || !['/mobile-preview.html', '/specs-preview.html'].includes(window.parent.location.pathname) ||
           !window.parent.document.body.classList.contains('is-mobile-specs')) return;
       previewPanel = window.parent.document.getElementById('mobile-specs-panel');
     } catch (e) { return; }
@@ -297,14 +297,13 @@
     pageBtn.setAttribute('aria-pressed', 'false');
   }
   function deviceSwitch() {
-    if (!['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) return null;
     return ui(h('div', { class: 'vs-device-switch', role: 'group', 'aria-label': 'Chế độ xem Specs',
       onclick: e => {
         const mode = e.target.closest('[data-spec-device]')?.dataset.specDevice;
         if (!mode || (mode === 'mobile') === !!previewPanel) return;
         const path = withParam('spec', new URLSearchParams(location.search).get('spec') || 'page');
         window.top.location.href = mode === 'mobile'
-          ? '/mobile-preview.html?' + new URLSearchParams({ mode: 'specs', path })
+          ? '/specs-preview.html?' + new URLSearchParams({ path })
           : path;
       } },
       h('vds-button', { 'data-spec-device': 'desktop', size: 'sm', variant: 'ghost-on-color',
@@ -663,7 +662,7 @@
           }, r.toastExample.message))),
         h('ul', { class: 'vs-bullets', role: 'list' }, topic.summary.map(sectionItem)),
         topic.key === 'display' && page.key === 'lich' && r.key === 'rail-teams' && suggestedTeamList(),
-        topic.key === 'display' && isMobile() && r.mobile && h('p', { class: 'vs-mobile-note' },
+        topic.key === 'display' && r.mobile && h('p', { class: 'vs-mobile-note' },
           h('strong', null, 'Trên điện thoại. '), r.mobile),
         topic.roundGuide && h('section', { class: 'vs-taskflow-section', 'aria-label': 'Xem lịch theo vòng' },
           h('h4', { class: 'vds-text-heading-xs' }, 'Xem lịch theo vòng'),
@@ -734,6 +733,10 @@
       r.rules && r.rules.length && sec('Luật hiển thị', 'TextBulletList__Regular__20', h('ol', { class: 'vs-rules' }, r.rules.map(x => h('li', null, x)))),
       r.topicSummary ? regionTopics(r, el, requested) : renderSections(r.sections || [], !!r.detail),
       r.mobile && !r.topicSummary && h('div', { class: 'vs-callout' }, icon('Phone__Regular__16', '20'), h('p', null, h('b', null, 'Trên điện thoại'), r.mobile)),
+      r.acceptance && inlineDetails('qc', 'QC · Ca kiểm tại vùng', requested,
+        h('ol', { class: 'vs-checks' }, r.acceptance.map(([condition, action, result]) =>
+          h('li', null, h('strong', null, condition), h('p', null, action),
+            h('p', null, h('b', null, 'Mong đợi. '), result))))),
       r.data && sec('Dữ liệu', 'Info__Regular__16', h('p', { class: 'vs-what' }, r.data)),
       related?.length && sec('Đọc thêm', 'List__Regular__20',
         h('ul', { class: 'vs-list', role: 'list' }, related.map(region => readingLink(region)))),
@@ -743,13 +746,12 @@
           h('span', { class: 'vs-risk-id' }, id), h('span', null, h('b', null, `${SEV[sev]}. `), text));
       })),
       h('details', { class: 'vs-sec' },
-        h('summary', { class: 'vds-text-heading-sm' }, 'Thông tin kỹ thuật'),
+        h('summary', { class: 'vds-text-heading-sm' }, 'DEV · Thông tin kỹ thuật'),
         r.shared && h('p', { class: 'vs-what' }, r.shared),
-        r.mobile && (!isMobile() || !r.topicSummary) && h('p', { class: 'vs-what' }, h('b', null, 'Trên điện thoại. '), r.mobile),
         h('dl', { class: 'vs-kv vds-text-microcopy-label-regular-sm' },
-          h('dt', null, 'Kích thước'), h('dd', { class: 'vs-size' }, rect ? `${Math.round(rect.width)} × ${Math.round(rect.height)} px · màn ${innerWidth}px` : '—'),
+          h('dt', null, 'Kích thước đang đo'), h('dd', { class: 'vs-size' }, rect ? `${Math.round(rect.width)} × ${Math.round(rect.height)} px · màn ${innerWidth}px` : '—'),
           h('dt', null, 'Selector CSS'), h('dd', null, copyBtn(r.sel, 'selector')),
-          h('dt', null, 'Mã nguồn'), h('dd', { class: 'vs-codes' }, r.sources.map(ref => h('div', { class: 'vs-source' },
+          h('dt', null, 'Mã nguồn trên Git'), h('dd', { class: 'vs-codes' }, r.sources.map(ref => h('div', { class: 'vs-source' },
             h('a', { href: ref.href, target: '_blank', rel: 'noopener', title: 'Mở bản Git đã đẩy' }, ref.label),
             copyBtn(ref.label, ref.path))))),
         r.technical && renderSections(r.technical, true)));

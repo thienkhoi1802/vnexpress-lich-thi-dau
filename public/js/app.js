@@ -2801,7 +2801,7 @@ function calRoundBody() {
   if (open) {
     return [
       H('div', { class: 'cal-field' }, H('label', { for: 'cal-league-search', id: 'cal-league-label' }, 'Giải đấu'),
-        H('div', { class: 'cal-select cal-combo cal-combo-input is-open' }, calLeagueLogo(cur),
+        H('div', { class: 'cal-select cal-combo cal-combo-input is-open' },
           H('input', { type: 'search', class: 'cal-combo-search', id: 'cal-league-search', placeholder: cur ? 'Tìm giải đấu khác…' : 'Chọn hoặc tìm giải đấu…', 'aria-label': 'Tìm hoặc chọn giải đấu', autocomplete: 'off', 'data-input-action': 'renderCalLeagueList', 'data-input-arg': '@value' }),
           lid != null ? H('button', { type: 'button', class: 'cal-combo-toggle', 'data-action': 'toggleCalLeague', 'aria-label': 'Đóng danh sách giải' }, caret()) : null)),
       H('div', { class: 'cal-combo-list', id: 'cal-league-list', role: 'listbox' }, ...calLeagueListNodes(''))

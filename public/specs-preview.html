@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Specs Mobile · Lịch thi đấu</title>
+  <link rel="stylesheet" href="/vds-0.5.0/fonts/vds-fonts.css">
+  <link rel="stylesheet" href="/vds-0.5.0/tokens/vds.css">
+  <link rel="stylesheet" href="/vds-0.5.0/components/vds-components.css">
+  <link rel="stylesheet" href="/css/dev-specs.css?v=31">
+  <script src="/vds-0.5.0/components/vds-components.js" defer></script>
+  <style>
+    body { margin: 0; background: var(--vds-surface-100); color: var(--vds-text-regular); }
+    .vs-preview { padding: var(--vds-spacing-sm); }
+    .vs-preview h1 { text-align: center; }
+    .vs-preview-layout { display: flex; justify-content: center; flex-wrap: wrap; gap: var(--vds-spacing-sm); }
+    .vs-preview iframe, #mobile-specs-panel { width: min(100%, var(--vds-dimension-4500)); }
+    .vs-preview iframe, #mobile-specs-panel > .vs-panel { height: 78dvh; }
+    .vs-preview iframe { border: 1px solid var(--vds-component-divider-fill-strong); background: var(--vds-surface-000); }
+    #mobile-specs-panel:empty { display: none; }
+    #mobile-specs-panel > .vs-panel { position: relative; inset: auto; width: 100%; animation: none; }
+    #mobile-specs-panel .vs-handle { display: none; }
+  </style>
+</head>
+<body class="is-mobile-specs">
+  <a href="#main" class="vds-text-microcopy-label-regular-sm">Bỏ qua đến nội dung</a>
+  <main id="main" class="vs-preview">
+    <h1 id="vs-preview-title" class="vds-text-heading-sm">Specs Mobile</h1>
+    <section class="vs-preview-layout" aria-labelledby="vs-preview-title">
+      <iframe id="framePhone" title="Giao diện Mobile"></iframe>
+      <div id="mobile-specs-panel"></div>
+    </section>
+  </main>
+  <script>
+    const fallback = new URL('/lich-thi-dau?spec=page', location.origin);
+    let destination = fallback;
+    try {
+      const url = new URL(new URLSearchParams(location.search).get('path') || fallback.href, location.origin);
+      const supported = /^\/(?:$|(?:lich-thi-dau|ket-qua|live)\/?$|(?:giai-dau|doi-bong|tran-dau)\/[^/]+)/;
+      if (url.origin === location.origin && supported.test(url.pathname)) {
+        url.searchParams.delete('specs');
+        if (!url.searchParams.get('spec')) url.searchParams.set('spec', 'page');
+        destination = url;
+      }
+    } catch (error) { /* Dùng trang Lịch thi đấu khi đường dẫn không hợp lệ. */ }
+    document.getElementById('framePhone').src = destination.href;
+  </script>
+</body>
+</html>

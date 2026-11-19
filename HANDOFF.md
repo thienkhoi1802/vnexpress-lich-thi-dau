@@ -4,39 +4,23 @@
 
 ## 1. Trạng thái hiện tại
 
-- **Production 19/11/2026:** `https://vnexpress-lich-thi-dau.vercel.app` trỏ tới `dpl_AJuBiMKqUhRcehcH2niFbB9z1rU9` (Ready), từ commit `cea523f`. Deployment trước là `dpl_8xb6ZRvPLNkvf9Z2aSfRpR1LEwx6`.
-- **Mốc Git trước hotfix:** Các mốc production trước nằm trong Git và nhật ký bàn giao.
-- **Local:** `http://localhost:3001/`. Lịch/Kết quả nạp app.js v326, home-rail.js v137 và home.css v294. Header bóng đá dùng CSS v19. Chi tiết giải dùng CSS v142/JS v95, đội dùng CSS v163/JS v91, trận dùng CSS v193/JS v154. API Lịch/Kết quả hỗ trợ gzip và tải trước dữ liệu tab còn lại.
-- **Tuỳ chọn xem:** Lịch chỉ liệt kê vòng có trận tuần hiện tại (thứ Hai đến Chủ nhật) hoặc trận sắp tới. Kết quả sắp vòng theo ngày thi đấu cuối từ gần đến xa. Desktop đổi nhãn và ô tìm giải sang Arial, tab hiện tại có nền và viền nhấn. Mobile ô chọn giải cao 44px, tên giải và ô tìm 16px. Quản lý yêu thích quay lại Bộ lọc gốc nếu chưa có đội yêu thích.
-- **Giao diện chung:** header bóng đá bỏ vạch giữa icon, avatar 20px và chữ 12px. Hộp tìm kiếm mobile dùng đầu sheet sáng và khoảng cách gọn. Lịch ở chi tiết giải có fade bên cạnh nút sao.
-- **BXH và hàng trận:** BXH tóm tắt trang đội có T/H/B sau Trận. BXH chi tiết trận dùng Tr/T/H/B và ô chữ phong độ như trang giải/đội. Box BXH tab Tin tức trang trận hiện top 5 và thêm hai đội của trận nếu chưa có, tô nền cả hai. Giờ/ngày ở Trận liên quan và Trận sắp tới căn phải trên mobile. Hàng Phong độ mobile đồng bộ kiểu KT. Trận 0–0 bỏ dòng “Không có bàn thắng”. Nút Nhắc lịch dùng nhãn “Thêm vào Google Calendar” và “Thêm vào lịch”; nút thứ hai tải .ics.
-- **Lịch/Kết quả:** Skeleton dải ngày khi tải lần đầu; giữ dữ liệu khi tải lại cùng bộ lọc; lỗi cho thử lại. Khi lọc giải, header giải nằm trên hai nhóm ưu tiên.
-- **Yêu thích:** Bộ lọc ưu tiên đội đã theo dõi. Đăng nhập demo giữ thao tác đang chờ.
-- **Chi tiết giải/đội:** Dùng chung stylesheet lịch và skeleton. Ở trang Giải, thanh ngày và bộ lọc ẩn ở cả Lịch và Kết quả nếu chưa lọc và chỉ có một ngày.
-- **Chi tiết đội:** Tổng quan hiện ba kết quả gần nhất khi hết lịch tới hoặc hôm nay đã có trận kết thúc. BXH chia bảng lặp tiêu đề cột.
-- **Lịch chi tiết đội:** nếu chưa có lịch sắp tới, ẩn bộ lọc và hiện nút “Xem kết quả đã diễn ra” dẫn đến tab Kết quả của đội.
-- **Chi tiết trận:** Vùng bấm tên đội và chi tiết trận tách riêng trong Phong độ desktop. Điểm đứng sau Bại ở BXH mobile.
-- **Tường thuật và Tổng thuật:** Production trả 200 cho 12 ảnh poster recap; ảnh lỗi được gỡ cùng khung.
-- **BXH mobile:** cột hạng 24px trên chi tiết giải, đội và trận. Các cột cố định đã kiểm khi cuộn ngang.
-- **Specs:** 185 vùng (38 Lịch, 51 Giải, 56 Đội, 40 Trận), dữ liệu v108, JS v49, CSS v30. Nhóm Đọc trước có thứ tự, điều hướng và chi tiết mở tại chỗ. Có mẫu Live trên localhost, ảnh và link nguồn phát sóng, luồng Nhắc lịch và các mẫu đọc nhanh theo trang. Tài liệu đã đồng bộ. Bản Claude chưa đăng lại.
-- **Tài liệu Specs:** Sau khi sửa dữ liệu, chạy `node scripts/specs-doc-sync.mjs` để cập nhật mục 17 của `docs/specs-lich-thi-dau.html`. Kết quả kiểm kê trong `docs/SPECS-KIEM-KE.md`.
-- **Kiểm Specs 19/11:** Chromium 375×812 mở được 181 vùng theo danh sách, hiện đúng vùng và khung không tràn ngang. Kiểm riêng liên kết mở chi tiết, luồng đổi cụm và khung Mobile ở 1440×1000. Chưa thử Safari hay điện thoại thật.
-- **Kiểm production 19/11:** Lịch, Kết quả, Giải, Đội, Trận, API cấu hình, ảnh demo và JS Specs v108 trả 200. API Live mô phỏng trả 0 trận. Preview, trang Design System, trang logo kênh và tài liệu Specs nội bộ trả 404.
-
-- **Kiểm mốc bàn giao:** cú pháp JS và diff đạt. Localhost trả 200 cho Lịch thi đấu, Kết quả và các trang chi tiết giải, đội, trận. Một số luồng lọc vòng, Quay lại khi chưa có yêu thích và chọn top 5 đã kiểm logic với dữ liệu mẫu. Các lần rà giao diện ghi ở dòng Kiểm Specs và lịch sử phiên.
-
-- **R-19 đã sửa và đã deploy:** BXH Đội giữ dữ liệu nguồn, hiện “–” khi thiếu phong độ; đã kiểm nguồn rỗng, thiếu đội và giải chia nhóm.
+- **Production ghi nhận 19/11/2026:** `https://vnexpress-lich-thi-dau.vercel.app` trỏ tới `dpl_JCzHYyduuE2233XkTJiRSo1Ef3mH` (Ready), trước đó là `dpl_4fondFGgVbwCpg9d9Mc4qEuxD8Gk`. Mốc bàn giao này chưa đưa lên production.
+- **Local** `http://localhost:3001/`. Lịch/Kết quả nạp app.js v327, home-rail.js v151, home-rail.css v139 và home.css v307. Header CSS v19. Chi tiết giải CSS v145/JS v97, đội CSS v167/JS v92, trận CSS v198/JS v155. Auth JS v21/CSS v16 trên cả bốn trang.
+- **Lịch/Kết quả:** Lịch chỉ liệt kê vòng có trận tuần hiện tại hoặc sắp tới. Kết quả xếp vòng theo ngày thi đấu cuối từ gần đến xa. Bộ lọc có skeleton lúc tải lần đầu, giữ dữ liệu khi tải lại cùng bộ lọc, lỗi có Thử lại. Khi lọc giải, header giải nằm trên hai nhóm ưu tiên. Desktop canh mép trên quảng cáo với cụm tab dưới header. Icon Tùy chọn xem nảy khi hover, hai thanh Trận nổi bật/Đội yêu thích quét sáng mỗi 3 giây.
+- **Yêu thích:** Cột Đội bóng khi thu gọn giữ tối đa 5 hàng, ưu tiên đội đã theo dõi rồi điền bằng đội gợi ý. Có hiệu ứng bung sao khi chọn đội, thêm/bỏ theo dõi tại các nút đã chỉnh ở cột Đội bóng, Giải đấu và hộp quản lý đội. Lời nhắc danh sách trống ở hộp quản lý bung tia sau khi tải danh sách. Hai nút quản lý và sao thêm đội dùng tooltip mặc định trình duyệt. Trang chi tiết đội có sao xoay lặp ở nút Theo dõi. Hiệu ứng tôn trọng giảm chuyển động.
+- **R-25 đã sửa local:** Dải trận Giải/Đội giữ tỷ số trận và chỉ hiện luân lưu khi có đủ cặp số, kể cả 0. Đã kiểm 10 ca dữ liệu mỗi dải. **R-27 đã sửa local:** Tài khoản demo đã đăng nhập và có danh sách trống thấy lời nhắc chọn đội hoặc giải. Khách có bước đăng nhập trước khi theo dõi.
+- **Chi tiết Giải/Đội/Trận:** Giải ẩn thanh ngày và bộ lọc khi chưa lọc và chỉ có một ngày. Đội hết lịch sắp tới dẫn sang Kết quả, BXH chia bảng lặp tiêu đề cột. R-19 đã deploy, BXH Đội giữ dữ liệu nguồn và hiện “–” khi thiếu phong độ. Trận thêm đường kẻ xám trên thanh ngày chung mọi tab. Nút Nhắc lịch mở Google Calendar hoặc tải .ics. BXH tab Tin tức trang Trận hiện top 5 và thêm hai đội của trận nếu cần.
+- **Specs local:** 185 vùng (38 Lịch, 51 Giải, 56 Đội, 40 Trận), dữ liệu v114, JS v51, CSS v31. Có 17 ca QC ở 9 vùng, ghi chú Mobile trong mục Hiển thị, sơ đồ phân nhánh xếp dọc ở khung hẹp. Preview Desktop/Mobile giữ vùng khi đổi chế độ. Cập nhật mục 17 bằng `node scripts/specs-doc-sync.mjs`. Báo cáo tại [SPECS-KIEM-KE.md](docs/SPECS-KIEM-KE.md).
+- **Kiểm mốc bàn giao:** JS đã sửa qua `node --check`, `git diff --check` đạt. Sinh lại 185 vùng cho kết quả trùng tài liệu. Lịch, Kết quả, Giải, Đội, Tổng thuật và Specs Preview đều trả HTTP 200 trên local.
+- **Kiểm đã thực hiện:** Chromium local đã thử tài khoản demo, trạng thái trống Quản lý yêu thích và hiệu ứng bung tia từ menu tài khoản. Panel Chọn giải kiểm ở 1440×1000 và 375×812. Lượt rà trước kiểm 181 vùng theo danh sách ở 375×812. Các hiệu ứng CSS mới, canh quảng cáo và đường kẻ thanh ngày đã kiểm mã nguồn hoặc asset local. Còn chờ kiểm trực quan theo mục 2.
 
 ## 2. Việc đang chờ / câu hỏi mở
 
-- **Specs – còn chờ:** đăng lại artifact Claude khi được giao; kiểm kênh phát sóng với dữ liệu thật, trận hoãn/hủy, Live và luân lưu thật, luồng đã có đội yêu thích (không ghi `vne_fav_teams` khi kiểm), giải chia bảng ở trang Đội và trang Trận.
-- **Lỗi ứng dụng xác nhận khi rà Specs (chưa sửa code):** R-16/R-17 bài mẫu ở Tường thuật/Tổng thuật; R-18 tin trang đội lẫn môn khác; R-21 ngày có số 0 ở tiêu đề ngày tab Lịch/Kết quả đội; R-23 mùa 2025/2026 ở tiêu đề tab Lịch giải và trang đội; số pen mặc định 4–2 ở dải trận giải/đội; vùng màu Ngoại hạng Anh trang Trận (1–5 C1) lệch trang Giải (1–4); hộp Quản lý yêu thích vẫn mời “Đăng nhập” khi đã đăng nhập mà chưa có đội.
-- **Nguồn API:** Giải hạng nhất (637) và AFC Champions League Two (18) trả `code 200` nhưng rỗng (kiểm 18/11/2026). Chưa rõ production dùng Google Sheet (`BROADCAST_SHEET_ID`) hay file xlsx cho kênh.
-- Auth MyVnE và đồng bộ yêu thích liên thiết bị chưa có backend. Bản hiện tại lưu demo trong trình duyệt.
-- **Kiểm tiếp nếu cần:** giao diện vừa chỉnh trên trình duyệt, nhất là zoom khi mở ô tìm giải trên iPhone, độ rộng cột T/H/B ở BXH tóm tắt và hai đường thêm lịch. Chưa thử lưu lịch trên điện thoại thật hoặc kiểm Safari/Firefox.
-- Đề xuất trong hộp Quản lý yêu thích xáo 14 đội HOT rồi nối tối đa 15 đội nổi bật. Thứ tự giải do Editor quản lý đã có yêu cầu trong RL-01, chưa có tích hợp.
-- Các việc mở từ trước: logo giải ở nền tối, sticky quảng cáo Tổng quan giải, độ phủ dữ liệu và ảnh đội hình. Đối chiếu Specs trước khi đổi hành vi.
-- Graphify đã cập nhật (AST) và có phần Specs mới. Các thay đổi sinh ra trong `graphify-out/` và thư mục `skills/` chưa theo dõi nằm ngoài commit bàn giao; chạy `graphify update .` sau khi sửa code.
+- **R-26 chưa sửa:** BXH Ngoại hạng Anh hạng 5 ở trang Giải là Europa League, trang Trận là Champions League. LG-03 hiện ghi hạng 1–4 Champions League và hạng 5 Europa League cho 2026/2027. Lượt sửa bị ngắt sau khi đối chiếu, chưa có patch. Tiếp tục từ `LG_STANDINGS_ZONES` ở `league-detail.js` và `standingsTables` ở `server.js`. Cần thống nhất nguồn theo giải/mùa cho màu và chú giải, giữ nguyên quy tắc giải chia bảng.
+- **Lỗi đã ghi nhận:** R-16/R-17 Tường thuật/Tổng thuật có bài mẫu, R-18 tin trang đội lẫn môn khác, R-21 tiêu đề ngày Lịch/Kết quả đội có số 0 đầu, R-23 tiêu đề Giải/Đội lệch mùa. Còn việc logo giải trên nền tối, sticky quảng cáo Tổng quan giải, độ phủ dữ liệu và ảnh đội hình.
+- **Specs và kiểm UI:** Đăng lại artifact Claude khi được giao. Kiểm hiệu ứng sao, vệt sáng, icon lịch, canh quảng cáo và đường kẻ thanh ngày trên bản chạy. Còn chờ dữ liệu thật cho kênh phát sóng, trận hoãn/hủy, Live, luân lưu và giải chia bảng trên Đội/Trận. Chưa thử Safari hay điện thoại thật. Giữ dữ liệu người dùng khi kiểm, đặc biệt `vne_fav_teams`.
+- **Dữ liệu và tích hợp:** Giải hạng nhất (637) và AFC Champions League Two (18) trả code 200 nhưng rỗng khi kiểm 18/11/2026. Chưa rõ production dùng Google Sheet hay xlsx cho kênh. Auth MyVnE và đồng bộ yêu thích liên thiết bị chưa có backend. Thứ tự giải do Editor quản lý (RL-01) chưa tích hợp. Đề xuất xáo 14 đội HOT rồi nối tối đa 15 đội nổi bật vẫn cần đối chiếu trước khi triển khai.
+- Các tệp sinh bởi Graphify và thư mục `skills/` ngoài commit bàn giao.
 
 ## 3. Ràng buộc và cách làm nhanh
 

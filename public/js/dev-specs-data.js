@@ -288,7 +288,7 @@ SH.detailSearch = () => ({
 });
 window.VNE_SPECS = {
   doc: DOC,
-  updated: '18/11/2026',
+  updated: '19/11/2026',
   risks: {
     'R-04': ['hi', 'Diễn biến, thống kê, đội hình, người ghi bàn ở trang trận là dữ liệu mô phỏng do máy chủ tự sinh.'],
     'R-10': ['mid', 'Danh sách yêu thích hiện lưu trong trình duyệt bằng localStorage. MyVnE chưa có phần máy chủ để đồng bộ danh sách giữa các thiết bị.'],
@@ -299,6 +299,7 @@ window.VNE_SPECS = {
     'R-21': ['lo', 'Trang đội còn ngày có số 0 đầu ở tiêu đề ngày tab Lịch/Kết quả (“Thứ năm, 03/12/2026”, kiểm 18/11/2026); biểu tượng chia sẻ dùng <img>.'],
     'R-22': ['mid', 'Trang trận tìm tên đội ở bất kỳ vị trí nào trong một từ. Ví dụ, “Anh” khớp cả “nhanh” và “thành”. Cách tìm này khiến trang hiện cả tin không liên quan.'],
     'R-23': ['lo', 'Mùa giải lệch giữa tiêu đề trang (2025/2026) và nội dung (2026/2027).'],
+    'R-26': ['hi', 'Hạng 5 Ngoại hạng Anh được ghi là dự Europa League ở trang Giải và Champions League ở trang Trận.'],
     'R-24': ['lo', 'Nút “…” từng mở một hộp trống. Lỗi này đã được sửa. Thông báo bộ lọc vẫn che thanh ngày.']
   },
   pages: [
@@ -654,7 +655,7 @@ window.VNE_SPECS = {
             rule: [
               'Chọn một giải để lọc lịch và cuộn đến ngày có trận gần nhất. Trang báo đang lọc theo giải nào. Bấm × để bỏ lọc.',
               '★: chưa có đội yêu thích thì mở hộp chọn đội (Trên điện thoại: hộp Đội bóng). Có đội thì bật hoặc tắt lọc cả nhóm đội yêu thích.',
-              'Trên điện thoại: tối đa 3 logo đội yêu thích để lọc riêng từng đội (nền đỏ khi chọn). Nút số mở hộp Đội yêu thích từ mép dưới màn hình có đủ danh sách và nút Thêm đội yêu thích.',
+              'Trên điện thoại: tối đa 3 logo đội yêu thích để lọc riêng từng đội (nền đỏ khi chọn). Nút số mở hộp Đội yêu thích từ mép dưới màn hình có đủ danh sách và nút Thêm & quản lý đội yêu thích.',
               ['Nút Bộ lọc mở hộp tìm và chọn đội, giải. Lọc một đội ngoài danh sách yêu thích trên điện thoại sẽ cuộn hàng nút lọc về đầu. ', a('Thử trên Lịch', '/lich-thi-dau?specs=0'), '.']
             ]
           },
@@ -783,7 +784,7 @@ window.VNE_SPECS = {
               'Bấm khi đang lọc nhóm: không làm gì (bỏ lọc bằng Tất cả trận).',
               'Chưa đăng nhập: hiện 5 đội gợi ý. Bấm sao để theo dõi sẽ mở hộp đăng nhập. Đăng nhập thành công thì trang tự theo dõi đội vừa chọn.',
               'Đã đăng nhập nhưng chưa theo dõi đội nào: vẫn hiện 5 đội gợi ý. Bấm sao để thêm đội ngay.',
-              'Đã đăng nhập và có đội yêu thích: hiện tối đa 5 đội đầu theo thứ tự đã sắp xếp. Bấm tiêu đề “Đội bóng” để lọc theo toàn bộ đội đã theo dõi.',
+              'Đã đăng nhập và có đội yêu thích: hiện đội đã theo dõi trước theo thứ tự đã sắp xếp. Nếu còn chỗ, thêm đội gợi ý để đủ 5 hàng. Bấm tiêu đề “Đội bóng” để lọc theo toàn bộ đội đã theo dõi.',
               ['Có hơn 5 đội yêu thích: nút “Mở rộng (N)” hiện N đội còn lại. Bấm “Thu gọn” để về 5 đội đầu và giữ nguyên thứ tự. Xem ', a('quy tắc danh sách đội', '/lich-thi-dau?spec=rail-teams&spec-detail=rule'), '.']
             ]
           },
@@ -813,7 +814,7 @@ window.VNE_SPECS = {
             ],
             display: [
               ['Khách hoặc người đã đăng nhập nhưng chưa có đội thấy 5 đội gợi ý. Danh sách được xáo một lần mỗi lần tải trang. Nguồn: ', a('danh sách đội gợi ý (hotTeams)', '/api/config'), '.'],
-              'Đã đăng nhập và có đội: đội yêu thích đúng thứ tự người dùng sắp; hiện 5 đội, quá 5 thì nút “Mở rộng (N)” / “Thu gọn”. Mỗi hàng có tay nắm kéo (chấm dọc).',
+              'Đã đăng nhập và có đội: đội yêu thích đứng trước theo thứ tự đã sắp xếp. Nếu chưa đủ 5 đội, điền các hàng còn lại bằng đội gợi ý. Chỉ hàng đã theo dõi có tay nắm kéo. Có hơn 5 đội yêu thích thì dùng “Mở rộng (N)” / “Thu gọn”.',
               'Mỗi hàng có logo, tên đội, sao theo dõi và mũi tên mở trang đội. Chỉ hiện dòng phụ khi đội đang đá. Cuối danh sách luôn có nút “Xem thêm đội”.'
             ],
             rule: [
@@ -846,10 +847,10 @@ window.VNE_SPECS = {
               { label: 'Đóng hộp đăng nhập', text: 'Quay lại nơi vừa bấm. Đội chưa được theo dõi.' },
               { label: 'Thông tin đăng nhập chưa hợp lệ', text: 'Trang báo lỗi ngay tại bước đang nhập. Kiểm tra và thử lại.' },
               { label: 'Đội đã được theo dõi', text: 'Bấm sao đặc hoặc “Bỏ theo dõi” để gỡ đội khỏi danh sách.' },
-              { label: 'Bản đang xem dùng đăng nhập mô phỏng', text: 'Luồng email có ba bước: email, mật khẩu và mã xác thực. Danh sách yêu thích được lưu trong trình duyệt.' }
+              { label: 'Bản đang xem dùng đăng nhập mô phỏng', text: 'Luồng demo hoàn tất sau khi nhập email và mật khẩu. Danh sách yêu thích được lưu trong trình duyệt.' }
             ]
           },
-          mobile: 'Dùng nút sao và các logo đội ở hàng bộ lọc. Trong hộp Đội yêu thích, chọn Thêm đội yêu thích hoặc Quản lý yêu thích.',
+          mobile: 'Dùng nút sao và các logo đội ở hàng bộ lọc. Trong hộp Đội yêu thích, chọn Thêm & quản lý đội yêu thích.',
           code: ['home-rail.js renderQuick / favSubList / teamRow / teamSub', 'home-rail.js railToggleFav / railUndoFav / moveFav / railToggleMore', 'app.js toggleFavTeam']
         },
         {
@@ -878,7 +879,7 @@ window.VNE_SPECS = {
               'Phần “Thêm đội yêu thích”: hàng có tên (bấm để lọc), liên kết “Xem thêm” sang trang đội, sao rỗng để theo dõi. Chân hộp: Đóng / Lọc theo đội yêu thích / Xong tuỳ ngữ cảnh.'
             ],
             rule: [
-              'Chưa có mục nào: hiện “Đăng nhập để thêm đội bóng yêu thích và không bỏ lỡ lịch thi đấu, kết quả.” (kể cả khi đã đăng nhập — cần sửa câu cho người đã đăng nhập).',
+              'Khi danh sách trống, khách thấy lời mời đăng nhập. Nếu đã đăng nhập, phần đội hiện “Chọn đội bóng bạn muốn theo dõi.” và phần giải hiện “Chọn giải đấu bạn muốn theo dõi.”',
               ['Tab Đề xuất xáo thứ tự 14 đội HOT do biên tập chọn, rồi thêm tối đa 15 đội nổi bật khác theo thứ tự biên tập. Hộp bỏ đội trùng và đội bạn đã theo dõi. ',
                 { ...a('Xem danh sách 14 đội HOT', '/lich-thi-dau?spec=fav-manager&spec-detail=rule'), inlineTopic: 'rule' }, '.'],
               'Gõ tìm: lọc cả đội và giải; tab hiện tại không có kết quả mà tab kia có thì tự chuyển tab. Nút chọn giải giới hạn đội gợi ý theo giải.',
@@ -1558,7 +1559,7 @@ window.VNE_SPECS = {
           detail: [
             { title: 'Quy tắc dữ liệu', items: [
               'Server chọn trận bằng selectLeagueWidgetMatches từ toàn bộ fixture của giải. Sắp đá gồm NS, TBD, PST từ Hôm nay.',
-              'Luân lưu hiện số pen trong ngoặc. Khi nguồn thiếu số pen, code đang dùng giá trị mặc định 4 và 2: cần DEV sửa trước khi lên production.'
+              'Giữ tỷ số trận từ nguồn, hiện “–” nếu thiếu giá trị. Chỉ hiện số luân lưu trong ngoặc khi nguồn có đủ cặp số, kể cả khi một bên có 0.'
             ] },
             { title: 'Thử và tiêu chí chấp nhận', items: [
               [a('Mở Ngoại hạng Anh', '/giai-dau/ngoai-hang-anh?specs=0'), ': dải bắt đầu bằng trận sắp đá gần nhất (khi không có trận đang đá), cuối dải là Xem thêm.']
@@ -1921,7 +1922,7 @@ window.VNE_SPECS = {
           code: ['league-detail.html #lg-standings-heading', 'league-detail.js renderLeagueBanner (#standings-league-name)']
         },
         {
-          key: 'st-table', tab: 'bang-xep-hang', sel: '#lg-standings-card .vne-table-responsive', name: 'Bảng xếp hạng', id: 'LG-03', status: 'ok',
+          key: 'st-table', risks: ['R-26'], tab: 'bang-xep-hang', sel: '#lg-standings-card .vne-table-responsive', name: 'Bảng xếp hạng', id: 'LG-03', status: 'ok',
           what: 'Bảng cho biết thứ hạng, điểm số và kết quả gần đây của từng đội trong giải.',
           topicSummary: {
             overview: ['Xem thứ hạng và thành tích mọi đội.'],
@@ -2070,7 +2071,7 @@ window.VNE_SPECS = {
             display: ['Section có thuộc tính hidden và CSS display: none !important trên body.page--doi-bong.'],
             rule: [
               'Server vẫn trả topMatches: 4 trận KT gần nhất (theo thời gian tăng dần) + 8 trận sắp tới.',
-              'Muốn bật lại phải bỏ cả hidden trong team-detail.html và rule ẩn trong team-detail.css. Khi thiếu tỷ số luân lưu, code dùng mặc định 4 và 2.'
+              'Muốn bật lại phải bỏ cả hidden trong team-detail.html và rule ẩn trong team-detail.css. Dải giữ tỷ số trận từ nguồn và chỉ hiện luân lưu khi có đủ cặp số.'
             ]
           },
           code: ['team-detail.html section.vne-top-schedule-widget[hidden]', 'css/pages/team-detail.css .vne-top-schedule-widget', 'team-detail.js renderTopMatchWidget']
@@ -3029,7 +3030,7 @@ window.VNE_SPECS = {
           code: ['match-detail.js renderStandingsTab / mdStandingRowEl / mdPositionStandingsPoints / mdStandingsFormSymbol', 'server.js /api/match-detail (standingsTables, zone)', 'match-detail.html #tpl-md-standings-table']
         },
         {
-          key: 'st-table', tab: 'bang-xep-hang', sel: '#md-standings .md-standings-scroll', name: 'Bảng (cuộn ngang)', id: 'MD-09', status: 'ok',
+          key: 'st-table', risks: ['R-26'], tab: 'bang-xep-hang', sel: '#md-standings .md-standings-scroll', name: 'Bảng (cuộn ngang)', id: 'MD-09', status: 'ok',
           what: 'Người đọc có thể cuộn bảng theo chiều ngang và dùng bàn phím để chọn vùng bảng.',
           topicSummary: {
             overview: ['Đọc đủ cột trên màn hình hẹp.'],
@@ -3164,8 +3165,8 @@ window.VNE_SPECS = {
 // ---------- Luồng của tính năng lớn: gắn vào Rule · Xem thêm (hiển thị dạng các bước đánh số) ----------
 const LOGIN_FLOW = subject => ({ title: `Luồng theo dõi khi chưa đăng nhập`, flow: true, items: [
   `Khách bấm Theo dõi (hoặc sao): hộp “Theo dõi ${subject} yêu thích” mở, có hai lợi ích và nút “Đăng nhập để theo dõi”. Desktop giữa màn hình, mobile là hộp mở từ mép dưới màn hình.`,
-  'Bấm nút: chuyển sang “Đăng nhập / Tạo tài khoản” (email hoặc Google, Facebook, Apple). Bản demo điền sẵn email, mật khẩu, mã 123456.',
-  'Nhập email rồi bấm Tiếp tục. Sau đó nhập mật khẩu có ít nhất 6 ký tự và điền mã xác thực vào 6 ô. Nếu sai định dạng, lỗi hiện ngay dưới ô nhập.',
+  'Bấm nút: chuyển sang “Đăng nhập / Tạo tài khoản” (email hoặc Google, Facebook, Apple). Bản demo điền sẵn email và mật khẩu.',
+  'Nhập email rồi bấm Tiếp tục. Sau đó nhập mật khẩu có ít nhất 6 ký tự rồi bấm Tiếp tục để hoàn tất đăng nhập demo. Nếu sai định dạng, lỗi hiện ngay dưới ô nhập.',
   'Đăng nhập xong: đóng hộp, thông báo “Đăng nhập thành công”, gộp yêu thích của khách vào tài khoản rồi tự chạy thao tác đang chờ (theo dõi mục vừa bấm).',
   'Nút đổi sang Bỏ theo dõi, thông báo “Đã theo dõi …”. Bỏ theo dõi không cần đăng nhập lại.'
 ] });
@@ -3341,8 +3342,8 @@ const sharedRegions = page => {
       }),
     region('auth-dialog', 'dialog.vne-auth[open] .vne-auth__body:not(:has(.vne-auth__intro))', 'Hộp đăng nhập', 'AUTH-01',
       ['Đăng nhập để thực hiện thao tác yêu thích đang chờ hoặc mở phiên mô phỏng.'],
-      ['Luồng email có ba màn: Email, Mật khẩu và Mã xác thực. Mỗi màn có thông báo riêng khi giá trị không hợp lệ.',
-       'Đây là mô phỏng phía trình duyệt. Các giá trị demo được điền sẵn. Email và mã xác thực không được gửi đến dịch vụ MyVnE.'],
+      ['Luồng email demo có hai màn: Email và Mật khẩu. Mỗi màn có thông báo riêng khi giá trị không hợp lệ.',
+       'Đây là mô phỏng phía trình duyệt. Các giá trị demo được điền sẵn. Dữ liệu đăng nhập demo chỉ được xử lý trong trình duyệt.'],
       ['Bấm Tài khoản khi chưa đăng nhập để mở. Nếu đi từ lời mời theo dõi, bấm “Đăng nhập để theo dõi” để sang bước email.',
        'Đóng hộp trước khi hoàn tất sẽ hủy thao tác đang chờ. Khi hoàn tất, avatar cập nhật và thao tác đang chờ được thực hiện nếu có.'],
       ['auth.js renderEmail / renderPassword / renderCode / completeLogin', 'css/auth.css .vne-auth'], {
@@ -3435,10 +3436,10 @@ const audits = {
     ['chips', region('favorite-overflow', '#ltd-favorite-overflow[open]', 'Hộp Đội yêu thích mở rộng', 'RL-04',
       ['Xem các đội đang theo dõi khi hàng nút lọc không đủ chỗ.'],
       ['Đầu hộp có tiêu đề “Đội yêu thích” và nút X.',
-       'Bên dưới là danh sách đội, cuối hộp có nút “Thêm đội yêu thích”.'],
+       'Bên dưới là danh sách đội, cuối hộp có nút “Thêm & quản lý đội yêu thích”.'],
       ['Bấm nút đếm cạnh logo để mở hộp.',
        'Chọn một đội để lọc.',
-       'Bấm “Thêm đội yêu thích” để mở phần quản lý.'],
+       'Bấm “Thêm & quản lý đội yêu thích” để mở phần quản lý.'],
       ['index.html #ltd-favorite-overflow', 'app.js toggleFavoriteTeamsMore / openMobileFavoriteFilter'])],
     ['fav-manager-login', region('toast',
       '#ltd-filter-toast:not([hidden]), #ltd-rail-toast:not([hidden]), #ltd-team-filter-toast:not([hidden]), #ltd-fav-manager-toast:not([hidden]), .vne-auth-toast:not([hidden])',
@@ -3479,8 +3480,7 @@ const audits = {
           ]),
           examples('Tài khoản', ['Khi nào', 'Nội dung hiện', 'Vị trí', 'Nút thêm ngoài Đóng'], [
             ['Đăng nhập thành công', 'Đăng nhập thành công · Xin chào {tên}.', 'Góc trên phải trên máy tính, giữa phía trên trên điện thoại', '—'],
-            ['Đăng xuất', 'Đã đăng xuất', 'Cùng vị trí với thông báo đăng nhập', '—'],
-            ['Bấm gửi lại mã xác thực mô phỏng', 'Đã gửi lại mã · Mã mới đã được gửi tới {email}.', 'Cùng vị trí với thông báo đăng nhập', '—']
+            ['Đăng xuất', 'Đã đăng xuất', 'Cùng vị trí với thông báo đăng nhập', '—']
           ]),
           { title: 'Hoàn tác', items: [
             'Hoàn tác đưa đội vừa bỏ theo dõi về vị trí cũ khi có thông tin vị trí. Nếu bỏ đội cuối khi đang lọc Đội yêu thích, Hoàn tác cũng khôi phục bộ lọc.',
@@ -3931,6 +3931,52 @@ const specNames = {
     'hộp Ý kiến': 'comments'
   }
 };
+// Ca nghiệm thu theo vùng. Mỗi ca gồm điều kiện, thao tác và kết quả quan sát được.
+const acceptanceCases = {
+  lich: {
+    modes: [
+      ['Đang xem Lịch thi đấu và đã lọc một giải', 'Bấm Kết quả.', 'Tab Kết quả được chọn, địa chỉ đổi sang /ket-qua và bộ lọc vẫn giữ giải đã chọn.'],
+      ['Không có trận đang đá', 'Xem hàng tab.', 'Chỉ còn Lịch thi đấu và Kết quả.']
+    ],
+    row: [
+      ['Desktop · một hàng có tên đội', 'Bấm tên đội, quay lại rồi bấm giờ đá hoặc tỷ số.', 'Lần đầu mở đúng trang đội. Lần sau mở đúng trận.'],
+      ['Mobile ≤640px · trận sắp đá thuộc nhóm Trận nổi bật khi xem tổng hợp', 'Đối chiếu hàng với mẫu điện thoại.', 'Tên giải nằm trong ô giờ đá. Ngoại hạng Anh ghi NHA.']
+    ],
+    'filter-panel': [
+      ['Khách đang mở Bộ lọc', 'Tìm rồi chọn tên đội để lọc.', 'Danh sách trận theo đội đã chọn. Khách có thể lọc ngay.'],
+      ['Khách chưa theo dõi đội', 'Bấm sao của đội rồi hoàn tất đăng nhập demo.', 'Trang thực hiện thao tác theo dõi đang chờ. Ca này kiểm bản demo trong trình duyệt.']
+    ]
+  },
+  giai: {
+    picker: [
+      ['Desktop >768px', 'Mở Chọn giải đấu rồi tìm một tên không khớp.', 'Danh sách mở ngay dưới nút và hiện “Không tìm thấy giải phù hợp.”'],
+      ['Mobile ≤768px', 'Mở Chọn giải đấu, sau đó bấm X.', 'Hộp mở từ đáy, có tiêu đề và nút X. Đóng hộp vẫn ở giải ban đầu.']
+    ],
+    'fx-days': [
+      ['Lịch chưa lọc, chỉ có một ngày có trận', 'Mở tab Lịch thi đấu.', 'Danh sách hiện trận của ngày đó. Thanh ngày và Bộ lọc đều ẩn.']
+    ]
+  },
+  doi: {
+    'fx-empty': [
+      ['Đội đã hết lịch sắp tới trước khi lọc', 'Mở Lịch thi đấu.', 'Hiện tên đội trong thông báo hết lịch. Thanh ngày và Bộ lọc ẩn.'],
+      ['Đang thấy thông báo hết lịch', 'Bấm “Xem kết quả đã diễn ra”.', 'Mở tab Kết quả của chính đội đang xem.']
+    ],
+    'st-table': [
+      ['Mobile ≤768px · có bảng xếp hạng', 'Cuộn bảng theo chiều ngang.', 'Cột hạng và CLB vẫn nhìn thấy. Điểm đứng ngay sau B.'],
+      ['Nguồn thiếu phong độ của một đội', 'Xem cột 5 trận gần nhất của đội đó.', 'Ô phong độ hiện “–”.']
+    ]
+  },
+  tran: {
+    tabs: [
+      ['Mẫu trận đang đá', 'Mở đường dẫn trận không kèm tên tab.', 'Tab Diễn biến được chọn.'],
+      ['Mẫu trận chưa đá', 'Mở đường dẫn trận không kèm tên tab.', 'Tab Tin tức được chọn. Diễn biến và Thống kê chưa xuất hiện.']
+    ],
+    'add-calendar': [
+      ['Mobile · trận chưa đá, còn đếm ngược', 'Bấm Nhắc lịch rồi chọn “Thêm vào lịch”.', 'Hộp mở từ đáy, có tên trận và nút X. Nút đã chọn tải tệp .ics.'],
+      ['Trận chưa đá, đang mở hộp Thêm vào lịch', 'Chọn “Thêm vào Google Calendar”.', 'Mở trang tạo sự kiện có tên trận, giờ bắt đầu, thời lượng hai giờ và liên kết trận.']
+    ]
+  }
+};
 const specSamples = {
   lich: '/lich-thi-dau', giai: '/giai-dau/serie-a', doi: '/doi-bong/barcelona-529',
   tran: '/tran-dau/barca-vs-villarreal-1570455'
@@ -3941,6 +3987,7 @@ for (const page of window.VNE_SPECS.pages) {
   const pattern = new RegExp(`(?<![\\p{L}\\p{N}#/-])(${[...names.keys()].sort((a, b) => b.length - a.length).join('|')})(?![\\p{L}\\p{N}])`, 'giu');
   const byKey = new Map(page.regions.map(region => [region.key, region]));
   for (const region of page.regions) {
+    region.acceptance = acceptanceCases[page.key]?.[region.key];
     const summaries = Object.values(region.topicSummary);
     const sections = [...(region.display || []), ...(region.detail || [])].filter(section => !section.columns);
     const items = [...summaries.flat(), ...sections.flatMap(section => section.items)];

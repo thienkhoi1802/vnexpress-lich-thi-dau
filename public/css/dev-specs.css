@@ -742,3 +742,14 @@ body:has(.vs-round-guide) .vs-pin { visibility: hidden; }
   border-inline-start: 0;
   border-block-start: var(--vds-border-weight-md) dashed var(--vds-border-info-regular);
 }
+
+.vs-checks { padding-inline-start: var(--vds-spacing-lg); }
+.vs-checks li + li { margin-block-start: var(--vds-spacing-sm); }
+.vs-checks p { margin: var(--vds-spacing-3xs) 0 0; }
+.vs-taskflow { container-type: inline-size; }
+@container (max-width: 24rem) {
+  .vs-taskflow-branches { grid-auto-flow: row; gap: var(--vds-spacing-xs); }
+  .vs-taskflow-branch { padding: var(--vds-spacing-xs); border-inline-start: 1px solid var(--vds-component-divider-fill-strong); }
+  .vs-taskflow-branch::before, .vs-taskflow-branch::after,
+  .vs-taskflow-join, .vs-taskflow-branch > .vs-taskflow-arrow { display: none; }
+}

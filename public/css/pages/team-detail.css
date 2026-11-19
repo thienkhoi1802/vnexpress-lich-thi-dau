@@ -539,6 +539,15 @@ body.page--doi-bong .tm-favorite-team[aria-pressed="true"] {
   color: var(--vds-text-on-color-strong);
 }
 body.page--doi-bong .tm-favorite-team[aria-pressed="true"] .vds-button__label { color: inherit; }
+@media (prefers-reduced-motion: no-preference) {
+  #tm-favorite-team:not([disabled]) > :is(vds-icon, svg) {
+    animation: tm-favorite-star-turn 3.2s ease-out infinite;
+  }
+}
+@keyframes tm-favorite-star-turn {
+  0% { transform: rotateY(0deg); }
+  55%, 100% { transform: rotateY(360deg); }
+}
 .tm-fav-toast {
   position: fixed;
   top: calc(var(--vds-spacing-sm) + var(--vne-header-h, 64px));
@@ -1095,12 +1104,19 @@ html body.page--doi-bong .tm-sidebar-schedule .vne-match-time-status { border-ri
 /* Hàng trận cuối của box Lịch thi đấu cũng có đường kẻ dưới (ngăn với nút Xem thêm). */
 html body.page--doi-bong .tm-sidebar-schedule .vne-match-row.tm-schedule-match:last-child { border-bottom: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-subdued) !important; }
 
-/* Quảng cáo trang đội: cùng màu seashell với trang chủ/giải ở mọi tab và không dính (sticky) khi cuộn. */
+/* Quảng cáo trang đội: cùng màu seashell với trang chủ/giải ở mọi tab. */
 @media (min-width: 769px) {
   html body.page--doi-bong :is(.vne-league-sidebar-column, .vne-hub-sidebar, .vne-player-sidebar-col) > .vne-news-ad {
     position: static !important;
     background: var(--vds-color-seashell-100) !important;
     color: var(--vds-text-subdued) !important;
+  }
+  html body.page--doi-bong #tab-pane-tong-quan .vne-league-sidebar-column > .tm-overview-sticky-ad,
+  html body.page--doi-bong :is(#tab-pane-lich-thi-dau, #tab-pane-ket-qua) > .vne-hub-grid-layout > .vne-hub-sidebar > .vne-news-ad {
+    position: sticky !important;
+    top: calc(var(--tm-bar-h) + var(--vds-spacing-sm));
+    flex: none;
+    margin-block-start: var(--vds-spacing-none);
   }
 }
 

@@ -7,15 +7,13 @@
   const DATA_KEY = 'vne_account_data';
   const FAV_KEYS = { teams: 'vne_fav_teams', leagues: 'vne_fav_leagues' };
   const GUEST_FAV_KEY = 'vne_guest_favorites';
-  const DEMO = { email: 'demo@vnexpress.net', password: 'Demo@1234', code: '123456' };
+  const DEMO = { email: 'demo@vnexpress.net', password: 'Demo@1234' };
   const PROVIDERS = {
     google: { label: 'Google', logo: 'Logo__ThirdParty__Google', user: { name: 'Minh Anh', email: 'minhanh.demo@gmail.com' } },
     facebook: { label: 'Facebook', logo: 'Logo__ThirdParty__Facebook', user: { name: 'Minh Anh', email: 'minhanh.demo@facebook.com' } },
     apple: { label: 'Apple', logo: 'Logo__ThirdParty__Apple', user: { name: 'Minh Anh', email: 'minhanh.demo@icloud.com' } }
   };
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-  const CODE_LENGTH = 6;
-  const RESEND_SECONDS = 30;
 
   const readJSON = (key, fallback) => { try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch (e) { return fallback; } };
   const rawSet = Storage.prototype.setItem;
@@ -122,7 +120,6 @@
   let body = null;
   let timer = 0;
   let lastFocus = null;
-  let codeHandler = null;
 
   function ensureDialog() {
     if (dialog) return;
@@ -192,7 +189,7 @@
   function renderEmail(value = DEMO.email, error = '') {
     const field = h('vds-input-text-field', { label: 'Email', id: 'vne-auth-email', error: error || false });
     const submit = h('vds-button', { type: 'submit', variant: 'contained', size: 'lg', 'full-width': true, disabled: true }, 'Tiếp tục');
-    const demo = h('p', { class: 'vne-auth__demo vds-text-microcopy-helper-regular-sm', text: 'Demo: tài khoản, mật khẩu và mã xác thực đã được điền sẵn, chỉ cần bấm Tiếp tục.' });
+    const demo = h('p', { class: 'vne-auth__demo vds-text-microcopy-helper-regular-sm', text: 'Demo: email và mật khẩu đã được điền sẵn, chỉ cần bấm Tiếp tục.' });
     const social = h('div', { class: 'vne-auth__social' }, Object.entries(PROVIDERS).map(([key, p]) =>
       h('button', { type: 'button', class: 'vne-auth__social-btn vds-text-microcopy-label-bold-md', 'data-auth-provider': key },
         h('vds-logo', { name: p.logo }), `Tiếp tục với ${p.label}`)));
@@ -240,51 +237,9 @@
     body.querySelector('form').addEventListener('submit', event => {
       event.preventDefault();
       if (input.value.length < 6) { renderPassword(email, 'Mật khẩu tối thiểu 6 ký tự.', input.value); body.querySelector('#vne-auth-password')?.focus(); return; }
-      renderCode(email);
-      focusCode();
+      completeLogin({ email }, 'email');
     });
     body.querySelector('[data-auth-back]').addEventListener('click', () => { renderEmail(email); focusFirst(); });
-  }
-
-  function focusCode() { body.querySelector('.vds-input-code-field__cell')?.focus({ preventScroll: true }); }
-
-  function renderCode(email, error = '') {
-    const code = h('vds-input-code-field', { length: CODE_LENGTH, label: 'Mã xác thực', helper: `Mã demo: ${DEMO.code}`, error: error || false });
-    const note = h('p', { class: 'vne-auth__lead vds-text-microcopy-label-regular-md' }, 'Chúng tôi đã gửi mã gồm 6 chữ số tới ', h('strong', { text: email }), '.');
-    const confirm = h('vds-button', { type: 'submit', variant: 'accent', size: 'lg', 'full-width': true }, 'Xác nhận');
-    const resend = h('p', { class: 'vne-auth__note vds-text-microcopy-helper-regular-sm', 'data-auth-resend': true });
-    const back = h('vds-button-inline', { 'data-auth-back': true, 'icon-left': 'ChevronLeft__Regular' }, 'Đổi email');
-    const form = h('form', { novalidate: true, class: 'vne-auth__form' }, code, confirm);
-    setBody(logo(), title('Nhập mã xác thực'), note, form, resend, h('div', { class: 'vne-auth__row' }, back));
-    const cellEls = [...body.querySelectorAll('.vds-input-code-field__cell')];
-    if (!error) cellEls.forEach((cell, i) => { cell.value = DEMO.code[i] || ''; });
-    let left = RESEND_SECONDS;
-    const tick = () => {
-      const slot = body.querySelector('[data-auth-resend]');
-      if (!slot) return;
-      if (left > 0) { slot.textContent = `Gửi lại mã sau ${left} giây`; left -= 1; return; }
-      clearInterval(timer);
-      const again = h('vds-button-inline', { 'data-auth-again': true }, 'Gửi lại mã');
-      slot.replaceChildren(again);
-      renderTags(slot);
-      slot.querySelector('[data-auth-again]').addEventListener('click', () => { renderCode(email); focusCode(); toast('info', 'Đã gửi lại mã', `Mã mới đã được gửi tới ${email}.`); });
-    };
-    tick();
-    timer = setInterval(tick, 1000);
-    const read = () => [...body.querySelectorAll('.vds-input-code-field__cell')].map(cell => cell.value).join('');
-    const verify = () => {
-      if (read() === DEMO.code) completeLogin({ email }, 'email');
-      else { renderCode(email, 'Mã chưa đúng. Vui lòng kiểm tra và nhập lại.'); focusCode(); }
-    };
-    if (codeHandler) body.removeEventListener('input', codeHandler);
-    codeHandler = event => {
-      if (!event.target.matches?.('.vds-input-code-field__cell') || read().length !== CODE_LENGTH) return;
-      body.removeEventListener('input', codeHandler);
-      verify();
-    };
-    body.addEventListener('input', codeHandler);
-    body.querySelector('form').addEventListener('submit', event => { event.preventDefault(); verify(); });
-    body.querySelector('[data-auth-back]').addEventListener('click', () => { renderPassword(email); });
   }
 
   function connectProvider(key) {

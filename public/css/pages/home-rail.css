@@ -145,7 +145,17 @@
     background: var(--vds-surface-000);
     font-family: var(--vds-typography-font-sans-serif-100) !important;
   }
-  .ltd-rail-search input::-webkit-search-cancel-button { cursor: pointer; }
+  .ltd-rail-search input::-webkit-search-cancel-button { display: none; }
+  #ltd-rail-clear[hidden] { display: none; }
+  #ltd-rail-clear {
+    inline-size: var(--vds-dimension-300);
+    block-size: var(--vds-dimension-300);
+    padding: var(--vds-spacing-none);
+  }
+  #ltd-rail-clear > :is(svg, .vds-button-inline__icon) {
+    inline-size: var(--vds-dimension-150);
+    block-size: var(--vds-dimension-150);
+  }
   .ltd-rail-kbd {
     position: absolute;
     inset-inline-end: var(--vds-spacing-2xs);
@@ -165,7 +175,7 @@
     pointer-events: none;
   }
   .ltd-rail-search:focus-within .ltd-rail-kbd,
-  .ltd-rail.is-searching .ltd-rail-kbd { display: none; }
+  .ltd-rail-search:has(#ltd-rail-clear:not([hidden])) .ltd-rail-kbd { display: none; }
 
   .ltd-rail-scroll {
     --ltd-rail-heading-height: var(--vds-dimension-550);
@@ -692,4 +702,28 @@
 
 @media (min-width: 769px) and (prefers-reduced-motion: no-preference) {
   #ltd-rail-leagues-title { transition: background-color 0.15s ease; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.ltd-rail-star, .ltd-team-filter-star).is-bursting > :is(vds-icon, svg) {
+    animation: ltd-favorite-star-pop 360ms ease-out;
+  }
+  .ltd-team-filter-star.is-bursting { position: relative; }
+  :is(.ltd-rail-star, .ltd-team-filter-star).is-bursting::before {
+    content: "";
+    position: absolute;
+    inset: var(--vds-spacing-3xs);
+    border: var(--vds-border-weight-lg) dotted var(--vds-icon-fill-accent-regular);
+    border-radius: var(--vds-radii-circle);
+    pointer-events: none;
+    animation: ltd-favorite-star-burst 360ms ease-out;
+  }
+  @keyframes ltd-favorite-star-pop {
+    0%, 100% { scale: 1; }
+    35% { scale: 1.35; }
+  }
+  @keyframes ltd-favorite-star-burst {
+    from { scale: 0.55; opacity: 1; }
+    to { scale: 1.35; opacity: 0; }
+  }
 }
