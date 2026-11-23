@@ -26,8 +26,7 @@ const item = part => (Array.isArray(part) ? part : [part])
 const list = items => `<ul>${items.map(x => `<li>${item(x)}</li>`).join('')}</ul>`;
 const olist = items => `<ol>${items.map(x => `<li>${item(x)}</li>`).join('')}</ol>`;
 const table = (columns, rows) => `<table><thead><tr>${columns.map(column => `<th scope="col">${esc(column)}</th>`).join('')}</tr></thead><tbody>${rows.map(([code, ...values]) => `<tr><th scope="row">${esc(code)}</th>${values.map(value => `<td>${esc(value)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
-const sections = (entries = [], prefix = '') => entries.map(s => `<h5>${prefix}${esc(s.title)}</h5>${s.columns ? table(s.columns, s.items) : s.flow ? olist(s.items) : list(s.items)}`).join('');
-const more = (label, entries = []) => entries.length ? `<details><summary>Xem thêm ${label.toLowerCase()}</summary>${sections(entries, `${label} · `)}</details>` : '';
+const sections = (entries = []) => entries.map(s => `<h5>${esc(s.title)}</h5>${s.columns ? table(s.columns, s.items) : s.flow ? olist(s.items) : list(s.items)}`).join('');
 const matchExamples = ({ comparison, states, edgeCases }) => {
   const status = sample => [sample.status, sample.kind === 'live' && 'LIVE', sample.kind === 'finished' && sample.time].filter(Boolean).join(' · ') || '—';
   const result = sample => sample.score
@@ -37,16 +36,23 @@ const matchExamples = ({ comparison, states, edgeCases }) => {
     ${table(['Mẫu minh họa', 'Trạng thái', 'Giờ hoặc tỷ số'], states.map(sample => [sample.label, status(sample), result(sample)]))}
     ${table(['Dữ liệu đặc biệt', 'Giờ hoặc tỷ số', 'Cách hiển thị'], edgeCases.map(sample => [sample.label, result(sample), sample.note]))}`;
 };
-const taskflow = flow => flow ? `<h5>Luồng thao tác</h5><details><summary>${flow.title ? esc(flow.title) : 'Xem đầy đủ'}</summary>
-  <p>${esc(flow.start)}</p>${flow.decision ? `<p><b>${esc(flow.decision)}</b></p>` : ''}<ul>${flow.branches.map(({ label, steps, outcome }) => `<li><b>${esc(label)}</b>${olist(steps)}${outcome ? `<p>${esc(outcome)}</p>` : ''}</li>`).join('')}</ul>
-  ${flow.finish ? `<p>${esc(flow.finish)}</p>` : ''}<dl>${flow.alternatives.map(({ label, text }) => `<dt><b>${esc(label)}</b></dt><dd>${esc(text)}</dd>`).join('')}</dl></details>` : '';
+const taskflow = flow => flow ? `<details><summary>${esc(flow.title || 'Luồng thao tác')}</summary>
+  <p>${esc(flow.start)}</p>${flow.decision ? `<p><b>${esc(flow.decision)}</b></p>` : ''}<ul>${flow.branches.map(({ label, steps, outcome }) => `<li><b>${esc(label)}</b>${steps.length ? olist(steps) : ''}${outcome ? `<p>${esc(outcome)}</p>` : ''}</li>`).join('')}</ul>
+  ${flow.finish ? `<p>${esc(flow.finish)}</p>` : ''}<p><b>${esc(flow.alternativesTitle || 'Trường hợp khác')}</b></p><dl>${flow.alternatives.map(({ label, text }) => `<dt><b>${esc(label)}</b></dt><dd>${esc(text)}</dd>`).join('')}</dl></details>` : '';
+const check = ([condition, action, result]) => `<p><b>${esc(condition)}</b></p><p>${item(action)} <b>Mong đợi.</b> ${esc(result)}</p>`;
+function quickChecks(cases) {
+  if (!cases?.length) return '';
+  const [first, ...rest] = cases;
+  return `<h5>QC · Kiểm nhanh</h5>${check(first)}${rest.length
+    ? `<details><summary>Ca kiểm khác</summary><ol start="2">${rest.map(test => `<li>${check(test)}</li>`).join('')}</ol></details>` : ''}`;
+}
 const TAB = { 'tong-quan': 'Tab Tổng quan', 'lich-thi-dau': 'Tab Lịch thi đấu', 'ket-qua': 'Tab Kết quả', 'bang-xep-hang': 'Tab Bảng xếp hạng', 'doi-hinh': 'Tab Đội hình', 'tin-tuc': 'Tab Tin tức', 'ket-qua-gan-day': 'Tab Phong độ', 'doi-hinh-ra-san': 'Tab Đội hình', 'tran-lien-quan': 'Tab Trận liên quan', 'dien-bien': 'Tab Diễn biến', 'thong-ke': 'Tab Thống kê', 'tuong-thuat': 'Tab Tường thuật', 'tong-thuat': 'Tab Tổng thuật' };
 
 function region(page, r) {
   const [chip, status] = CHIP[r.status] || CHIP.ok;
   const t = r.topicSummary;
   const parts = r.anatomy?.parts || r.anatomy;
-  const anatomy = parts ? `<details><summary>Thành phần minh họa</summary><dl>${parts.map(([name, note]) => `<dt><b>${esc(name)}</b></dt><dd>${esc(note)}</dd>`).join('')}</dl></details>` : '';
+  const anatomy = parts ? `<dl>${parts.map(([name, note]) => `<dt><b>${esc(name)}</b></dt><dd>${esc(note)}</dd>`).join('')}</dl>` : '';
   let sample = SAMPLE[page.key];
   if (r.key === 'fx-empty' && page.key === 'doi') sample = '/doi-bong/duc-25';
   if (page.key === 'tran' && (['dien-bien', 'thong-ke', 'tuong-thuat', 'tong-thuat'].includes(r.tab) || r.key === 'sum-stats')) {
@@ -59,15 +65,17 @@ function region(page, r) {
         <header><span class="rid">${esc(r.id)}</span><h4>${esc(r.name)}</h4><span class="chip ${chip}">${status}</span></header>
         <div class="body">
           <p><a href="${esc(tryUrl)}">Mở vùng trên trang</a> · <a href="#${esc(r.id)}">Yêu cầu ${esc(r.id)}</a></p>
-          <h5>Tổng quan</h5>${list(t.overview)}
-          <h5>Hiển thị</h5>${r.matchExamples ? matchExamples(r.matchExamples) : anatomy}${list(t.display)}${r.toastExample ? `<p>Mẫu thông báo “${esc(r.toastExample.message)}” có nút <b>${esc(r.toastExample.action)}</b>.</p>` : ''}${r.mobile ? `<p><b>Trên điện thoại.</b> ${esc(r.mobile)}</p>` : ''}${more('Hiển thị', r.display)}
-          <h5>Quy tắc</h5>${list(t.rule)}${more('Quy tắc', r.detail)}
-          <h5>Điều hướng</h5>${r.navigation.length ? list(r.navigation) : '<p>Thao tác tại chỗ.</p>'}${taskflow(r.taskflow)}${r.risks?.length ? `
-          <p>Rủi ro: ${r.risks.map(id => `<a href="#${esc(id)}">${esc(id)}</a>`).join(', ')}</p>` : ''}
-${r.acceptance ? `<details><summary>QC · Ca kiểm tại vùng</summary><ol>${r.acceptance.map(([condition, action, result]) => `<li><b>${esc(condition)}</b><p>${esc(action)}</p><p><b>Mong đợi.</b> ${esc(result)}</p></li>`).join('')}</ol></details>` : ''}
+          <h5>Quy tắc</h5>${r.ruleTable ? `<div class="tbl">${table(r.ruleTable.columns, r.ruleTable.items)}</div>` : ''}${t.rule.length ? list(t.rule) : ''}
+          ${quickChecks(r.acceptance)}
+          <details><summary>Hiển thị và ví dụ</summary>${t.overview.length ? list(t.overview) : ''}
+            ${r.matchExamples ? matchExamples(r.matchExamples) : anatomy}${list(t.display)}${r.toastExample ? `<p>Mẫu thông báo “${esc(r.toastExample.message)}” có nút <b>${esc(r.toastExample.action)}</b>.</p>` : ''}${r.mobile ? `<p><b>Trên điện thoại.</b> ${esc(r.mobile)}</p>` : ''}${sections(r.display)}
+          </details>
+          ${r.detail?.length ? `<details><summary>Quy tắc chi tiết</summary>${sections(r.detail)}</details>` : ''}${taskflow(r.taskflow)}
+          ${r.navigation.length ? `<details><summary>Điều hướng và liên kết</summary>${list(r.navigation)}</details>` : ''}${r.risks?.length ? `
+          <p>Rủi ro ${r.risks.map(id => `<a href="#${esc(id)}">${esc(id)}</a>`).join(', ')}</p>` : ''}
         </div>
         <details class="dev aud-dev"><summary>DEV · Thông tin kỹ thuật</summary><div class="dev-body">${r.shared ? `<p>${esc(r.shared)}</p>` : ''}<ul class="refs"><li><code>${esc(r.sel)}</code></li>${r.sources.map(ref => `<li><a href="${esc(ref.href)}"><code>${esc(ref.label)}</code></a></li>`).join('')}</ul>${sections(r.technical)}</div></details>
-      </article>`;
+      </article>`.replace(/^[ \t]+\n/gm, '');
 }
 
 function readingGuide(page) {
@@ -91,7 +99,7 @@ const section = `${START}
     <!-- 17 · sinh tự động bởi scripts/specs-doc-sync.mjs, không sửa tay -->
     <section class="sec" id="theo-vung" aria-labelledby="h-theo-vung">
       <div class="sec-head"><span class="sec-num">17</span><h2 id="h-theo-vung">Đặc tả theo từng vùng</h2></div>
-      <p class="sec-intro">Có ${total} vùng, cập nhật ${esc(specs.updated)}. Mỗi vùng cho biết phần đó dùng để làm gì, người đọc thấy gì và trang phản hồi ra sao. Mở “QC · Ca kiểm tại vùng” ở các vùng có tình huống nghiệm thu. “DEV · Thông tin kỹ thuật” dẫn tới bản mã nguồn đã đưa lên GitHub. Dùng tên hàm hoặc selector để tìm phần tương ứng trong bản đang chạy.</p>${body}
+      <p class="sec-intro">Có ${total} vùng, cập nhật ${esc(specs.updated)}. Đọc quy tắc và ca QC trước. Mở phần hiển thị, luồng hoặc quy tắc chi tiết khi cần tra thêm. “DEV · Thông tin kỹ thuật” dẫn tới bản mã nguồn đã đưa lên GitHub. Dùng tên hàm hoặc selector để tìm phần tương ứng trong bản đang chạy.</p>${body}
     </section>
     ${END}`;
 

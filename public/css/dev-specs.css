@@ -100,17 +100,17 @@ body:has(.vne-demo-sw) .vs-launch { bottom: calc(var(--vds-spacing-sm) + 56px); 
 
 /* ---------- Panel ---------- */
 .vs-panel {
-  --vs-panel-width: min(420px, calc(100vw - 2 * var(--vds-spacing-sm)));
+  --vs-panel-width: min(calc(var(--vds-dimension-4500) + 3 * var(--vds-dimension-1000)), calc(100vw - 2 * var(--vds-spacing-sm)));
   position: fixed; top: var(--vds-spacing-sm); right: var(--vds-spacing-sm); bottom: var(--vds-spacing-sm); z-index: 2147483100;
   width: var(--vs-panel-width); display: flex; flex-direction: column;
   border: 1px solid var(--vds-border-subdued); border-radius: var(--vds-radii-lg); background: var(--vds-surface-000);
   box-shadow: var(--vds-shadow-component-widget); overflow: hidden; animation: vs-slide .22s cubic-bezier(.2,.8,.2,1);
 }
 @media (min-width: 769px) {
-  body:has(> .vs-controls:not([hidden])) > .vs-panel:not(.is-left) {
+  body:has(> .vs-controls:not([hidden])) > .vs-panel {
     top: calc(var(--vds-spacing-sm) + var(--vds-dimension-1000));
   }
-  body:has(> .vs-bar:not([hidden])) > .vs-panel:not(.is-left) {
+  body:has(> .vs-bar:not([hidden])) > .vs-panel {
     top: calc(var(--vds-spacing-sm) + var(--vds-dimension-500) + var(--vds-spacing-3xs));
   }
 }
@@ -141,6 +141,21 @@ body:has(.vne-demo-sw) .vs-launch { bottom: calc(var(--vds-spacing-sm) + 56px); 
   display: grid;
   gap: var(--vds-spacing-2xs);
 }
+.vs-region-meta-row,
+.vs-region-meta-controls,
+.vs-review-state,
+.vs-review-options:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--vds-spacing-3xs);
+}
+.vs-region-meta-controls {
+  justify-content: flex-end;
+  margin-inline-start: auto;
+}
+.vs-review-options { margin-block-start: var(--vds-spacing-3xs); }
+.vs-review-options [aria-pressed="true"] { color: var(--vds-text-accent-regular); }
 .vs-reading-picker {
   width: 100%;
   min-inline-size: 0;
@@ -179,14 +194,12 @@ a.vs-chip:hover, button.vs-chip:hover { border-color: var(--vds-border-info-regu
   font-size: var(--vds-typography-font-size-500);
   line-height: 1.5;
 }
-.vs-topic-list { margin: 0; padding: 0; list-style: none; }
-.vs-topic-list > li + li {
-  margin-block-start: var(--vds-spacing-sm);
-  padding-block-start: var(--vds-spacing-sm);
-  border-block-start: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular);
+.vs-region-details > .vs-inline-detail {
+  margin-block-start: 0;
 }
-.vs-topic-list h3 { margin: 0 0 var(--vds-spacing-4xs); }
-.vs-topic-list .vs-bullets { margin-block-end: var(--vds-spacing-4xs); }
+.vs-region-details > .vs-inline-detail[open] > .vs-bullets {
+  margin-block-end: var(--vds-spacing-xs);
+}
 .vs-spec-screenshot { margin: 0 0 var(--vds-spacing-xs); }
 .vs-spec-screenshot img { display: block; width: 100%; height: auto; }
 .vs-mobile-note {
@@ -195,12 +208,6 @@ a.vs-chip:hover, button.vs-chip:hover { border-color: var(--vds-border-info-regu
   background: var(--vds-surface-info);
   color: var(--vds-text-regular);
 }
-.vs-taskflow-section {
-  display: grid;
-  gap: var(--vds-spacing-2xs);
-  margin-block-start: var(--vds-spacing-sm);
-}
-.vs-taskflow-section h4 { margin: 0; }
 .vs-taskflow {
   margin: 0;
   padding: var(--vds-spacing-xs);
@@ -428,9 +435,6 @@ html.vs-inspecting [data-vs-ui] input { cursor: text !important; }
 @keyframes vs-pulse { 50% { box-shadow: 0 0 0 2px rgb(from var(--vds-border-info-regular) r g b / .15); } }
 @media (prefers-reduced-motion: reduce) { [data-vs-ui], [data-vs-ui] * { animation: none !important; transition: none !important; } }
 .vs-off { padding: 0 var(--vds-spacing-4xs); border-radius: var(--vds-radii-sm); background: var(--vds-surface-100); color: var(--vds-text-subdued); }
-.vs-panel.is-left { right: auto; left: var(--vds-spacing-sm); animation-name: vs-slide-left; }
-@keyframes vs-slide-left { from { opacity: 0; transform: translateX(-16px); } }
-body:has(.vs-panel.is-left) .vs-launch { opacity: 0; pointer-events: none; }
 
 /* Specs đi cùng hộp thoại đang mở để nằm trên cùng lớp hiển thị. */
 .ltd-managing-favorites > .vs-panel { display: flex; }
@@ -506,11 +510,6 @@ body:has(.vs-round-guide) .vs-pin { visibility: hidden; }
   }
 }
 
-@media (min-width: 1100px) {
-  .vs-panel--wide {
-    width: min(calc(var(--vds-dimension-4500) + 3 * var(--vds-dimension-1000)), 50vw);
-  }
-}
 .vs-match-handoff,
 .vs-match-examples,
 .vs-match-compare,
@@ -788,18 +787,56 @@ body:has(.vs-round-guide) .vs-pin { visibility: hidden; }
 .vs-suggested-teams tbody th { font-weight: inherit; }
 
 .vs-taskflow-separate-paths .vs-taskflow-decision {
+  display: flex;
+  align-items: center;
+  gap: var(--vds-spacing-xs);
   inline-size: auto;
   min-block-size: 0;
+  padding-inline: var(--vds-spacing-xs);
   clip-path: none;
-}
-.vs-taskflow-separate-paths .vs-taskflow-branch {
-  gap: var(--vds-spacing-2xs);
-  padding: var(--vds-spacing-xs);
-  border: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular);
-  border-radius: var(--vds-radii-md);
   text-align: start;
 }
-.vs-taskflow-separate-paths .vs-taskflow-branch::after,
+.vs-taskflow-separate-paths .vs-taskflow-decision::before {
+  content: "";
+  flex: none;
+  inline-size: var(--vds-dimension-100);
+  block-size: var(--vds-dimension-100);
+  background: var(--vds-icon-fill-regular);
+  transform: rotate(45deg);
+}
+.vs-taskflow-separate-paths .vs-taskflow-branches {
+  grid-auto-flow: row;
+  gap: var(--vds-spacing-sm);
+  margin-inline-start: var(--vds-spacing-sm);
+  padding-block-start: var(--vds-spacing-xs);
+}
+.vs-taskflow-separate-paths .vs-taskflow-branch {
+  gap: var(--vds-spacing-3xs);
+  padding: 0 0 0 var(--vds-spacing-lg);
+  border: 0;
+  text-align: start;
+}
+.vs-taskflow-separate-paths .vs-taskflow-branch::before {
+  display: block;
+  inset: calc(-1 * var(--vds-spacing-sm)) auto 0 0;
+  border: 0;
+  border-inline-start: var(--vds-border-weight-md) solid var(--vds-icon-fill-regular);
+}
+.vs-taskflow-separate-paths .vs-taskflow-branch:first-child::before {
+  inset-block-start: calc(-1 * var(--vds-spacing-xs));
+}
+.vs-taskflow-separate-paths .vs-taskflow-branch:last-child::before {
+  inset-block-end: auto;
+  block-size: calc(var(--vds-spacing-sm) + var(--vds-spacing-2xs));
+}
+.vs-taskflow-separate-paths .vs-taskflow-branch::after {
+  display: block;
+  inset: var(--vds-spacing-2xs) auto auto 0;
+  inline-size: var(--vds-spacing-sm);
+  block-size: 0;
+  border: 0;
+  border-block-start: var(--vds-border-weight-md) solid var(--vds-icon-fill-regular);
+}
 .vs-taskflow-separate-paths .vs-taskflow-branch > .vs-taskflow-arrow { display: none; }
 .vs-taskflow-separate-paths .vs-taskflow-steps {
   display: grid;
@@ -813,9 +850,70 @@ body:has(.vs-round-guide) .vs-pin { visibility: hidden; }
   background: transparent;
   text-align: start;
 }
-.vs-taskflow-separate-paths .vs-taskflow-outcome { margin-block-start: auto; text-align: start; }
-.vs-taskflow-exits {
-  padding-block-start: var(--vds-spacing-2xs);
-  border-block-start: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular);
+.vs-taskflow-separate-paths .vs-taskflow-outcome {
+  align-self: start;
+  padding-inline: var(--vds-spacing-2xs);
+  text-align: start;
 }
-.vs-taskflow-exits h5 { margin: 0; }
+.vs-taskflow-finish-icons {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--vds-spacing-2xs);
+  margin-block-end: var(--vds-spacing-3xs);
+  color: var(--vds-icon-fill-regular);
+}
+.vs-taskflow-finish-icons > :last-child { color: var(--vds-text-accent-regular); }
+.vs-taskflow-connected .vs-taskflow-node {
+  border: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-strong);
+  text-align: center;
+}
+.vs-taskflow-connected .vs-taskflow-decision {
+  inline-size: calc(2 * var(--vds-dimension-800));
+  min-block-size: var(--vds-dimension-800);
+  padding-inline: var(--vds-spacing-lg);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  border: 0;
+}
+.vs-taskflow-connected .vs-taskflow-terminal {
+  inline-size: fit-content;
+  border-color: var(--vds-border-info-regular);
+}
+.vs-taskflow-connected .vs-taskflow-branches {
+  position: relative;
+  grid-auto-flow: column;
+  gap: var(--vds-spacing-3xs);
+  padding-block-start: var(--vds-spacing-sm);
+}
+.vs-taskflow-connected .vs-taskflow-branches::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 50%;
+  block-size: calc(var(--vds-spacing-sm) - var(--vds-spacing-2xs));
+  border-inline-start: var(--vds-border-weight-md) solid var(--vds-icon-fill-regular);
+}
+.vs-taskflow-connected .vs-taskflow-branch {
+  border: 0;
+  padding: 0;
+  text-align: center;
+}
+.vs-taskflow-connected .vs-taskflow-steps { margin: 0; }
+.vs-taskflow-connected .vs-taskflow-branch::before,
+.vs-taskflow-connected .vs-taskflow-branch::after,
+.vs-taskflow-connected .vs-taskflow-join,
+.vs-taskflow-connected .vs-taskflow-arrow,
+.vs-taskflow-connected .vs-taskflow-steps .vs-taskflow-arrow { display: grid; }
+.vs-taskflow-connected .vs-taskflow-branch::before,
+.vs-taskflow-connected .vs-taskflow-branch::after,
+.vs-taskflow-connected .vs-taskflow-join::before,
+.vs-taskflow-connected .vs-taskflow-join::after { border-color: var(--vds-icon-fill-regular); }
+.vs-taskflow-connected .vs-taskflow-arrow {
+  grid-template-rows: 1fr auto;
+  min-block-size: var(--vds-dimension-300);
+}
+.vs-taskflow-connected .vs-taskflow-arrow::before {
+  content: "";
+  block-size: 100%;
+  border-inline-start: var(--vds-border-weight-md) solid currentColor;
+}

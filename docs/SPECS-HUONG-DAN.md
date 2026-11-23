@@ -7,8 +7,8 @@ Dự án có hai cách xem đặc tả cho các trang Lịch thi đấu, Giải,
 Mở [Chọn giải đấu](http://localhost:3001/giai-dau/ngoai-hang-anh?spec=picker). Đọc **Hiển thị** để hình dung hộp nằm ở đâu. Chuyển sang **Mobile** để xem hộp mở từ đáy. Các ghi chú riêng cho điện thoại cũng hiện khi đọc Specs trên desktop.
 
 - **DEV** mở **DEV · Thông tin kỹ thuật**, sao chép selector và tìm hàm trong bản đang chạy. Kích thước đang đo phụ thuộc khung xem và dữ liệu hiện tại. Khi dựng lại giao diện, dùng breakpoint của vùng và token trong CSS được dẫn.
-- **QC** mở **QC · Ca kiểm tại vùng**. Mỗi ca cho biết cần chuẩn bị gì, bấm ở đâu và phải thấy gì. Mở bản chạy với `specs=0` khi cần bấm phần tử thật. Có thể chia sẻ liên kết mở thẳng ca kiểm bằng `spec-detail=qc`. [Ca kiểm Chọn giải đấu](http://localhost:3001/giai-dau/ngoai-hang-anh?spec=picker&spec-detail=qc)
-- **Người duyệt luồng** mở **Quy tắc → Các bước và trường hợp khác** ở vùng có sơ đồ. Ở khung hẹp, các lựa chọn xếp dọc. Chọn một nhánh để đọc từ đầu đến kết quả. [Luồng Nhắc lịch trên mẫu trận chưa đá](http://localhost:3001/tran-dau/barca-vs-villarreal-1570455?demo-state=upcoming&spec=add-calendar&spec-detail=flow)
+- **QC** đọc **QC · Kiểm nhanh** rồi mở **Ca kiểm khác** khi cần. Mỗi ca cho biết cần chuẩn bị gì, bấm ở đâu và phải thấy gì. Mở bản chạy với `specs=0` khi cần bấm phần tử thật. Có thể chia sẻ liên kết mở thẳng ca kiểm bằng `spec-detail=qc`. [Ca kiểm Chọn giải đấu](http://localhost:3001/giai-dau/ngoai-hang-anh?spec=picker&spec-detail=qc)
+- **Người duyệt luồng** mở mục có tên của sơ đồ dưới phần Quy tắc và QC. Ở khung hẹp, các lựa chọn xếp dọc. Chọn một nhánh để đọc từ đầu đến kết quả. [Luồng Nhắc lịch trên mẫu trận chưa đá](http://localhost:3001/tran-dau/barca-vs-villarreal-1570455?demo-state=upcoming&spec=add-calendar&spec-detail=flow)
 
 ## 1. Tài liệu đầy đủ
 
@@ -37,20 +37,21 @@ Bấm Specs rồi đưa chuột lên phần muốn xem để nhận diện vùng
 - Nút Specs hiện mặc định trên máy và trên trang đang phục vụ bạn đọc. Thêm `?specs=0` vào địa chỉ để ẩn nút. Dùng `Alt+S` để bật hoặc tắt, `Esc` để đóng, `P` để mở danh sách trang và ←/→ để chuyển vùng. Để mở thẳng một vùng, dùng `?spec=<key|ID>`, ví dụ `?spec=tran` hoặc `?spec=LTD-03`.
 - Chế độ soi chỉ bật khi bấm nút Specs, dùng phím tắt hoặc mở liên kết sâu.
 - Khi bật Specs ở Lịch thi đấu, Kết quả, Live, Chi tiết giải, Chi tiết đội hoặc Chi tiết trận, bắt đầu từ **Đọc trước**. Đầu bảng ghi cấp đọc và vị trí của vùng. Dùng **Chuyển vùng Specs** để đến một cụm chính hoặc vùng phụ thuộc cụm đang xem. Các nút ở chân bảng đi theo thứ tự đọc của cấp hiện tại.
-- **Cần nắm** tóm tắt cách đánh giá cụm. **Hiển thị** cho xem sơ đồ hoặc mẫu. Các mục thông số, quy tắc chi tiết và bước thao tác mở ngay trong bảng đang xem. Liên kết `?spec=…&spec-detail=display|rule|flow` mở sẵn chi tiết tương ứng.
+- Trong bảng của từng vùng, bấm **Đổi trạng thái** và chọn **Chưa review**, **Đang review** hoặc **Đã duyệt**. Trạng thái hiện trong danh sách vùng và được lưu cho từng vùng trên trình duyệt đang dùng.
+- Đọc **Quy tắc** rồi **QC · Kiểm nhanh** nếu vùng có ca kiểm. Mở **Hiển thị và ví dụ**, **Quy tắc chi tiết** hoặc sơ đồ khi cần tra. Liên kết `?spec=…&spec-detail=display|rule|flow|qc` mở sẵn phần tương ứng.
 - Chế độ Mobile trên máy tính đặt điện thoại giữa màn hình và bảng Specs bên phải khi đủ rộng. Trên điện thoại, bảng Specs mở từ đáy màn hình để vẫn thấy vùng đang soi phía trên.
 - Khi đang soi, bấm nút lịch để mở bộ lọc Ngày, Tuần, Vòng cùng bảng Specs LTD-12. Đóng bộ lọc vẫn giữ bảng Specs.
 - **File:**
-  - `public/js/dev-specs-data.js`: **dữ liệu** `window.VNE_SPECS` (doc, updated, risks, pages[] → regions[]). Mỗi vùng: `key`, `sel` (CSS selector), `tab` (nếu nằm trong tab khác), `name`, `id` (khớp mã trong tài liệu), `status` (`ok` | `sim` giả lập | `hidden` | `bug`), `what`, `topicSummary { overview, display, rule }` (bullet ý chính), `display` / `detail` (các mục Xem thêm của Hiển thị / Quy tắc, mỗi mục `{ title, items }`), `mobile`, `risks`, `code`. Liên kết viết `a('nhãn', '/đường-dẫn')`.
+  - `public/js/dev-specs-data.js`: **dữ liệu** `window.VNE_SPECS` (doc, updated, risks, pages[] → regions[]). Mỗi vùng: `key`, `sel` (CSS selector), `tab` (nếu nằm trong tab khác), `name`, `id` (khớp mã trong tài liệu), `status` (`ok` | `sim` giả lập | `hidden` | `bug`), `what`, `topicSummary { overview, display, rule }` (ý chính), `ruleTable` (bảng quy tắc nếu cần), `acceptance` (điều kiện, thao tác, kết quả), `display` / `detail` (các mục Xem thêm của Hiển thị / Quy tắc, mỗi mục `{ title, items }`), `mobile`, `risks`, `code`. Liên kết viết `a('nhãn', '/đường-dẫn')`.
   - `public/js/dev-specs.js`: logic (soi vùng, ghim số, bảng đặc tả, chuyển tab, dock panel, mobile bottom sheet). Không dùng innerHTML.
   - `public/css/dev-specs.css`: giao diện, dùng token VDS.
   - Nạp bằng đoạn script inline ở cuối `index.html`, `league-detail.html`, `team-detail.html`, `match-detail.html` (trước loader của `dev-preview-btn.js`).
 - Khi đổi giao diện, selector hoặc hành vi, cập nhật vùng tương ứng trong `dev-specs-data.js` và yêu cầu trong tài liệu đầy đủ. Selector cũ có thể khiến công cụ báo “Không thấy trên màn hình”. Tăng `?v=` của từng tệp đã sửa trong cả 4 trang HTML.
-- Hiện có 180 vùng: 36 Lịch/Kết quả/Live, 48 Giải, 56 Đội, 40 Trận. Vùng con có thể dùng selector `:has()`, ví dụ box tóm tắt trận. Popup chỉ khớp khi ở trạng thái phù hợp, như `dialog[open]`.
+- Xem số vùng hiện tại trong mục “Đặc tả theo từng vùng” của tài liệu đầy đủ. Vùng con có thể dùng selector `:has()`, ví dụ box tóm tắt trận. Popup chỉ khớp khi ở trạng thái phù hợp, như `dialog[open]`.
 - Khối dùng chung viết một lần trong `SH` (vd `SH.dayStrip('giai', true)`, `SH.tmStand()`), vùng dùng `block(SH.x(), { key, sel, tab, id, status })`. Trường `shared` ghi cách dùng chung trong mục **Thông tin kỹ thuật**. Luồng tính năng lớn khai báo trong `FLOWS[trang][key]` (mục `flow: true` hiển thị các bước đánh số); ghi chú dùng chung cho vùng cũ ở `SHARED_BY_KEY` / `SHARED_NOTES`.
 - Bảng “Trang này” xếp các vùng theo tab (`TAB_NAMES` trong dev-specs.js). Tra [báo cáo kiểm kê](SPECS-KIEM-KE.md) và [danh sách phần tử](SPECS-ELEMENTS.tsv) để tìm mẫu HTML, vùng con và nút bắt đầu thao tác.
-- Hàm `regionTopics()` hiển thị ba mục Tổng quan, Hiển thị và Quy tắc. Nếu vùng có phần Xem thêm, dùng `?spec=<key>&spec-detail=rule` cho Quy tắc hoặc `spec-detail=display` cho Hiển thị để mở thẳng. Đặc tả của hộp thoại do trình duyệt quản lý nằm bên trong hộp đang mở để người đọc vẫn nhìn thấy và thao tác được.
-- Mẫu tương tác **Xem lịch theo vòng** nằm trong Tổng quan của vùng Tuỳ chọn xem. Bấm **Xem từng bước** để thao tác trực tiếp với nút lịch, tab Vòng, bộ chọn giải và danh sách vòng. Hướng dẫn tự chuyển bước theo trạng thái của trang.
+- Hàm `regionTopics()` đặt Quy tắc và QC ở đầu. Hiển thị, ngoại lệ, sơ đồ và điều hướng mở ngay trong bảng. Tóm tắt cụm nằm ở danh sách Đọc trước. Đặc tả của hộp thoại do trình duyệt quản lý nằm bên trong hộp đang mở để người đọc vẫn nhìn thấy và thao tác được.
+- Mẫu tương tác **Xem từng bước chọn vòng** nằm trong vùng Tuỳ chọn xem. Bấm nút để thao tác trực tiếp với nút lịch, tab Vòng, bộ chọn giải và danh sách vòng. Hướng dẫn tự chuyển bước theo trạng thái của trang.
 - Dùng sơ đồ cấu tạo trong **Hiển thị** khi một vùng có nhiều phần dễ nhầm. Đặt phần minh họa ở giữa hoặc theo từng hàng và nối nhãn ngắn vào đúng bộ phận bằng nét đứt. Dùng tên thật như Logo, Tên giải, Nút theo dõi. Ghi điều kiện và kết quả thao tác ở **Quy tắc**.
 - Sơ đồ lấy dữ liệu từ `anatomyByPage` trong `dev-specs-data.js`. Mỗi bộ phận có tên, chú thích và nội dung mẫu. Khi có selector, dùng nội dung từ vùng đang soi. Với hộp thoại xếp dọc hoặc các trạng thái khác nhau, dùng `{ vertical: true, parts: [...] }` và thêm `caption` nếu cần phân biệt trạng thái.
 - Minh họa lựa chọn bằng bảng `{ title, columns, items }`, mỗi hàng có cùng số ô với hàng tiêu đề. Dùng `flow: true` cho kịch bản cần làm theo thứ tự, và ghi kết quả mong đợi ngay ở bước kiểm.
@@ -58,7 +59,9 @@ Bấm Specs rồi đưa chuột lên phần muốn xem để nhận diện vùng
 
 ## 3. Cách viết nội dung
 
-- **Tổng quan** nói vùng này giúp người đọc làm gì. **Hiển thị** mô tả những gì người đọc thấy. **Quy tắc** cho biết trang làm gì khi người đọc thao tác hoặc khi có điều kiện cụ thể.
+- Đưa điều kiện và phản hồi chính vào **Quy tắc**. Dùng bảng ngắn khi cần so các tab hoặc trạng thái. Nếu hành vi đã chốt khác bản đang chạy, ghi chênh lệch cạnh quy tắc.
+- Đặt ca chính trong **QC · Kiểm nhanh** ngay sau Quy tắc. Giữ ca biên trong **Ca kiểm khác**. Mỗi ca ghi điều kiện, thao tác và kết quả nhìn thấy.
+- Dùng câu Tổng quan khi cần giải thích mục đích. Giữ nhãn, trạng thái và bố cục trong **Hiển thị và ví dụ**. Lược các câu đã có trong Quy tắc hoặc có vùng riêng để tra.
 - Mỗi gạch đầu dòng nêu một ý. Gộp điều kiện, thao tác và kết quả của cùng một việc. Tách các thao tác độc lập thành gạch riêng.
 - Khi nhắc đến vùng Specs khác, mô tả hành vi hoặc trạng thái đang xem trước, rồi gắn liên kết vào tên vùng hoặc phần mở rộng. Dùng URL mở đúng trang, tab và `?spec=<key>`. Nếu một tên có nhiều đích, viết liên kết theo ngữ cảnh cụ thể.
 - Vẽ sơ đồ cho thao tác nhiều bước có lựa chọn làm đổi cách thực hiện. Đặt một sơ đồ tại vùng bắt đầu và dẫn từ các vùng liên quan bằng `?spec=<key>&spec-detail=flow`. Ghi điều kiện bắt đầu, kết quả và cách xử lý khi người đọc dừng giữa chừng.
@@ -77,7 +80,7 @@ Bấm Specs rồi đưa chuột lên phần muốn xem để nhận diện vùng
 
 **Trạng thái 18/11/2026:** lượt trước đã chi tiết hóa 144 vùng. Sau lượt bổ sung, công cụ có 179 vùng. Dùng chỉ dẫn dưới đây khi thêm trang mới. Để tiếp tục với các vùng hiện có, xem “Prompt tiếp tục Specs” trong `PROMPT_TIEP_TUC.md`.
 
-Mở [đặc tả phần đầu trang CH-10](http://localhost:3001/ket-qua?spec=header). Ba mục Tổng quan, Hiển thị và Quy tắc nằm theo chiều dọc. Mỗi mục có danh sách ý chính. Từ 900 px, nút Xem thêm của Hiển thị và Quy tắc mở phần minh họa hoặc diễn giải ở bên phải. Màn hình hẹp mở nội dung tại chỗ và có nút đóng. `regionTopics()` hiển thị danh sách và `showDetail()` mở phần Xem thêm.
+Mở [LTD-16](http://localhost:3001/lich-thi-dau?spec=match-order) để xem bảng quy tắc và ca QC ở đầu. Mở [CH-10](http://localhost:3001/ket-qua?spec=header&spec-detail=display) để xem mẫu cấu tạo. Các phần mở rộng nằm trong cùng bảng Specs trên desktop và mobile.
 
 Có thể giao nguyên khối sau khi cần thực hiện.
 
@@ -90,10 +93,10 @@ template, ID, selector và hành động để rà phần tử con. Mốc kiểm
 vùng, 187 template và 2.440 phần tử HTML. Đối chiếu chênh lệch với mã hiện tại.
 
 Tái sử dụng renderer bảng chi tiết đang có và tổng quát hóa danh sách
-Header. Giữ Header CH-10 làm mẫu đã duyệt. Mỗi vùng có Tổng quan, Hiển thị
-và Rule dạng danh sách, với các ý chính đọc được ngay. Chỉ dùng Xem thêm
-khi có minh họa, nhiều nhánh logic, trạng thái hoặc tài liệu chuyên sâu.
-Giữ luồng mở chi tiết cạnh danh sách trên desktop và nút đóng trên mobile.
+Header. Dùng LTD-16 làm mẫu thứ tự đọc và CH-10 làm mẫu Hiển thị.
+Đặt Quy tắc và ca QC chính ở đầu bảng. Dùng bảng cho các tab hoặc trạng thái, thêm
+sơ đồ khi lựa chọn làm đổi bước tiếp theo. Giữ mẫu hiển thị và chi tiết kỹ thuật
+trong phần mở rộng ngay tại vùng.
 
 Tra HTML, CSS, JS, server/API để ghi đủ thành phần, vị trí, thứ tự và
 breakpoint. Viết Quy tắc theo điều kiện, thao tác, phản hồi, nguồn dữ liệu,
@@ -116,6 +119,8 @@ vùng mới hoặc gộp, và trạng thái còn thiếu dữ liệu để kiể
 ```
 
 ## 6. Quy trình phối hợp các skill khi chỉnh Specs
+
+Agent đọc [skill specs-handoff](../.codex/skills/specs-handoff/SKILL.md) để chọn cách viết, rà soát hoặc vẽ taskflow. Bảng dưới đây mô tả cách áp dụng trong dự án.
 
 Chọn theo vùng hoặc luồng người dùng. Với một ghi chú nhỏ, đối chiếu đúng phần được đánh dấu, sửa câu hoặc link và kiểm đích. Với một luồng nhiều trạng thái, rà từ điểm bắt đầu đến kết quả, kể cả bước hủy và trường hợp thất bại. VDS 0.5.0 và các quy tắc riêng trong `AGENTS.md` là căn cứ cho các quyết định của dự án.
 

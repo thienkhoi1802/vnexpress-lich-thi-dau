@@ -162,6 +162,11 @@ Khối này nằm ngoài khối VDS. Mọi việc giao diện vẫn phải theo 
 - Mỗi finding gồm: `file:dòng`, mức độ (cao / trung / thấp), độ tin cậy 0–1, bằng chứng, đề xuất sửa.
 - Ưu tiên: sai logic, edge case, bảo mật, lệch so với khối VDS. Bỏ qua chuyện văn phong nếu không ảnh hưởng đến hành vi.
 
+## Viết và rà soát Specs
+
+- Khi được giao viết, rà hoặc cập nhật Specs, đọc [skill specs-handoff](.codex/skills/specs-handoff/SKILL.md) và giữ cấu trúc Tổng quan, Hiển thị, Quy tắc, QC và DEV của dự án. Dùng `design:design-handoff` làm chính. Dùng `ux-writing-vi` khi khó diễn đạt và `product-management:write-spec` khi phải làm rõ yêu cầu mới.
+- Khi được giao vẽ hoặc sửa taskflow, dùng `diagram-design` tại `~/.codex/skills/diagram-design/SKILL.md` và đọc `references/type-flowchart.md` nếu có nhánh. Đối chiếu code, dùng renderer Specs hiện có và đặt sơ đồ ở vùng bắt đầu thao tác. Tiêu chí chọn sơ đồ, cách ghi nhánh và bước kiểm nằm trong skill `specs-handoff`.
+
 ## Graphify
 
 - Đọc skill `.codex/skills/graphify/SKILL.md` khi dùng Graphify hoặc khi người dùng gọi `/graphify`.

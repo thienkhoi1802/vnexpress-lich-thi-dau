@@ -4,6 +4,30 @@ Bản rà soát ngày 18/11/2026 bao gồm Lịch thi đấu, Kết quả, Live,
 
 [Bảng kiểm kê gốc](SPECS-ELEMENTS.tsv) ghi từng phần tử và mẫu HTML, kèm tệp, dòng, thẻ, ID, class, vai trò, hành động, liên kết và cờ trạng thái. [Đặc tả theo từng vùng](specs-lich-thi-dau.html#theo-vung) lấy nội dung từ dữ liệu hiện tại của công cụ Specs.
 
+## Quy tắc và QC ở đầu Specs
+
+Cả 186 vùng dùng thứ tự đọc mới. Có 49 vùng với 82 ca QC, ca đầu hiển thị ngay sau Quy tắc. Giữ bảy sơ đồ thao tác. LTD-16 dùng bảng theo tab và dẫn tới ngoại lệ bộ lọc khi cần tra. MD-02 dùng bảng tab theo giai đoạn. Đã chuyển những ca nằm trong mô tả và bảng kỹ thuật sang QC.
+
+Đã đối chiếu key, ID tài liệu, cấu trúc hiển thị và 224 liên kết Specs trong dữ liệu. Kiểm mẫu trên Chromium desktop và mobile 375 px ở các trang Lịch, Giải, Đội và Trận. Dữ liệu và sơ đồ đã đồng bộ với mục 17 của tài liệu đầy đủ.
+
+## Rà soát và chuẩn hóa Specs ngày 23/11/2026
+
+Đã kiểm 186 vùng ở Lịch thi đấu, Kết quả, Live, Giải, Đội và Trận. Cả 186 selector hợp lệ trong Chromium. Dữ liệu đã qua kiểm key, đích Đọc trước, mã và anchor tài liệu, 231 liên kết Specs và 372 đường dẫn nguồn DEV. Sau cập nhật có 31 vùng với mục QC riêng, gồm 45 ca kiểm, và tám taskflow.
+
+| Mức độ · Độ tin cậy | Phát hiện | Cập nhật |
+| --- | --- | --- |
+| Cao · 0,99 | Với đủ 20 đội Ngoại hạng Anh, trang Giải gán hạng 5 Europa League, trang Trận gán Champions League. [Trang Giải](../public/js/league-detail.js#L2604), [dữ liệu trang Trận](../server.js#L2277). | Thêm ca QC đối chiếu hiện trạng. R-26 chờ chốt nguồn phân hạng theo mùa. |
+| Trung · 0,99 | Sơ đồ xếp danh sách chỉ ghi các trận đang đá. Mã local còn dựng khối “Các trận sắp diễn ra” cho hôm nay. [Danh sách Live](../public/js/app.js#L4360), [khối lịch](../public/js/app.js#L4431). | Sửa nhánh Live và ghi điều kiện hiện khối. Ghi riêng thứ tự đã chốt của Lịch/Kết quả và thứ tự bản local đang dùng. Chi tiết ngày mai còn chờ xác minh trên production. |
+| Trung · 0,99 | Danh sách Tuần của trang Đội khóa hàng không có trận. [Mã dựng hàng](../public/js/team-detail.js#L2071). | Sửa quy tắc trong Lịch/Kết quả và hai hộp Bộ lọc. Thêm taskflow Ngày/Tuần/Vòng, ca QC tuần trống và cách trả tiêu điểm. |
+| Trung · 0,99 | Tài liệu đầy đủ liệt kê “Cuối tuần” và “Ngày cụ thể” như lựa chọn riêng. Giao diện hiện có Ngày, Tuần và Vòng. [Tab trong hộp](../public/js/app.js#L2665). | Đồng bộ tài liệu, thêm taskflow LIVE và ghi ảnh hưởng khi áp dụng bộ lọc khác. |
+| Trung · 0,99 | Lịch/Kết quả trang Đội có nhãn “Mô phỏng” dù máy chủ lấy trận từ dữ liệu đã nạp của các giải. [Nguồn trận](../server.js#L2831), [nhóm ngày](../public/js/team-detail.js#L972). | Đổi trạng thái bốn vùng tab và danh sách sang “Đã chạy”. Ghi giới hạn độ phủ theo dữ liệu nguồn và giữ việc lưu lịch sử trong TM-02. |
+| Thấp · 0,98 | Ghi chú kênh phát sóng chưa phản ánh lần kiểm production đã có. Tài liệu đầy đủ vẫn mô tả chọn kênh riêng cho trận bằng dropdown. [Handoff](../HANDOFF.md#1-trạng-thái-hiện-tại), [Apps Script](../scripts/apps-script/kenh-phat-song.gs#L56). | Mô tả ô tích của tab Trận, ghi lại kết quả đã xác minh trên trận 1651122 và điều kiện đối chiếu local. |
+| Thấp · 1,00 | Liên kết DEV của Toast trỏ đến `public/core/toast.js`. | Sửa sang [`public/js/core/toast.js`](../public/js/core/toast.js). |
+
+**Đã kiểm trên Chromium local.** Hai luồng mới có ba nhánh và vừa khung ở desktop 1440 px, mobile 375 px. Bật LIVE khi đang lọc giải, đóng Tuỳ chọn xem bằng Esc rồi mở lại và chọn ngày. Tuần ở lịch Tottenham có ba mục trống bị khóa, chọn tuần có trận đóng hộp và trả tiêu điểm về Bộ lọc. Mục QC của Một ngày và BXH Ngoại hạng Anh mở đúng vùng. Sơ đồ Nhắc lịch vẫn hiện đủ ba nhánh. Trận đang đá mô phỏng mở Diễn biến, URL Phong độ của trận đã kết thúc chuyển sang Thống kê.
+
+**Giới hạn lượt kiểm.** Kiểm cấu trúc đủ 186 vùng và kiểm hành vi theo mẫu. Bản Live mô phỏng tại lúc kiểm có trận đang đá, không có khối lịch hôm nay để kiểm trực quan. Các ca lỗi nguồn, lưu lịch qua ứng dụng bên ngoài và production chưa thử lại.
+
 ## Đối chiếu UX ngày 19/11/2026
 
 Các tình huống dưới đây được đối chiếu trong mã nguồn. Cột cuối là đề xuất để duyệt. Các ca QC mới trong bản xem trước mô tả kết quả mong đợi.

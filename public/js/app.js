@@ -4557,7 +4557,13 @@ function renderTimelineView(grouped, container = document.getElementById('matche
       if (keep.length) rest[key] = { ...group, matches: keep };
     });
     if (featured.length) {
-      featured.sort((a, b) => state.currentMode === 'live' && !upcoming ? matchTs(b) - matchTs(a) : matchTs(a) - matchTs(b));
+      featured.sort((first, second) => {
+        const firstLive = matchState(first).kind === 'live';
+        const secondLive = matchState(second).kind === 'live';
+        if (firstLive !== secondLive) return firstLive ? -1 : 1;
+        const byKickoff = matchTs(first) - matchTs(second);
+        return firstLive ? -byKickoff : byKickoff;
+      });
       const { FAV: favGroup, ...others } = rest;
       grouped = { ...(favGroup ? { FAV: favGroup } : {}), FEATURED: { league: { id: 'featured', name: 'Trận nổi bật', vnName: 'Trận nổi bật', pinned: true, featured: true, icon: 'Sparkle__Filled__20' }, round: '', matches: featured }, ...others };
     }

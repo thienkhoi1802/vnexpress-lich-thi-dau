@@ -118,7 +118,7 @@
   function fillTag(box, hit) {
     const rect = hit.el.getBoundingClientRect();
     box.querySelector('.vs-tag').replaceChildren(
-      h('span', { class: 'vs-tag-id' }, hit.r.id), guideEntry(hit.r) ? `Đọc trước · ${hit.r.name}` : hit.r.name,
+      h('span', { class: 'vs-tag-id' }, hit.r.id), guideEntry(hit.r)?.label || hit.r.name,
       h('span', { class: 'vs-tag-size' }, `${Math.round(rect.width)}×${Math.round(rect.height)}`));
   }
   function place(box, el) {
@@ -142,10 +142,10 @@
     const pinned = state.labels ? regions : readingGuide.map(entry => regions.find(r => r.key === entry.key));
     pins.replaceChildren(...pinned.map(r => {
       const entry = guideEntry(r);
-      const label = `${entry ? 'Đọc trước · ' : ''}${r.name}`;
+      const label = entry?.label || r.name;
       const pin = h('button', { type: 'button', class: `vs-pin vds-text-microcopy-label-bold-xs is-${r.status}`, 'data-key': r.key, 'aria-label': `${label} (${r.id})`, onclick: e => { e.stopPropagation(); select(r, firstInView(r)); } },
         h('span', { class: 'vs-pin-n' }, state.labels ? r.n : readingGuide.indexOf(entry) + 1),
-        !state.labels && h('span', null, 'Đọc trước'),
+        !state.labels && h('span', null, label),
         state.labels && h('span', { class: 'vs-pin-name' }, `${label} · ${r.id}`));
       pin.addEventListener('mouseenter', () => { const el = firstInView(r); if (el) showHover({ r, el }); });
       pin.addEventListener('mouseleave', () => hideHover());
@@ -343,6 +343,52 @@
   const statusChip = s => h('span', { class: `vs-chip vs-st-${s} vds-text-microcopy-label-bold-xs` }, h('span', { class: 'vs-dot' }), STATUS[s]);
   const idChip = id => h('a', { class: 'vs-chip vs-chip-mono', href: docUrl(id), target: '_blank', rel: 'noopener', title: `Mở ${id} trong specs đầy đủ` }, id, icon('Open__Regular__16', '16'));
 
+  const REVIEW_STATUS = { pending: 'Chưa review', reviewing: 'Đang review', approved: 'Đã duyệt' };
+  const reviewKey = r => `vne_specs_review:${page.key}:${r.key}`;
+  function reviewStatus(r) {
+    try {
+      const value = localStorage.getItem(reviewKey(r));
+      if (Object.hasOwn(REVIEW_STATUS, value)) return value;
+    } catch (e) { /* Mặc định khi bộ nhớ trình duyệt không khả dụng. */ }
+    return 'pending';
+  }
+
+  function reviewControl(r) {
+    const current = h('span', { class: 'vds-text-microcopy-label-regular-xs', role: 'status' }, REVIEW_STATUS[reviewStatus(r)]);
+    const options = h('div', { class: 'vs-review-options', id: 'vs-review-options', role: 'group', 'aria-label': 'Trạng thái duyệt Specs', hidden: true },
+      Object.entries(REVIEW_STATUS).map(([value, label]) => h('vds-button', {
+        size: 'sm', variant: 'contained-bordered', 'data-review-choice': value, 'aria-pressed': String(value === reviewStatus(r))
+      }, label)));
+    return h('div', { class: 'vs-review', onclick: event => {
+      const trigger = event.currentTarget.querySelector('[data-review-trigger]');
+      if (event.target.closest('[data-review-trigger]')) {
+        options.hidden = !options.hidden;
+        trigger.setAttribute('aria-expanded', String(!options.hidden));
+        return;
+      }
+      const choice = event.target.closest('[data-review-choice]');
+      if (!choice) return;
+      const value = choice.dataset.reviewChoice;
+      try {
+        localStorage.setItem(reviewKey(r), value);
+      } catch (e) {
+        toast('Trình duyệt không lưu được trạng thái review.');
+        return;
+      }
+      current.textContent = REVIEW_STATUS[value];
+      for (const option of options.querySelectorAll('[data-review-choice]')) {
+        option.setAttribute('aria-pressed', String(option === choice));
+      }
+      options.hidden = true;
+      trigger.setAttribute('aria-expanded', 'false');
+      trigger.focus();
+    } },
+      h('div', { class: 'vs-review-state' }, current,
+        h('vds-button', { size: 'sm', variant: 'ghost', 'data-review-trigger': true,
+          'aria-expanded': 'false', 'aria-controls': options.id, 'aria-label': 'Đổi trạng thái review Specs' }, 'Đổi trạng thái')),
+      options);
+  }
+
   function copyBtn(text, label) {
     const b = h('button', { type: 'button', class: 'vs-code', title: 'Bấm để chép', 'aria-label': `Chép ${label || text}` }, h('span', null, text), icon('ClipboardText__Regular__16', '16'));
     b.addEventListener('click', async () => {
@@ -354,8 +400,7 @@
     return b;
   }
   const sec = (title, iconName, ...kids) => h('section', { class: 'vs-sec' }, h('h3', { class: 'vs-sec-h vds-text-heading-sm' }, icon(iconName, '16'), title), ...kids);
-  const sectionItem = item => h('li', null, h('span', null,
-    (Array.isArray(item) ? item : [item]).map(part => typeof part === 'string' ? part :
+  const specText = item => (Array.isArray(item) ? item : [item]).map(part => typeof part === 'string' ? part :
       h('a', {
         href: (part.selectedTarget && state.sel?.el.querySelector(part.selectedTarget)?.getAttribute('href'))
           || (part.targetSelector && document.querySelector(part.targetSelector)?.getAttribute('href')) || part.href,
@@ -370,7 +415,8 @@
           summary.focus({ preventScroll: true });
           summary.scrollIntoView({ block: 'nearest', behavior: smooth() });
         })
-      }, part.label))));
+      }, part.label));
+  const sectionItem = item => h('li', null, h('span', null, specText(item)));
   // flow: true → các bước của luồng, đánh số theo thứ tự.
   function specTable(title, columns, rows) {
     const className = columns.includes('Ô giờ / tỷ số') ? 'vs-examples vs-examples--score' : 'vs-examples';
@@ -518,24 +564,28 @@
           h('div', { class: 'vs-anatomy-row' }, parts.map(part => partNode(part[2])))));
   }
 
-  function taskflowDiagram(flow, full = false) {
+  function taskflowDiagram(flow) {
     const arrow = () => h('span', { class: 'vs-taskflow-arrow', 'aria-hidden': 'true' }, icon('Chevron__Down__Regular__12', '12'));
     const node = (text, shape = '') => h('div', {
       class: `vs-taskflow-node ${shape} vds-text-microcopy-label-bold-sm`
     }, text);
-    return h('figure', { class: ['vs-taskflow', flow.showSteps && 'vs-taskflow-with-steps', flow.branchOutcomes && 'vs-taskflow-separate-paths'].filter(Boolean).join(' '), 'aria-label': flow.showSteps ? flow.title : 'Sơ đồ luồng thao tác' },
+    const finish = flow.finishIcons ? [
+      h('span', { class: 'vs-taskflow-finish-icons', 'aria-hidden': 'true' },
+        icon(flow.finishIcons[0], '16'), icon('Chevron__Right__Regular__12', '12'), icon(flow.finishIcons[1], '16')),
+      flow.finish
+    ] : flow.finish;
+    return h('figure', { class: ['vs-taskflow', flow.showSteps && 'vs-taskflow-with-steps', flow.branchOutcomes && 'vs-taskflow-separate-paths', flow.showConnectors && 'vs-taskflow-connected'].filter(Boolean).join(' '), 'aria-label': flow.showSteps ? flow.title : 'Sơ đồ luồng thao tác' },
       !flow.showSteps && node('Bắt đầu', 'vs-taskflow-terminal'), !flow.showSteps && arrow(),
       node(flow.start), arrow(),
       node(flow.decision || 'Xem theo cách nào?', 'vs-taskflow-decision'),
       h('ul', { class: 'vs-taskflow-branches', role: 'list' }, flow.branches.map(({ label, steps, outcome }) =>
         h('li', { class: 'vs-taskflow-branch' },
           h('span', { class: 'vds-text-microcopy-label-bold-sm' }, label), arrow(),
-          full || flow.showSteps ? h('ol', { class: 'vs-taskflow-steps' }, steps.map(text =>
-            h('li', null, node(text), !flow.branchOutcomes && arrow()))) : null,
+          steps.length ? h('ol', { class: 'vs-taskflow-steps' }, steps.map((text, index) =>
+            h('li', null, node(text), !flow.branchOutcomes && (!flow.showConnectors || index < steps.length - 1) && arrow()))) : null,
           flow.branchOutcomes ? node(outcome, 'vs-taskflow-outcome') : h('span', { class: 'vs-taskflow-join', 'aria-hidden': 'true' })))),
-      !flow.branchOutcomes && arrow(), !flow.branchOutcomes && node(flow.finish), !flow.showSteps && arrow(),
-      !flow.showSteps && node('Kết thúc', 'vs-taskflow-terminal'),
-      full && taskflowAlternatives(flow));
+      !flow.branchOutcomes && arrow(), !flow.branchOutcomes && node(finish, flow.showConnectors ? 'vs-taskflow-terminal' : ''), !flow.showSteps && arrow(),
+      !flow.showSteps && node('Kết thúc', 'vs-taskflow-terminal'));
   }
 
   function taskflowAlternatives(flow) {
@@ -631,7 +681,6 @@
     calendarButton.focus({ preventScroll: true });
   }
 
-  // Danh sách Tổng quan · Hiển thị · Quy tắc dùng cho mọi vùng có topicSummary.
   function inlineDetails(key, label, requested, ...content) {
     return h('details', { class: 'vs-inline-detail', 'data-spec-topic': key, open: requested === key },
       h('summary', { class: 'vds-text-microcopy-label-bold-sm' }, label), ...content);
@@ -675,52 +724,63 @@
     return details;
   }
 
-  function regionTopics(r, el, requested) {
-    const topics = [
-      { label: 'Tổng quan', summary: r.topicSummary.overview, roundGuide: page.key === 'lich' && r.key === 'calendar' },
-      { key: 'display', label: 'Hiển thị', summary: r.topicSummary.display, sections: r.display },
-      { key: 'rule', label: 'Quy tắc', summary: r.topicSummary.rule, sections: r.detail, taskflow: r.taskflow }
+  function quickChecks(cases, requested) {
+    if (!cases?.length) return null;
+    const [first, ...rest] = cases;
+    const check = ([condition, action, result]) => [
+      h('p', { class: 'vs-what' }, h('strong', null, condition)),
+      h('p', { class: 'vs-what' }, specText(action), ' ', h('strong', null, 'Mong đợi. '), result)
     ];
-    return h('ul', { class: 'vs-topic-list', role: 'list' }, topics.filter(topic => topic.summary?.length).map(topic =>
-      h('li', null, h('h3', { class: 'vds-text-heading-sm' }, topic.label),
-        topic.label === 'Hiển thị' && (r.matchExamples ? matchExamples(r.matchExamples) : r.anatomy && componentAnatomy(r, el)),
-        topic.key === 'display' && r.screenshot && h('figure', { class: 'vs-spec-screenshot' },
-          h('img', { src: r.screenshot.src, alt: r.screenshot.caption, loading: 'lazy' }),
-          h('figcaption', { class: 'vds-text-microcopy-label-regular-xs' }, r.screenshot.caption)),
-        topic.label === 'Hiển thị' && r.toastExample && h('figure', {
-          class: 'vs-toast-example', 'aria-label': `Mẫu: ${r.toastExample.message}. Nút ${r.toastExample.action} và nút Đóng.`
-        },
-          h('figcaption', { class: 'vds-text-microcopy-label-bold-sm' }, 'Mẫu khi bỏ theo dõi'),
-          h('div', { inert: true }, h('vds-alert-toast', {
-            context: r.toastExample.context, dismissible: true, action: r.toastExample.action
-          }, r.toastExample.message))),
-        h('ul', { class: 'vs-bullets', role: 'list' }, topic.summary.map(sectionItem)),
-        topic.key === 'display' && page.key === 'lich' && r.key === 'rail-teams' && suggestedTeamList(),
-        topic.key === 'display' && r.mobile && h('p', { class: 'vs-mobile-note' },
-          h('strong', null, 'Trên điện thoại. '), r.mobile),
-        topic.roundGuide && h('section', { class: 'vs-taskflow-section', 'aria-label': 'Xem lịch theo vòng' },
-          h('h4', { class: 'vds-text-heading-xs' }, 'Xem lịch theo vòng'),
-          h('div', { onclick: event => {
-            const trigger = event.target.closest('button');
-            if (trigger) startRoundGuide(trigger);
-          } }, h('vds-button', { size: 'sm', variant: 'contained-bordered', 'icon-right': 'Chevron__Right__Regular' }, 'Xem từng bước'))),
-        topic.sections?.length && inlineDetails(topic.key,
-          topic.key === 'display' ? 'Ví dụ và thông số hiển thị' : 'Quy tắc chi tiết', requested,
-          topic.sections === r.display && r.key === 'header' && page.key === 'lich' ? headerPreview(el) : null,
-          renderSections(topic.sections, true)),
-        topic.key === 'rule' && h('section', { class: 'vs-taskflow-section', 'aria-label': 'Điều hướng' },
-          h('h4', { class: 'vds-text-heading-xs' }, 'Điều hướng'),
-          r.navigation.length
-            ? h('ul', { class: 'vs-bullets', role: 'list' }, r.navigation.map(sectionItem))
-            : h('p', null, 'Thao tác tại chỗ.')),
-        topic.taskflow && h('section', { class: 'vs-taskflow-section', 'aria-label': topic.taskflow.showSteps ? topic.taskflow.title : 'Luồng thao tác' },
-          h('h4', { class: 'vds-text-heading-xs' }, topic.taskflow.showSteps ? topic.taskflow.title : 'Luồng thao tác'),
-          taskflowDiagram(topic.taskflow),
-          topic.taskflow.branchOutcomes ? h('div', { class: 'vs-taskflow-exits' },
-            h('h5', { class: 'vds-text-heading-xs' }, 'Khi không thêm lịch'),
-            taskflowAlternatives(topic.taskflow))
-          : inlineDetails('flow', topic.taskflow.showSteps ? 'Trường hợp khác' : 'Các bước và trường hợp khác', requested,
-            topic.taskflow.showSteps ? taskflowAlternatives(topic.taskflow) : taskflowDiagram(topic.taskflow, true))))));
+    return h('section', { class: 'vs-sec' },
+      h('h3', { class: 'vs-sec-h vds-text-heading-sm', 'data-spec-topic': 'qc', tabindex: '-1' }, 'QC · Kiểm nhanh'),
+      ...check(first),
+      rest.length > 0 && inlineDetails('qc-more', 'Ca kiểm khác', requested === 'qc' ? 'qc-more' : null,
+        h('ol', { class: 'vs-checks', start: 2 }, rest.map(test => h('li', null, check(test))))));
+  }
+
+  function regionTopics(r, el, requested) {
+    const { overview, display, rule } = r.topicSummary;
+    const flow = r.taskflow;
+    const roundGuide = page.key === 'lich' && r.key === 'calendar';
+    return [
+      h('section', { class: 'vs-sec' },
+        h('h3', { class: 'vs-sec-h vds-text-heading-sm', 'data-spec-topic': 'rules', tabindex: '-1' }, 'Quy tắc'),
+        r.ruleTable && specTable(r.ruleTable.title, r.ruleTable.columns, r.ruleTable.items),
+        rule.length > 0 && h('ul', { class: 'vs-bullets', role: 'list' }, rule.map(sectionItem))),
+      quickChecks(r.acceptance, requested),
+      h('div', { class: 'vs-region-details' },
+        inlineDetails('display', 'Hiển thị và ví dụ', requested,
+          overview.length > 0 && h('ul', { class: 'vs-bullets', role: 'list' }, overview.map(sectionItem)),
+          r.matchExamples ? matchExamples(r.matchExamples) : r.anatomy && componentAnatomy(r, el),
+          r.screenshot && h('figure', { class: 'vs-spec-screenshot' },
+            h('img', { src: r.screenshot.src, alt: r.screenshot.caption, loading: 'lazy' }),
+            h('figcaption', { class: 'vds-text-microcopy-label-regular-xs' }, r.screenshot.caption)),
+          r.toastExample && h('figure', {
+            class: 'vs-toast-example', 'aria-label': `Mẫu: ${r.toastExample.message}. Nút ${r.toastExample.action} và nút Đóng.`
+          },
+            h('figcaption', { class: 'vds-text-microcopy-label-bold-sm' }, 'Mẫu khi bỏ theo dõi'),
+            h('div', { inert: true }, h('vds-alert-toast', {
+              context: r.toastExample.context, dismissible: true, action: r.toastExample.action
+            }, r.toastExample.message))),
+          h('ul', { class: 'vs-bullets', role: 'list' }, display.map(sectionItem)),
+          page.key === 'lich' && r.key === 'rail-teams' && suggestedTeamList(),
+          r.mobile && h('p', { class: 'vs-mobile-note' }, h('strong', null, 'Trên điện thoại. '), r.mobile),
+          r.display?.length && [
+            r.key === 'header' && page.key === 'lich' && headerPreview(el),
+            ...renderSections(r.display, true)
+          ]),
+        r.detail?.length && inlineDetails('rule', 'Quy tắc chi tiết', requested, renderSections(r.detail, true)),
+        flow && inlineDetails('flow', flow.title || 'Luồng thao tác', requested,
+          taskflowDiagram(flow),
+          h('p', { class: 'vs-what vds-text-microcopy-label-bold-sm' }, flow.alternativesTitle || 'Trường hợp khác'),
+          taskflowAlternatives(flow)),
+        roundGuide && h('div', { onclick: event => {
+          const trigger = event.target.closest('button');
+          if (trigger) startRoundGuide(trigger);
+        } }, h('vds-button', { size: 'sm', variant: 'contained-bordered', 'icon-right': 'Chevron__Right__Regular' }, 'Xem từng bước chọn vòng')),
+        r.navigation.length > 0 && inlineDetails('navigation', 'Điều hướng và liên kết', requested,
+          h('ul', { class: 'vs-bullets', role: 'list' }, r.navigation.map(sectionItem))))
+    ];
   }
 
   function openRegion(hit) {
@@ -758,28 +818,27 @@
       readingGuide.length
         ? h('span', { class: 'vs-reading-level vds-text-microcopy-label-bold-xs', 'data-level': entry ? 'main' : null }, `${level} · ${index + 1}/${series.length}`)
         : h('span', { class: 'vs-crumb-cur', 'aria-current': 'location' }, r.name));
+    const rect = el && el.getBoundingClientRect();
+    const size = rect && `${Math.round(rect.width)} × ${Math.round(rect.height)} px`;
     const head = [
       h('div', { class: 'vs-head-row' }, crumbs, closeBtn()),
       title,
       h('div', { class: 'vs-region-meta' },
-        h('div', { class: 'vs-chips' }, idChip(r.id), statusChip(r.status)),
+        h('div', { class: 'vs-region-meta-row' },
+          h('div', { class: 'vs-chips' }, idChip(r.id), statusChip(r.status)),
+          h('div', { class: 'vs-region-meta-controls' }, reviewControl(r))),
         readingGuide.length && readingPicker(r, entry, parent))
     ];
 
-    const rect = el && el.getBoundingClientRect();
     const body = h('div', { class: 'vs-body' },
-      entry && sec('Cần nắm', 'Info__Regular__16', h('p', { class: 'vs-what' }, entry.summary)),
-      parent && h('ul', { class: 'vs-list', role: 'list' },
-        readingLink(regionsByKey.get(parent.key), `Về tổng quan · ${parent.label || regionsByKey.get(parent.key).name}`)),
       !el && h('div', { class: 'vs-callout' }, icon('EyeOff__Regular__20', '20'), h('p', null, h('b', null, 'Không thấy trên màn hình'),
         r.tab && !tabButton(r.tab) ? 'Vùng này chỉ hiện khi trang ở trạng thái khác. Ví dụ, các tab Diễn biến và Thống kê không hiện trước trận.' : 'Vùng này đang ẩn do trạng thái của trang hoặc chiều rộng màn hình.')),
       r.rules && r.rules.length && sec('Luật hiển thị', 'TextBulletList__Regular__20', h('ol', { class: 'vs-rules' }, r.rules.map(x => h('li', null, x)))),
       r.topicSummary ? regionTopics(r, el, requested) : renderSections(r.sections || [], !!r.detail),
       r.mobile && !r.topicSummary && h('div', { class: 'vs-callout' }, icon('Phone__Regular__16', '20'), h('p', null, h('b', null, 'Trên điện thoại'), r.mobile)),
-      r.acceptance && inlineDetails('qc', 'QC · Ca kiểm tại vùng', requested,
-        h('ol', { class: 'vs-checks' }, r.acceptance.map(([condition, action, result]) =>
-          h('li', null, h('strong', null, condition), h('p', null, action),
-            h('p', null, h('b', null, 'Mong đợi. '), result))))),
+      !r.topicSummary && quickChecks(r.acceptance, requested),
+      parent && h('ul', { class: 'vs-list', role: 'list' },
+        readingLink(regionsByKey.get(parent.key), `Về tổng quan · ${parent.label || regionsByKey.get(parent.key).name}`)),
       r.data && sec('Dữ liệu', 'Info__Regular__16', h('p', { class: 'vs-what' }, r.data)),
       related?.length && sec('Đọc thêm', 'List__Regular__20',
         h('ul', { class: 'vs-list', role: 'list' }, related.map(region => readingLink(region)))),
@@ -792,7 +851,7 @@
         h('summary', { class: 'vds-text-heading-sm' }, 'DEV · Thông tin kỹ thuật'),
         r.shared && h('p', { class: 'vs-what' }, r.shared),
         h('dl', { class: 'vs-kv vds-text-microcopy-label-regular-sm' },
-          h('dt', null, 'Kích thước đang đo'), h('dd', { class: 'vs-size' }, rect ? `${Math.round(rect.width)} × ${Math.round(rect.height)} px · màn ${innerWidth}px` : '—'),
+          h('dt', null, 'Kích thước đang đo'), h('dd', { class: 'vs-size' }, size ? `${size} · màn ${innerWidth}px` : '—'),
           h('dt', null, 'Selector CSS'), h('dd', null, copyBtn(r.sel, 'selector')),
           h('dt', null, 'Mã nguồn trên Git'), h('dd', { class: 'vs-codes' }, r.sources.map(ref => h('div', { class: 'vs-source' },
             h('a', { href: ref.href, target: '_blank', rel: 'noopener', title: 'Mở bản Git đã đẩy' }, ref.label),
@@ -811,25 +870,16 @@
         next ? (entry ? 'Cụm tiếp theo' : 'Vùng tiếp theo') : (parent ? 'Về tổng quan' : 'Danh sách đọc'),
         'Right', () => step(1)));
     mountPanel(`Specs: ${r.name}`, head, body, foot, dialog);
-    panel.classList.toggle('vs-panel--wide', Boolean(r.anatomy));
-    if (!dialog) dock(el);
     state.step = step;
-    const topic = panel.querySelector('.vs-inline-detail[open] > summary');
-    if (topic) {
-      topic.focus({ preventScroll: true });
-      body.scrollTop = topic.getBoundingClientRect().top - body.getBoundingClientRect().top;
-    } else {
-      title.focus({ preventScroll: true });
-    }
+    const topics = [...body.querySelectorAll('[data-spec-topic]')];
+    const topic = topics.find(item => item.dataset.specTopic === requested) ??
+      (['rule', 'flow'].includes(requested) ? topics.find(item => item.dataset.specTopic === 'rules') : null);
+    const focusTarget = topic?.querySelector('summary') || topic || title;
+    focusTarget.focus({ preventScroll: true });
+    if (topic) body.scrollTop = focusTarget.getBoundingClientRect().top - body.getBoundingClientRect().top;
     syncSpecsLocation(r.key, topic ? requested : null);
   }
 
-  // Desktop: vùng nằm dưới panel (cột phải) thì đưa panel sang trái để không che chính vùng đang xem.
-  function dock(el) {
-    if (!panel || !el || isMobile() || previewPanel) return;
-    const w = panel.getBoundingClientRect().width + 24, b = el.getBoundingClientRect();
-    panel.classList.toggle('is-left', b.right > innerWidth - w && b.left > w);
-  }
   function openPage() {
     clearTimeout(tabSelection);
     state.panel = 'page';
@@ -867,7 +917,7 @@
         const on = !!firstVisible(r);
         const item = h('button', { type: 'button', class: `vs-item${on ? '' : ' is-off'}`, onclick: () => select(r) },
           h('span', { class: 'vs-item-n' }, r.n),
-          h('span', { class: 'vs-item-main' }, h('span', { class: 'vs-item-name vds-text-microcopy-label-bold-md' }, r.name), r.what && h('span', { class: 'vs-item-sub vds-text-microcopy-label-regular-xs' }, r.what)),
+          h('span', { class: 'vs-item-main' }, h('span', { class: 'vs-item-name vds-text-microcopy-label-bold-md' }, r.name), h('span', { class: 'vds-text-microcopy-label-regular-xs' }, REVIEW_STATUS[reviewStatus(r)]), r.what && h('span', { class: 'vs-item-sub vds-text-microcopy-label-regular-xs' }, r.what)),
           h('span', { class: `vs-item-side vs-st-${r.status}` }, on ? null : h('span', { class: 'vs-off', title: r.tab ? 'Bấm để mở tab chứa vùng này' : 'Không thấy ở màn hình hiện tại' }, r.tab ? `tab ${r.tab}` : 'ẩn'), h('span', null, r.id), h('span', { class: 'vs-dot', title: STATUS[r.status] })));
         const highlight = () => previewReadingRegion(r);
         item.addEventListener('mouseenter', highlight);
@@ -903,8 +953,6 @@
     const foot = h('div', { class: 'vs-foot' }, h('span', { class: 'vds-text-microcopy-label-regular-xs vs-item-sub' }, 'Bấm một vùng để xem đặc tả.'),
       h('a', { class: 'vs-doc vds-text-microcopy-label-bold-sm', href: docUrl(page.id), target: '_blank', rel: 'noopener' }, 'Specs đầy đủ', icon('Open__Regular__16', '16')));
     mountPanel(`Specs trang ${page.name}`, head, body, foot, document.activeElement?.closest('dialog[open]'));
-    const searchRegion = regions.find(r => r.key === 'header-search');
-    if (searchRegion) dock(firstVisible(searchRegion));
     if (readingGuide.length) guideTitle.focus({ preventScroll: true });
     else if (!isMobile()) input.focus({ preventScroll: true });
     syncSpecsLocation('page');
