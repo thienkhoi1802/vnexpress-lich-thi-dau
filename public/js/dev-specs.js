@@ -448,25 +448,25 @@
   }
 
   function matchExamples({ comparison, states, edgeCases }) {
-    const examples = (title, samples) => h('section', { class: 'vs-match-examples' },
+    const compareDevices = (sample, notes = []) => h('div', { class: 'vs-match-compare' },
+      ...['Máy tính', 'Điện thoại'].map((label, index) => h('figure', { class: 'vs-match-case' },
+        h('figcaption', { class: 'vds-text-microcopy-label-bold-sm' }, label),
+        matchExampleRow(sample, sample.teams || comparison.teams, { mobile: index === 1, marked: Boolean(notes[index]) }),
+        notes[index] && h('p', { class: 'vds-text-article-paragraph-standard-regular-sm' }, notes[index]))));
+    const examples = (title, samples, compare = false) => h('section', { class: 'vs-match-examples' },
       h('h4', { class: 'vds-text-heading-xs' }, title),
       ...samples.map(sample => h('figure', { class: 'vs-match-case' },
         h('figcaption', { class: 'vds-text-microcopy-label-bold-sm' }, sample.label),
-        matchExampleRow(sample, sample.teams || comparison.teams, { mobile: sample.mobile }),
+        compare ? compareDevices(sample) : matchExampleRow(sample, sample.teams || comparison.teams, { mobile: sample.mobile }),
         sample.note && h('p', { class: 'vds-text-article-paragraph-standard-regular-sm' }, sample.note))));
     return h('div', { class: 'vs-match-handoff' },
       h('section', { class: 'vs-match-examples' },
         h('h4', { class: 'vds-text-heading-xs' }, 'Cùng một trận trên hai thiết bị'),
-        h('div', { class: 'vs-match-compare' },
-          ...[[false, 'Máy tính', 'Hai đội nằm ngang, tỷ số ở giữa.'], [true, 'Điện thoại', 'Hai đội xếp dọc, mỗi tỷ số cạnh tên đội.']]
-            .map(([mobile, label, note]) => h('figure', { class: 'vs-match-case' },
-              h('figcaption', { class: 'vds-text-microcopy-label-bold-sm' }, label),
-              matchExampleRow(comparison, comparison.teams, { mobile, marked: true }),
-              h('p', { class: 'vds-text-article-paragraph-standard-regular-sm' }, note)))),
+        compareDevices(comparison, ['Hai đội nằm ngang, tỷ số ở giữa.', 'Hai đội xếp dọc, mỗi tỷ số cạnh tên đội.']),
         h('ul', { class: 'vs-match-legend', role: 'list' },
           h('li', null, h('strong', null, 'Tên đội'), ' mở trang đội.'),
           h('li', null, h('strong', null, 'Phần còn lại của hàng'), ' mở chi tiết trận.'))),
-      examples('Các trạng thái của trận · Minh họa', states),
+      examples('Các trạng thái của trận · Minh họa', states, true),
       examples('Dữ liệu đặc biệt · Minh họa', edgeCases));
   }
 
@@ -510,22 +510,26 @@
     const node = (text, shape = '') => h('div', {
       class: `vs-taskflow-node ${shape} vds-text-microcopy-label-bold-sm`
     }, text);
-    return h('figure', { class: 'vs-taskflow', 'aria-label': 'Sơ đồ luồng thao tác' },
-      node('Bắt đầu', 'vs-taskflow-terminal'), arrow(),
+    return h('figure', { class: flow.showSteps ? 'vs-taskflow vs-taskflow-with-steps' : 'vs-taskflow', 'aria-label': flow.showSteps ? flow.title : 'Sơ đồ luồng thao tác' },
+      !flow.showSteps && node('Bắt đầu', 'vs-taskflow-terminal'), !flow.showSteps && arrow(),
       node(flow.start), arrow(),
       node(flow.decision || 'Xem theo cách nào?', 'vs-taskflow-decision'),
       h('ul', { class: 'vs-taskflow-branches', role: 'list' }, flow.branches.map(({ label, steps }) =>
         h('li', { class: 'vs-taskflow-branch' },
           h('span', { class: 'vds-text-microcopy-label-bold-sm' }, label), arrow(),
-          full ? h('ol', { class: 'vs-taskflow-steps' }, steps.map(text =>
+          full || flow.showSteps ? h('ol', { class: 'vs-taskflow-steps' }, steps.map(text =>
             h('li', null, node(text), arrow()))) : null,
           h('span', { class: 'vs-taskflow-join', 'aria-hidden': 'true' })))),
-      arrow(), node(flow.finish), arrow(),
-      node('Kết thúc', 'vs-taskflow-terminal'),
-      full && h('dl', { class: 'vs-taskflow-alternatives' },
-        flow.alternatives.flatMap(({ label, text }) => [
-          h('dt', { class: 'vds-text-microcopy-label-bold-sm' }, label), h('dd', null, text)
-        ])));
+      arrow(), node(flow.finish), !flow.showSteps && arrow(),
+      !flow.showSteps && node('Kết thúc', 'vs-taskflow-terminal'),
+      full && taskflowAlternatives(flow));
+  }
+
+  function taskflowAlternatives(flow) {
+    return h('dl', { class: 'vs-taskflow-alternatives' },
+      flow.alternatives.flatMap(({ label, text }) => [
+        h('dt', { class: 'vds-text-microcopy-label-bold-sm' }, label), h('dd', null, text)
+      ]));
   }
 
   function startRoundGuide(trigger) {
@@ -622,8 +626,7 @@
 
   function suggestedTeamList() {
     const status = h('p', { class: 'vs-what', role: 'status' }, 'Đang tải danh sách đội gợi ý…');
-    const list = h('ul', { class: 'vs-bullets' });
-    const details = inlineDetails('suggested-teams', 'Xem danh sách đội gợi ý', null, status, list);
+    const details = inlineDetails('suggested-teams', 'Xem danh sách đội gợi ý', null, status);
     details.addEventListener('toggle', async () => {
       if (!details.open || details.dataset.loaded) return;
       details.dataset.loaded = 'true';
@@ -631,8 +634,26 @@
         const response = await fetch('/api/config');
         if (!response.ok) throw new Error();
         const { hotTeams } = await response.json();
-        list.replaceChildren(...hotTeams.map(team => h('li', null, team.name)));
+        const ids = hotTeams.map(team => team.id).join(', ');
+        const copy = h('div', null, h('vds-button', {
+          size: 'sm', variant: 'contained-bordered', 'icon-left': 'ClipboardText__Regular', type: 'button'
+        }, 'Sao chép danh sách ID'));
+        copy.addEventListener('click', async event => {
+          if (!event.target.closest('button')) return;
+          try {
+            await navigator.clipboard.writeText(ids);
+            toast('Đã sao chép danh sách ID đội.');
+          } catch {
+            toast('Trình duyệt chặn sao chép. Hãy chọn và sao chép ID trong bảng.');
+          }
+        });
+        const table = h('table', { class: 'vs-suggested-teams vds-text-article-paragraph-standard-regular-sm', 'aria-label': 'Tên và ID API của đội gợi ý' },
+          h('thead', null, h('tr', null,
+            h('th', { scope: 'col' }, 'Đội bóng'), h('th', { scope: 'col' }, 'ID API'))),
+          h('tbody', null, hotTeams.map(team => h('tr', null,
+            h('th', { scope: 'row' }, team.name), h('td', null, h('code', null, String(team.id)))))));
         status.textContent = `${hotTeams.length} đội gợi ý`;
+        details.append(copy, table);
       } catch {
         delete details.dataset.loaded;
         status.textContent = 'Chưa tải được danh sách. Đóng rồi mở lại để thử lại.';
@@ -674,10 +695,16 @@
           topic.key === 'display' ? 'Ví dụ và thông số hiển thị' : 'Quy tắc chi tiết', requested,
           topic.sections === r.display && r.key === 'header' && page.key === 'lich' ? headerPreview(el) : null,
           renderSections(topic.sections, true)),
-        topic.taskflow && h('section', { class: 'vs-taskflow-section', 'aria-label': 'Luồng thao tác' },
-          h('h4', { class: 'vds-text-heading-xs' }, 'Luồng thao tác'),
+        topic.key === 'rule' && h('section', { class: 'vs-taskflow-section', 'aria-label': 'Điều hướng' },
+          h('h4', { class: 'vds-text-heading-xs' }, 'Điều hướng'),
+          r.navigation.length
+            ? h('ul', { class: 'vs-bullets', role: 'list' }, r.navigation.map(sectionItem))
+            : h('p', null, 'Thao tác tại chỗ.')),
+        topic.taskflow && h('section', { class: 'vs-taskflow-section', 'aria-label': topic.taskflow.showSteps ? topic.taskflow.title : 'Luồng thao tác' },
+          h('h4', { class: 'vds-text-heading-xs' }, topic.taskflow.showSteps ? topic.taskflow.title : 'Luồng thao tác'),
           taskflowDiagram(topic.taskflow),
-          inlineDetails('flow', 'Các bước và trường hợp khác', requested, taskflowDiagram(topic.taskflow, true))))));
+          inlineDetails('flow', topic.taskflow.showSteps ? 'Trường hợp khác' : 'Các bước và trường hợp khác', requested,
+            topic.taskflow.showSteps ? taskflowAlternatives(topic.taskflow) : taskflowDiagram(topic.taskflow, true))))));
   }
 
   function openRegion(hit) {

@@ -101,52 +101,21 @@ Tự kiểm từng mục; mục nào chưa đạt thì sửa trước khi báo x
 - Chi tiết giải (`/giai-dau/<slug>`): bộ chọn giải `#league-picker-*` — desktop là droplist dưới nút, mobile ≤768px là bottom sheet luôn có tiêu đề + nút X; khởi tạo trong `initLeaguePickerShell()` (không phụ thuộc API), dữ liệu gắn qua `leaguePickerHooks`. Tiêu đề `#fixtures-main-title` dùng Arial 18px (`--vds-typography-font-size-700`) ở cả hai tab Lịch thi đấu/Kết quả. Popup dạng sheet trên mobile phải luôn có title + X.
 - Trang chi tiết trận: tái sử dụng template/hàng trận có sẵn; không dựng mẫu lịch/kết quả mới. Trận sắp diễn ra và trận live/đã kết thúc có tập tab khác nhau; thay đổi một tập không được làm mất luồng của tập còn lại.
 
-## Làm việc nhanh, tiết kiệm ngữ cảnh (đặc biệt cho ChatGPT/Codex)
+## Làm việc nhanh, tiết kiệm ngữ cảnh
 
-### Quy trình dùng công cụ
+1. **Khoanh vùng.** Khi biết trang hoặc file và có selector hay tên hàm cụ thể, dùng `rg -n` trước. Với luồng chưa rõ, kết quả phân tán hoặc logic dùng chung, truy vấn Graphify với `--budget 600` rồi xác minh bằng mã nguồn. Dùng bản đồ trang ở `HANDOFF.md` mục 4. Với file >30 KB, tìm trước rồi đọc khoảng 80–150 dòng quanh kết quả. Gộp các lượt đọc độc lập và dùng lại ngữ cảnh đã có.
+2. **Sửa theo Ponytail.** Đọc `~/.codex/skills/ponytail/SKILL.md`, xem các nơi gọi và dùng lại logic, component hiện có. Sửa CSS riêng trang ở `public/css/pages/`. Kiểm specificity và thứ tự nạp trước khi thêm rule. Nếu cần rule chung ở `vds-adaptations.css`, chỉ nối cuối file. Dùng breakpoint đang áp dụng (chi tiết ≤768px, hàng trận trang chủ ≤640px). Nếu yêu cầu chỉ mobile, giữ nguyên desktop. Tăng `?v=` trong HTML nạp đúng asset đã sửa.
+3. **Kiểm đúng hành vi.** Với lỗi khó hoặc tái diễn, chọn `systematic-debugging` hoặc `diagnosing-bugs`. Trước khi sửa, tái hiện một ca lỗi và xác định các hành vi cần giữ. Lần tới điểm đầu tiên dữ liệu hoặc trạng thái bị lệch. Sau khi sửa, chạy lại ca lỗi và ca biên liên quan. Gộp `node --check` cho JS đã sửa và `git diff --check`. `npm test` là placeholder. Sau khi sửa code, chạy `graphify update .`.
+4. **Chỉ mở trình duyệt khi người dùng yêu cầu hoặc khi mã nguồn chưa đủ để xác định lỗi.** Đọc `~/.config/magpie/library/skills/agent-browser/SKILL.md` và chạy `agent-browser skills get core`. Dùng session riêng, tìm phần tử qua snapshot và kiểm đúng vùng liên quan. Khi kiểm mobile, dùng 375×812 nếu không có kích thước riêng và đợi dữ liệu tải.
+5. **Giữ đầu ra gọn.** Dùng lệnh thường nếu hook RTK đã lọc. Nếu chưa, dùng `rtk` cho lệnh được hỗ trợ và chỉ dùng `rtk bypass <lệnh>` khi thiếu dòng cần thiết. Báo ngắn bằng tiếng Việt theo `~/.codex/skills/caveman/SKILL.md`, ghi bản sửa, kết quả kiểm và phần chưa xác minh. Tài liệu dự án dùng văn phong đầy đủ.
 
-**Mặc định cho sửa nhỏ, áp dụng ngay từ phiên sau.** Người dùng đánh giá GPT 6.1 xử lý tốt và nhanh hơn GPT 6.2 ở các lượt sửa vừa qua. Mục tiêu là giảm thời gian từ yêu cầu đến bản sửa đã kiểm. Ưu tiên giảm số lượt gọi công cụ và số dòng đọc.
+Gọi `modern-web-guidance` khi cần tra API trình duyệt, tương thích, phương án dự phòng, bàn phím, focus, hiệu năng hoặc animation. Tìm chủ đề cụ thể bằng tiếng Anh với `npx --yes modern-web-guidance@latest search "<query>"`, rồi `retrieve <id>` cho hướng dẫn liên quan nhất. Các sửa đổi vẫn theo VDS 0.5.0 và cấu trúc dự án.
 
-1. **Khoanh vùng từ selector.** Nếu người dùng gửi selector hoặc tên hàm, dùng chúng làm từ khoá truy vấn Graphify đầu tiên, với `--budget 600` làm mức khởi đầu. Sau đó dùng `rg -n` trong các file đã xác định để tìm định nghĩa và nơi gọi. Gộp các lượt đọc độc lập. Chỉ mở rộng khi chưa rõ luồng đang chạy hoặc bản sửa có thể ảnh hưởng nơi dùng chung.
-2. **Sửa một lượt theo Ponytail.** Dùng lại logic và component hiện có. Kiểm cả nơi hiển thị lẫn nơi áp dụng thao tác nếu cùng dùng một quy tắc. Với asset giao diện, tăng `?v=` ở HTML nạp đúng file đã sửa.
-3. **Gộp kiểm tra.** Chạy `node --check` cho JS đã sửa và `git diff --check` trong cùng lượt. Nếu đổi hành vi, kiểm thêm ca chính và biên liên quan. Chạy `graphify update .` sau khi sửa code. Chỉ mở trình duyệt khi người dùng yêu cầu hoặc khi cần tái hiện lỗi chưa xác định được qua code.
-4. **Giữ đầu ra gọn.** Chạy lệnh thường nếu hook RTK đã tự xử lý. Nếu chưa, dùng `rtk` cho lệnh được hỗ trợ. Dùng lại skill và ngữ cảnh đã đọc trong phiên. Báo ngắn theo Caveman, gồm kết quả, kiểm tra đã chạy và phần chưa kiểm.
+Khi mơ hồ, hỏi ngắn nếu quyết định ảnh hưởng đáng kể. Nếu cần giả định, chọn thay đổi nhỏ, dễ hoàn tác và ghi rõ. Đối chiếu ảnh tham chiếu với code thật. Chỉ đọc `README.md`, `docs/handoff-archive.md`, `_backup/`, `HTML-PC/`, `_removed/` và bộ file VDS khi cần tra cứu cụ thể.
 
-**Ví dụ đã áp dụng nhanh.** Yêu cầu sắp xếp vòng ở trang Kết quả có selector `cal-round-list`. Một lượt công cụ gộp truy vấn Graphify, tìm bằng `rg -n` và đọc đoạn tạo danh sách trong `public/js/app.js`. Lượt tiếp theo sửa thứ tự theo ngày thi đấu cuối của vòng và cập nhật mục mặc định trỏ đến vòng gần nhất, tăng `?v=` trong `public/index.html`, rồi chạy kiểm cú pháp, diff và cập nhật graph. Với yêu cầu tương tự, dùng hai lượt này khi đủ bằng chứng. Mở rộng kiểm tra nếu phát hiện thêm nơi dùng chung hoặc trường hợp biên.
+Trong phạm vi sửa nhỏ, giữ nguyên trang bài viết, dark mode, CSS cũ ngoài lỗi, `mobile-preview.html` và `dev-preview-btn.js`. Chỉ làm đề xuất UX hoặc việc đang chờ trong `HANDOFF.md` khi được giao.
 
-1. **Tìm chỗ sửa bằng `graphify`.** Đọc skill `.codex/skills/graphify/SKILL.md`. Khi có `graphify-out/graph.json`, chạy `graphify query "<tên trang, selector hoặc hàm>"` trước khi tìm trong mã nguồn. Dùng kết quả để mở đúng đoạn cần sửa. Sau khi sửa code, chạy `graphify update .`. Xem thêm mục [graphify](#graphify).
-2. **Sửa theo `ponytail`.** Đọc skill `~/.codex/skills/ponytail/SKILL.md`. Kiểm tra các nơi gọi chung, dùng lại logic sẵn có và chọn bản sửa nhỏ nhất giải quyết trọn yêu cầu. Chạy kiểm tra cú pháp, diff và trường hợp bị ảnh hưởng.
-3. **Tìm phần tử và kiểm web bằng `agent-browser` khi cần.** Dùng khi người dùng yêu cầu kiểm trên trình duyệt hoặc khi chưa thể xác định lỗi qua mã nguồn. Đọc skill `~/.config/magpie/library/skills/agent-browser/SKILL.md`, rồi chạy `agent-browser skills get core` trước khi thao tác. Dùng session riêng, tìm phần tử qua snapshot và chỉ kiểm vùng liên quan.
-4. **Giữ đầu ra lệnh gọn bằng RTK.** Chạy lệnh bình thường nếu hook RTK đã tự xử lý. Khi chưa có hook mà CLI có sẵn, dùng `rtk` cho các lệnh được hỗ trợ. Chỉ dùng `rtk bypass <lệnh>` khi đầu ra đã lọc thiếu thông tin cần thiết. [RTK](https://github.com/rtk-ai/rtk)
-5. **Báo kết quả theo `caveman`.** Đọc skill `~/.codex/skills/caveman/SKILL.md`. Trả lời ngắn bằng tiếng Việt, giữ nguyên tên file, lệnh, lỗi và kết quả kiểm tra. Với tài liệu dự án, dùng văn phong đầy đủ.
-
-Lý do: file ứng dụng rất lớn (`vds-adaptations.css` ~375 KB/7200 dòng, `server.js` ~146 KB, `match-detail.js` ~111 KB, `league-detail.js` ~110 KB, `app.js` ~2700 dòng). Đọc cả file làm đầy ngữ cảnh, bị nén liên tục và chậm.
-
-**Tự nén ngữ cảnh ở 50%:** Trong `~/.codex/config.toml`, đặt `enabled = true` và `model_async_compact_threshold_percent = 50` dưới `[features.async_compaction]`. Sau khi đổi cấu hình, mở phiên Codex mới để dùng ngưỡng này.
-
-**Quy tắc đọc file lớn:** Với mọi file > 30 KB, luôn `grep -n` trước, chỉ đọc ~100 dòng quanh kết quả; không dùng lệnh in nguyên file (`cat`, `Path.read_text()`, `sed -n '1,$p'`). Không đọc lại file đã đọc trong cùng session nếu chưa có thay đổi.
-
-**Khi tiếp nhận (một lần, tối đa 3 bước):**
-1. Đọc `HANDOFF.md` (ngắn). 2. `git status --short` và `git log --oneline -3`. 3. Đọc yêu cầu của người dùng rồi mở **đúng** file/đoạn liên quan. Không đọc `README.md`, `docs/handoff-archive.md`, `_backup/`, `HTML-PC/`, `_removed/`, `public/vds-0.5.0/` (trừ khi cần tra token/icon cụ thể).
-
-**Quy tắc đọc/sửa file lớn:**
-- Không `Read` nguyên file > 30 KB. Tìm trước: `grep -n "từ khoá|selector|tên hàm" <file>` rồi đọc khoảng dòng quanh kết quả (`sed -n '120,200p'` hoặc Read với offset/limit ~80–150 dòng).
-- Xác định file theo bản đồ ở `HANDOFF.md` mục 4 (trang → HTML/JS/CSS riêng). Sửa CSS của trang ở `public/css/pages/<trang>.css` trước; chỉ nối `vds-adaptations.css` khi đó là rule dùng chung/ghi đè (nối ở **cuối file**, `tail -n 30` để xem, không chèn giữa).
-- Trước khi thêm rule CSS: `grep -n "selector" public/css/*.css public/css/pages/*.css` để biết rule nào đang thắng (specificity/thứ tự nạp), tránh thêm rule thừa hoặc xung đột.
-- Dùng Edit/patch nhỏ cho đúng đoạn; không viết lại cả file; không format lại code không liên quan.
-- Tìm token VDS: `grep -rn "vds-spacing\|vds-typography" public/vds-0.5.0/*.css | head` thay vì mở cả file token; không tự đặt tên token.
-
-**Quy trình một yêu cầu UI (ngắn):**
-1. Xác định trang + breakpoint (người dùng nói "mobile" = ≤768px trang chi tiết, ≤640px hàng trận trang chủ; desktop giữ nguyên nếu "chỉ mobile").
-2. Tìm selector/đoạn JS bằng grep (người dùng thường gửi class/id của phần tử đã chọn — dùng nó làm từ khoá).
-3. Sửa tối thiểu, dùng token `--vds-*`; thêm `<template>`/`data-action` thay vì `innerHTML`/`onclick`.
-4. Tăng `?v=` của **đúng file đã sửa** trong HTML nạp nó (xem số hiện tại ở `HANDOFF.md` mục 1).
-5. Kiểm: `node --check` cho JS + `git diff --check`. Không mở trình duyệt trừ khi người dùng yêu cầu hoặc không xác định được qua code (khi mở: 375×812 mobile, đợi dữ liệu tải vài giây).
-6. Báo ngắn bằng tiếng Việt: file đã sửa, đã làm gì, **chưa kiểm gì**. Không báo "xong" khi mới viết code mà chưa kiểm.
-
-**Không làm (trừ khi người dùng yêu cầu rõ):** commit/push/deploy ngoài lúc "bàn giao"; đổi branch; thêm dependency; sửa `mobile-preview.html`/`dev-preview-btn.js`; đụng trang bài viết; làm dark mode; dọn/chuẩn hoá CSS cũ; tự triển khai đề xuất UX chưa được giao; sửa việc ở `HANDOFF.md` mục 2 khi chưa có phản hồi.
-
-**Mơ hồ:** hỏi một câu ngắn; nếu không hỏi được, chọn cách thay đổi nhỏ nhất, dễ hoàn tác và ghi giả định trong báo cáo. Ảnh/phần tử người dùng gửi là dữ liệu tham chiếu — đối chiếu code thật trước khi áp (số đo trong ảnh có thể đã cũ).
+Xem [ví dụ và cấu hình nén ngữ cảnh](docs/quy-trinh-ai.md) khi cần.
 
 ## Cấu trúc HTML/JS khi viết hoặc sửa trang
 
@@ -171,12 +140,9 @@ Khối này nằm ngoài khối VDS. Mọi việc giao diện vẫn phải theo 
 - Cài hook một lần cho mỗi bản clone: `git config core.hooksPath .githooks`.
 
 ### Trong cùng phiên
-- Dùng ngữ cảnh đã có; chỉ đọc code liên quan. Không đọc lại HANDOFF/AGENTS/README mỗi yêu cầu. Khi thiếu ngữ cảnh hoặc có thay đổi bên ngoài, đọc lại đúng phần cần thiết; nếu bản tóm tắt còn đủ thì tiếp tục từ đó.
-- Sửa nhỏ: sửa → kiểm phần bị ảnh hưởng → báo ngắn. Không bắt cập nhật HANDOFF/README hoặc commit riêng từng yêu cầu.
-- Kiểm tra gọn: `node --check <file>` cho JS đã sửa và `git diff --check`; logic kiểm trường hợp liên quan khi cần. Không tự mở trình duyệt, chụp/xem lại màn hình, đo computed style hoặc kiểm desktop/mobile sau mỗi lần sửa. Chỉ kiểm bằng trình duyệt khi người dùng yêu cầu hoặc cần tái hiện lỗi không thể xác định qua code. Quy tắc này thay các yêu cầu kiểm UI/đo trước–sau cũ trong tài liệu dự án. Kiểm đã đạt thì dừng, chỉ chạy lại khi có thay đổi hoặc lỗi liên quan. `npm test` là placeholder, không dùng làm bằng chứng.
 
-- Khi cần kiểm giao diện bằng trình duyệt, ưu tiên skill `agent-browser`. Đọc `agent-browser skills get core` trước khi thao tác, dùng session riêng và chỉ lấy kết quả cần kiểm. Với lỗi hiển thị, chụp đúng vùng liên quan.
-- Khi cần tra quyết định, lý do hoặc kết quả kiểm tra từ phiên trước, tự dùng skill `recall` của AgentMemory với `project: "all-new-ltd-full"`. Nếu MCP chưa kết nối, kiểm `agentmemory status` và chạy `agentmemory` nếu máy chủ local chưa hoạt động. Dùng `HANDOFF.md` và Git để đối chiếu trạng thái hiện tại. Khi chốt một quyết định có giá trị cho phiên sau, dùng skill `remember` cùng phạm vi dự án để lưu ghi chú ngắn.
+- Dùng ngữ cảnh đã có. Đọc lại đúng phần liên quan khi thiếu thông tin hoặc có thay đổi bên ngoài. Kiểm đã đạt thì dừng, chỉ chạy lại khi có thay đổi hoặc lỗi liên quan. Sửa nhỏ không cần cập nhật HANDOFF/README hay commit riêng.
+- Dùng AgentMemory `recall` với project `all-new-ltd-full` khi cần quyết định, lý do hoặc kết quả kiểm từ phiên trước. Nếu MCP chưa kết nối, kiểm `agentmemory status` và chạy `agentmemory` nếu máy chủ local dừng. Đối chiếu với HANDOFF và Git. Dùng `remember` cùng project để lưu quyết định có giá trị cho phiên sau.
 
 ### Khi chốt nhóm thay đổi hoặc bàn giao
 1. Chốt một nhóm thay đổi có ý nghĩa: **sửa lại** mục 1 "Trạng thái hiện tại" và mục 2 "Việc đang chờ" trong `HANDOFF.md` (ghi đè, không nối nhật ký). Giữ `HANDOFF.md` ≤ ~10 KB; nhật ký/chi tiết dài chuyển sang `docs/handoff-archive.md` (chỉ để tra cứu). Không chép toàn bộ output/log.
@@ -196,16 +162,8 @@ Khối này nằm ngoài khối VDS. Mọi việc giao diện vẫn phải theo 
 - Mỗi finding gồm: `file:dòng`, mức độ (cao / trung / thấp), độ tin cậy 0–1, bằng chứng, đề xuất sửa.
 - Ưu tiên: sai logic, edge case, bảo mật, lệch so với khối VDS. Bỏ qua chuyện văn phong nếu không ảnh hưởng đến hành vi.
 
-## graphify
+## Graphify
 
-This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
-
-When the user types `/graphify`, use the installed graphify skill or instructions before doing anything else.
-
-Rules:
-- When graphify-out/graph.json exists, run `graphify query "<question>"` before your first grep, search or source-file read for a codebase question, and put this rule in every subagent prompt that explores code. Read raw files only for lines the graph or an earlier read already located. Use `graphify path "<A>" "<B>"` for relationships and `graphify explain "<concept>"` for focused concepts. These return a scoped subgraph, usually much smaller than GRAPH_REPORT.md or raw grep output.
-- Dirty graphify-out/ files are expected after hooks or incremental updates; dirty graph files are not a reason to skip graphify. Only skip graphify if the task is about stale or incorrect graph output, or the user explicitly says not to use it.
-- If graphify-out/wiki/index.md exists, use it for broad navigation instead of raw source browsing.
-- Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
-- After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
-- A committed graphify-out/graph.json is rewritten whole on every build, so a large diff to it in a pull request is expected. Do not flag it as churn or suggest skipping the graph rebuild or its hooks.
+- Đọc skill `.codex/skills/graphify/SKILL.md` khi dùng Graphify hoặc khi người dùng gọi `/graphify`.
+- Khi có `graphify-out/graph.json`, ngoài tra cứu hẹp theo selector hoặc tên hàm đã khoanh vùng, chạy `graphify query "<câu hỏi>"` trước khi tìm trong mã nguồn. Áp dụng quy tắc này cả khi giao việc đọc code cho agent khác. Dùng `graphify path "<A>" "<B>"` để lần quan hệ và `graphify explain "<khái niệm>"` để xem cụm liên quan, rồi kiểm đoạn code đã định vị.
+- Dùng `graphify-out/wiki/index.md` nếu có để xem tổng quan. Chỉ đọc `GRAPH_REPORT.md` khi xem kiến trúc hoặc khi truy vấn chưa đủ. Đồ thị có diff là bình thường sau khi cập nhật. Bỏ qua Graphify nếu đang sửa lỗi của chính đồ thị hoặc người dùng yêu cầu.

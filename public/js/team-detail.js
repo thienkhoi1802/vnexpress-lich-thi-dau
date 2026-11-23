@@ -342,7 +342,7 @@ function syncTeamPageFavorite() {
   const favorite = readTeamPageFavorites().includes(id);
   button.toggleAttribute('disabled', !Number.isFinite(id) || id <= 0);
   button.setAttribute('aria-pressed', String(favorite));
-  tmSlot(button, 'favorite-label', favorite ? 'Bỏ theo dõi' : 'Theo dõi');
+  tmSlot(button, 'favorite-label', favorite ? 'Đang theo dõi' : 'Theo dõi');
   const icon = button.querySelector('[data-vds-icon]');
   if (icon) {
     const next = document.createElement('vds-icon');
@@ -1104,10 +1104,9 @@ function renderTeamMatchesByDate(target) {
   const container = document.getElementById(list);
   const { today, dateGroups, dates, hasMore } = teamFixtureDayData(target);
   const fixtures = target === 'fixtures';
-  if (fixtures) {
-    document.getElementById(strip).closest('.tm-fixture-controls').hidden =
-      !value && !state.fixturesSelectedTeams.length && dates.length === 1 && dateGroups[dates[0]]?.length === 1;
-  }
+  const selectedTeams = fixtures ? state.fixturesSelectedTeams : state.resultsSelectedTeams;
+  document.getElementById(strip).closest('.tm-fixture-controls').hidden =
+    !value && !selectedTeams.length && dates.length === 1 && dateGroups[dates[0]]?.length === 1;
   const empty = () => {
     const message = tmTpl('tpl-tm-fixture-empty');
     message.textContent = target === 'results' ? 'Chưa có kết quả trận đấu.' : 'Chưa có lịch thi đấu phù hợp.';
@@ -1409,6 +1408,7 @@ function switchResultsViewMode(mode) {
     renderTeamDateMenu('results');
     renderHubMatchesByDate();
   } else {
+    document.getElementById(teamMatchViews.results.strip).closest('.tm-fixture-controls').hidden = false;
     renderHubRoundsMenu();
     renderHubMatchesByRound();
   }
@@ -1954,9 +1954,17 @@ function teamFilterElement(target, part) {
   return document.getElementById(`tm-${target === 'results' ? 'results' : 'fixture'}-filter-${part}`);
 }
 
-function closeTeamFixtureFilter(target) {
-  teamFilterElement(target, 'panel').hidden = true;
-  teamFilterElement(target, 'toggle').setAttribute('aria-expanded', 'false');
+function closeTeamFixtureFilter(target, returnFocus = false) {
+  const panel = teamFilterElement(target, 'panel');
+  const toggle = teamFilterElement(target, 'toggle');
+  if (panel.open) {
+    const modal = panel.matches(':modal');
+    panel.close();
+    if (modal) document.body.classList.remove('is-scroll-locked');
+  }
+  panel.hidden = true;
+  toggle.setAttribute('aria-expanded', 'false');
+  if (returnFocus) toggle.focus();
 }
 
 let tmFilterMonth = '';
@@ -2088,6 +2096,7 @@ function setTeamFixtureFilterMode(mode) {
   const row = (arg, main, sub, side, selected, empty) => {
     const button = tmEl('button', {
       type: 'button', class: `cal-list-row${selected ? ' selected' : ''}${empty ? ' is-empty' : ''}`,
+      disabled: empty,
       'aria-pressed': String(Boolean(selected)), 'data-action': 'applyTeamFixtureFilter', 'data-arg': arg
     }, tmEl('span', { class: 'cal-list-main' }, tmEl('strong'), tmEl('span')), side);
     button.querySelector('strong').textContent = main;
@@ -2191,8 +2200,7 @@ function toggleTeamFixtureFilter() {
   if (!target) return;
   const panel = teamFilterElement(target, 'panel');
   if (!panel.hidden) {
-    closeTeamFixtureFilter(target);
-    teamFilterElement(target, 'toggle').focus();
+    closeTeamFixtureFilter(target, true);
     return;
   }
   panel.hidden = false;
@@ -2200,12 +2208,36 @@ function toggleTeamFixtureFilter() {
   tmWeekGrid = false;
   teamFilterElement(target, 'toggle').setAttribute('aria-expanded', 'true');
   setTeamFixtureFilterMode(state[`${target}ViewMode`] === 'round' ? 'round' : teamMatchViews[target].mode);
+  if (tmMobileBanner.matches) {
+    panel.showModal();
+    document.body.classList.add('is-scroll-locked');
+  } else panel.show();
   panel.querySelector('.cal-seg-btn.active')?.focus();
 }
 
+for (const target of ['fixtures', 'results']) {
+  const panel = teamFilterElement(target, 'panel');
+  panel.addEventListener('cancel', event => {
+    event.preventDefault();
+    closeTeamFixtureFilter(target, true);
+  });
+  panel.addEventListener('click', event => {
+    if (event.target !== panel || !panel.matches(':modal')) return;
+    const { left, right, top, bottom } = panel.getBoundingClientRect();
+    if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) {
+      closeTeamFixtureFilter(target, true);
+    }
+  });
+}
+tmMobileBanner.addEventListener('change', () => {
+  const target = activeTeamMatchTarget();
+  if (target && teamFilterElement(target, 'panel').open) closeTeamFixtureFilter(target, true);
+});
 document.addEventListener('keydown', event => {
   const target = activeTeamMatchTarget();
-  if (event.key === 'Escape' && target && !teamFilterElement(target, 'panel').hidden) toggleTeamFixtureFilter();
+  if (event.key !== 'Escape' || !target) return;
+  const panel = teamFilterElement(target, 'panel');
+  if (panel.open && !panel.matches(':modal')) closeTeamFixtureFilter(target, true);
 });
 document.addEventListener('click', event => {
   const target = activeTeamMatchTarget();

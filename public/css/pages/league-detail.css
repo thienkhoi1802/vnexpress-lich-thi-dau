@@ -98,6 +98,15 @@ html body .lg-fullscorer-goals.lg-fullscorer-goals { font-weight:800; font-size:
 
 /* ---- 4. Class đặt tên tay thay cho style="" nằm trong chuỗi JS ---- */
 html body .lg-dot-sm.lg-dot-sm { width: 6px; height: 6px; }
+.lg-widget-live {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: var(--vds-spacing-4xs);
+  color: var(--vds-text-negative-regular);
+  font-size: var(--vds-typography-font-size-050);
+  font-weight: var(--vds-typography-font-weight-bold);
+}
 html body .lg-kt-label.lg-kt-label { color: var(--vds-text-subdued); font-weight: 700; font-size: var(--vds-typography-font-size-050); }
 html body .lg-link-plain.lg-link-plain { color: inherit; text-decoration: none; }
 html body .lg-gd.lg-gd { font-weight: 600; }
@@ -400,26 +409,6 @@ body.page--giai-dau .lg-view-popover {
 
 .lg-view-body { display: contents; }
 
-@media (max-width: 768px) {
-  body.page--giai-dau .lg-view-popover:modal {
-    display: flex;
-    flex-direction: column;
-    box-sizing: border-box;
-    inset-inline: 0;
-    max-inline-size: 100%;
-    overflow: hidden;
-    color: var(--vds-text-regular);
-  }
-  .lg-view-popover::backdrop { background: var(--vds-color-black-alpha-060); }
-  .lg-view-popover .lg-view-body {
-    display: block;
-    min-block-size: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
-  .lg-view-popover :is(.cal-sheet-head, .cal-seg, .cal-reset-row) { flex-shrink: 0; }
-}
-
 body.page--giai-dau .lg-view-btn {
   width: var(--vds-dimension-550);
   height: calc(var(--vds-dimension-600) + var(--vds-spacing-3xs));
@@ -569,6 +558,12 @@ body.page--giai-dau .lg-view-popover .cal-reset-row {
   gap: var(--vds-spacing-2xs);
 }
 
+@media (max-width: 768px) {
+  body.page--giai-dau .lg-view-popover :is(.lg-team-search, .lg-team-row-main strong) {
+    font-size: var(--vds-typography-font-size-400);
+  }
+}
+
 /* Cụm "Tin tức <giải> mới nhất" ở tab Lịch thi đấu / Kết quả: cùng kiểu tin với trang chủ giải (.vne-league-news-item) */
 body.page--giai-dau .vne-results-news-section {
   margin-top: var(--vds-spacing-lg);
@@ -648,8 +643,17 @@ body.page--giai-dau .vne-league-banner-right { flex: 0 0 auto; }
     padding: 0;
   }
   #top-widget-matches-container > .vne-widget-match-item {
+    --lg-widget-match-width: calc(2 * var(--vds-dimension-1000) + var(--vds-dimension-500) - var(--vds-spacing-sm));
     min-height: 0;
     padding-block: var(--vds-spacing-2xs);
+  }
+  body.page--giai-dau .vne-top-schedule-widget .vne-top-widget-arrow.right {
+    display: flex;
+    inline-size: var(--vds-dimension-400);
+    color: var(--vds-icon-fill-regular);
+  }
+  body.page--giai-dau .vne-top-schedule-widget .vne-top-widget-arrow.right.is-off {
+    visibility: hidden;
   }
   body.page--giai-dau .vne-top-schedule-widget .vne-widget-match-time {
     margin-block-end: var(--vds-spacing-2xs);
@@ -814,6 +818,15 @@ body.page--giai-dau .vne-hub-sidebar > .vne-news-ad:first-child {
   body.page--giai-dau .lg-league-picker:has(.lg-league-picker-panel:not([hidden]))::before { content: ""; position: fixed; inset: 0; z-index: 299; background: var(--vds-color-black-alpha-060); }
   body.page--giai-dau .lg-league-picker-panel { position: fixed; z-index: 300; top: auto; left: 0; right: 0; bottom: 0; width: auto; max-width: none; max-height: 80vh; padding: var(--vds-spacing-sm) var(--vds-spacing-md) var(--vds-spacing-md); border: 0; border-radius: var(--vds-radii-lg) var(--vds-radii-lg) 0 0; box-shadow: none; animation: lg-sheet-up 0.22s ease-out; }
   body.page--giai-dau .lg-league-picker-list { max-height: none; flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+  body.page--giai-dau .lg-schedule-controls .vne-active-teams-banner {
+    scrollbar-width: none;
+  }
+  body.page--giai-dau .lg-schedule-controls .vne-active-teams-banner::-webkit-scrollbar {
+    display: none;
+  }
+  body.page--giai-dau :is(.lg-league-picker-search, .lg-league-picker-option > span > span) {
+    font-size: var(--vds-typography-font-size-400);
+  }
   body.page--giai-dau .lg-league-picker-search {
     block-size: var(--vds-dimension-550);
     flex: none;
@@ -845,9 +858,18 @@ body.page--giai-dau .vne-hub-sidebar > .vne-news-ad:first-child {
 /* Popup chọn giải: tiêu đề + nút X luôn hiện trên mobile, ẩn trên desktop (droplist) */
 .lg-league-picker-head { display: none; }
 @media (max-width: 768px) {
-  body.page--giai-dau .lg-league-picker-head { display: flex; align-items: center; justify-content: space-between; flex: 0 0 auto; padding-bottom: var(--vds-spacing-2xs); }
+  body.page--giai-dau .lg-league-picker-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    min-block-size: var(--vds-dimension-600);
+    margin-inline: calc(-1 * var(--vds-spacing-md));
+    padding-inline: var(--vds-spacing-md);
+  }
   body.page--giai-dau .lg-league-picker-title { font: var(--vds-font-microcopy-label-bold-md, 700 16px/1.5 var(--vds-microcopy-font-family)); color: var(--vds-text-regular); }
-  body.page--giai-dau .lg-league-picker-panel { padding-top: var(--vds-spacing-2xs); }
+  body.page--giai-dau .lg-league-picker-panel { padding-block-start: var(--vds-spacing-none); overflow: hidden; }
 }
 
 body.page--giai-dau #tab-pane-lich-thi-dau .vne-results-main-h1,
@@ -966,7 +988,8 @@ body.page--giai-dau .lg-topscorers-header {
     margin-block-end: var(--vds-spacing-none);
   }
   #league-hero-article-container .vne-league-hero-body {
-    padding: var(--vds-spacing-sm);
+    padding-block: var(--vds-spacing-sm);
+    padding-inline: var(--vds-spacing-none);
   }
   .vne-league-sidebar-column > .lg-news-standings { display: none; }
   #league-news-list-container > .lg-news-standings { margin-block: var(--vds-spacing-sm); }
@@ -1209,6 +1232,9 @@ body.page--giai-dau .lg-full-scorers .lg-fullscorer-goals.lg-fullscorer-goals {
   font-weight: var(--vds-typography-font-weight-bold);
 }
 @media (max-width: 768px) {
+  #lg-standings-heading .lg-label-muted {
+    font-size: var(--vds-typography-font-size-400);
+  }
   #tab-pane-bang-xep-hang .lg-full-scorers .vne-table-full {
     table-layout: fixed;
   }
@@ -1216,7 +1242,10 @@ body.page--giai-dau .lg-full-scorers .lg-fullscorer-goals.lg-fullscorer-goals {
     box-sizing: border-box;
   }
   #tab-pane-bang-xep-hang .lg-full-scorers .vne-table-full thead th:first-child {
-    width: var(--vds-dimension-550);
+    width: var(--vds-dimension-300);
+  }
+  #tab-pane-bang-xep-hang .lg-full-scorers .vne-table-full tr > :is(th, td):first-child:not([colspan]) {
+    padding-inline: 0;
   }
   .lg-full-scorers .vne-table-full tr > :is(th, td):nth-child(-n+2):not([colspan]) {
     position: sticky;
@@ -1224,7 +1253,7 @@ body.page--giai-dau .lg-full-scorers .lg-fullscorer-goals.lg-fullscorer-goals {
     z-index: 1;
   }
   #tab-pane-bang-xep-hang .lg-full-scorers .vne-table-full tr > :is(th, td):nth-child(2) {
-    inset-inline-start: var(--vds-dimension-550);
+    inset-inline-start: var(--vds-dimension-300);
     border-inline-end: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular);
   }
   .lg-full-scorers .vne-table-full td {
@@ -1340,6 +1369,10 @@ body.page--giai-dau #fixtures-favorites-manage {
 
 /* Ngôi sao đội yêu thích cạnh nút lọc: sáng khi đang lọc theo đội yêu thích. */
 body.page--giai-dau .lg-fav-star[hidden] { display: none; }
+body.page--giai-dau .lg-fav-star > :is(vds-icon, svg[data-vds-icon]) {
+  inline-size: var(--vds-dimension-200);
+  block-size: var(--vds-dimension-200);
+}
 body.page--giai-dau .lg-fav-star.is-active {
   background: var(--vds-component-button-surface-accent-rest);
   border-color: var(--vds-component-button-surface-accent-rest);

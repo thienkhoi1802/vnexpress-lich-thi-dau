@@ -86,7 +86,8 @@ const HOT_TEAMS = [
   { id: 496, name: 'Juventus', country: 'Ý', logo: 'https://is.vnecdn.net/objects/teams/496.png?v=1', leagueId: 135 },
   { id: 505, name: 'Inter Milan', country: 'Ý', logo: 'https://is.vnecdn.net/objects/teams/505.png?v=1', leagueId: 135 },
   { id: 85, name: 'PSG', country: 'Pháp', logo: 'https://is.vnecdn.net/objects/teams/85.png?v=1', leagueId: 61 },
-  { id: 541, name: 'Real Madrid', country: 'Tây Ban Nha', logo: 'https://is.vnecdn.net/objects/teams/541.png?v=1', leagueId: 140 }
+  { id: 541, name: 'Real Madrid', country: 'Tây Ban Nha', logo: 'https://is.vnecdn.net/objects/teams/541.png?v=1', leagueId: 140 },
+  { id: 165, name: 'Dortmund', country: 'Đức', logo: 'https://is.vnecdn.net/objects/teams/165.png?v=1', leagueId: 78 }
 ];
 
 const FEATURED_TEAMS = {
@@ -1235,7 +1236,10 @@ function renderHomeFootballMatches(html, matches, items, day, mode) {
         const href = `/doi-bong/${slug}${id > 0 ? `-${id}` : ''}`;
         return `<a class="vne-team-name ltd-match-team-link" href="${href}">${escapeHtml(team.team_name)}</a>`;
       })
-      .replaceAll('class="vne-team-logo" src=""', () => `class="vne-team-logo" src="${escapeHtml(teams[logoIndex++].logo || 'https://is.vnecdn.net/objects/teams/42.png?v=1')}"`)
+      .replaceAll('class="vne-team-logo" src=""', () => {
+        const logo = teams[logoIndex++].logo;
+        return logo ? `class="vne-team-logo" src="${escapeHtml(logo)}"` : 'class="vne-team-logo" hidden';
+      })
       .replace(/<span data-slot="score">.*?<\/span>/, () => score)
       .replace('class="ltd-match-detail-link" href=""', () => `class="ltd-match-detail-link" href="${item.href}" aria-label="Chi tiết trận ${escapeHtml(item.label)}"`);
     const leagueId = Number(match.league_id);

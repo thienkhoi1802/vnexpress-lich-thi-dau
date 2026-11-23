@@ -16,8 +16,9 @@
   <link rel="stylesheet" href="/css/style.css?v=35">
   <link rel="stylesheet" href="/css/auth.css?v=16">
   <link rel="stylesheet" href="/css/vds-adaptations.css?v=332">
-  <link rel="stylesheet" href="/css/pages/home.css?v=308">
-  <link rel="stylesheet" href="/css/header.css?v=20">
+  <link rel="stylesheet" href="/css/pages/home.css?v=364">
+  <link rel="stylesheet" href="/css/pages/schedule-filter.css?v=4">
+  <link rel="stylesheet" href="/css/header.css?v=21">
   <link rel="stylesheet" href="/css/pages/home-rail.css?v=139">
 
   <script src="/js/core/filter-layout.js?v=2"></script>
@@ -64,11 +65,11 @@
               <vds-icon name="SportSoccer__Regular__16" size="16"></vds-icon>
               <span>Kết quả</span>
             </a>
-            <a href="/live" class="vne-tab-btn" id="tab-live" role="tab" aria-selected="false" hidden
+            <a href="/live" class="vne-tab-btn" id="tab-live" role="tab" aria-selected="false"
                data-action="switchMode" data-arg="live" data-arg2="true" data-pass-event>
               <span class="live-dot-pulse" aria-hidden="true"></span>
               <span>LIVE</span>
-              <span class="vne-live-pill-badge" id="live-count-badge">0</span>
+              <span class="vne-live-pill-badge" id="live-count-badge" hidden>0</span>
             </a>
           </nav>
         </div>
@@ -148,8 +149,6 @@
                   <nav class="ltd-mode-tabs" aria-label="Lịch thi đấu và kết quả">
                     <vds-button href="/lich-thi-dau" variant="ghost" class="vne-title-tab ltd-mode-tab" data-title-mode="future"
                                 data-action="switchMode" data-arg="future" data-arg2="true" data-pass-event><span class="ltd-mode-tab-text">Lịch thi đấu</span></vds-button>
-                    <vds-button href="/live" variant="ghost" class="vne-title-tab ltd-mode-tab" data-title-mode="live" hidden
-                                data-action="switchMode" data-arg="live" data-arg2="true" data-pass-event>Live</vds-button>
                     <vds-button href="/ket-qua" variant="ghost" class="vne-title-tab ltd-mode-tab" data-title-mode="past"
                                 data-action="switchMode" data-arg="past" data-arg2="true" data-pass-event><span class="ltd-mode-tab-text">Kết quả</span></vds-button>
                   </nav>
@@ -177,6 +176,9 @@
                   </button>
 
                   <div class="vne-cal-wrap">
+                    <vds-button id="ltd-live-filter" class="vne-calendar-btn ltd-live-filter" size="sm" variant="contained-bordered"
+                                aria-label="LIVE: chỉ xem trận đang diễn ra" aria-pressed="false"
+                                data-action="setMatchStatus" data-arg="live"><span class="ltd-live-dot" aria-hidden="true"></span> LIVE <span class="ltd-live-filter-clear" aria-hidden="true"><vds-icon name="Dismiss__Regular__16"></vds-icon></span></vds-button>
                     <button type="button" class="vne-calendar-btn" id="btn-calendar"
                             title="Tuỳ chọn xem: ngày, tuần, vòng" aria-label="Tuỳ chọn xem: ngày, tuần, vòng"
                             aria-haspopup="dialog" aria-expanded="false" aria-controls="cal-popover"
@@ -206,6 +208,10 @@
               <div id="matches-main-container" aria-live="polite">
                 <!-- football-matches -->
               </div>
+              <section class="ltd-live-news" aria-labelledby="ltd-live-news-title">
+                <h2 id="ltd-live-news-title" class="vds-text-heading-sm vds-visually-hidden">Tin thể thao</h2>
+                <div id="ltd-live-news"></div>
+              </section>
               </div>
             </section>
 
@@ -421,11 +427,13 @@
         <div class="vne-match-teams-score">
           <div class="vne-team-side home" data-slot="home">
             <a class="vne-team-name ltd-match-team-link" href=""></a>
-            <img class="vne-team-logo" src="" alt="" loading="lazy" decoding="async" data-fallback="https://is.vnecdn.net/objects/teams/42.png?v=1">
+            <img class="vne-team-logo" src="" alt="" loading="lazy" decoding="async" data-fallback="hide">
+            <vds-icon class="vne-team-logo ltd-team-shield" name="ShieldTask__Regular__24" aria-hidden="true"></vds-icon>
           </div>
           <span data-slot="score"><!-- .vne-score-box: tỉ số hoặc giờ đá --></span>
           <div class="vne-team-side away" data-slot="away">
-            <img class="vne-team-logo" src="" alt="" loading="lazy" decoding="async" data-fallback="https://is.vnecdn.net/objects/teams/42.png?v=1">
+            <img class="vne-team-logo" src="" alt="" loading="lazy" decoding="async" data-fallback="hide">
+            <vds-icon class="vne-team-logo ltd-team-shield" name="ShieldTask__Regular__24" aria-hidden="true"></vds-icon>
             <a class="vne-team-name ltd-match-team-link" href=""></a>
           </div>
         </div>
@@ -579,6 +587,12 @@
       </div>
     </div>
   </template>
+  <template id="tpl-ltd-schedule-news">
+    <a class="ltd-schedule-news">
+      <img alt="" loading="lazy" data-fallback="https://s1.vnecdn.net/vnexpress/restruct/i/v9525/v2_2019/pc/graphics/placeholder.png">
+      <p class="ltd-schedule-news-title vds-text-article-title-primary-bold-sm" data-slot="title"></p>
+    </a>
+  </template>
   <template id="tpl-news-card">
     <a class="vne-news-card"><div class="vne-news-thumb-col"><img class="vne-news-thumb" alt="" loading="lazy" data-fallback="https://s1.vnecdn.net/vnexpress/restruct/i/v9525/v2_2019/pc/graphics/placeholder.png"></div><div class="vne-news-text-col"><div><h3 class="vne-news-heading" data-slot="title"></h3><p class="vne-news-lead" data-slot="lead"></p></div><div class="vne-news-meta"><span data-slot="time"></span> <span>•</span> <span class="vne-news-category-pill" data-slot="cat"></span></div></div></a>
   </template>
@@ -664,10 +678,11 @@
   <script src="/js/footer.js?v=2"></script>
   <script src="/js/featured-teams.js?v=4"></script>
   <script src="/js/header.js?v=7"></script>
-  <script src="/js/app.js?v=328"></script>
-  <script src="/js/home-rail.js?v=152"></script>
+  <script src="/js/core/fixture-score.js?v=1"></script>
+  <script src="/js/app.js?v=357"></script>
+  <script src="/js/home-rail.js?v=154"></script>
   <!-- Công cụ Specs cho DEV: chỉ nạp ở localhost hoặc khi bật bằng ?specs=1 (tắt: ?specs=0) -->
-  <script>(function () { try { if (new URLSearchParams(location.search).get('specs') === '0') return; var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/css/dev-specs.css?v=31'; document.head.appendChild(l); ['/js/dev-specs-data.js?v=114', '/js/dev-specs.js?v=51'].forEach(function (src) { var e = document.createElement('script'); e.src = src; e.async = false; document.body.appendChild(e); }); } catch (e) { /* bỏ qua */ } })();</script>
+  <script>(function () { try { if (new URLSearchParams(location.search).get('specs') === '0') return; var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/css/dev-specs.css?v=34'; document.head.appendChild(l); ['/js/dev-specs-data.js?v=128', '/js/dev-specs.js?v=55'].forEach(function (src) { var e = document.createElement('script'); e.src = src; e.async = false; document.body.appendChild(e); }); } catch (e) { /* bỏ qua */ } })();</script>
   <!-- Công cụ nội bộ: chỉ nạp ở localhost (file dev-preview-btn.js không deploy, không lên GitHub) -->
   <script>if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { var s = document.createElement('script'); s.src = '/dev-preview-btn.js'; document.head.appendChild(s); }</script>
 </body>

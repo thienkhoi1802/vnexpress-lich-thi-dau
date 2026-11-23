@@ -73,8 +73,8 @@ body:not(.page--bai-viet) .ltd-header-actions .vne-header-avatar {
 .ltd-notifications p { margin: 0; }
 @media (max-width: 768px) {
   .ltd-site-header .ltd-header-actions .vds-button-touch {
-    width: var(--vds-dimension-550);
-    min-width: var(--vds-dimension-550);
+    width: var(--vds-dimension-500);
+    min-width: var(--vds-dimension-500);
     height: var(--vds-dimension-550);
     min-height: var(--vds-dimension-550);
   }

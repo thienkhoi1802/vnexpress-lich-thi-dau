@@ -585,7 +585,13 @@ function renderTopMatchWidget(matches) {
     el.setAttribute('data-arg3', m.away_team.team_name);
     lgSlot(el, 'date', window.vdsFormatFixtureWidget(m.event_date, isFinished));
     const timeBox = el.querySelector('.vne-widget-match-time');
-    if (isLive) timeBox.append(lgMsg('live-dot-pulse lg-dot-sm', '', 'span'));
+    if (isLive) {
+      const live = lgMsg('lg-widget-live', '', 'span');
+      const dot = lgMsg('live-dot-pulse lg-dot-sm', '', 'span');
+      dot.setAttribute('aria-hidden', 'true');
+      live.append(dot, 'LIVE');
+      timeBox.append(live);
+    }
     if (isFinished) timeBox.append(lgMsg('lg-kt-label', 'KT', 'span'));
 
     const rows = el.querySelectorAll('.vne-widget-team-row');
@@ -1681,7 +1687,7 @@ function syncLeaguePageFavorite() {
   const following = lgReadFavoriteIds(LG_FAVORITE_LEAGUES_KEY).includes(id);
   button.toggleAttribute('disabled', !Number.isInteger(id) || id <= 0);
   button.setAttribute('aria-pressed', String(following));
-  lgSlot(button, 'favorite-label', following ? 'Bỏ theo dõi' : 'Theo dõi');
+  lgSlot(button, 'favorite-label', following ? 'Đang theo dõi' : 'Theo dõi');
 }
 
 function toggleLeaguePageFavorite() {

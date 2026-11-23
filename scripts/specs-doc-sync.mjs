@@ -61,7 +61,8 @@ function region(page, r) {
           <p><a href="${esc(tryUrl)}">Mở vùng trên trang</a> · <a href="#${esc(r.id)}">Yêu cầu ${esc(r.id)}</a></p>
           <h5>Tổng quan</h5>${list(t.overview)}
           <h5>Hiển thị</h5>${r.matchExamples ? matchExamples(r.matchExamples) : anatomy}${list(t.display)}${r.toastExample ? `<p>Mẫu thông báo “${esc(r.toastExample.message)}” có nút <b>${esc(r.toastExample.action)}</b>.</p>` : ''}${r.mobile ? `<p><b>Trên điện thoại.</b> ${esc(r.mobile)}</p>` : ''}${more('Hiển thị', r.display)}
-          <h5>Quy tắc</h5>${list(t.rule)}${taskflow(r.taskflow)}${more('Quy tắc', r.detail)}${r.risks?.length ? `
+          <h5>Quy tắc</h5>${list(t.rule)}${more('Quy tắc', r.detail)}
+          <h5>Điều hướng</h5>${r.navigation.length ? list(r.navigation) : '<p>Thao tác tại chỗ.</p>'}${taskflow(r.taskflow)}${r.risks?.length ? `
           <p>Rủi ro: ${r.risks.map(id => `<a href="#${esc(id)}">${esc(id)}</a>`).join(', ')}</p>` : ''}
 ${r.acceptance ? `<details><summary>QC · Ca kiểm tại vùng</summary><ol>${r.acceptance.map(([condition, action, result]) => `<li><b>${esc(condition)}</b><p>${esc(action)}</p><p><b>Mong đợi.</b> ${esc(result)}</p></li>`).join('')}</ol></details>` : ''}
         </div>

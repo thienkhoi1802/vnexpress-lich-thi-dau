@@ -13,7 +13,8 @@
   <link rel="stylesheet" href="/css/style.css?v=35">
   <link rel="stylesheet" href="/css/auth.css?v=16">
   <link rel="stylesheet" href="/css/vds-adaptations.css?v=340">
-  <link rel="stylesheet" href="/css/pages/team-detail.css?v=170">
+  <link rel="stylesheet" href="/css/pages/team-detail.css?v=180">
+  <link rel="stylesheet" href="/css/pages/schedule-filter.css?v=4">
   <script src="/vds-0.5.0/components/vds-components.js" defer></script>
   <script src="/js/core/toast.js?v=1" defer></script>
   <script src="/js/auth.js?v=21" defer></script>
@@ -59,7 +60,7 @@
 
   <link rel="stylesheet" href="/css/pages/football-detail-fixtures.css?v=3">
   <link rel="stylesheet" href="/css/pages/football-detail-loading.css?v=4">
-  <link rel="stylesheet" href="/css/header.css?v=20">
+  <link rel="stylesheet" href="/css/header.css?v=21">
 </head>
 <body class="page page--doi-bong">
   <a class="skip-link" href="#main">Bỏ qua tới nội dung chính</a>
@@ -230,10 +231,10 @@
         <div class="vne-rounds-pills-scroll" id="fixtures-rounds-pills-container"></div>
         <div class="tm-fixture-filter">
           <button type="button" class="vne-calendar-btn tm-view-btn" id="tm-fixture-filter-toggle" title="Bộ lọc lịch thi đấu" aria-label="Bộ lọc lịch thi đấu" aria-haspopup="dialog" aria-expanded="false" aria-controls="tm-fixture-filter-panel" data-action="toggleTeamFixtureFilter"><vds-icon name="Filter__Regular__16" size="16"></vds-icon></button>
-          <div id="tm-fixture-filter-panel" class="vne-cal tm-fixture-filter-panel" role="dialog" aria-labelledby="tm-fixture-filter-title" hidden>
-            <div class="tm-fixture-filter-heading">
-              <strong id="tm-fixture-filter-title">Bộ lọc lịch thi đấu</strong>
-              <vds-button-touch icon="Dismiss__Regular" aria-label="Đóng bộ lọc" data-action="toggleTeamFixtureFilter"></vds-button-touch>
+          <dialog id="tm-fixture-filter-panel" class="vne-cal tm-fixture-filter-panel schedule-filter-sheet" aria-labelledby="tm-fixture-filter-title" hidden>
+            <div class="cal-sheet-head">
+              <h3 class="cal-sheet-title" id="tm-fixture-filter-title">Bộ lọc lịch thi đấu</h3>
+              <vds-button-touch class="cal-sheet-close" icon="Dismiss__Regular" aria-label="Đóng bộ lọc" data-action="toggleTeamFixtureFilter"></vds-button-touch>
             </div>
             <div class="cal-seg" role="group" aria-label="Chế độ xem lịch thi đấu">
               <button type="button" class="cal-seg-btn" data-action="setTeamFixtureFilterMode" data-arg="date">Ngày</button>
@@ -242,7 +243,7 @@
             </div>
             <div class="tm-fixture-filter-options" id="tm-fixture-filter-options"></div>
             <div class="cal-reset-row"><button type="button" class="cal-reset" data-action="resetTeamFixtureFilter">Đặt lại</button></div>
-          </div>
+          </dialog>
         </div>
       </nav>
 
@@ -294,10 +295,10 @@
             <div class="vne-rounds-pills-scroll" id="hub-rounds-pills-container"></div>
             <div class="tm-fixture-filter">
               <button type="button" class="vne-calendar-btn tm-view-btn" id="tm-results-filter-toggle" title="Bộ lọc kết quả" aria-label="Bộ lọc kết quả" aria-haspopup="dialog" aria-expanded="false" aria-controls="tm-results-filter-panel" data-action="toggleTeamFixtureFilter"><vds-icon name="Filter__Regular__16" size="16"></vds-icon></button>
-          <div id="tm-results-filter-panel" class="vne-cal tm-fixture-filter-panel" role="dialog" aria-labelledby="tm-results-filter-title" hidden>
-            <div class="tm-fixture-filter-heading">
-              <strong id="tm-results-filter-title">Bộ lọc kết quả</strong>
-              <vds-button-touch icon="Dismiss__Regular" aria-label="Đóng bộ lọc" data-action="toggleTeamFixtureFilter"></vds-button-touch>
+          <dialog id="tm-results-filter-panel" class="vne-cal tm-fixture-filter-panel schedule-filter-sheet" aria-labelledby="tm-results-filter-title" hidden>
+            <div class="cal-sheet-head">
+              <h3 class="cal-sheet-title" id="tm-results-filter-title">Bộ lọc kết quả</h3>
+              <vds-button-touch class="cal-sheet-close" icon="Dismiss__Regular" aria-label="Đóng bộ lọc" data-action="toggleTeamFixtureFilter"></vds-button-touch>
             </div>
             <div class="cal-seg" role="group" aria-label="Chế độ xem kết quả">
               <button type="button" class="cal-seg-btn" data-action="setTeamFixtureFilterMode" data-arg="date">Ngày</button>
@@ -306,7 +307,7 @@
             </div>
             <div class="tm-fixture-filter-options" id="tm-results-filter-options"></div>
             <div class="cal-reset-row"><button type="button" class="cal-reset" data-action="resetTeamFixtureFilter">Đặt lại</button></div>
-          </div>
+          </dialog>
             </div>
           </nav>
           <!-- Container kết quả (Rendered dynamically: Gom nhóm theo ngày hoặc Gom nhóm theo vòng) -->
@@ -639,7 +640,7 @@
   <script src="/js/header.js?v=7"></script>
   <script src="/js/footer.js?v=2"></script>
   <script src="/js/core/fixture-score.js?v=1"></script>
-  <script src="/js/team-detail.js?v=92"></script>
+  <script src="/js/team-detail.js?v=96"></script>
 
   <!-- =========================================================================
        MODAL POP-UP: CHỌN ĐỘI BÓNG (DÙNG CHUNG CHO LỊCH THI ĐẤU & KẾT QUẢ)
@@ -688,7 +689,7 @@
   </div>
 
   <!-- Công cụ Specs cho DEV: chỉ nạp ở localhost hoặc khi bật bằng ?specs=1 (tắt: ?specs=0) -->
-  <script>(function () { try { if (new URLSearchParams(location.search).get('specs') === '0') return; var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/css/dev-specs.css?v=31'; document.head.appendChild(l); ['/js/dev-specs-data.js?v=114', '/js/dev-specs.js?v=51'].forEach(function (src) { var e = document.createElement('script'); e.src = src; e.async = false; document.body.appendChild(e); }); } catch (e) { /* bỏ qua */ } })();</script>
+  <script>(function () { try { if (new URLSearchParams(location.search).get('specs') === '0') return; var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/css/dev-specs.css?v=34'; document.head.appendChild(l); ['/js/dev-specs-data.js?v=128', '/js/dev-specs.js?v=55'].forEach(function (src) { var e = document.createElement('script'); e.src = src; e.async = false; document.body.appendChild(e); }); } catch (e) { /* bỏ qua */ } })();</script>
   <!-- Công cụ nội bộ: chỉ nạp ở localhost (file dev-preview-btn.js không deploy, không lên GitHub) -->
   <script>if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { var s = document.createElement('script'); s.src = '/dev-preview-btn.js'; document.head.appendChild(s); }</script>
 </body>

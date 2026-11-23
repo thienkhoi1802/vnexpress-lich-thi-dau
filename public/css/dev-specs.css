@@ -26,7 +26,7 @@ body:has(.vne-demo-sw) .vs-launch { bottom: calc(var(--vds-spacing-sm) + 56px); 
 
 /* ---------- Thanh chế độ soi ---------- */
 .vs-bar {
-  position: fixed; left: 50%; top: var(--vds-spacing-sm); transform: translateX(-50%); z-index: 2147482600;
+  position: fixed; right: var(--vds-spacing-sm); top: var(--vds-spacing-sm); z-index: 2147482600;
   display: flex; align-items: center; gap: var(--vds-spacing-2xs); max-width: calc(100vw - 2 * var(--vds-spacing-sm));
   padding: var(--vds-spacing-3xs) var(--vds-spacing-3xs) var(--vds-spacing-3xs) var(--vds-spacing-sm);
   border-radius: var(--vds-radii-circle); background: var(--vds-surface-dark-000); color: var(--vds-text-on-color-regular);
@@ -45,7 +45,7 @@ body:has(.vne-demo-sw) .vs-launch { bottom: calc(var(--vds-spacing-sm) + 56px); 
 
 /* ---------- Chuyển Desktop / Mobile ---------- */
 .vs-controls:not([hidden]) {
-  position: fixed; top: var(--vds-spacing-sm); left: var(--vds-spacing-sm); z-index: 2147483200;
+  position: fixed; top: var(--vds-spacing-sm); right: var(--vds-spacing-sm); z-index: 2147483200;
   display: grid; gap: var(--vds-spacing-3xs); padding: var(--vds-spacing-3xs);
   border-radius: var(--vds-radii-lg); background: var(--vds-surface-dark-000);
   box-shadow: var(--vds-shadow-component-widget);
@@ -105,6 +105,14 @@ body:has(.vne-demo-sw) .vs-launch { bottom: calc(var(--vds-spacing-sm) + 56px); 
   width: var(--vs-panel-width); display: flex; flex-direction: column;
   border: 1px solid var(--vds-border-subdued); border-radius: var(--vds-radii-lg); background: var(--vds-surface-000);
   box-shadow: var(--vds-shadow-component-widget); overflow: hidden; animation: vs-slide .22s cubic-bezier(.2,.8,.2,1);
+}
+@media (min-width: 769px) {
+  body:has(> .vs-controls:not([hidden])) > .vs-panel:not(.is-left) {
+    top: calc(var(--vds-spacing-sm) + var(--vds-dimension-1000));
+  }
+  body:has(> .vs-bar:not([hidden])) > .vs-panel:not(.is-left) {
+    top: calc(var(--vds-spacing-sm) + var(--vds-dimension-500) + var(--vds-spacing-3xs));
+  }
 }
 .vs-panel-head { flex: 0 0 auto; padding: var(--vds-spacing-sm) var(--vds-spacing-sm) var(--vds-spacing-xs); border-bottom: 1px solid var(--vds-border-subdued); }
 .vs-handle { display: none; }
@@ -415,7 +423,7 @@ html.vs-inspecting [data-vs-ui] input { cursor: text !important; }
 
 @keyframes vs-slide { from { opacity: 0; transform: translateX(16px); } }
 @keyframes vs-rise { from { transform: translateY(100%); } }
-@keyframes vs-drop { from { opacity: 0; transform: translate(-50%, -8px); } }
+@keyframes vs-drop { from { opacity: 0; transform: translateY(calc(-1 * var(--vds-spacing-2xs))); } }
 @keyframes vs-pop { from { opacity: 0; transform: translate(var(--vs-x), var(--vs-y)) scale(.6); } }
 @keyframes vs-pulse { 50% { box-shadow: 0 0 0 2px rgb(from var(--vds-border-info-regular) r g b / .15); } }
 @media (prefers-reduced-motion: reduce) { [data-vs-ui], [data-vs-ui] * { animation: none !important; transition: none !important; } }
@@ -753,3 +761,28 @@ body:has(.vs-round-guide) .vs-pin { visibility: hidden; }
   .vs-taskflow-branch::before, .vs-taskflow-branch::after,
   .vs-taskflow-join, .vs-taskflow-branch > .vs-taskflow-arrow { display: none; }
 }
+
+@container (max-width: 24rem) {
+  .vs-taskflow-with-steps .vs-taskflow-decision {
+    inline-size: auto;
+    min-block-size: 0;
+    padding-inline: var(--vds-spacing-xs);
+    clip-path: none;
+  }
+  .vs-taskflow-with-steps .vs-taskflow-branch,
+  .vs-taskflow-with-steps .vs-taskflow-steps .vs-taskflow-node { text-align: start; }
+  .vs-taskflow-with-steps .vs-taskflow-steps .vs-taskflow-arrow { display: none; }
+  .vs-taskflow-with-steps .vs-taskflow-steps { margin-block-start: var(--vds-spacing-3xs); }
+}
+
+.vs-suggested-teams {
+  inline-size: 100%;
+  margin-block-start: var(--vds-spacing-2xs);
+  border-collapse: collapse;
+}
+.vs-suggested-teams :is(th, td) {
+  padding: var(--vds-spacing-3xs) var(--vds-spacing-2xs);
+  border-block-end: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular);
+  text-align: start;
+}
+.vs-suggested-teams tbody th { font-weight: inherit; }

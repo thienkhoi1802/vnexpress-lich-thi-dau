@@ -283,6 +283,13 @@ async function initApp() {
     renderSidebarFilters();
   }
 
+  const requestedDate = urlParams.get('date');
+  if (state.currentMode === 'future' && requestedDate === addDaysIso(TODAY_DATE, 1)) {
+    state.selectedDate = requestedDate;
+    state.schedule.focusDate = requestedDate;
+    state.schedule.initial = false;
+  }
+
   generateDateTabs();
   await Promise.all([
     loadFixtures(),
@@ -430,6 +437,10 @@ async function loadConfig() {
 
 // Render Left Sidebar Leagues & Hot Teams
 function renderSidebarFilters() {
+  const liveFilter = document.getElementById('ltd-live-filter');
+  const liveOnly = state.matchStatus === 'live';
+  liveFilter.setAttribute('aria-pressed', String(liveOnly));
+  liveFilter.setAttribute('aria-label', liveOnly ? 'Bỏ lọc LIVE' : 'LIVE: chỉ xem trận đang diễn ra');
   if (!state.config) return;
 
   const leagueListEl = document.getElementById('league-filter-list');
@@ -601,8 +612,26 @@ function scheduleLiveRefresh() {
   }, 45000);
 }
 
+function exitLiveFilter() {
+  if (state.matchStatus !== 'live') return false;
+  state.matchStatus = 'all';
+  scheduleLiveRefresh();
+  return true;
+}
+
 function applyMatchStatus(status) {
   state.matchStatus = status;
+  if (status === 'live') {
+    state.selectedLeague = null;
+    state.selectedLeagues = [];
+    state.selectedTeam = null;
+    state.selectedTeamMeta = null;
+    state.selectedTeams = [];
+    state.favMode = false;
+    favoriteFilterGroup = null;
+    favoriteShortcutSelection = null;
+    showFilterToast();
+  }
   resetScheduleControls();
   if (['future', 'past'].includes(state.currentMode)) state.schedule.focusDate = TODAY_DATE;
   resetRange();
@@ -640,6 +669,7 @@ function matchStatusRow() {
 }
 
 let teamStripMoreOpen = false;
+let lastSearchedTeam = null;
 
 function renderMobileFavoriteControls() {
   const popup = document.getElementById('ltd-favorite-overflow');
@@ -648,7 +678,10 @@ function renderMobileFavoriteControls() {
   const all = favoritesFilterActive(); // một đội yêu thích đang chọn: sao chỉ nhạt, bấm sao để lọc lại toàn bộ
   const pool = active ? new Map(favTeamPool().map(team => [Number(team.id), team])) : null;
   const teams = active ? state.favTeams.map(id => pool.get(Number(id))).filter(Boolean) : [];
-  const buttons = teams.slice(0, 3).map(team => {
+  const recent = lastSearchedTeam;
+  const otherTeams = teams.filter(team => Number(team.id) !== recent?.id);
+  const shortcuts = recent ? [recent, ...otherTeams].slice(0, 3) : otherTeams.slice(0, 3);
+  const buttons = shortcuts.map(team => {
     const button = tpl('tpl-favorite-team-logo');
     const selected = Number(state.selectedTeam) === Number(team.id) && !favoritesFilterActive();
     button.setAttribute('data-arg', team.id);
@@ -658,7 +691,7 @@ function renderMobileFavoriteControls() {
     setTeamFilterLogo(button, team.logo);
     return button;
   });
-  const moreTeamCount = teams.length - buttons.length;
+  const moreTeamCount = otherTeams.length - (buttons.length - Number(Boolean(recent)));
   const focused = overflow.contains(document.activeElement) ? document.activeElement.dataset.arg : null;
   overflow.replaceChildren(...teams.map(team => favoriteFilterOption(
     team.id, team.name, Number(state.selectedTeam) === Number(team.id) && !favoritesFilterActive(), team.logo
@@ -726,7 +759,9 @@ function renderTeamStrip() {
   if (!strip) return;
   const popup = document.getElementById('ltd-team-overflow');
   const restoreFocus = popup?.contains(document.activeElement);
-  const ids = filterIsMobile() && mobileFavoritesFilterActive() ? [] : activeTeamFilterIds().map(Number);
+  const ids = activeTeamFilterIds().map(Number);
+  if (filterIsMobile() && mobileFavoritesFilterActive()) ids.length = 0;
+  else if (filterIsMobile() && ids.length === 1 && ids[0] === lastSearchedTeam?.id) ids.length = 0;
   const status = state.matchStatus;
   if (ids.length <= 3) teamStripMoreOpen = false;
   if (popup) {
@@ -1073,8 +1108,9 @@ function pickSearchTeam(teamId) {
   const id = Number(teamId);
   if (!Number.isFinite(id) || id <= 0) return;
   if (state.teamFilterMode !== 'search') { toggleFavTeam(id); return; }
+  const fromSearch = Boolean(normalizeSearch(state.teamFilterQuery));
   closeTeamFilter();
-  applyTeamIds([id], { notifyFilter: true });
+  applyTeamIds([id], { notifyFilter: true, fromSearch });
 }
 
 function showFilterToast(label) {
@@ -1564,11 +1600,13 @@ function showMoreTeamFilters() {
   renderTeamFilter();
 }
 
-function applyTeamIds(list, { keepDate = false, favoriteGroup = false, favoriteShortcut = false, notifyFilter = false } = {}) {
+function applyTeamIds(list, { keepDate = false, favoriteGroup = false, favoriteShortcut = false, notifyFilter = false, fromSearch = false } = {}) {
   const ids = [...new Set(list.map(Number))].filter(id => Number.isFinite(id) && id > 0);
   if (state.currentMode === 'future' && ids.length === 1 && !favoriteGroup) keepDate = false;
   if (!ids.length && !keepDate) { clearTeamFilter(); return; }
+  if (ids.length) exitLiveFilter();
   const selected = favTeamPool().find(team => Number(team.id) === ids[0]);
+  if (fromSearch && selected) lastSearchedTeam = { ...selected, id: ids[0] };
   state.selectedTeams = ids;
   favoriteFilterGroup = favoriteGroup ? ids : null;
   favoriteShortcutSelection = favoriteShortcut ? ids : null;
@@ -1588,7 +1626,7 @@ function applyTeamIds(list, { keepDate = false, favoriteGroup = false, favoriteS
     state.schedule.focusDate = TODAY_DATE;
   }
   renderSidebarFilters();
-  if (filterIsMobile() && ids.length === 1 && !isFavTeam(ids[0])) {
+  if (filterIsMobile() && ids.length === 1 && (fromSearch || !isFavTeam(ids[0]))) {
     document.getElementById('league-tabs').scrollTo({ left: 0, behavior: 'instant' });
   }
   if (!ids.length || notifyFilter) showFilterToast(ids.length ? (favoriteGroup ? 'đội yêu thích' : selected?.name) : '');
@@ -1809,7 +1847,7 @@ function renderFilterPickerOptions() {
     country.textContent = team.country || '';
     label.append(name, country);
     main.append(logo, label);
-    main.addEventListener('click', () => { closeModal('modal-filter-picker'); applyTeamIds([team.id], { notifyFilter: true }); });
+    main.addEventListener('click', () => { closeModal('modal-filter-picker'); applyTeamIds([team.id], { notifyFilter: true, fromSearch: Boolean(query) }); });
 
     row.append(main);
     container.append(row);
@@ -1908,6 +1946,7 @@ function filterFavoriteLeagues() {
 }
 
 function selectTeam(teamId) {
+  exitLiveFilter();
   if (['future', 'past'].includes(state.currentMode)) {
     if (state.selectedTeam === teamId) { clearFilters(); return; }
     resetScheduleControls();
@@ -2450,7 +2489,7 @@ async function ensureCalSpan(from, to) {
   if (entry.spans.has(spanKey) || from > end) return;
   entry.spans.add(spanKey);
   try {
-    const matches = filterScheduleMatches(await fetchScheduleRange(from, end, null, past));
+    const matches = filterScheduleMatches(await fetchScheduleRange(from, end, null, past), false);
     matches.forEach(match => {
       entry.days.add(match.schedule_day);
       entry.counts[match.schedule_day] = (entry.counts[match.schedule_day] || 0) + 1;
@@ -2479,13 +2518,13 @@ function ensureCalWeekSpan() {
 
 function calKey() {
   return [state.currentMode === 'past' ? 'past' : 'future', state.selectedLeague || '', state.selectedLeagues.join(','), state.selectedTeam || '', state.favMode ? state.selectedTeams.join(',') : '',
-    state.currentMode === 'future' ? `${TODAY_DATE}|${state.searchQuery}` : '', state.matchStatus].join('|');
+    state.currentMode === 'future' ? `${TODAY_DATE}|${state.searchQuery}` : ''].join('|');
 }
 
 async function loadCalDays() {
   const key = calKey();
   if (state.currentMode === 'past' && state.rangeType === 'day') {
-    const matches = filterScheduleMatches(await resultWindowMatches());
+    const matches = filterScheduleMatches(await resultWindowMatches(), false);
     const counts = {};
     matches.forEach(match => { counts[match.schedule_day] = (counts[match.schedule_day] || 0) + 1; });
     state.cal.counts[key] = counts;
@@ -2498,7 +2537,7 @@ async function loadCalDays() {
       ? await scheduleFavoriteMatches([state.selectedTeam])
       : state.selectedLeague && state.rangeType === 'day'
       ? await scheduleLeagueMatches(state.selectedLeague)
-      : await fetchScheduleMatches(addDaysIso(TODAY_DATE, -7), addDaysIso(mondayOf(TODAY_DATE), 41)));
+      : await fetchScheduleMatches(addDaysIso(TODAY_DATE, -7), addDaysIso(mondayOf(TODAY_DATE), 41)), false);
     const counts = {};
     matches.forEach(match => { counts[match.schedule_day] = (counts[match.schedule_day] || 0) + 1; });
     state.cal.counts[key] = counts;
@@ -2901,11 +2940,16 @@ function setCalRoundLeague(v) {
   ensureCalRounds();
 }
 
+function closeCalendarForSelection() {
+  closeCalendar(false);
+  if (exitLiveFilter()) renderSidebarFilters();
+}
+
 function pickCalRound(i) {
   const lid = state.cal.roundLeague;
   const list = state.cal.rounds[calRoundKey(lid)] || [];
   if (lid == null || !list[i]) return;
-  closeCalendar(false);
+  closeCalendarForSelection();
   state.favMode = false;
   state.selectedTeams = [];
   state.selectedLeague = lid; state.selectedLeagues = [];
@@ -2922,12 +2966,12 @@ function pickCalRound(i) {
 
 function pickCalDay(iso) {
   if (isCalDayDisabled(iso, calDaySet())) return;
-  closeCalendar(false);
+  closeCalendarForSelection();
   selectDate(iso, true);
 }
 
 function pickCalWeek(mondayIso) {
-  closeCalendar(false);
+  closeCalendarForSelection();
   state.rangeType = 'week';
   state.rangeOffset = Math.round((new Date(`${mondayIso}T00:00:00Z`) - new Date(`${mondayOf(TODAY_DATE)}T00:00:00Z`)) / (7 * 86400000));
   state.rangeRound = null;
@@ -2997,6 +3041,12 @@ function scrollScheduleDateIntoView(onlyOutside = false) {
   const scrollBox = mobile ? bar : slider;
   const other = mobile ? slider : bar;
   other?.scrollTo({ left: 0, behavior: 'instant' });
+  if (state.matchStatus === 'live') {
+    const edge = state.currentMode === 'past' ? scrollBox?.scrollWidth : 0;
+    scrollBox?.scrollTo({ left: edge, behavior: 'instant' });
+    updateDateNavigation();
+    return;
+  }
   if (state.currentMode === 'past' && state.rangeType === 'day' && scrollBox && onlyOutside !== true) {
     scrollBox.scrollTo({ left: scrollBox.scrollWidth, behavior: 'instant' });
     updateDateNavigation();
@@ -3058,9 +3108,21 @@ function generateDateTabsCore() {
   }
 
   if (isScheduleView()) {
+    const liveDayView = state.matchStatus === 'live' && state.rangeType === 'day';
+    const pastLive = liveDayView && state.currentMode === 'past';
     for (const iso of scheduleDayDates()) {
+      if (pastLive && iso !== TODAY_DATE) continue;
       if (state.rangeType === 'day' && !scheduleDayAvailable(iso)) continue;
       tabs.push({ dateStr: iso });
+    }
+    if (liveDayView) {
+      for (let offset = 1; offset <= 4; offset++) {
+        tabs.push({
+          dateStr: addDaysIso(TODAY_DATE, pastLive ? -offset : offset),
+          disabledPreview: true,
+          desktopOnly: offset === 4
+        });
+      }
     }
     // Kết quả: Hôm nay ở góc phải cùng, các ngày quá khứ nối tiếp từ phải sang trái
     if (state.currentMode === 'past') tabs.reverse();
@@ -3111,14 +3173,20 @@ function generateDateTabsCore() {
   const weekRange = span;
   const cacheMode = isScheduleView() && state.rangeType === 'day' && !hasMatchFilter() &&
     !state.searchQuery && state.selectedDate === TODAY_DATE ? state.currentMode : null;
-  const cacheKey = cacheMode && `${TODAY_DATE}|${tabs.map(tab => tab.dateStr).join(',')}`;
+  const cacheKey = cacheMode && `${TODAY_DATE}|${state.matchStatus}|${tabs.map(tab => tab.dateStr).join(',')}`;
   if (mountedDateStrip && !mountedDateStrip.buttons) mountedDateStrip.buttons = [...container.children];
   let savedStrip = cacheMode && defaultDateStrips.get(cacheMode);
   if (savedStrip?.key === cacheKey) {
     if (mountedDateStrip !== savedStrip) container.replaceChildren(...savedStrip.buttons);
   } else {
     container.replaceChildren(...tabs.map((tab, index) => {
-      if (isScheduleView()) return scheduleDateTab(tab.dateStr, weekRange);
+      if (isScheduleView()) {
+        const button = scheduleDateTab(tab.dateStr, weekRange, tab.disabledPreview);
+        if (tab.desktopOnly) {
+          button.classList.add('ltd-live-desktop-date');
+        }
+        return button;
+      }
       const isActive = state.rangeType === 'day' && state.selectedDate === tab.dateStr;
       const inWeek = weekRange && tab.dateStr >= weekRange.from && tab.dateStr <= weekRange.to;
       const dow = dowOf(tab.dateStr);
@@ -3150,11 +3218,12 @@ function updateDateNavigation() {
   const previousButton = document.getElementById('btn-date-prev');
   if (!slider || !bar || !previousButton) return;
   const scrollBox = window.innerWidth <= 640 ? bar : slider;
-  const hasNextDates = scrollBox.scrollLeft + scrollBox.clientWidth < scrollBox.scrollWidth - 1;
+  const showArrows = state.currentMode !== 'past' || state.matchStatus !== 'live';
+  const hasNextDates = showArrows && scrollBox.scrollLeft + scrollBox.clientWidth < scrollBox.scrollWidth - 1;
   bar.classList.toggle('has-next-dates', hasNextDates);
   const firstDate = slider.querySelector('.vne-date-item-btn');
   const startGap = firstDate ? firstDate.getBoundingClientRect().left - scrollBox.getBoundingClientRect().left : 0;
-  previousButton.hidden = scrollBox.scrollLeft <= 1 || startGap >= -40;
+  previousButton.hidden = !showArrows || scrollBox.scrollLeft <= 1 || startGap >= -40;
   const nextButton = document.getElementById('btn-date-next');
   if (nextButton) nextButton.hidden = !hasNextDates;
 }
@@ -3180,8 +3249,8 @@ function selectDate(dateStr, fromCalendar = false) {
   if (isScheduleView()) {
     const bounds = scheduleDateBounds();
     if (dateStr < bounds.from || dateStr > bounds.to) { selectFarDate(dateStr); return; }
-    if (hasMatchFilter() && state.rangeType === 'day' && !scheduleDayDates().includes(dateStr)) return;
-    if (state.rangeType === 'day' && !scheduleDayAvailable(dateStr)) return;
+    if (!fromCalendar && hasMatchFilter() && state.rangeType === 'day' && !scheduleDayDates().includes(dateStr)) return;
+    if (!fromCalendar && state.rangeType === 'day' && !scheduleDayAvailable(dateStr)) return;
     state.schedule.initial = false;
     const continuous = state.rangeType === 'day' && state.schedule.renderKey === scheduleViewKey();
     state.rangeType = 'day';
@@ -3203,10 +3272,11 @@ function selectDate(dateStr, fromCalendar = false) {
   loadFixtures();
 }
 
-function scheduleDateTab(date, span = null) {
+function scheduleDateTab(date, span = null, disabledPreview = false) {
   const button = tpl('tpl-schedule-date-tab');
   const label = formatDayLabel(date);
-  const active = state.selectedDate === date;
+  const active = !disabledPreview && state.selectedDate === date;
+  button.classList.toggle('ltd-live-disabled-date', disabledPreview);
   button.dataset.arg = date;
   button.classList.toggle('active', active);
   button.classList.toggle('is-today', date === TODAY_DATE);
@@ -3215,7 +3285,7 @@ function scheduleDateTab(date, span = null) {
   button.classList.toggle('week-start', date > addDaysIso(TODAY_DATE, -7) && dowOf(date) === 1);
   button.classList.toggle('in-week', !!span && date >= span.from && date <= span.to);
   button.setAttribute('aria-pressed', String(active));
-  if (state.rangeType === 'day' && !scheduleDayAvailable(date)) button.setAttribute('disabled', '');
+  if (disabledPreview || (state.rangeType === 'day' && !scheduleDayAvailable(date))) button.setAttribute('disabled', '');
   else button.setAttribute('aria-controls', `ltd-day-${date}`);
   button.setAttribute('aria-label', `${label.title}, ${fmtDM(date)}/${date.slice(0, 4)}`);
   if (active) {
@@ -3381,7 +3451,7 @@ function setScheduleActiveDate(date) {
   const slider = document.getElementById('date-slider-container');
   const focusedDate = document.activeElement?.closest('.ltd-date-tab')?.dataset.arg;
   let changed = false;
-  slider.querySelectorAll('.ltd-date-tab').forEach(button => {
+  slider.querySelectorAll('.ltd-date-tab:not(.ltd-live-disabled-date)').forEach(button => {
     if (button.classList.contains('active') === (button.dataset.arg === date)) return;
     button.replaceWith(scheduleDateTab(button.dataset.arg, activeSpan()));
     changed = true;
@@ -3547,6 +3617,7 @@ function switchMode(mode, updateUrl = true, evt = null, focusDate = null) {
 // Update UI and URL according to current mode
 function updateModeUI(mode, updateUrl = true) {
   document.body.classList.toggle('ltd-live-mode', mode === 'live');
+  document.getElementById('ltd-news-title').textContent = mode === 'live' ? 'Tin liên quan' : 'Tin tức bóng đá';
   document.getElementById('ltd-controls').classList.toggle('is-schedule-controls', ['future', 'past'].includes(mode));
   resetScheduleControls();
   window.history.scrollRestoration = ['future', 'past'].includes(mode) ? 'manual' : 'auto';
@@ -3757,11 +3828,11 @@ function scheduleTeamId(id) {
   return Number(state.config?.featuredTeams?.aliases?.[id] || id);
 }
 
-function filterScheduleMatches(matches) {
+function filterScheduleMatches(matches, filterStatus = true) {
   const query = state.searchQuery.trim().toLowerCase();
   const selectedTeams = new Set(state.selectedTeams.map(scheduleTeamId));
   return matches.filter(match =>
-    matchStatusPass(match) &&
+    (!filterStatus || matchStatusPass(match)) &&
     (!state.favMode || [match.home_team?.team_id, match.away_team?.team_id].some(id => selectedTeams.has(scheduleTeamId(id)))) &&
     (!state.selectedLeague || Number(match.league_id) === Number(state.selectedLeague)) &&
     (!state.selectedLeagues.length || state.selectedLeagues.includes(Number(match.league_id))) &&
@@ -3899,7 +3970,7 @@ function retrySchedule() {
   loadFixtures();
 }
 
-function scheduleLeagueList(matches, prefix) {
+function scheduleLeagueList(matches, prefix, upcoming = null) {
   const list = H('div');
   const grouped = {};
   mergeByLeaguePriority(matches.filter(match => match.schedule_kind === 'live'), matches.filter(match => match.schedule_kind !== 'live')).forEach(match => {
@@ -3907,10 +3978,10 @@ function scheduleLeagueList(matches, prefix) {
     if (!grouped[key]) grouped[key] = { league: match.league_meta || match.league, round: match.round, matches: [] };
     grouped[key].matches.push(match);
   });
-  renderTimelineView(grouped, list);
-  list.querySelectorAll('.ltd-league-group').forEach(section => {
+  renderTimelineView(grouped, list, upcoming);
+  list.querySelectorAll('.ltd-league-group').forEach((section, index) => {
     const heading = section.querySelector(':scope > .vne-league-group-header .vne-league-name');
-    const id = `${prefix}-${heading.id}`;
+    const id = upcoming ? `${prefix}-${index}` : `${prefix}-${heading.id}`;
     const level = section.parentElement.classList.contains('ltd-single-league-group') ? 'h4' : 'h3';
     heading.replaceWith(H(level, { id, class: heading.className }, heading.textContent));
     section.setAttribute('aria-labelledby', id);
@@ -4095,11 +4166,22 @@ function renderScheduleMatches(focusDate = null, pageTopVersion = schedulePageTo
   });
 }
 
+async function loadLiveUpcoming() {
+  const today = getClientTodayYmd();
+  try {
+    return await fetchScheduleMatches(today, today);
+  } catch (error) {
+    console.error('Không tải được các trận sắp diễn ra:', error);
+    return [];
+  }
+}
+
 async function loadFixtures() {
   const requestId = ++fixturesRequestId;
   renderLiveTab();
   if (isLiveDemo()) {
     setTimelineLoading(false);
+    const upcoming = loadLiveUpcoming();
     let matches = [];
     try {
       const response = await fetch('/api/live-matches', { cache: 'no-store' });
@@ -4107,9 +4189,10 @@ async function loadFixtures() {
     } catch (error) {
       console.error('Không tải được trận Live mô phỏng:', error);
     }
+    const upcomingMatches = await upcoming;
     if (requestId !== fixturesRequestId || !isLiveDemo()) return;
     const search = (state.searchQuery || '').trim().toLocaleLowerCase('vi');
-    state.allFixtures = [];
+    state.allFixtures = upcomingMatches;
     state.liveMatches = applyFavFilter(matches.filter(match => {
       const teams = [match.home_team, match.away_team];
       return (!state.selectedLeague || Number(match.league_id) === Number(state.selectedLeague)) &&
@@ -4143,7 +4226,7 @@ async function loadFixtures() {
     const showLivePreview = state.currentMode === 'live' ||
       (['future', 'past'].includes(state.currentMode) && selectedDate === TODAY_DATE); // Kết quả hôm nay gồm cả trận Live
     let [fixtures, liveMatches] = await Promise.all([
-      fetchTeamFilterFixtures(params),
+      state.currentMode === 'live' ? loadLiveUpcoming() : fetchTeamFilterFixtures(params),
       showLivePreview ? loadLivePreview(params) : Promise.resolve([]),
       state.currentMode === 'live' ? checkLiveMatches() : Promise.resolve()
     ]);
@@ -4198,10 +4281,10 @@ function renderLiveTab(demoCount = 1) {
   const demo = isLiveDemo();
   document.getElementById('ltd-live-demo-notice').hidden = !demo;
   const count = demo ? demoCount : liveAvailability.day === today ? liveAvailability.count : 0;
-  document.getElementById('live-count-badge').innerText = count;
-  document.querySelectorAll('#tab-live, .ltd-mode-tabs [data-title-mode="live"]').forEach(tab => {
-    tab.hidden = count === 0;
-  });
+  const badge = document.getElementById('live-count-badge');
+  badge.textContent = count;
+  badge.hidden = count === 0;
+  document.getElementById('ltd-live-filter').classList.toggle('has-live-matches', count > 0);
 }
 
 async function checkLiveMatches() {
@@ -4215,12 +4298,6 @@ async function checkLiveMatches() {
     if (day !== getClientTodayYmd() || isLiveDemo()) return;
     liveAvailability = { day, count };
     renderLiveTab();
-    if (count === 0 && state.currentMode === 'live') {
-      const url = new URL(window.location.href);
-      url.pathname = '/lich-thi-dau';
-      window.history.replaceState({ mode: 'future' }, '', url);
-      switchMode('future', false);
-    }
   } catch (e) {
     renderLiveTab();
   }
@@ -4294,6 +4371,14 @@ function renderMatches() {
     summaryEl.innerText = `${modeName} - ${dateFormatted} (${totalMatches} trận)`;
   }
 
+  if (totalMatches === 0 && state.currentMode === 'live') {
+    const message = hasMatchFilter() || state.searchQuery
+      ? 'Không có trận đang diễn ra phù hợp với bộ lọc.'
+      : 'Hiện không có trận nào đang diễn ra.';
+    container.replaceChildren(scheduleTodayNotice(message));
+    renderLiveUpcoming(container);
+    return;
+  }
   if (totalMatches === 0) {
     const todayEmpty = state.currentMode === 'future' && (state.selectedDate || TODAY_DATE) === TODAY_DATE && !state.selectedLeague && !state.selectedTeam && !state.favMode && !state.searchQuery;
     const emptyMsg = todayEmpty ? 'Hôm nay không còn trận nào đang diễn ra hoặc sắp diễn ra.' : 'Không tìm thấy trận đấu nào phù hợp với điều kiện lọc.';
@@ -4339,7 +4424,23 @@ function renderMatches() {
     container.append(section);
   });
 
+  if (state.currentMode === 'live') renderLiveUpcoming(container);
   if (window.lucide) lucide.createIcons();
+}
+
+function renderLiveUpcoming(container) {
+  const today = getClientTodayYmd();
+  const liveIds = new Set(state.liveMatches.map(match => String(match.fixture_id)));
+  const upcoming = filterScheduleMatches(state.allFixtures, false).filter(match =>
+    match.schedule_day === today && match.schedule_kind === 'upcoming' &&
+    (match.fixture_id == null || !liveIds.has(String(match.fixture_id))));
+  if (!upcoming.length) return;
+  const section = tpl('tpl-schedule-day');
+  const heading = slot(section, 'day-title', 'Các trận sắp diễn ra');
+  heading.id = `ltd-live-upcoming-${today}`;
+  section.setAttribute('aria-labelledby', heading.id);
+  section.querySelector('[data-slot="day-matches"]').append(scheduleLeagueList(upcoming, heading.id, true));
+  container.append(section);
 }
 
 // Trạng thái trận: chưa đá / đang đá / đã kết thúc / hoãn-hủy
@@ -4393,7 +4494,7 @@ function channelLogoFallback(img) {
 // Mode 1: Timeline View (demo-final.jpeg)
 const GROUP_ROWS_SHOWN = 7;
 const expandedGroups = new Set();
-function renderTimelineView(grouped, container = document.getElementById('matches-main-container')) {
+function renderTimelineView(grouped, container = document.getElementById('matches-main-container'), upcoming = null) {
   const leagueById = new Map(Object.values(grouped).map(group => [Number(group.league.id), group.league]));
   const viewDate = state.rangeType === 'day' && state.currentMode !== 'live' && !isScheduleView() ? (state.selectedDate || TODAY_DATE) : null;
   const dateTagOf = m => {
@@ -4420,7 +4521,7 @@ function renderTimelineView(grouped, container = document.getElementById('matche
   const aggregated = !state.selectedLeague && !state.selectedTeam && !state.favMode && !state.searchQuery;
   // Xem tổng hợp hoặc chỉ lọc một giải: mỗi ngày xếp Đội yêu thích → Trận nổi bật → các trận còn lại
   const leagueOnly = !!state.selectedLeague && !state.selectedTeam && !state.favMode && !state.searchQuery;
-  const boxed = aggregated || leagueOnly;
+  const boxed = upcoming || aggregated || leagueOnly;
   const selectedLeague = leagueOnly && isScheduleView()
     ? Object.entries(grouped).find(([, group]) => Number(group.league.id) === Number(state.selectedLeague))
     : null;
@@ -4433,10 +4534,10 @@ function renderTimelineView(grouped, container = document.getElementById('matche
       if (keep.length) rest[key] = { ...group, matches: keep };
     });
     if (pinned.length) {
-      pinned.sort((a, b) => state.currentMode === 'live' ? matchTs(b) - matchTs(a) : matchTs(a) - matchTs(b));
+      pinned.sort((a, b) => state.currentMode === 'live' && !upcoming ? matchTs(b) - matchTs(a) : matchTs(a) - matchTs(b));
       grouped = { FAV: { league: { id: 'fav', name: 'Đội yêu thích', vnName: 'Đội yêu thích', pinned: true }, round: '', matches: pinned }, ...rest };
     }
-  } else if (favIds.size) {
+  } else if (favIds.size && !upcoming) {
     // Chế độ lọc (theo giải/đội/…): trận đội yêu thích lên đầu từng nhóm, giờ tăng dần
     grouped = Object.fromEntries(Object.entries(grouped).map(([key, group]) => {
       const favs = group.matches.filter(isFavMatch).sort((a, b) => matchTs(a) - matchTs(b));
@@ -4456,7 +4557,7 @@ function renderTimelineView(grouped, container = document.getElementById('matche
       if (keep.length) rest[key] = { ...group, matches: keep };
     });
     if (featured.length) {
-      featured.sort((a, b) => state.currentMode === 'live' ? matchTs(b) - matchTs(a) : matchTs(a) - matchTs(b));
+      featured.sort((a, b) => state.currentMode === 'live' && !upcoming ? matchTs(b) - matchTs(a) : matchTs(a) - matchTs(b));
       const { FAV: favGroup, ...others } = rest;
       grouped = { ...(favGroup ? { FAV: favGroup } : {}), FEATURED: { league: { id: 'featured', name: 'Trận nổi bật', vnName: 'Trận nổi bật', pinned: true, featured: true, icon: 'Sparkle__Filled__20' }, round: '', matches: featured }, ...others };
     }
@@ -4466,7 +4567,7 @@ function renderTimelineView(grouped, container = document.getElementById('matche
     const { FAV: favGroup, FEATURED: featuredGroup, ...others } = grouped;
     const remaining = Object.values(others).flatMap(group =>
       group.matches.map(match => ({ match, group })))
-      .sort((a, b) => matchTs(b.match) - matchTs(a.match));
+      .sort((a, b) => upcoming ? matchTs(a.match) - matchTs(b.match) : matchTs(b.match) - matchTs(a.match));
     const ordered = {};
     remaining.forEach(({ match, group }, index) => {
       ordered[`live-${index}`] = { ...group, matches: [match] };
@@ -4509,17 +4610,22 @@ function renderTimelineView(grouped, container = document.getElementById('matche
       const gh = m.goals_home_team ?? 0, ga = m.goals_away_team ?? 0;
       let scoreEl;
       if (isLive || isFinished) {
-        const hLead = gh > ga ? ' is-lead' : gh < ga ? ' is-trail' : '';
-        const aLead = ga > gh ? ' is-lead' : ga < gh ? ' is-trail' : '';
-        // Luân lưu: thêm tỉ số penalty ngay sau tỉ số chính, ví dụ 1 (5) – 1 (3)
-        let penH = null, penA = null;
-        if (['PEN', 'P'].includes(m.status_short)) {
-          let ph = m.penalty_home, pa = m.penalty_away;
-          if ((ph == null || pa == null) && m.score && m.score.penalty) [ph, pa] = String(m.score.penalty).split('-').map(x => parseInt(x, 10));
-          if (Number.isFinite(Number(ph)) && Number.isFinite(Number(pa)) && ph != null && pa != null) { penH = part('vne-score-pen', `(${ph})`); penA = part('vne-score-pen', `(${pa})`); }
-        }
-        scoreEl = H('div', { class: `vne-score-box${isLive ? ' live' : ''}${penH ? ' has-pen-score' : ''}` },
-          H('span', { class: `vne-score-num${hLead}` }, String(gh), penH), part('vne-score-dash', '–'), H('span', { class: `vne-score-num${aLead}` }, String(ga), penA));
+        const [ph, pa] = ['PEN', 'P'].includes(m.status_short) ? window.fixturePenaltyScores(m) : [null, null];
+        const margin = gh - ga || (isFinished && ph !== null ? Number(ph) - Number(pa) : 0);
+        const hLead = margin > 0 ? ' is-lead' : margin < 0 ? ' is-trail' : '';
+        const aLead = margin < 0 ? ' is-lead' : margin > 0 ? ' is-trail' : '';
+        const mobilePenalty = penalty => penalty === null ? null
+          : H('span', { class: 'ltd-pen-score ltd-pen-score-side', 'aria-label': `Luân lưu ${penalty}` }, `(${penalty})`);
+        const mainScore = [
+          H('span', { class: `vne-score-num${hLead}` }, String(gh), mobilePenalty(ph)),
+          part('vne-score-dash', '–'),
+          H('span', { class: `vne-score-num${aLead}` }, String(ga), mobilePenalty(pa))
+        ];
+        scoreEl = H('div', { class: `vne-score-box${isLive ? ' live' : ''}${ph !== null ? ' has-pen-score' : ''}` },
+          ph === null ? mainScore : [
+            H('span', { class: 'ltd-score-line' }, mainScore),
+            H('span', { class: 'ltd-pen-score', 'aria-label': `Luân lưu ${ph}–${pa}` }, `(${ph}–${pa})`)
+          ]);
       } else {
         const t = isOff ? (formatMatchItemTime(m.event_date).split(', ')[1] || '--:--') : (ms.tbd ? '--:--' : (formatMatchItemTime(m.event_date).split(', ')[1] || '--:--'));
         scoreEl = H('div', { class: `vne-score-box upcoming${isOff ? ' off' : ''}${dateTag ? ' has-date' : ''}`, title: isOff ? 'Giờ dự kiến (GMT+7)' : 'Giờ bắt đầu (GMT+7)' },
@@ -4603,7 +4709,7 @@ function matchRowEl(m, { status, noStatus, statusNodes, scoreEl, homeCls, awayCl
   if (noStatus) row.dataset.nostatus = '1';
   const statusBox = li.querySelector('[data-slot="status"]');
   statusBox.replaceChildren(...statusNodes);
-  if (leagueName) {
+  if (leagueName && status !== 'live') {
     const leagueLabel = Number(m.league_id) === 39 ? LEAGUE_CHIP_SHORT[39] : leagueName;
     const label = H('span', { class: 'ltd-match-league vds-text-microcopy-label-regular-xs', 'aria-hidden': 'true' }, leagueLabel);
     statusBox.prepend(label);
@@ -4619,7 +4725,8 @@ function matchRowEl(m, { status, noStatus, statusNodes, scoreEl, homeCls, awayCl
     name.title = team.team_name;
     name.href = `/doi-bong/${toTeamSlug(team.team_name, team.team_id)}`;
     const logo = el.querySelector('.vne-team-logo');
-    logo.src = team.logo;
+    if (team.logo) logo.src = team.logo;
+    else logo.hidden = true;
     logo.alt = team.team_name;
   };
   fillTeam('home', m.home_team, homeCls);
@@ -4722,6 +4829,18 @@ async function loadNews(page = 1) {
     const res = await fetch(`/api/news?page=${page}&limit=${state.newsLimit}`);
     const data = await res.json();
     const items = data.items || [];
+
+    if (page === 1) {
+      const liveNews = document.getElementById('ltd-live-news');
+      const stories = items.filter(item => item.link && item.thumbnail && item.title).slice(0, 8);
+      liveNews.replaceChildren(...stories.map(news => {
+        const card = tpl('tpl-ltd-schedule-news');
+        card.href = getArticleUrl(news.link);
+        card.querySelector('img').src = news.thumbnail;
+        slot(card, 'title', news.title);
+        return card;
+      }));
+    }
 
     document.getElementById('news-page-info').innerText = `Trang ${data.page} / ${data.totalPages} (${data.total} tin bài)`;
     const startRange = (data.page - 1) * data.limit + 1;

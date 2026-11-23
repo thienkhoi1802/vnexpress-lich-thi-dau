@@ -278,13 +278,17 @@
     const box = tpl('tpl-rail-fav-sub');
     const more = box.querySelector('.ltd-rail-more');
     const list = box.querySelector('[data-slot="list"]');
-    // Chưa có đội yêu thích (khách hoặc đã đăng nhập): 5 đội gợi ý ngẫu nhiên, Xem thêm mở cài đặt đội
+    const recent = lastSearchedTeam;
+    const otherTeams = teams => teams.filter(team => Number(team.id) !== recent?.id);
+    const limit = LIMIT.shown - Number(Boolean(recent));
+    const recentRows = recent ? [teamRow(recent, stats, isFavTeam(recent.id))] : [];
+    // Chưa có đội yêu thích: điền các vị trí còn lại bằng đội gợi ý.
     if (!window.vneAuth?.loggedIn || !favs.length) {
-      list.replaceChildren(...shuffledRailTeams.slice(0, LIMIT.shown).map(team => teamRow(team, stats)));
+      list.replaceChildren(...recentRows, ...otherTeams(shuffledRailTeams).slice(0, limit).map(team => teamRow(team, stats)));
       more.hidden = true;
       return box;
     }
-    const rows = favs.map(team => {
+    const rows = otherTeams(favs).map(team => {
       const row = teamRow(team, stats, true);
       // Kéo thả để ưu tiên vị trí; bàn phím: Alt + mũi tên lên/xuống trên hàng đội
       row.draggable = true;
@@ -294,15 +298,15 @@
       row.title = 'Kéo để đổi thứ tự (hoặc Alt + mũi tên lên/xuống)';
       return row;
     });
-    if (favs.length <= LIMIT.shown) expanded.teams = false;
-    const visible = rows.slice(0, expanded.teams ? rows.length : LIMIT.shown);
-    const remaining = Math.max(0, LIMIT.shown - visible.length);
-    const suggestedRows = suggested.slice(0, remaining).map(team => teamRow(team, stats));
-    suggestedRows[0]?.classList.add('is-first-suggested');
-    list.replaceChildren(...visible, ...suggestedRows);
-    more.hidden = favs.length <= LIMIT.shown;
+    const hidden = Math.max(0, rows.length - limit);
+    if (!hidden) expanded.teams = false;
+    const visible = rows.slice(0, expanded.teams ? rows.length : limit);
+    const remaining = Math.max(0, limit - visible.length);
+    const suggestedRows = otherTeams(suggested).slice(0, remaining).map(team => teamRow(team, stats));
+    if (favs.length) suggestedRows[0]?.classList.add('is-first-suggested');
+    list.replaceChildren(...recentRows, ...visible, ...suggestedRows);
+    more.hidden = !hidden;
     more.setAttribute('aria-expanded', String(expanded.teams));
-    const hidden = favs.length - LIMIT.shown;
     slot(more, 'more', expanded.teams ? 'Thu gọn' : `Mở rộng (${hidden})`);
     more.setAttribute('aria-label', expanded.teams ? 'Thu gọn' : `Xem thêm ${hidden} đội yêu thích`);
     return box;
@@ -414,7 +418,8 @@
     afterPick();
   }
   function railPickTeam(id) { scrollToScheduleTop(true);
-    applyTeamIds(teamPressed(id) ? [] : [Number(id)], { keepDate: true, notifyFilter: true });
+    const fromSearch = Boolean(query);
+    applyTeamIds(!fromSearch && teamPressed(id) ? [] : [Number(id)], { keepDate: true, notifyFilter: true, fromSearch });
     afterPick();
   }
   async function playFavoriteStarBurst(star) {
@@ -1013,14 +1018,31 @@
       ?.classList.add('ltd-fav-star-enter');
   }
 
+  function syncManagerBack() {
+    document.getElementById('ltd-fav-manager-back').hidden =
+      !filterIsMobile() || !(managerEditing || (managerFromFilter && filterDialog.open));
+  }
+
+  function setManagerEditing(editing) {
+    const host = managerPanel.closest('dialog');
+    if (editing) host.style.setProperty('--ltd-fav-h', `${host.offsetHeight}px`);
+    managerEditing = editing;
+    host.classList.toggle('is-fav-editing', editing);
+    syncManagerBack();
+    renderManager();
+    const nextFocus = managerBody.querySelector('[data-fav-act="edit"]') ||
+      managerPanel.querySelector('[data-action="favManagerClose"]');
+    nextFocus?.focus({ preventScroll: true });
+  }
+
   function openFavManager(kind, fromFilter = false) {
     if (!manager || !state.config || managerVisible()) return;
     const inFilter = fromFilter && filterIsMobile() && (mobileScheduleFavorites() || state.teamFilterMode === 'favorites');
     managerFromFilter = fromFilter;
-    document.getElementById('ltd-fav-manager-back').hidden = !inFilter;
     managerReturnFocus = document.activeElement;
     managerSnapshot = favSignature();
     managerEditing = false;
+    syncManagerBack();
     filterDialog.classList.remove('is-fav-editing');
     manager.classList.remove('is-fav-editing');
     if (inFilter) {
@@ -1067,6 +1089,7 @@
   }
 
   function favManagerBack() {
+    if (managerEditing) { setManagerEditing(false); return; }
     if (!isFavoriteManagerInFilter()) { closeFavManager(); return; }
     detachFavoriteManager();
     ltdRailRender();
@@ -1119,6 +1142,7 @@
       managerStarPending = false;
       managerEditing = false;
       managerPanel.closest('dialog').classList.remove('is-fav-editing');
+      syncManagerBack();
       const tab = tabEl.dataset.favTab;
       if (mobileScheduleFavorites() || (tab === 'league' && mgr.tab !== tab)) mgr.query = managerField().value = '';
       mgr.tab = tab;
@@ -1158,12 +1182,7 @@
       return;
     }
     if (control.dataset.favAct === 'edit') {
-      const host = managerPanel.closest('dialog');
-      if (!managerEditing) host.style.setProperty('--ltd-fav-h', `${host.offsetHeight}px`); // giữ chiều cao sheet khi vào chế độ sắp xếp
-      managerEditing = !managerEditing;
-      host.classList.toggle('is-fav-editing', managerEditing);
-      renderManager();
-      managerBody.querySelector('[data-fav-act="edit"]')?.focus({ preventScroll: true });
+      setManagerEditing(!managerEditing);
       return;
     }
     if (control.dataset.favAct === 'move') {

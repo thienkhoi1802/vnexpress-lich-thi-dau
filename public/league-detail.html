@@ -14,10 +14,11 @@
   <link rel="stylesheet" href="/css/style.css?v=35">
   <link rel="stylesheet" href="/css/auth.css?v=16">
   <link rel="stylesheet" href="/css/vds-adaptations.css?v=340">
-  <link rel="stylesheet" href="/css/pages/league-detail.css?v=145">
+  <link rel="stylesheet" href="/css/pages/league-detail.css?v=156">
+  <link rel="stylesheet" href="/css/pages/schedule-filter.css?v=4">
   <link rel="stylesheet" href="/css/pages/football-detail-fixtures.css?v=3">
   <link rel="stylesheet" href="/css/pages/football-detail-loading.css?v=4">
-  <link rel="stylesheet" href="/css/header.css?v=20">
+  <link rel="stylesheet" href="/css/header.css?v=21">
   <script src="/vds-0.5.0/components/vds-components.js" defer></script>
   <script src="/js/core/toast.js?v=1" defer></script>
   <script src="/js/auth.js?v=21" defer></script>
@@ -253,7 +254,7 @@
           <button type="button" class="vne-calendar-btn lg-view-btn lg-fav-star" id="fixtures-favorites-star" title="Chọn đội bóng trong giải" aria-label="Chọn đội bóng trong giải" aria-pressed="false" data-action="openLeagueFavorites" aria-haspopup="dialog" aria-controls="fixtures-view-popover" aria-expanded="false"><vds-icon name="Star__Regular__16" size="16"></vds-icon></button>
           <div class="vne-cal-wrap lg-view-wrap">
             <button type="button" class="vne-calendar-btn lg-view-btn" id="fixtures-view-toggle" title="Bộ lọc: đội bóng, ngày, tuần, vòng" aria-label="Bộ lọc: đội bóng, ngày, tuần, vòng" aria-haspopup="dialog" aria-expanded="false" aria-controls="fixtures-view-popover" data-action="toggleFixturesView"><vds-icon name="Filter__Regular__16" size="16"></vds-icon></button>
-            <dialog class="vne-cal lg-view-popover" id="fixtures-view-popover" aria-label="Bộ lọc" hidden></dialog>
+            <dialog class="vne-cal lg-view-popover schedule-filter-sheet" id="fixtures-view-popover" aria-label="Bộ lọc" hidden></dialog>
           </div>
         </div>
       </nav>
@@ -323,7 +324,7 @@
                 <vds-button-touch size="sm" icon="Star__Regular" class="vne-calendar-btn lg-view-btn lg-fav-star" id="results-favorites-star" title="Chọn đội bóng trong giải" aria-label="Chọn đội bóng trong giải" aria-pressed="false" data-action="openLeagueFavorites" data-arg="results" aria-haspopup="dialog" aria-controls="results-view-popover" aria-expanded="false"></vds-button-touch>
                 <div class="vne-cal-wrap lg-view-wrap">
                   <button type="button" class="vne-calendar-btn lg-view-btn" id="results-view-toggle" title="Bộ lọc: đội bóng, ngày, tuần, vòng" aria-label="Bộ lọc: đội bóng, ngày, tuần, vòng" aria-haspopup="dialog" aria-expanded="false" aria-controls="results-view-popover" data-action="toggleResultsView"><vds-icon name="Filter__Regular__16" size="16"></vds-icon></button>
-                  <dialog class="vne-cal lg-view-popover" id="results-view-popover" aria-label="Bộ lọc" hidden></dialog>
+                  <dialog class="vne-cal lg-view-popover schedule-filter-sheet" id="results-view-popover" aria-label="Bộ lọc" hidden></dialog>
                 </div>
               </div>
             </nav>
@@ -607,7 +608,7 @@
   <script src="/js/footer.js?v=2"></script>
   <script src="/js/featured-teams.js?v=4"></script>
   <script src="/js/core/fixture-score.js?v=1"></script>
-  <script src="/js/league-detail.js?v=97"></script>
+  <script src="/js/league-detail.js?v=99"></script>
 
   <!-- =========================================================================
        MODAL POP-UP: CHỌN ĐỘI BÓNG (DÙNG CHUNG CHO LỊCH THI ĐẤU & KẾT QUẢ)
@@ -656,7 +657,7 @@
   </div>
 
   <!-- Công cụ Specs cho DEV: chỉ nạp ở localhost hoặc khi bật bằng ?specs=1 (tắt: ?specs=0) -->
-  <script>(function () { try { if (new URLSearchParams(location.search).get('specs') === '0') return; var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/css/dev-specs.css?v=31'; document.head.appendChild(l); ['/js/dev-specs-data.js?v=114', '/js/dev-specs.js?v=51'].forEach(function (src) { var e = document.createElement('script'); e.src = src; e.async = false; document.body.appendChild(e); }); } catch (e) { /* bỏ qua */ } })();</script>
+  <script>(function () { try { if (new URLSearchParams(location.search).get('specs') === '0') return; var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/css/dev-specs.css?v=34'; document.head.appendChild(l); ['/js/dev-specs-data.js?v=128', '/js/dev-specs.js?v=55'].forEach(function (src) { var e = document.createElement('script'); e.src = src; e.async = false; document.body.appendChild(e); }); } catch (e) { /* bỏ qua */ } })();</script>
   <!-- Công cụ nội bộ: chỉ nạp ở localhost (file dev-preview-btn.js không deploy, không lên GitHub) -->
   <script>if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { var s = document.createElement('script'); s.src = '/dev-preview-btn.js'; document.head.appendChild(s); }</script>
 </body>

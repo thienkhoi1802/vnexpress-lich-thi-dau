@@ -1025,7 +1025,7 @@ function renderStandingsTab(standings, groupTitle, tables) {
     section.querySelector('[data-slot="zones"]').hidden = !hasZones;
     section.querySelector('[data-slot="conference-zone"]').hidden = !table.rows.some(row => row.zone === 'conference');
     section.querySelector('[data-slot="zone-note"]').hidden = !isLaLiga || !hasZones;
-    if (groups.length > 1 && index >= matchingGroups.length) {
+    if (groups.length > 1 && index >= matchingGroups.length && index < groups.length - 1) {
       section.querySelector('.md-standings-notes').remove();
     }
     return section;
@@ -1736,7 +1736,8 @@ function mdOrderAndCollapse(box) {
   let raf = 0, sig = '';
   function sync() {
     raf = 0;
-    const stuck = hero.getBoundingClientRect().bottom <= Math.max(0, header.getBoundingClientRect().bottom);
+    const stuck = !col.matches('[data-detail-loading], [data-match-error]') &&
+      hero.getBoundingClientRect().bottom <= Math.max(0, header.getBoundingClientRect().bottom);
     wrap.classList.toggle('is-stuck', stuck);
     if (!stuck) return;
     const sp = $('md-score-pill');
@@ -1756,7 +1757,7 @@ function mdOrderAndCollapse(box) {
     const l = (a, b) => { const x = $(a), y = $(b); if (x && y && y.src !== x.src) y.src = x.src; };
     l('md-home-logo', 'md-dock-home-logo'); l('md-away-logo', 'md-dock-away-logo');
     const btns = [...realBar.querySelectorAll('.vne-md-tab-btn')].filter(b => !b.hidden);
-    const nsig = btns.map(b => b.textContent.trim() + (b.classList.contains('active') ? '*' : '')).join('|');
+    const nsig = JSON.stringify(btns.map(b => [b.textContent.trim(), b.getAttribute('href'), b.classList.contains('active')]));
     if (nsig !== sig) {
       sig = nsig;
       $('md-dock-tabs').replaceChildren(...btns.map(b => { const c = b.cloneNode(true); c.removeAttribute('id'); return c; }));
@@ -1766,6 +1767,10 @@ function mdOrderAndCollapse(box) {
     }
   }
   const on = () => { if (!raf) raf = requestAnimationFrame(sync); };
+  const observer = new MutationObserver(on);
+  observer.observe(col, { attributes: true, attributeFilter: ['data-detail-loading', 'data-match-error'] });
+  observer.observe(hero, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['src'] });
+  observer.observe(realBar, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'hidden', 'href'] });
   window.addEventListener('scroll', on, { passive: true });
   window.addEventListener('resize', on);
   document.addEventListener('click', () => setTimeout(on, 60));
