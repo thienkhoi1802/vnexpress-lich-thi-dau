@@ -1962,63 +1962,13 @@ app.get('/api/match-detail', async (req, res) => {
     }
   }
 
-  // Check if this is the canonical showcase match PSG vs Barca (fixture 1001 or slug psg-vs-barca)
-  const slugLower = String(slug).toLowerCase();
-  const isPsgBarca =
-    targetId === 1001 ||
-    (slugLower.includes('psg') && slugLower.includes('barca')) ||
-    (foundMatch &&
-      ((foundMatch.home_team?.team_id === 85 && foundMatch.away_team?.team_id === 529) ||
-        (foundMatch.home_team?.team_name?.toLowerCase().includes('psg') &&
-          foundMatch.away_team?.team_name?.toLowerCase().includes('barca'))));
-
-  if (isPsgBarca || !foundMatch) {
-    // Check if slug encodes two other teams (e.g. from clicking a recent form card like strasbourg-vs-psg-5001)
-    if (!isPsgBarca && slugLower.includes('-vs-')) {
-      const cleanSlug = slugLower.replace(/-\d+$/, '');
-      const [hPart, aPart] = cleanSlug.split('-vs-');
-      // Try to find matching teams in our known teams/fixtures
-      const allKnownTeams = [];
-      HOT_TEAMS.forEach(t => allKnownTeams.push({ team_id: t.id, team_name: t.name, logo: t.logo, leagueId: t.leagueId }));
-      SHOWCASE_UCL_STANDINGS.forEach(t => allKnownTeams.push({ team_id: t.team_id, team_name: t.team_name, logo: t.logo, leagueId: 2 }));
-      Object.values(cache.fixtures).forEach(entry => {
-        (entry.data || []).forEach(m => {
-          if (m.home_team) allKnownTeams.push({ ...m.home_team, leagueId: m.league_id });
-          if (m.away_team) allKnownTeams.push({ ...m.away_team, leagueId: m.league_id });
-        });
-      });
-
-      const hTeam = allKnownTeams.find(t => toSeoSlugServer(t.team_name) === hPart) || {
-        team_id: 95,
-        team_name: hPart.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' '),
-        logo: 'https://is.vnecdn.net/objects/teams/95.png?v=1',
-        leagueId: 2
-      };
-      const aTeam = allKnownTeams.find(t => toSeoSlugServer(t.team_name) === aPart) || {
-        team_id: 85,
-        team_name: aPart.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' '),
-        logo: 'https://is.vnecdn.net/objects/teams/85.png?v=1',
-        leagueId: 2
-      };
-
-      foundLeague = LEAGUES.find(l => l.id === (hTeam.leagueId || aTeam.leagueId || 2)) || LEAGUES[1];
-      foundMatch = {
-        fixture_id: targetId || 5001,
-        league_id: foundLeague.id,
-        event_date: '2026-10-16T02:00:00+07:00',
-        round: 'Lượt 3',
-        status: 'Match Finished',
-        status_short: 'FT',
-        goals_home_team: 1,
-        goals_away_team: 3,
-        home_team: hTeam,
-        away_team: aTeam
-      };
-    }
+  const isPsgBarcaDemo = matchDemoEnabled && (targetId === 1001 || (!targetId && slug === 'psg-vs-barca'));
+  const isArsenalPortoDemo = matchDemoEnabled && (targetId === 1002 || (!targetId && slug === 'arsenal-vs-porto'));
+  if (!foundMatch && !isPsgBarcaDemo && !isArsenalPortoDemo) {
+    return res.status(404).json({ error: 'Không tìm thấy trận đấu.' });
   }
 
-  // 1. Showcase Match 1002: Arsenal 1 - 1 Porto (Pen 4 - 2)
-  if (targetId === 1002 || (slugLower.includes('arsenal') && slugLower.includes('porto'))) {
+  if (isArsenalPortoDemo) {
     const uclLeague = LEAGUES.find(l => l.id === 2) || LEAGUES[1];
     return res.json({
       match: {
@@ -2094,7 +2044,7 @@ app.get('/api/match-detail', async (req, res) => {
   }
 
   // 1. Canonical Showcase Match: PSG 4 - 2 Barca (Exact 100% match to all 5 images)
-  if (isPsgBarca || !foundMatch) {
+  if (isPsgBarcaDemo) {
     const uclLeague = LEAGUES.find(l => l.id === 2) || LEAGUES[1];
     return res.json({
       match: {
@@ -2211,8 +2161,12 @@ app.get('/api/match-detail', async (req, res) => {
   const htAway = Math.min(awayScore, Math.floor(awayScore / 2));
   const halftimeText = `Hiệp một: ${htHome} - ${htAway}`;
 
-  const isLive = ['1H', '2H', 'HT', 'LIVE', 'ET', 'P'].includes(foundMatch.status_short);
-  const statusBadge = isLive ? `Trực tiếp ${foundMatch.elapsed || 68}'` : 'Kết thúc';
+  const kind = scheduleKind(foundMatch);
+  const isLive = kind === 'live';
+  const isFinished = kind === 'finished';
+  const statusLabels = { upcoming: 'Chưa diễn ra', finished: 'Kết thúc', off: 'Không diễn ra' };
+  const statusBadge = isLive ? 'Trực tiếp' : statusLabels[kind];
+  const { channels, broadcast } = withBroadcast(foundMatch, await getBroadcastData(), league.id);
 
   // Squads
   const homeSquad = generateGenericSquad(homeTeam.team_id, homeTeam.team_name, false);
@@ -2393,7 +2347,7 @@ app.get('/api/match-detail', async (req, res) => {
     match: {
       fixture_id: fid,
       slug: matchSlug,
-      status_short: foundMatch.status_short || null,
+      status_short: foundMatch.status_short || foundMatch.status || null,
       event_date: foundMatch.event_date || null,
       elapsed: foundMatch.elapsed ?? null,
       goals_home_team: foundMatch.goals_home_team ?? null,
@@ -2401,7 +2355,9 @@ app.get('/api/match-detail', async (req, res) => {
       headerDateText: foundMatch.display_header_date || formatVietnameseMatchHeader(foundMatch.event_date, foundMatch.round),
       statusBadge,
       isLive,
-      isFinished: !isLive,
+      isFinished,
+      channels,
+      broadcast,
       home_team: homeTeam,
       away_team: awayTeam,
       homeScore,

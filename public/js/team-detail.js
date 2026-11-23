@@ -59,7 +59,6 @@ const state = {
   activeTab: 'tong-quan', // 'tong-quan' | 'lich-thi-dau' | 'ket-qua' | 'bang-xep-hang' | 'doi-hinh'
   squadPosFilter: 'ALL',
   data: null,
-  newsPage: 1,
   newsPerPage: 30,
   fixturesFilterRound: 'all',
   fixturesSearchText: '',
@@ -546,71 +545,17 @@ function tmNewsHeroEl(hero) {
   return el;
 }
 
-function tmPageBtn(page, current = false, direction) {
-  const b = tmTpl('tpl-tm-page-btn');
-  b.setAttribute('data-arg', page);
-  if (direction) {
-    b.setAttribute('icon', direction === 'next' ? 'Chevron__Right__Regular' : 'Chevron__Left__Regular');
-    b.setAttribute('aria-label', direction === 'next' ? 'Trang sau' : 'Trang trước');
-  } else {
-    b.textContent = page;
-    b.setAttribute('aria-label', `Trang ${page}`);
-  }
-  if (current) {
-    b.setAttribute('variant', 'accent');
-    b.setAttribute('aria-current', 'page');
-  }
-  return b;
-}
-
 function renderNewsSection() {
-  const allNews = state.data?.news || [];
+  const [hero, ...items] = (state.data?.news || []).slice(0, state.newsPerPage);
   const heroContainer = document.getElementById('league-hero-article-container');
   const listContainer = document.getElementById('league-news-list-container');
-  const pagination = document.getElementById('league-news-pagination');
 
-  if (allNews.length === 0) {
-    if (pagination) pagination.hidden = true;
-    listContainer.replaceChildren(tmMsg('tm-news-empty', 'Đang cập nhật tin tức...'));
-    positionOverviewSchedule();
-    return;
-  }
-
-  // Page 1: Top item is Hero article (chi-tiet-giai.jpg)
-  const page = state.newsPage;
-  const perPage = state.newsPerPage;
-  const startIdx = (page - 1) * perPage;
-  const pageItems = allNews.slice(startIdx, startIdx + perPage);
-
-  if (page === 1) {
-    const hero = pageItems[0];
-    const restItems = pageItems.slice(1);
-
-    if (heroContainer) {
-      heroContainer.hidden = false;
-      heroContainer.replaceChildren(tmNewsHeroEl(hero));
-    }
-
-    if (listContainer) {
-      listContainer.replaceChildren(...restItems.map(renderNewsCardHtml));
-    }
-  } else {
-    if (heroContainer) heroContainer.hidden = true;
-    if (listContainer) {
-      listContainer.replaceChildren(...pageItems.map(renderNewsCardHtml));
-    }
-  }
+  heroContainer.hidden = !hero;
+  heroContainer.replaceChildren(...(hero ? [tmNewsHeroEl(hero)] : []));
+  listContainer.replaceChildren(...(hero
+    ? items.map(renderNewsCardHtml)
+    : [tmMsg('tm-news-empty', 'Đang cập nhật tin tức...')]));
   positionOverviewSchedule();
-
-  const totalPages = Math.ceil(allNews.length / perPage);
-  if (pagination) {
-    pagination.hidden = totalPages <= 1;
-    const btns = [];
-    if (page > 1) btns.push(tmPageBtn(page - 1, false, 'prev'));
-    for (let p = 1; p <= totalPages; p++) btns.push(tmPageBtn(p, p === page));
-    if (page < totalPages) btns.push(tmPageBtn(page + 1, false, 'next'));
-    pagination.replaceChildren(...btns);
-  }
 }
 
 // Clean News Card Html: NO eye icon, NO '7.382 Educate'
@@ -621,13 +566,6 @@ function renderNewsCardHtml(item) {
   tmSlot(el, 'title', item.title); tmSlot(el, 'lead', item.description); tmSlot(el, 'time', item.timeAgo);
   tmSlot(el, 'comments', `💬 ${Math.floor(Math.random() * 70 + 5)}`);
   return el;
-}
-
-function changeNewsPage(p) {
-  state.newsPage = p;
-  renderNewsSection();
-  const el = document.getElementById(p === 1 ? 'league-hero-article-container' : 'league-news-list-container');
-  if (el) el.scrollIntoView({ behavior: 'smooth' });
 }
 
 // 4. Render Widget "Dự đoán tỷ số" (chi-tiet-giai.jpg)
@@ -1358,9 +1296,7 @@ function formatFullVietnameseDate(ymd, label) {
   const dateObj = new Date(y, m - 1, d);
   const days = ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy'];
   const dayName = label || days[dateObj.getDay()];
-  const dd = d < 10 ? '0' + d : d;
-  const mm = m < 10 ? '0' + m : m;
-  return `${dayName}, ${dd}/${mm}/${y}`;
+  return `${dayName}, ${d}/${m}/${y}`;
 }
 
 // Helper: Format friendly round display name

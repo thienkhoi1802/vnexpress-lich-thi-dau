@@ -786,3 +786,36 @@ body:has(.vs-round-guide) .vs-pin { visibility: hidden; }
   text-align: start;
 }
 .vs-suggested-teams tbody th { font-weight: inherit; }
+
+.vs-taskflow-separate-paths .vs-taskflow-decision {
+  inline-size: auto;
+  min-block-size: 0;
+  clip-path: none;
+}
+.vs-taskflow-separate-paths .vs-taskflow-branch {
+  gap: var(--vds-spacing-2xs);
+  padding: var(--vds-spacing-xs);
+  border: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular);
+  border-radius: var(--vds-radii-md);
+  text-align: start;
+}
+.vs-taskflow-separate-paths .vs-taskflow-branch::after,
+.vs-taskflow-separate-paths .vs-taskflow-branch > .vs-taskflow-arrow { display: none; }
+.vs-taskflow-separate-paths .vs-taskflow-steps {
+  display: grid;
+  gap: var(--vds-spacing-3xs);
+  margin: 0;
+  padding-inline-start: var(--vds-spacing-md);
+  list-style: decimal;
+}
+.vs-taskflow-separate-paths .vs-taskflow-steps .vs-taskflow-node {
+  padding: 0;
+  background: transparent;
+  text-align: start;
+}
+.vs-taskflow-separate-paths .vs-taskflow-outcome { margin-block-start: auto; text-align: start; }
+.vs-taskflow-exits {
+  padding-block-start: var(--vds-spacing-2xs);
+  border-block-start: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular);
+}
+.vs-taskflow-exits h5 { margin: 0; }

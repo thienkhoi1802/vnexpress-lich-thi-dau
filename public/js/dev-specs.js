@@ -239,6 +239,19 @@
     }
     if (!state.on || state.pass || isUi(e.target) || searchIsOpen()) return;
     if (e.target.closest(`${calendarPopup}, #cal-backdrop`)) return;
+    if (page.key === 'doi') {
+      const toggle = e.target.closest('#tm-fixture-filter-toggle, #tm-results-filter-toggle');
+      if (toggle) {
+        if (e.type === 'click') requestAnimationFrame(() => {
+          const dialog = document.getElementById(toggle.getAttribute('aria-controls'));
+          const key = toggle.id === 'tm-fixture-filter-toggle' ? 'fx-filter-panel' : 'rs-filter-panel';
+          const region = regionsByKey.get(key);
+          if (state.on && dialog?.open && region) openRegion({ r: region, el: dialog });
+        });
+        return;
+      }
+      if (e.target.closest('.tm-fixture-filter-panel[open]')) return;
+    }
     const hit = e.type === 'click' ? regionAt(e.target) : null;
     if (e.target.closest('#btn-calendar')) {
       if (hit?.r.key === 'calendar') {
@@ -510,17 +523,17 @@
     const node = (text, shape = '') => h('div', {
       class: `vs-taskflow-node ${shape} vds-text-microcopy-label-bold-sm`
     }, text);
-    return h('figure', { class: flow.showSteps ? 'vs-taskflow vs-taskflow-with-steps' : 'vs-taskflow', 'aria-label': flow.showSteps ? flow.title : 'Sơ đồ luồng thao tác' },
+    return h('figure', { class: ['vs-taskflow', flow.showSteps && 'vs-taskflow-with-steps', flow.branchOutcomes && 'vs-taskflow-separate-paths'].filter(Boolean).join(' '), 'aria-label': flow.showSteps ? flow.title : 'Sơ đồ luồng thao tác' },
       !flow.showSteps && node('Bắt đầu', 'vs-taskflow-terminal'), !flow.showSteps && arrow(),
       node(flow.start), arrow(),
       node(flow.decision || 'Xem theo cách nào?', 'vs-taskflow-decision'),
-      h('ul', { class: 'vs-taskflow-branches', role: 'list' }, flow.branches.map(({ label, steps }) =>
+      h('ul', { class: 'vs-taskflow-branches', role: 'list' }, flow.branches.map(({ label, steps, outcome }) =>
         h('li', { class: 'vs-taskflow-branch' },
           h('span', { class: 'vds-text-microcopy-label-bold-sm' }, label), arrow(),
           full || flow.showSteps ? h('ol', { class: 'vs-taskflow-steps' }, steps.map(text =>
-            h('li', null, node(text), arrow()))) : null,
-          h('span', { class: 'vs-taskflow-join', 'aria-hidden': 'true' })))),
-      arrow(), node(flow.finish), !flow.showSteps && arrow(),
+            h('li', null, node(text), !flow.branchOutcomes && arrow()))) : null,
+          flow.branchOutcomes ? node(outcome, 'vs-taskflow-outcome') : h('span', { class: 'vs-taskflow-join', 'aria-hidden': 'true' })))),
+      !flow.branchOutcomes && arrow(), !flow.branchOutcomes && node(flow.finish), !flow.showSteps && arrow(),
       !flow.showSteps && node('Kết thúc', 'vs-taskflow-terminal'),
       full && taskflowAlternatives(flow));
   }
@@ -703,7 +716,10 @@
         topic.taskflow && h('section', { class: 'vs-taskflow-section', 'aria-label': topic.taskflow.showSteps ? topic.taskflow.title : 'Luồng thao tác' },
           h('h4', { class: 'vds-text-heading-xs' }, topic.taskflow.showSteps ? topic.taskflow.title : 'Luồng thao tác'),
           taskflowDiagram(topic.taskflow),
-          inlineDetails('flow', topic.taskflow.showSteps ? 'Trường hợp khác' : 'Các bước và trường hợp khác', requested,
+          topic.taskflow.branchOutcomes ? h('div', { class: 'vs-taskflow-exits' },
+            h('h5', { class: 'vds-text-heading-xs' }, 'Khi không thêm lịch'),
+            taskflowAlternatives(topic.taskflow))
+          : inlineDetails('flow', topic.taskflow.showSteps ? 'Trường hợp khác' : 'Các bước và trường hợp khác', requested,
             topic.taskflow.showSteps ? taskflowAlternatives(topic.taskflow) : taskflowDiagram(topic.taskflow, true))))));
   }
 

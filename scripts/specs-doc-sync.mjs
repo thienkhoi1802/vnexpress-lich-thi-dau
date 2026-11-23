@@ -38,8 +38,8 @@ const matchExamples = ({ comparison, states, edgeCases }) => {
     ${table(['Dữ liệu đặc biệt', 'Giờ hoặc tỷ số', 'Cách hiển thị'], edgeCases.map(sample => [sample.label, result(sample), sample.note]))}`;
 };
 const taskflow = flow => flow ? `<h5>Luồng thao tác</h5><details><summary>${flow.title ? esc(flow.title) : 'Xem đầy đủ'}</summary>
-  <p>${esc(flow.start)}</p>${flow.decision ? `<p><b>${esc(flow.decision)}</b></p>` : ''}<ul>${flow.branches.map(({ label, steps }) => `<li><b>${esc(label)}</b>${olist(steps)}</li>`).join('')}</ul>
-  <p>${esc(flow.finish)}</p><dl>${flow.alternatives.map(({ label, text }) => `<dt><b>${esc(label)}</b></dt><dd>${esc(text)}</dd>`).join('')}</dl></details>` : '';
+  <p>${esc(flow.start)}</p>${flow.decision ? `<p><b>${esc(flow.decision)}</b></p>` : ''}<ul>${flow.branches.map(({ label, steps, outcome }) => `<li><b>${esc(label)}</b>${olist(steps)}${outcome ? `<p>${esc(outcome)}</p>` : ''}</li>`).join('')}</ul>
+  ${flow.finish ? `<p>${esc(flow.finish)}</p>` : ''}<dl>${flow.alternatives.map(({ label, text }) => `<dt><b>${esc(label)}</b></dt><dd>${esc(text)}</dd>`).join('')}</dl></details>` : '';
 const TAB = { 'tong-quan': 'Tab Tổng quan', 'lich-thi-dau': 'Tab Lịch thi đấu', 'ket-qua': 'Tab Kết quả', 'bang-xep-hang': 'Tab Bảng xếp hạng', 'doi-hinh': 'Tab Đội hình', 'tin-tuc': 'Tab Tin tức', 'ket-qua-gan-day': 'Tab Phong độ', 'doi-hinh-ra-san': 'Tab Đội hình', 'tran-lien-quan': 'Tab Trận liên quan', 'dien-bien': 'Tab Diễn biến', 'thong-ke': 'Tab Thống kê', 'tuong-thuat': 'Tab Tường thuật', 'tong-thuat': 'Tab Tổng thuật' };
 
 function region(page, r) {

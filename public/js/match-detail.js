@@ -501,7 +501,9 @@ async function loadMatchDetailData() {
     const res = await fetch(`/api/match-detail?${qs.toString()}`);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
-    if (!data?.match) throw new Error('Thiếu dữ liệu trận đấu');
+    if (!data?.match || (mdState.fixtureId && Number(data.match.fixture_id) !== mdState.fixtureId)) {
+      throw new Error('Không tải được đúng dữ liệu trận đấu');
+    }
     mdState.demoEnabled = res.headers.get('X-Match-Demo') === 'enabled';
     mdState.data = data;
 
@@ -521,7 +523,7 @@ async function loadMatchDetailData() {
     renderLineupsTab(data.match, data.lineups);
     renderRecentFormTab(data.recentForm);
 
-    try { await applyMatchState(data); } catch (e) { console.warn('applyMatchState', e); }
+    await applyMatchState(data);
     if (mdState.demoEnabled && MD_DEMO_OPTS.some(option => option.kind === previewKind)) mdDemoSet(previewKind, previewSearch);
   } catch (err) {
     console.error('Error loading match detail data:', err);
@@ -771,7 +773,7 @@ function renderMatchHeader(match) {
 
   const statusPill = document.getElementById('md-status-pill');
   if (statusPill) {
-    statusPill.innerText = match.statusBadge || 'Kết thúc';
+    statusPill.innerText = match.statusBadge || '';
     statusPill.classList.toggle('live', !!match.isLive);
   }
 
@@ -1542,7 +1544,7 @@ function mdApplyState(data, kind, fx) {
 
   // ---- Chưa diễn ra / Đang diễn ra / Hoãn-hủy ----
   const topbar = document.getElementById('md-header-date-bar');
-  const channels = (fx && fx.channels) || [];
+  const channels = match.channels ?? fx?.channels ?? (match.broadcast ? [match.broadcast] : []);
   // Trận hoãn/hủy: không hiện giờ đá dự kiến trên thanh ngày
   if (topbar) topbar.textContent = kind === 'off' ? mdHeaderText(match.headerDateText || '').replace(/,\s*\d{1,2}:\d{2}.*$/, '') : mdHeaderText(match.headerDateText || '');
   const chRow = document.getElementById('md-channel-row');

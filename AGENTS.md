@@ -81,7 +81,7 @@ Tự kiểm từng mục; mục nào chưa đạt thì sửa trước khi báo x
 ## VDS trong dự án này
 
 > **Tiếp tục công việc / bàn giao giữa các AI:** đọc `HANDOFF.md` (bản gọn ~7 KB: trạng thái, việc chờ, ràng buộc, bản đồ code) rồi mục "Làm việc nhanh, tiết kiệm ngữ cảnh" bên dưới. **Không đọc `docs/handoff-archive.md`** (~168 KB nhật ký cũ) trừ khi cần tra lịch sử bằng `grep`. Prompt khởi động: `PROMPT_TIEP_TUC.md`.
-> **Bàn giao 12/11/2026:** production `dpl_5Fi57C7RMLPKPiaMay7tJsypuD8Y` (nhánh `fix/sol-run-bo-qua-briefs`, chưa push Git). Việc đang chờ (logo nền tối PL/Ligue 1, quy tắc BXH giải chia bảng) ở `HANDOFF.md` mục 2.
+> **Bàn giao 23/11/2026:** xem `HANDOFF.md` mục 1 để đối chiếu bản production và local, mục 2 để biết việc đang chờ. Khi sửa Specs, cập nhật `public/js/dev-specs-data.js`, tăng phiên bản asset và chạy `node scripts/specs-doc-sync.mjs`. Đối chiếu rule với hành vi thực tế và ghi rõ phần mới có trong Specs.
 
 - Bộ file VDS 0.5.0 tự host tại `public/vds-0.5.0/` (fonts, tokens, components, icons, logos). `public/vds/vds-helper.js` là helper định dạng ngày giờ, số theo Content Rules.
 - Trang nạp: `vds-fonts.css` → `vds.css` → `vds-components.css/js` → `css/style.css` → `css/vds-adaptations.css` → CSS riêng trang và header. Kiểm thứ tự trong HTML thực tế trước khi sửa specificity. Dựng thẻ `<vds-icon>`, `<vds-logo>` phía trình duyệt (prototype); `js/vds-icons.js` đổi `data-lucide` cũ sang `<vds-icon>`.

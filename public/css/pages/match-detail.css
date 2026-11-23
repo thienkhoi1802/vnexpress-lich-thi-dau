@@ -1787,33 +1787,33 @@ body.page--tran-dau #tran-dau .vne-md-ch-item + .vne-md-ch-item {
 }
 
 .md-loading-shell { display: none; }
+#tran-dau[data-detail-loading] > .md-loading-shell { display: grid; gap: var(--vds-spacing-sm); }
+#tran-dau:is([data-detail-loading], [data-match-error]) > :not(.md-loading-shell, #md-load-error) { display: none !important; }
+.md-loading-scoreboard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--vds-dimension-900) minmax(0, 1fr);
+  place-items: center;
+  gap: var(--vds-spacing-xs);
+  padding: var(--vds-spacing-sm);
+  border-radius: var(--vds-radii-lg);
+  background: var(--vds-surface-100);
+}
+.md-loading-scoreboard > span,
+.md-loading-tabs > span {
+  display: block;
+  border-radius: var(--vds-radii-sm);
+  background: var(--vds-surface-300);
+}
+.md-loading-status {
+  grid-column: 1 / -1;
+  width: var(--vds-dimension-800);
+  height: var(--vds-dimension-150);
+}
+.md-loading-score { width: 100%; height: var(--vds-dimension-500); }
+.md-loading-team { width: 75%; height: var(--vds-dimension-300); }
+.md-loading-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--vds-spacing-xs); }
+.md-loading-tabs > span { height: var(--vds-dimension-150); }
 @media (max-width: 768px) {
-  #tran-dau[data-detail-loading] > .md-loading-shell { display: grid; gap: var(--vds-spacing-sm); }
-  #tran-dau:is([data-detail-loading], [data-match-error]) > :not(.md-loading-shell, #md-load-error) { display: none !important; }
-  .md-loading-scoreboard {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) var(--vds-dimension-900) minmax(0, 1fr);
-    place-items: center;
-    gap: var(--vds-spacing-xs);
-    padding: var(--vds-spacing-sm);
-    border-radius: var(--vds-radii-lg);
-    background: var(--vds-surface-100);
-  }
-  .md-loading-scoreboard > span,
-  .md-loading-tabs > span {
-    display: block;
-    border-radius: var(--vds-radii-sm);
-    background: var(--vds-surface-300);
-  }
-  .md-loading-status {
-    grid-column: 1 / -1;
-    width: var(--vds-dimension-800);
-    height: var(--vds-dimension-150);
-  }
-  .md-loading-score { width: 100%; height: var(--vds-dimension-500); }
-  .md-loading-team { width: 75%; height: var(--vds-dimension-300); }
-  .md-loading-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--vds-spacing-xs); }
-  .md-loading-tabs > span { height: var(--vds-dimension-150); }
   .md-related-team[hidden]:has([aria-busy="true"]) { display: block !important; }
 }
 

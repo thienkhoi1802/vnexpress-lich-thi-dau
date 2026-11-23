@@ -180,7 +180,6 @@
           <!-- News Feed List -->
           <div class="vne-league-news-list" id="league-news-list-container" data-detail-placeholder="rows"></div>
 
-          <nav class="tm-news-pagination" id="league-news-pagination" aria-label="Phân trang tin tức" hidden></nav>
         </section>
 
         <!-- RIGHT COLUMN: SIDEBAR (DỰ ĐOÁN, BXH TÓM TẮT, TOP GHI BÀN) -->
@@ -550,9 +549,6 @@
   <template id="tpl-tm-news-item">
     <article class="vne-league-news-item"><div class="vne-league-news-thumb-col"><a><img class="vne-league-news-thumb" alt="" data-fallback="https://s1.vnecdn.net/vnexpress/restruct/i/v9525/v2_2019/pc/graphics/placeholder.png"></a></div><div class="vne-league-news-body-col"><h3 class="vne-league-news-heading"><a data-slot="title"></a></h3><p class="vne-league-news-lead" data-slot="lead"></p><div class="vne-league-news-footer"><span class="vne-news-time" data-slot="time"></span><span class="vne-news-comments" data-slot="comments"></span></div></div></article>
   </template>
-  <template id="tpl-tm-page-btn">
-    <vds-button class="tm-news-page-btn" variant="contained-bordered" size="md" data-action="changeNewsPage"></vds-button>
-  </template>
   <template id="tpl-tm-predict">
     <div class="vne-prediction-item tm-clickable" data-action="goToMatchDetail" role="link" tabindex="0"><div class="vne-prediction-kickoff" data-slot="kickoff"></div><div class="vne-prediction-teams-row"><span class="vne-prediction-team-name vne-team-link" data-action="goToTeamDetail" data-pass-event role="link" tabindex="0" data-slot="home"></span><img class="vne-prediction-logo" alt="" data-fallback="https://is.vnecdn.net/objects/teams/42.png?v=1"><span class="vne-prediction-vs">VS</span><img class="vne-prediction-logo" alt="" data-fallback="https://is.vnecdn.net/objects/teams/42.png?v=1"><span class="vne-prediction-team-name vne-team-link" data-action="goToTeamDetail" data-pass-event role="link" tabindex="0" data-slot="away"></span></div><vds-button class="vne-btn-predict" variant="accent" size="sm" data-action="goToMatchDetail" data-pass-event>Chi tiết</vds-button></div>
   </template>
@@ -640,7 +636,7 @@
   <script src="/js/header.js?v=7"></script>
   <script src="/js/footer.js?v=2"></script>
   <script src="/js/core/fixture-score.js?v=1"></script>
-  <script src="/js/team-detail.js?v=96"></script>
+  <script src="/js/team-detail.js?v=98"></script>
 
   <!-- =========================================================================
        MODAL POP-UP: CHỌN ĐỘI BÓNG (DÙNG CHUNG CHO LỊCH THI ĐẤU & KẾT QUẢ)
@@ -689,7 +685,7 @@
   </div>
 
   <!-- Công cụ Specs cho DEV: chỉ nạp ở localhost hoặc khi bật bằng ?specs=1 (tắt: ?specs=0) -->
-  <script>(function () { try { if (new URLSearchParams(location.search).get('specs') === '0') return; var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/css/dev-specs.css?v=34'; document.head.appendChild(l); ['/js/dev-specs-data.js?v=128', '/js/dev-specs.js?v=55'].forEach(function (src) { var e = document.createElement('script'); e.src = src; e.async = false; document.body.appendChild(e); }); } catch (e) { /* bỏ qua */ } })();</script>
+  <script>(function () { try { if (new URLSearchParams(location.search).get('specs') === '0') return; var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/css/dev-specs.css?v=35'; document.head.appendChild(l); ['/js/dev-specs-data.js?v=146', '/js/dev-specs.js?v=57'].forEach(function (src) { var e = document.createElement('script'); e.src = src; e.async = false; document.body.appendChild(e); }); } catch (e) { /* bỏ qua */ } })();</script>
   <!-- Công cụ nội bộ: chỉ nạp ở localhost (file dev-preview-btn.js không deploy, không lên GitHub) -->
   <script>if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { var s = document.createElement('script'); s.src = '/dev-preview-btn.js'; document.head.appendChild(s); }</script>
 </body>

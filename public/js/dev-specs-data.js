@@ -20,10 +20,14 @@ const favoriteGroupDisplay = [
   'Đầu khối có nền đỏ, biểu tượng sao và chữ trắng “Đội yêu thích”.',
   'Bên dưới là danh sách trận của các đội đang theo dõi. Hàng trận có tên và logo hai đội, giờ đá hoặc tỷ số, trạng thái nếu có và mũi tên chi tiết.'
 ];
+const groupLiveOrder = [
+  'Trận LIVE đứng đầu khối. Nếu có nhiều trận LIVE, trận có giờ bắt đầu gần thời điểm hiện tại nhất đứng trước.',
+  'Các trận còn lại xếp theo giờ bắt đầu từ sớm đến muộn.'
+];
 const favoriteGroupRules = [
   'Đội yêu thích đứng đầu ngày, trước Trận nổi bật và các trận còn lại.',
   'Trận đã vào Đội yêu thích chỉ xuất hiện trong nhóm này.',
-  'Các trận xếp theo giờ bắt đầu từ sớm đến muộn.',
+  ...groupLiveOrder,
   'Bấm một hàng để mở chi tiết trận.'
 ];
 
@@ -71,16 +75,19 @@ const SH = {
       display: [
         page === 'giai'
           ? `Tiêu đề ngày: ${results ? '“Hôm nay”' : '“Hôm nay, 18/11/2026”'} hoặc “Thứ bảy, 21/11/2026”, bỏ số 0 đầu.`
-          : `Tiêu đề ngày: ${results ? '“Hôm nay”' : '“Hôm nay, 18/11/2026”'} hoặc “Chủ nhật, 22/11/2026”; ngày một chữ số còn số 0 (“03/12/2026”, R-21).`,
+          : `Tiêu đề ngày: ${results ? '“Hôm nay”' : '“Hôm nay, 18/11/2026”'} hoặc “Chủ nhật, 22/11/2026”; ngày và tháng bỏ số 0 đầu, ví dụ “Thứ năm, 3/12/2026”.`,
         page === 'giai'
           ? 'Trong mỗi ngày: khối Đội yêu thích, khối Trận nổi bật, rồi các trận còn lại theo giờ.'
-          : 'Trong mỗi ngày: các trận của đội theo giờ, gồm mọi giải đội tham gia.',
+          : 'Mỗi nhóm ngày gồm các trận của đội ở mọi giải đội tham gia.',
         'Hiện tất cả các ngày trong danh sách. Các ngày luôn mở và không có nút Xem thêm.'
       ],
       rule: [
         results
           ? 'Chỉ hiện trận đã có kết quả và trận đang đá hôm nay. Trận đang đá có ngày cũ được tính vào Hôm nay.'
-          : 'Từ hôm nay trở đi, danh sách hiện trận chưa đá, đang đá, bị hoãn hoặc bị hủy. Danh sách bỏ qua trận ngày cũ chưa kết thúc.',
+          : page === 'doi'
+            ? 'Mặc định, danh sách bắt đầu từ Hôm nay. Hôm nay có thể gồm cả trận đã kết thúc. Các ngày sau hiện lịch sắp tới, kèm trạng thái hoãn hoặc hủy nếu có. Trận bắt đầu trước hôm nay mà vẫn đang đá được đưa vào nhóm Hôm nay.'
+            : 'Từ hôm nay trở đi, danh sách hiện trận chưa đá, đang đá, bị hoãn hoặc bị hủy. Danh sách bỏ qua trận ngày cũ chưa kết thúc.',
+        ...(page === 'doi' && !results ? groupLiveOrder : []),
         'Khi lọc theo ngày, tuần, vòng hoặc đội: chỉ giữ ngày có trận khớp. Mỗi trận chỉ xuất hiện một lần.',
         results ? 'Rỗng: “Chưa có kết quả trận đấu.” Ngày Hôm nay chưa có: “Hôm nay chưa có kết quả trận đấu.”'
           : 'Rỗng: “Chưa có lịch thi đấu phù hợp.”'
@@ -222,7 +229,7 @@ const SH = {
   newsPager: page => ({
     name: 'Phân trang tin',
     what: 'Các nút dưới danh sách tin dùng để đổi trang trong tab Tổng quan.',
-    shared: 'Tổng quan trang Giải và trang Đội đều dùng 30 tin mỗi trang.',
+    shared: 'Tổng quan trang Giải dùng tối đa 30 tin mỗi trang. Tổng quan trang Đội hiển thị tối đa 30 tin.',
     topicSummary: {
       overview: ['Đọc tiếp tin cũ hơn.'],
       display: [
@@ -296,7 +303,7 @@ window.VNE_SPECS = {
     'R-17': ['mid', 'Tường thuật tự sinh câu từ sự kiện giả; Ý kiến là 3 bình luận mẫu.'],
     'R-18': ['mid', 'Tin trang đội lấp thêm mọi tin thể thao (quần vợt, cờ vua…) khi tin về đội ít.'],
     'R-20': ['lo', 'Đội hình tự điền sơ đồ 4-3-3 / 4-2-3-1 khi nguồn thiếu.'],
-    'R-21': ['lo', 'Trang đội còn ngày có số 0 đầu ở tiêu đề ngày tab Lịch/Kết quả (“Thứ năm, 03/12/2026”, kiểm 18/11/2026); biểu tượng chia sẻ dùng <img>.'],
+    'R-21': ['lo', 'Biểu tượng chia sẻ còn dùng <img>. Lỗi số 0 đầu ở tiêu đề ngày Lịch/Kết quả trang đội đã sửa.'],
     'R-22': ['mid', 'Trang trận tìm tên đội ở bất kỳ vị trí nào trong một từ. Ví dụ, “Anh” khớp cả “nhanh” và “thành”. Cách tìm này khiến trang hiện cả tin không liên quan.'],
     'R-23': ['lo', 'Mùa giải lệch giữa tiêu đề trang (2025/2026) và nội dung (2026/2027).'],
     'R-26': ['hi', 'Hạng 5 Ngoại hạng Anh được ghi là dự Europa League ở trang Giải và Champions League ở trang Trận.'],
@@ -500,8 +507,8 @@ window.VNE_SPECS = {
           topicSummary: {
             overview: [
               'Mở trang Lịch thi đấu hoặc tải lại (F5): mặc định chọn ô Hôm nay và bắt đầu ở nhóm trận Hôm nay.',
-              'Cuộn lên từ Hôm nay để xem nhóm Hôm qua nếu có trận.',
-              'Cuộn xuống qua các trận Hôm nay để xem Ngày mai và các ngày sắp tới có trận.',
+              'Cuộn lên để xem các trận hôm qua.',
+              'Cuộn xuống để xem các trận hôm nay và các ngày tiếp theo.',
               'Khi cuộn sang nhóm ngày khác, thanh ngày tự chuyển trạng thái đang chọn sang ô của ngày đó.'
             ],
             display: [
@@ -545,6 +552,25 @@ window.VNE_SPECS = {
           ],
           mobile: 'Bố cục thanh ngày trên màn hình hẹp áp dụng khi khung trình duyệt rộng tối đa 640 px.',
           code: ['index.html #date-slider-container', 'app.js generateDateTabsCore / scheduleDayDates', 'app.js selectDate / syncScheduleScroll / slideDates', 'css/pages/home.css .vne-date-nav-bar']
+        },
+        {
+          key: 'live-filter', sel: '#ltd-live-filter', name: 'Nút lọc LIVE', id: 'LTD-05', status: 'ok',
+          what: 'Bật hoặc tắt bộ lọc trận đang diễn ra ngay trong tab Lịch thi đấu hoặc Kết quả.',
+          topicSummary: {
+            overview: ['Dùng nút LIVE để chỉ xem các trận đang diễn ra trong tab hiện tại.'],
+            display: [
+              'Nút nằm cạnh Tùy chọn xem trên thanh ngày. Khi có trận đang diễn ra, nút hiện chấm đỏ. Khi đang lọc, desktop hiện thêm dấu X.',
+              'Tên truy cập là “LIVE: chỉ xem trận đang diễn ra” khi tắt và “Bỏ lọc LIVE” khi bật. Trạng thái chọn được phản ánh qua aria-pressed.'
+            ],
+            rule: [
+              'Bấm LIVE để về Hôm nay, bỏ các bộ lọc đội và giải đang chọn, kể cả nhóm yêu thích, rồi chỉ xem trận đang diễn ra. Các ô ngày làm mờ trên thanh ngày không chọn được.',
+              'Bấm lại LIVE để bỏ lọc. Các bộ lọc đội và giải trước đó không được khôi phục.',
+              'Khi LIVE đang bật, chọn đội hoặc áp dụng Ngày, Tuần hay Vòng sẽ tắt LIVE và áp dụng lựa chọn mới. Mở Tùy chọn xem mà chưa chọn thì LIVE vẫn bật.',
+              'Nếu không có trận đang diễn ra, danh sách hiện trạng thái rỗng. Khi đang lọc, dữ liệu được làm mới mỗi 45 giây nếu trang đang hiển thị và Tùy chọn xem đang đóng.'
+            ]
+          },
+          mobile: 'Nút LIVE vẫn nằm trên thanh ngày. Khi đang lọc, nút không hiện dấu X. Chạm lại chữ LIVE để tắt.',
+          code: ['index.html #ltd-live-filter', 'app.js setMatchStatus / applyMatchStatus / exitLiveFilter / scheduleLiveRefresh', 'css/pages/home.css #ltd-live-filter']
         },
         {
           key: 'controls', sel: '#ltd-controls', name: 'Cụm điều khiển dính (timeline)', id: 'LTD-05', status: 'ok',
@@ -749,6 +775,34 @@ window.VNE_SPECS = {
           code: ['home-rail.js render / computeStats / renderResults', 'home-rail.js railPickAll / railPickLeague / railPickTeam', 'css/pages/home-rail.css @container ltd-col (min-width: 700px)', 'js/core/filter-layout.js']
         },
         {
+          key: 'rail-search', sel: '#ltd-rail > .ltd-rail-search', name: 'Tìm giải đấu, đội bóng', id: 'RL-01', status: 'ok',
+          what: 'Tìm đội bóng hoặc giải đấu để lọc danh sách trận trên Lịch thi đấu và Kết quả.',
+          topicSummary: {
+            overview: ['Gõ tên đội hoặc giải ngay trong cột lọc trái. Kết quả cập nhật theo từ khóa đang nhập.'],
+            display: [
+              'Ô tìm nằm đầu cột trái, có icon kính lúp và gợi ý phím /. Khi có nội dung, hiện nút Xoá.',
+              'Khi tìm, danh sách thường nhường chỗ cho nhóm Giải đấu và Đội bóng. Nhóm không có kết quả được ẩn.'
+            ],
+            rule: [
+              'Hiện tối đa 5 giải và 8 đội. Nếu chưa có kết quả trong lúc tải danh mục đội, hiện “Đang tải danh sách đội...”. Nếu không khớp, hiện “Không tìm thấy giải hoặc đội phù hợp.”',
+              'Bấm hoặc nhấn Enter trên kết quả để lọc. Ô tìm được xoá và cột trở lại danh sách thường.',
+              'Đội vừa chọn lên đầu mục Đội bóng cho cả khách và người đã đăng nhập. Vị trí này giữ đến khi chọn đội khác qua tìm kiếm hoặc tải lại trang.'
+            ]
+          },
+          detail: [
+            { title: 'Bàn phím', items: [
+              'Nhấn / để đưa tiêu điểm vào ô tìm. Nhấn mũi tên xuống để tới kết quả đầu tiên, hoặc Enter ngay trong ô tìm để áp dụng kết quả đầu tiên.',
+              'Nhấn Esc hoặc nút Xoá để bỏ từ khoá và hiện lại danh sách thường.'
+            ] },
+            { title: 'Thử và tiêu chí chấp nhận', items: [
+              'Gõ “Real Madrid” rồi chọn đội. Danh sách trận lọc theo Real Madrid và đội xuất hiện một lần ở đầu mục Đội bóng.',
+              'Gõ từ khóa không khớp, xác nhận thông báo rỗng. Nhấn Esc, xác nhận danh sách thường xuất hiện lại.'
+            ] }
+          ],
+          mobile: 'Ô này chỉ hiện khi có cột lọc trái. Trên điện thoại, dùng nút tìm đội hoặc giải trong hàng bộ lọc.',
+          code: ['index.html #ltd-rail-q / #ltd-rail-results', 'home-rail.js setQuery / renderResults / railPickTeam', 'app.js searchEntities / applyTeamIds']
+        },
+        {
           key: 'rail-all', sel: '#ltd-rail-quick > .ltd-rail-item:first-child', name: 'Tất cả trận', id: 'RL-01', status: 'ok',
           what: 'Bấm mục đầu cột trái để bỏ tất cả bộ lọc và xem mọi trận của chế độ hiện tại.',
           topicSummary: {
@@ -803,7 +857,7 @@ window.VNE_SPECS = {
             rule: [
               'Bấm nút để mở Quản lý yêu thích ở tab Đội bóng. Hộp tải danh sách đội và tạm khóa cuộn trang phía sau.',
               'Đang lọc một giải: nút chọn giải đó được chọn sẵn để gợi ý đội của giải. Đóng hộp: tiêu điểm trở lại nút này.',
-              'Không cần đăng nhập để mở; cần đăng nhập để theo dõi (xem luồng ở vùng Hộp Quản lý yêu thích).'
+              'Không cần đăng nhập để mở; cần đăng nhập để theo dõi (xem luồng ở vùng Popup “Đội bóng”).'
             ]
           },
           code: ['index.html #tpl-rail-head-settings', 'home-rail.js openFavManager("team")']
@@ -873,18 +927,19 @@ window.VNE_SPECS = {
           code: ['index.html #tpl-rail-fav-sub (.ltd-rail-open)', 'home-rail.js openFavManager("team")']
         },
         {
-          key: 'fav-manager', sel: 'dialog[open] #ltd-fav-manager-panel', name: 'Hộp Quản lý yêu thích', id: 'RL-04', status: 'ok',
+          key: 'fav-manager', sel: 'dialog[open] #ltd-fav-manager-panel', name: 'Popup "Đội bóng"', id: 'RL-04', status: 'ok',
           what: 'Hộp thoại quản lý đội và giải yêu thích: tìm, thêm, bỏ, sắp xếp, lọc.',
           topicSummary: {
-            overview: ['Một nơi để thêm, bỏ, sắp xếp đội và giải yêu thích, hoặc lọc ngay theo một đội/giải.'],
+            overview: ['Nơi để thêm, bỏ, sắp xếp đội và giải yêu thích, hoặc lọc ngay theo một đội/giải.'],
             display: [
-              'Tiêu đề “Đội bóng” hoặc “Giải đấu yêu thích”, nút X và ô tìm kiếm. Ở màn Đội bóng có thêm nút chọn giải để giới hạn đội gợi ý.',
+              'Tiêu đề “Đội bóng”, nút X và ô tìm kiếm. Ở màn Đội bóng có thêm nút chọn giải để giới hạn đội gợi ý.',
               'Trong “Đội đang theo dõi · N”, mỗi hàng có biểu tượng để kéo, logo, tên đội và sao đặc để bỏ theo dõi. Thiếu logo thì hiện chữ cái đầu. Nếu có hơn 3 đội, danh sách thu gọn và có nút “Xem thêm N đội”. Từ 2 đội trở lên, hộp hiện gợi ý “Kéo biểu tượng chấm để đổi thứ tự”.',
-              'Phần “Thêm đội yêu thích”: hàng có tên (bấm để lọc), liên kết “Xem thêm” sang trang đội, sao rỗng để theo dõi. Chân hộp: Đóng / Lọc theo đội yêu thích / Xong tuỳ ngữ cảnh.'
+              'Danh sách đội bóng: tab Đề xuất đứng đầu, tiếp theo là NHA, C1, V-League, La Liga và các giải còn lại theo thứ tự từ /api/config (mảng LEAGUES trong server.js). Cuộn dải tab sang trái hoặc phải. Chọn một giải để lọc danh sách đội có thể thêm theo giải đó.',
+              'Mỗi hàng đội có logo và tên bên trái. Bấm tên hoặc logo để lọc lịch theo đội. Bên phải có “Xem thêm” dẫn tới trang đội và sao rỗng để theo dõi. Chân hộp có Đóng, Lọc theo đội yêu thích hoặc Xong tùy ngữ cảnh.'
             ],
             rule: [
               'Khi danh sách trống, khách thấy lời mời đăng nhập. Nếu đã đăng nhập, phần đội hiện “Chọn đội bóng bạn muốn theo dõi.” và phần giải hiện “Chọn giải đấu bạn muốn theo dõi.”',
-              ['Tab Đề xuất xáo thứ tự 15 đội HOT do biên tập chọn, rồi thêm tối đa 15 đội nổi bật khác theo thứ tự biên tập. Hộp bỏ đội trùng và đội bạn đã theo dõi. ',
+              ['Tab Đề xuất lấy nhóm HOT từ hotTeams của /api/config (HOT_TEAMS trong server.js), rồi bổ sung các đội từ danh mục theo thứ tự FAMOUS_TEAM_IDS trong app.js. Danh sách trên desktop giữ thứ tự này và bỏ đội trùng hoặc đã theo dõi. ',
                 { ...a('Xem danh sách 15 đội HOT', '/lich-thi-dau?spec=fav-manager&spec-detail=rule'), inlineTopic: 'rule' }, '.'],
               'Gõ tìm: lọc cả đội và giải; tab hiện tại không có kết quả mà tab kia có thì tự chuyển tab. Nút chọn giải giới hạn đội gợi ý theo giải.',
               'Bấm tên đội hoặc giải để đóng hộp và lọc theo mục vừa chọn.',
@@ -995,7 +1050,9 @@ window.VNE_SPECS = {
               ['Trong ', a('Lịch thi đấu', '/lich-thi-dau'), ', khi xem Tất cả trận, danh sách đi từ Hôm qua (nếu có kết quả) đến Hôm nay rồi các ngày tới có trận. Khi mở trang, vị trí xem mặc định là Hôm nay.'],
               ['Trong tab “', a('Kết quả', '/ket-qua'), '”, ngày mới nằm trên ngày cũ. Tab này hiện các trận đã kết thúc và các trận đang đá trong ngày hôm nay.'],
               'Mỗi ngày xếp Đội đang theo dõi (nhóm “Đội yêu thích”) → Trận nổi bật → Danh sách mặc định theo giải. Mỗi trận hiện một lần.',
-              'Hai nhóm ưu tiên xếp theo giờ đá sớm → muộn. Phần còn lại theo thứ tự giải trong cấu hình. Trong mỗi giải, trận đang đá lên đầu, rồi đến các trận khác theo giờ.',
+              'Ưu tiên trận LIVE lên đầu từng khối: Đội yêu thích, Trận nổi bật và danh sách trận thường của từng giải.',
+              'Nếu cùng khối có nhiều trận LIVE, xếp trận có giờ bắt đầu gần thời điểm hiện tại nhất lên trước, rồi đến các trận LIVE bắt đầu sớm hơn.',
+              'Các trận còn lại trong mỗi khối xếp theo giờ đá từ sớm đến muộn. Danh sách trận thường giữ thứ tự giải trong cấu hình.',
               'Lọc theo giải. Ví dụ, dưới tiêu đề Ngoại hạng Anh lần lượt là Đội yêu thích → Trận nổi bật → các trận còn lại của Ngoại hạng Anh.',
               'Lọc theo đội. Trận vẫn nằm dưới tên giải của mình. Trong mỗi giải, trận có đội bạn theo dõi đứng đầu.',
               'Mỗi giải hiện 7 trận đầu trong ngày nếu có đủ. Khi còn trận ẩn, “Xem thêm N trận” mở N trận còn lại. Bấm “Thu gọn” để quay về danh sách ban đầu.'
@@ -1098,7 +1155,7 @@ window.VNE_SPECS = {
               ['Chọn trận có ít nhất một trong 70 đội thuộc ', a('Danh sách Quan tâm', '/lich-thi-dau?spec=featured&spec-detail=rule'), ', trong đó có Việt Nam và U23 Việt Nam.'],
               'Chỉ hiện khối khi xem tổng hợp hoặc lọc một giải và có trận phù hợp.',
               'Trận đã nằm ở Đội yêu thích không lặp lại trong Trận nổi bật.',
-              'Trong Lịch thi đấu và Kết quả, xếp theo giờ bắt đầu từ sớm đến muộn.',
+              ...groupLiveOrder,
               'Mặc định hiện 7 trận đầu và giữ mọi trận đang đá.'
             ]
           },
@@ -1157,7 +1214,7 @@ window.VNE_SPECS = {
           detail: [
             { title: 'Hiển thị khi nhóm có nhiều trận', items: [
               'Mặc định hiện 7 trận đầu và giữ tất cả trận đang đá. Phần còn lại nằm sau nút “Xem thêm N trận”.',
-              'Ví dụ cùng ngày có Bayern lúc 2:30 và PSG lúc 23:15: hàng Bayern đứng trước trong Lịch thi đấu.'
+              'Ví dụ cùng ngày có Bayern lúc 2:30 và PSG lúc 23:15. Nếu cả hai trận đều không LIVE, hàng Bayern đứng trước.'
             ] }
           ],
           code: ['app.js renderTimelineView / leagueGroupEl / groupRowsSplit']
@@ -1510,7 +1567,7 @@ window.VNE_SPECS = {
           topicSummary: {
             overview: ['Lưu giải để giải này lên đầu cột lọc trái, hàng nút lọc điện thoại và hộp Bộ lọc ở trang Lịch.'],
             display: [
-              'Nút viền trắng trên nền banner, biểu tượng sao. Nhãn Theo dõi hoặc Bỏ theo dõi.',
+              'Nút viền trắng trên nền banner, biểu tượng sao. Nhãn “Theo dõi” khi chưa theo dõi và “Đang theo dõi” khi đã theo dõi.',
               'Nút bị khoá cho tới khi tải xong dữ liệu giải.'
             ],
             rule: [
@@ -1613,9 +1670,10 @@ window.VNE_SPECS = {
               'Từ 768px trở xuống, ở trang 1: BXH rút gọn và Top ghi bàn chèn sau tin thứ 3 (tính cả tin lớn).'
             ],
             rule: [
-              'Lấy tin RSS Thể thao (tối đa 40 tin) có tên giải, tên tiếng Việt hoặc tên gọi khác trong tiêu đề, đoạn mở đầu, chuyên mục: Cúp C1, Premier League, LaLiga, V.League, Cúp FA…',
-              'Bundesliga lấy riêng trang chuyên mục vnexpress.net/the-thao/bundesliga/tin-tuc (tối đa 49 trang).',
-              'Rỗng: “Chưa có tin tức liên quan đến giải đấu.” Đổi trang thì cuộn về đầu khối tin.'
+              'Số lượng hiện tại: tối đa 30 tin mỗi trang, tính cả tin lớn ở trang đầu. Hệ thống đọc tối đa 40 tin từ RSS trước khi chọn tin theo giải.',
+              ['Nguồn hiện tại: ', a('RSS Thể thao VnExpress', 'https://vnexpress.net/rss/the-thao.rss'), '. Riêng Bundesliga ưu tiên ', a('trang tin Bundesliga', 'https://vnexpress.net/the-thao/bundesliga/tin-tuc'), ', đọc tối đa 49 trang nguồn và dùng RSS khi không lấy được tin từ chuyên mục.'],
+              'Quy tắc chọn tin theo từng giải đang được cập nhật.',
+              'Chưa có tin: hiện “Chưa có tin tức liên quan đến giải đấu.” Đổi trang thì cuộn về đầu khối tin.'
             ]
           },
           code: ['server.js getLeagueNews / selectLeagueNews / refreshBundesligaNews', 'league-detail.js renderNewsSection / lgPositionOverviewWidgets / changeNewsPage']
@@ -1986,11 +2044,18 @@ window.VNE_SPECS = {
         { key: 'banner', label: 'Nhận diện và theo dõi đội', summary: 'Nắm cách nhận diện đội, theo dõi và chuyển giữa các tab.',
           related: ['follow', 'tabs'] },
         { key: 'news', label: 'Tổng quan đội', summary: 'Nắm thứ tự ưu tiên tin và cách đọc nhanh lịch, kết quả gần đây và vị trí của đội.',
-          related: ['strip', 'hero', 'news-pager', 'side-schedule', 'side-standings'] },
-        { key: 'fixtures', summary: 'Nắm cách lọc lịch sắp tới và đường sang Kết quả khi đội hết lịch.',
-          related: ['fx-days', 'filter', 'fx-filter-panel', 'fx-list', 'fx-row', 'fx-empty', 'fx-news', 'fx-standings'] },
-        { key: 'results', summary: 'Nắm cách xem các trận đã đấu theo ngày và bộ lọc.',
-          related: ['rs-days', 'rs-filter', 'rs-filter-panel', 'rs-list', 'rs-row', 'rs-news', 'rs-schedule', 'rs-standings'] },
+          related: ['hero', 'strip', 'side-schedule', 'side-standings'] },
+        { key: 'fx-days', label: 'Timeline lịch thi đấu', summary: 'Chọn ngày hoặc vòng trên timeline và mở Bộ lọc Ngày, Tuần, Vòng.',
+          related: ['filter', 'fx-filter-panel'] },
+        { key: 'fx-list', label: 'Danh sách lịch thi đấu', summary: 'Đọc các nhóm trận bên dưới timeline và chuyển sang Kết quả khi đội hết lịch.',
+          related: ['fx-row', 'fx-empty', 'fx-news'] },
+        { key: 'fx-standings', label: 'Bảng xếp hạng bên phải', summary: 'Xem nhanh vị trí của đội và mở bảng xếp hạng đầy đủ.', related: [] },
+        { key: 'rs-days', label: 'Timeline kết quả', summary: 'Chọn mốc thời gian và dùng Bộ lọc Ngày, Tuần, Vòng để đổi phạm vi kết quả.',
+          related: ['rs-filter', 'rs-filter-panel'] },
+        { key: 'rs-list', label: 'Danh sách trận đã đấu', summary: 'Xem kết quả theo ngày, đọc tỷ số và mở chi tiết từng trận.',
+          related: ['rs-row', 'rs-news'] },
+        { key: 'rs-schedule', label: 'Khối Lịch thi đấu', summary: 'Xem nhanh lịch sắp tới của đội ở cột phải và mở lịch đầy đủ.',
+          related: ['rs-standings'] },
         { key: 'standings', summary: 'Nắm cách tìm hàng đội đang xem, đọc bảng chia nhóm và chú giải.',
           related: ['st-head', 'st-table', 'st-current', 'st-groups', 'st-legend', 'st-schedule'] },
         { key: 'squad', summary: 'Nắm cách xem tổng quan đội hình, lọc vị trí và đọc sơ đồ chiến thuật.',
@@ -2041,7 +2106,7 @@ window.VNE_SPECS = {
           topicSummary: {
             overview: ['Lưu đội để đội lên khối Đội yêu thích ở trang Lịch, cột lọc trái và hộp Bộ lọc.'],
             display: [
-              'Nút viền trắng trên nền banner, biểu tượng sao rỗng hoặc đặc. Nhãn Theo dõi hoặc Bỏ theo dõi.',
+              'Nút viền trắng trên nền banner, biểu tượng sao rỗng hoặc đặc. Nhãn “Theo dõi” khi chưa theo dõi và “Đang theo dõi” khi đã theo dõi.',
               'Bị khoá cho tới khi có ID đội. Máy tính nằm sau hàng tab; từ 768px trở xuống nằm trước hàng tab.'
             ],
             rule: [
@@ -2084,27 +2149,27 @@ window.VNE_SPECS = {
         },
         {
           key: 'hero', tab: 'tong-quan', sel: '#league-hero-article-container', name: 'Tin lớn', id: 'TM-04', status: 'ok',
-          what: 'Tin đầu tiên của trang tin 1, hiện cỡ lớn ở đầu cột tin Tổng quan.',
+          what: 'Tin đầu tiên trong danh sách, hiện cỡ lớn ở đầu cột tin Tổng quan.',
           topicSummary: {
             overview: ['Nhấn mạnh tin mới nhất liên quan tới đội.'],
-            display: ['Ảnh lớn, tiêu đề, đoạn mở đầu, thời gian. Chỉ có ở trang tin 1.'],
+            display: ['Ảnh lớn, tiêu đề, đoạn mở đầu, thời gian.'],
             rule: ['Là phần tử đầu của danh sách tin đội (xem Danh sách tin), nên có thể là tin không nhắc tên đội khi đội ít tin (R-18).']
           },
           risks: ['R-18'],
           code: ['team-detail.js tmNewsHeroEl / renderNewsSection']
         },
         {
-          key: 'news', tab: 'tong-quan', sel: '#league-news-list-container', name: 'Danh sách tin', id: 'TM-04', status: 'ok',
+          key: 'news', tab: 'tong-quan', sel: '#tab-pane-tong-quan .vne-league-news-column', name: 'Tin lớn và danh sách tin', id: 'TM-04', status: 'ok',
           what: 'Danh sách tin ở tab Tổng quan, ưu tiên tin về đội và giải chính.',
           topicSummary: {
             overview: ['Giúp người đọc xem tin về đội và giải chính ngay trong tab Tổng quan.'],
             display: [
-              '30 tin mỗi trang: trang 1 gồm tin lớn và 29 tin. Phân trang dạng biểu tượng trước/sau và số trang.',
+              'Tối đa 30 tin, gồm 1 tin lớn và tối đa 29 tin bên dưới.',
               'Từ 768px trở xuống: khối Lịch thi đấu/Kết quả và BXH rút gọn chèn sau tin thứ 3 (tính cả tin lớn).'
             ],
             rule: [
-              'Lấy tối đa 40 tin từ RSS Thể thao VnExpress. Xếp theo thứ tự: tin về đội, tin về giải chính của đội, rồi các tin còn lại trong nguồn.',
-              'Trang 1 lấy tin đầu làm tin lớn. Mỗi trang hiển thị tối đa 30 tin. Không có tin thì hiện “Đang cập nhật tin tức...” và ẩn phân trang.'
+              'Ưu tiên tin từ RSS Thể thao VnExpress theo thứ tự: tin về đội, tin về giải chính của đội, rồi các tin còn lại trong nguồn.',
+              'Lấy tin đầu làm tin lớn. Khi không có tin, hiện “Đang cập nhật tin tức...”.'
             ]
           },
           detail: [
@@ -2117,7 +2182,6 @@ window.VNE_SPECS = {
           mobile: 'Khối Lịch thi đấu và BXH chèn sau tin thứ 3.',
           code: ['server.js /api/team-detail teamNews', 'team-detail.js renderNewsSection / positionOverviewSchedule']
         },
-        block(SH.newsPager('doi'), { key: 'news-pager', tab: 'tong-quan', sel: '#tab-pane-tong-quan #league-news-pagination', id: 'TM-04', status: 'ok' }),
         block(SH.ad(), { key: 'ad-overview', tab: 'tong-quan', sel: '.vne-league-sidebar-column > .vne-news-ad', id: 'TM-04', status: 'ok' }),
         {
           key: 'side-schedule', tab: 'tong-quan', sel: '#tm-sidebar-schedule', name: 'Lịch thi đấu (khối)', id: 'TM-01', status: 'ok',
@@ -2170,17 +2234,16 @@ window.VNE_SPECS = {
           },
           detail: [
             { title: 'Đã biết', items: [
-              'Tiêu đề ngày còn số 0 đầu, ví dụ “Thứ năm, 03/12/2026” (R-21); trang giải đã bỏ số 0.',
+              'Tiêu đề ngày bỏ số 0 đầu ở ngày và tháng, ví dụ “Thứ năm, 3/12/2026”.',
               'Dữ liệu mở rộng theo dữ liệu trận lưu tạm của từng giải trên server; giải chưa nạp cache có thể thiếu trận.'
             ] },
             { title: 'Thử và tiêu chí chấp nhận', items: [
               [a('Mở Lịch Barcelona', '/doi-bong/barcelona-529/lich-thi-dau?specs=0'), ': ngày đầu là ngày có trận gần nhất từ Hôm nay; có trận ở nhiều giải (La Liga, C1…).']
             ] }
           ],
-          risks: ['R-21'],
           code: ['team-detail.js switchFixturesViewMode / tmFixtureGroups / teamFixtureDayData / renderTeamMatchesByDate', 'server.js /api/team-detail (teamFixturesMap)']
         },
-        block(SH.dayStrip('doi', false), { key: 'fx-days', tab: 'lich-thi-dau', sel: '#tab-pane-lich-thi-dau .tm-fixture-controls', id: 'TM-05', status: 'ok' }),
+        block(SH.dayStrip('doi', false), { key: 'fx-days', name: 'Timeline lịch thi đấu', tab: 'lich-thi-dau', sel: '#tab-pane-lich-thi-dau .tm-fixture-controls', id: 'TM-05', status: 'ok' }),
         {
           key: 'filter', tab: 'lich-thi-dau', sel: '#tm-fixture-filter-toggle', name: 'Bộ lọc của đội', id: 'CH-09', status: 'ok',
           what: 'Nút Bộ lọc ở tab Lịch thi đấu và Kết quả của đội: lọc theo Ngày, Tuần hoặc Vòng.',
@@ -2198,7 +2261,7 @@ window.VNE_SPECS = {
           },
           code: ['team-detail.js toggleTeamFixtureFilter / setTeamFixtureFilterMode / applyTeamFixtureFilter / resetTeamFixtureFilter']
         },
-        block(SH.dayList('doi', false), { key: 'fx-list', tab: 'lich-thi-dau', sel: '#fixtures-matches-container', id: 'TM-05', status: 'sim', risks: ['R-21'] }),
+        block(SH.dayList('doi', false), { key: 'fx-list', name: 'Danh sách lịch thi đấu', tab: 'lich-thi-dau', sel: '#fixtures-matches-container', id: 'TM-05', status: 'sim' }),
         block(SH.matchRow('doi'), { key: 'fx-row', tab: 'lich-thi-dau', sel: '#fixtures-matches-container .tm-schedule-match', id: 'CH-02', status: 'ok' }),
         {
           key: 'fx-empty', tab: 'lich-thi-dau', sel: '#fixtures-matches-container .tm-no-fixtures', name: 'Không còn lịch sắp tới', id: 'TM-05', status: 'ok',
@@ -2219,7 +2282,7 @@ window.VNE_SPECS = {
         },
         block(SH.tabNews('doi', false), { key: 'fx-news', tab: 'lich-thi-dau', sel: '#fixtures-results-news-section', id: 'TM-05', status: 'bug' }),
         block(SH.ad(), { key: 'fx-ad', tab: 'lich-thi-dau', sel: '#tab-pane-lich-thi-dau .vne-news-ad', id: 'TM-05', status: 'ok' }),
-        block(SH.tmStand(), { key: 'fx-standings', tab: 'lich-thi-dau', sel: '#tm-fixtures-standings', id: 'TM-01', status: 'ok' }),
+        block(SH.tmStand(), { key: 'fx-standings', name: 'Bảng xếp hạng bên phải', tab: 'lich-thi-dau', sel: '#tm-fixtures-standings', id: 'TM-01', status: 'ok' }),
         {
           key: 'results', tab: 'ket-qua', sel: '#tab-pane-ket-qua', name: 'Tab Kết quả', id: 'TM-02', status: 'sim',
           what: 'Tab Kết quả hiện các trận đã kết thúc và các trận đang đá hôm nay của đội. Ngày mới nhất nằm ở đầu.',
@@ -2237,7 +2300,7 @@ window.VNE_SPECS = {
           },
           code: ['team-detail.js renderPastResults / switchResultsViewMode / tmFixtureGroups(results)']
         },
-        block(SH.dayStrip('doi', true), { key: 'rs-days', tab: 'ket-qua', sel: '#tab-pane-ket-qua .tm-fixture-controls', id: 'TM-02', status: 'ok' }),
+        block(SH.dayStrip('doi', true), { key: 'rs-days', tab: 'ket-qua', sel: '#tab-pane-ket-qua .tm-fixture-controls', name: 'Timeline kết quả', id: 'TM-02', status: 'ok' }),
         {
           key: 'rs-filter', tab: 'ket-qua', sel: '#tm-results-filter-toggle', name: 'Bộ lọc (Kết quả)', id: 'CH-09', status: 'ok',
           what: 'Nút Bộ lọc trong tab Kết quả của đội cho phép chọn theo ngày, tuần hoặc vòng.',
@@ -2249,11 +2312,11 @@ window.VNE_SPECS = {
           },
           code: ['team-detail.js toggleTeamFixtureFilter / setTeamFixtureFilterMode("results")']
         },
-        block(SH.dayList('doi', true), { key: 'rs-list', tab: 'ket-qua', sel: '#hub-matches-container', id: 'TM-02', status: 'sim' }),
+        block(SH.dayList('doi', true), { key: 'rs-list', tab: 'ket-qua', sel: '#hub-matches-container', name: 'Danh sách trận đã đấu', id: 'TM-02', status: 'sim' }),
         block(SH.matchRow('doi'), { key: 'rs-row', tab: 'ket-qua', sel: '#hub-matches-container .tm-schedule-match', id: 'CH-02', status: 'ok' }),
         block(SH.tabNews('doi', true), { key: 'rs-news', tab: 'ket-qua', sel: '#hub-results-news-section', id: 'TM-02', status: 'bug' }),
         block(SH.ad(), { key: 'rs-ad', tab: 'ket-qua', sel: '#tab-pane-ket-qua .vne-news-ad', id: 'TM-02', status: 'ok' }),
-        block(SH.tmSched(), { key: 'rs-schedule', tab: 'ket-qua', sel: '#tm-results-schedule', id: 'TM-01', status: 'ok' }),
+        block(SH.tmSched(), { key: 'rs-schedule', tab: 'ket-qua', sel: '#tm-results-schedule', name: 'Khối Lịch thi đấu', id: 'TM-01', status: 'ok' }),
         block(SH.tmStand(), { key: 'rs-standings', tab: 'ket-qua', sel: '#tm-results-standings', id: 'TM-01', status: 'ok' }),
         {
           key: 'standings', tab: 'bang-xep-hang', sel: '#tab-pane-bang-xep-hang', name: 'Tab Bảng xếp hạng', id: 'TM-05', status: 'bug',
@@ -2685,23 +2748,24 @@ window.VNE_SPECS = {
               'Trên máy tính, hộp hiện giữa màn hình. Trên điện thoại, hộp mở từ mép dưới màn hình. Phần đầu hộp màu xám, có tiêu đề và nút X.'
             ],
             rule: [
-              'Google Calendar mở trang tạo sự kiện điền sẵn tên trận, giờ bắt đầu, thời lượng 2 giờ và liên kết trận.',
-              'Nếu chọn tải tệp lịch (.ics), hãy mở tệp và xác nhận thêm trận trong ứng dụng lịch.',
+              'Dùng tên hai đội, giờ bắt đầu và link chi tiết trận để tạo sự kiện dài 2 giờ.',
+              '“Thêm vào Google Calendar” mở trang tạo sự kiện đã điền sẵn. “Thêm vào lịch” tải tệp .ics chứa cùng thông tin sự kiện.',
               [a('Thử trên trận chưa diễn ra', '/tran-dau/barca-vs-villarreal-1570455?demo-state=upcoming&specs=0'), '.']
             ]
           },
           taskflow: {
             title: 'Thêm trận vào lịch',
-            decision: 'Dùng lịch nào?',
-            start: 'Bấm Nhắc lịch để mở hộp Thêm vào lịch',
+            showSteps: true,
+            branchOutcomes: true,
+            start: 'Bấm “Nhắc lịch” để mở hộp “Thêm vào lịch”.',
+            decision: 'Chọn một cách thêm',
             branches: [
-              { label: 'Google Calendar', steps: ['Bấm “Thêm vào Google Calendar”', 'Kiểm tra thông tin rồi bấm Lưu'] },
-              { label: 'Ứng dụng lịch trên máy', steps: ['Bấm “Thêm vào lịch” để tải tệp .ics', 'Mở tệp và xác nhận thêm sự kiện'] }
+              { label: 'Google Calendar', steps: ['Bấm “Thêm vào Google Calendar”.', 'Kiểm tra sự kiện đã điền sẵn rồi bấm “Lưu”.'], outcome: 'Sự kiện có trong Google Calendar.' },
+              { label: 'Tệp lịch .ics', steps: ['Bấm “Thêm vào lịch” để tải tệp .ics.', 'Mở tệp bằng ứng dụng lịch và xác nhận thêm.'], outcome: 'Sự kiện có trong ứng dụng lịch.' }
             ],
-            finish: 'Trận xuất hiện trong lịch cá nhân',
             alternatives: [
-              { label: 'Đóng hộp', text: 'Bạn vẫn ở trang trận và chưa tạo sự kiện.' },
-              { label: 'Trận đã đến giờ đá', text: 'Nút Nhắc lịch ẩn.' }
+              { label: 'Đóng hộp trước khi chọn', text: 'Quay về trang trận.' },
+              { label: 'Trận đã đến giờ đá', text: 'Ẩn nút Nhắc lịch.' }
             ]
           },
           mobile: 'Sheet ở đáy màn hình. Header xám có tiêu đề và nút X, thông tin trận ở giữa, các nút kèm icon ở dưới.',
@@ -3174,7 +3238,7 @@ const LOGIN_FLOW = subject => ({ title: `Luồng theo dõi khi chưa đăng nh�
   'Bấm nút: chuyển sang “Đăng nhập / Tạo tài khoản” (email hoặc Google, Facebook, Apple). Bản demo điền sẵn email và mật khẩu.',
   'Nhập email rồi bấm Tiếp tục. Sau đó nhập mật khẩu có ít nhất 6 ký tự rồi bấm Tiếp tục để hoàn tất đăng nhập demo. Nếu sai định dạng, lỗi hiện ngay dưới ô nhập.',
   'Đăng nhập xong: đóng hộp, thông báo “Đăng nhập thành công”, gộp yêu thích của khách vào tài khoản rồi tự chạy thao tác đang chờ (theo dõi mục vừa bấm).',
-  'Nút đổi sang Bỏ theo dõi, thông báo “Đã theo dõi …”. Bỏ theo dõi không cần đăng nhập lại.'
+  'Nút đổi sang “Đang theo dõi” và hiện thông báo “Đã theo dõi …”. Bấm lại nút để bỏ theo dõi.'
 ] });
 const FLOWS = {
   lich: {
@@ -3281,7 +3345,7 @@ const SHARED_NOTES = {
   follow: 'Nút Theo dõi giải và đội cùng luồng đăng nhập (auth.js requireLogin), cùng khoá localStorage với trang Lịch.',
   tabs: 'Thanh tab giải (4 tab) và đội (5 tab) cùng kiểu: biểu tượng nhà cho Tổng quan, BXH rút gọn trên điện thoại, pushState.',
   hero: 'Tin lớn giải và đội cùng template; khác nguồn tin.',
-  news: 'Tổng quan trang Giải và trang Đội dùng cùng mẫu thẻ tin và giới hạn 30 tin mỗi trang.'
+  news: 'Tổng quan trang Giải và trang Đội dùng cùng mẫu thẻ tin. Trang Giải giới hạn 30 tin mỗi trang, trang Đội giới hạn 30 tin tổng cộng.'
 };
 const SHARED_BY_KEY = {
   lich: {
@@ -3666,11 +3730,11 @@ const authParts = [
   ['Nút tiếp tục', 'Cuối biểu mẫu', 'Tiếp tục']
 ];
 const layoutExample = (caption, parts) => ({ vertical: true, caption, parts });
-const overviewNewsLayout = support => layoutExample('Mẫu bố cục Tổng quan', [
-  ['Tin lớn', 'Tin đầu tiên ở trang 1.', 'Ảnh lớn · Tiêu đề · Đoạn mở đầu'],
+const overviewNewsLayout = (support, paged = true) => layoutExample('Mẫu bố cục Tổng quan', [
+  ['Tin lớn', 'Tin đầu tiên trong danh sách.', 'Ảnh lớn · Tiêu đề · Đoạn mở đầu'],
   ['Danh sách tin', 'Mỗi hàng dẫn tới một bài.', 'Ảnh nhỏ · Tiêu đề · Thời gian'],
-  ['Khối tra nhanh', 'Ở cột phụ trên máy tính. Trên điện thoại, khối được đưa vào luồng tin trang đầu.', support],
-  ['Phân trang', 'Trang 2 trở đi tiếp tục bằng hàng tin.', '1 · 2 · Trang sau']
+  ['Khối tra nhanh', 'Ở cột phụ trên máy tính. Trên điện thoại, khối được đưa vào luồng tin.', support],
+  ...(paged ? [['Phân trang', 'Trang 2 trở đi tiếp tục bằng hàng tin.', '1 · 2 · Trang sau']] : [])
 ]);
 const fixtureTabLayout = layoutExample('Từ bộ lọc đến hàng trận', [
   ['Chọn mốc', 'Thanh ngày và bộ lọc đổi phạm vi.', 'Ngày thi đấu · Bộ lọc'],
@@ -3759,7 +3823,7 @@ const anatomyByPage = {
     'st-table': standingsParts, hero: newsParts
   },
   doi: {
-    news: overviewNewsLayout('Lịch thi đấu / Kết quả · BXH'),
+    news: overviewNewsLayout('Lịch thi đấu / Kết quả · BXH', false),
     fixtures: fixtureTabLayout, results: resultsTabLayout, standings: standingsTabLayout,
     squad: layoutExample('Từ tổng quan đội hình đến từng cầu thủ', [
       ['Tổng quan', 'Đọc quy mô đội hình và các chỉ số có dữ liệu.', 'Cầu thủ · Tuổi trung bình · Ngoại binh'],
@@ -4058,10 +4122,14 @@ const navigation = {
     ['picker picker-panel', [nav('Chọn một giải trong danh sách', 'Tổng quan giải đã chọn (ví dụ La Liga)', '/giai-dau/la-liga')]],
     ['strip strip-track fixtures fx-list fx-highlight fx-row results rs-list rs-favorite-group rs-row', navRows],
     ['hero news fx-news rs-news', [newsPage]],
-    ['overview-sidebar standings-mini standings st-table', [teamPage]],
-    ['overview-sidebar standings-mini', [standingsPage]],
-    ['overview-sidebar scorers fx-scorers rs-scorers st-scorers', [nav('Bấm tên CLB của cầu thủ', 'Trang đội (ví dụ Man City)', '/doi-bong/man-city-50')]],
-    ['overview-sidebar scorers fx-scorers rs-scorers', [scorersPage]]
+    ['overview-sidebar', [
+      nav('Xem cách đọc thứ hạng, điểm và nút Xem tất cả', 'Khối Bảng xếp hạng rút gọn', league + '?spec=standings-mini'),
+      nav('Xem cách đọc số bàn và mở danh sách đầy đủ', 'Khối Top cầu thủ ghi bàn', league + '?spec=scorers')
+    ]],
+    ['standings-mini standings st-table', [teamPage]],
+    ['standings-mini', [standingsPage]],
+    ['scorers fx-scorers rs-scorers st-scorers', [nav('Bấm tên CLB của cầu thủ', 'Trang đội (ví dụ Man City)', '/doi-bong/man-city-50')]],
+    ['scorers fx-scorers rs-scorers', [scorersPage]]
   ],
   doi: [
     ['account', [nav('Bấm mục quản lý yêu thích trong menu tài khoản', 'Lịch thi đấu', '/lich-thi-dau')]],

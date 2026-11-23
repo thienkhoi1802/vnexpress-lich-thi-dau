@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="/css/style.css?v=35">
   <link rel="stylesheet" href="/css/auth.css?v=16">
   <link rel="stylesheet" href="/css/vds-adaptations.css?v=331">
-  <link rel="stylesheet" href="/css/pages/match-detail.css?v=204">
+  <link rel="stylesheet" href="/css/pages/match-detail.css?v=205">
   <link rel="stylesheet" href="/css/pages/football-detail-loading.css?v=4" media="(max-width: 768px)">
   <link rel="stylesheet" href="/css/header.css?v=21">
   <script src="/vds-0.5.0/components/vds-components.js" defer></script>
@@ -167,34 +167,34 @@
 
           <!-- 2. Scoreboard Hero Area with Watermarks & Scorers (Image 1) -->
           <div class="vne-md-hero">
-            <img id="md-watermark-home" src="https://is.vnecdn.net/objects/teams/85.png?v=1" alt="" class="vne-md-watermark left">
-            <img id="md-watermark-away" src="https://is.vnecdn.net/objects/teams/529.png?v=1" alt="" class="vne-md-watermark right">
+            <img id="md-watermark-home" alt="" class="vne-md-watermark left">
+            <img id="md-watermark-away" alt="" class="vne-md-watermark right">
 
             <div class="vne-md-status-wrap">
-              <span class="vne-md-status-pill" id="md-status-pill">Kết thúc</span>
+              <span class="vne-md-status-pill" id="md-status-pill"></span>
             </div>
 
             <div class="vne-md-scoreboard-row">
               <div class="vne-md-team home">
-                <span class="vne-md-team-name" id="md-home-name">PSG</span>
-                <img id="md-home-logo" src="https://is.vnecdn.net/objects/teams/85.png?v=1" alt="" class="vne-md-team-logo" data-fallback-fn="mdTeamLogoFallback">
+                <span class="vne-md-team-name" id="md-home-name"></span>
+                <img id="md-home-logo" alt="" class="vne-md-team-logo" data-fallback-fn="mdTeamLogoFallback">
                 <span id="md-home-logo-fallback" class="vne-md-team-logo md-team-logo-fallback" hidden aria-hidden="true"><vds-icon name="SportSoccer__Regular__24"></vds-icon></span>
               </div>
 
               <div class="vne-md-score-pill" id="md-score-pill">
-                <span id="md-home-score">4</span>
+                <span id="md-home-score"></span>
                 <span class="vne-md-score-dash">-</span>
-                <span id="md-away-score">2</span>
+                <span id="md-away-score"></span>
               </div>
 
               <div class="vne-md-team away">
-                <img id="md-away-logo" src="https://is.vnecdn.net/objects/teams/529.png?v=1" alt="" class="vne-md-team-logo" data-fallback-fn="mdTeamLogoFallback">
+                <img id="md-away-logo" alt="" class="vne-md-team-logo" data-fallback-fn="mdTeamLogoFallback">
                 <span id="md-away-logo-fallback" class="vne-md-team-logo md-team-logo-fallback" hidden aria-hidden="true"><vds-icon name="SportSoccer__Regular__24"></vds-icon></span>
-                <span class="vne-md-team-name" id="md-away-name">Barca</span>
+                <span class="vne-md-team-name" id="md-away-name"></span>
               </div>
             </div>
 
-            <div class="vne-md-halftime" id="md-halftime-text">Hiệp một: 1 - 0</div>
+            <div class="vne-md-halftime" id="md-halftime-text"></div>
             <div class="vne-md-channel-row" id="md-channel-row"></div>
 
             <div class="vne-md-scorers-grid" id="md-scorers-grid">
@@ -828,9 +828,9 @@
   <script src="/js/core/channels.js?v=1"></script>
   <script src="/js/match-recap-article.js?v=1"></script>
   <script src="/js/match-live-blog.js?v=1"></script>
-  <script src="/js/match-detail.js?v=157"></script>
+  <script src="/js/match-detail.js?v=160"></script>
   <!-- Công cụ Specs cho DEV: chỉ nạp ở localhost hoặc khi bật bằng ?specs=1 (tắt: ?specs=0) -->
-  <script>(function () { try { if (new URLSearchParams(location.search).get('specs') === '0') return; var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/css/dev-specs.css?v=34'; document.head.appendChild(l); ['/js/dev-specs-data.js?v=128', '/js/dev-specs.js?v=55'].forEach(function (src) { var e = document.createElement('script'); e.src = src; e.async = false; document.body.appendChild(e); }); } catch (e) { /* bỏ qua */ } })();</script>
+  <script>(function () { try { if (new URLSearchParams(location.search).get('specs') === '0') return; var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/css/dev-specs.css?v=35'; document.head.appendChild(l); ['/js/dev-specs-data.js?v=146', '/js/dev-specs.js?v=57'].forEach(function (src) { var e = document.createElement('script'); e.src = src; e.async = false; document.body.appendChild(e); }); } catch (e) { /* bỏ qua */ } })();</script>
   <!-- Công cụ nội bộ: chỉ nạp ở localhost (file dev-preview-btn.js không deploy, không lên GitHub) -->
   <script>if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { var s = document.createElement('script'); s.src = '/dev-preview-btn.js'; document.head.appendChild(s); }</script>
 </body>
