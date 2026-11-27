@@ -201,7 +201,6 @@ body.page--tran-dau #md-pane-bang-xep-hang .md-standings-notes .vne-md-form-badg
   body.page--tran-dau #md-pane-bang-xep-hang .vne-md-inline-team img { flex-shrink: 0; }
   body.page--tran-dau #md-pane-bang-xep-hang .vne-md-inline-team a { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   body.page--tran-dau #md-pane-bang-xep-hang table.vne-md-inline-table .th-group-name { min-width: calc(var(--vds-dimension-400) * 4 + var(--md-standings-rank-width)) !important; border-inline-end: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular); }
-  body.page--tran-dau #md-pane-bang-xep-hang table.vne-md-inline-table :is(th:last-child, td:last-child) { text-align: center !important; }
 }
 .md-team-logo-fallback:not([hidden]) {
   display: inline-flex;
@@ -1396,10 +1395,11 @@ body.page--tran-dau .vne-match-row a.vne-team-side:focus-visible .vne-team-name 
   body.page--tran-dau .vne-md-sum-form-count { display: none; }
 }
 
-/* Bảng xếp hạng: cột "Kết quả gần đây" ôm sát cụm huy hiệu, không chiếm dư chiều ngang */
-body.page--tran-dau #md-pane-bang-xep-hang .vne-md-inline-table :is(thead th, tbody td):last-child {
+/* Bảng xếp hạng: cột "Kết quả gần đây" ôm sát cụm huy hiệu và căn phải. */
+body.page--tran-dau #md-pane-bang-xep-hang table.vne-md-inline-table :is(thead th, tbody td):last-child {
   width: 1%;
   padding-inline: var(--vds-spacing-2xs) !important;
+  text-align: end !important;
 }
 body.page--tran-dau #md-pane-bang-xep-hang .vne-md-inline-table tbody td:last-child .vne-md-form-group {
   display: inline-flex;
@@ -1409,7 +1409,6 @@ body.page--tran-dau #md-pane-bang-xep-hang .vne-md-inline-table tbody td:last-ch
   body.page--tran-dau #md-pane-bang-xep-hang table.vne-md-inline-table :is(thead th, tbody td):last-child {
     min-width: 0 !important;
     width: 1% !important;
-    text-align: center !important;
   }
 }
 

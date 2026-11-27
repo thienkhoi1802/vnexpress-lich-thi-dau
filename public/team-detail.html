@@ -13,8 +13,8 @@
   <link rel="stylesheet" href="/css/style.css?v=35">
   <link rel="stylesheet" href="/css/auth.css?v=16">
   <link rel="stylesheet" href="/css/vds-adaptations.css?v=340">
-  <link rel="stylesheet" href="/css/pages/team-detail.css?v=180">
-  <link rel="stylesheet" href="/css/pages/schedule-filter.css?v=4">
+  <link rel="stylesheet" href="/css/pages/team-detail.css?v=186">
+  <link rel="stylesheet" href="/css/pages/schedule-filter.css?v=5">
   <script src="/vds-0.5.0/components/vds-components.js" defer></script>
   <script src="/js/core/toast.js?v=1" defer></script>
   <script src="/js/auth.js?v=21" defer></script>
@@ -58,7 +58,7 @@
   }
   </script>
 
-  <link rel="stylesheet" href="/css/pages/football-detail-fixtures.css?v=3">
+  <link rel="stylesheet" href="/css/pages/football-detail-fixtures.css?v=5">
   <link rel="stylesheet" href="/css/pages/football-detail-loading.css?v=4">
   <link rel="stylesheet" href="/css/header.css?v=21">
 </head>
@@ -227,7 +227,11 @@
       </section>
 
       <nav class="vne-rounds-filter-nav tm-fixture-controls" aria-label="Bộ lọc lịch thi đấu">
-        <div class="vne-rounds-pills-scroll" id="fixtures-rounds-pills-container"></div>
+        <div class="tm-date-nav">
+          <vds-button-touch class="tm-date-arrow tm-date-arrow--prev" size="sm" icon="Chevron__Left__Regular" aria-label="Xem ngày trước" aria-controls="fixtures-rounds-pills-container" data-action="scrollTeamDates" data-arg="-1" data-arg2="fixtures" hidden></vds-button-touch>
+          <div class="vne-rounds-pills-scroll" id="fixtures-rounds-pills-container"></div>
+          <vds-button-touch class="tm-date-arrow tm-date-arrow--next" size="sm" icon="Chevron__Right__Regular" aria-label="Xem ngày sau" aria-controls="fixtures-rounds-pills-container" data-action="scrollTeamDates" data-arg="1" data-arg2="fixtures" hidden></vds-button-touch>
+        </div>
         <div class="tm-fixture-filter">
           <button type="button" class="vne-calendar-btn tm-view-btn" id="tm-fixture-filter-toggle" title="Bộ lọc lịch thi đấu" aria-label="Bộ lọc lịch thi đấu" aria-haspopup="dialog" aria-expanded="false" aria-controls="tm-fixture-filter-panel" data-action="toggleTeamFixtureFilter"><vds-icon name="Filter__Regular__16" size="16"></vds-icon></button>
           <dialog id="tm-fixture-filter-panel" class="vne-cal tm-fixture-filter-panel schedule-filter-sheet" aria-labelledby="tm-fixture-filter-title" hidden>
@@ -291,7 +295,11 @@
             <h2 class="vne-results-main-h1" id="hub-main-title">Kết quả bóng đá</h2>
           </section>
           <nav class="vne-rounds-filter-nav tm-fixture-controls" aria-label="Bộ lọc kết quả">
-            <div class="vne-rounds-pills-scroll" id="hub-rounds-pills-container"></div>
+            <div class="tm-date-nav">
+              <vds-button-touch id="tm-results-date-prev" class="tm-date-arrow tm-date-arrow--prev" size="sm" icon="Chevron__Left__Regular" aria-label="Xem ngày cũ hơn" aria-controls="hub-rounds-pills-container" data-action="scrollTeamDates" data-arg="-1" data-arg2="results" hidden></vds-button-touch>
+              <div class="vne-rounds-pills-scroll results-date-strip" id="hub-rounds-pills-container"></div>
+              <vds-button-touch id="tm-results-date-next" class="tm-date-arrow tm-date-arrow--next" size="sm" icon="Chevron__Right__Regular" aria-label="Xem ngày mới hơn" aria-controls="hub-rounds-pills-container" data-action="scrollTeamDates" data-arg="1" data-arg2="results" hidden></vds-button-touch>
+            </div>
             <div class="tm-fixture-filter">
               <button type="button" class="vne-calendar-btn tm-view-btn" id="tm-results-filter-toggle" title="Bộ lọc kết quả" aria-label="Bộ lọc kết quả" aria-haspopup="dialog" aria-expanded="false" aria-controls="tm-results-filter-panel" data-action="toggleTeamFixtureFilter"><vds-icon name="Filter__Regular__16" size="16"></vds-icon></button>
           <dialog id="tm-results-filter-panel" class="vne-cal tm-fixture-filter-panel schedule-filter-sheet" aria-labelledby="tm-results-filter-title" hidden>
@@ -633,10 +641,10 @@
   </template>
   <template id="tpl-header-search-group"><section class="ltd-search-group"><h3 class="ltd-search-group-title"></h3><div class="ltd-search-grid"></div><vds-button-inline class="ltd-search-more" icon-right="Chevron__Down__Regular" data-action="expandHeaderSearch" hidden>Xem tất cả</vds-button-inline></section></template>
   <template id="tpl-header-search-result"><a class="ltd-search-result"><img class="ltd-search-logo" alt="" loading="lazy"><span><span data-slot="name"></span></span></a></template>
-  <script src="/js/header.js?v=7"></script>
+  <script src="/js/header.js?v=8"></script>
   <script src="/js/footer.js?v=2"></script>
-  <script src="/js/core/fixture-score.js?v=1"></script>
-  <script src="/js/team-detail.js?v=98"></script>
+  <script src="/js/core/fixture-score.js?v=2"></script>
+  <script src="/js/team-detail.js?v=102"></script>
 
   <!-- =========================================================================
        MODAL POP-UP: CHỌN ĐỘI BÓNG (DÙNG CHUNG CHO LỊCH THI ĐẤU & KẾT QUẢ)
@@ -685,7 +693,7 @@
   </div>
 
   <!-- Công cụ Specs cho DEV: chỉ nạp ở localhost hoặc khi bật bằng ?specs=1 (tắt: ?specs=0) -->
-  <script>(function () { try { if (new URLSearchParams(location.search).get('specs') === '0') return; var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/css/dev-specs.css?v=43'; document.head.appendChild(l); ['/js/dev-specs-data.js?v=152', '/js/dev-specs.js?v=67'].forEach(function (src) { var e = document.createElement('script'); e.src = src; e.async = false; document.body.appendChild(e); }); } catch (e) { /* bỏ qua */ } })();</script>
+  <script>(function () { try { if (new URLSearchParams(location.search).get('specs') === '0') return; var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/css/dev-specs.css?v=52'; document.head.appendChild(l); ['/js/dev-specs-data.js?v=196', '/js/dev-specs.js?v=88'].forEach(function (src) { var e = document.createElement('script'); e.src = src; e.async = false; document.body.appendChild(e); }); } catch (e) { /* bỏ qua */ } })();</script>
   <!-- Công cụ nội bộ: chỉ nạp ở localhost (file dev-preview-btn.js không deploy, không lên GitHub) -->
   <script>if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { var s = document.createElement('script'); s.src = '/dev-preview-btn.js'; document.head.appendChild(s); }</script>
 </body>

@@ -778,6 +778,42 @@ body.page--doi-bong .tm-fixture-controls .vne-rounds-pills-scroll {
   padding-block: 0;
 }
 
+.tm-date-nav {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.tm-date-nav .tm-date-arrow {
+  position: absolute;
+  z-index: 2;
+  inset-block: var(--vds-spacing-none);
+  block-size: auto;
+  inline-size: var(--vds-dimension-550);
+  border-radius: var(--vds-spacing-none);
+  padding-inline: var(--vds-spacing-3xs);
+}
+
+.tm-date-nav .tm-date-arrow[hidden] { display: none; }
+
+.tm-date-nav .tm-date-arrow--prev {
+  inset-inline-start: var(--vds-spacing-none);
+  justify-content: flex-start;
+  background-image: linear-gradient(to right, var(--vds-surface-000) 45%, transparent);
+}
+
+.tm-date-nav .tm-date-arrow--next {
+  inset-inline-end: var(--vds-spacing-none);
+  justify-content: flex-end;
+  background-image: linear-gradient(to left, var(--vds-surface-000) 45%, transparent);
+}
+
+.tm-date-nav:has(.results-date-strip .is-today) .tm-date-arrow--next {
+  inset-inline-end: calc(var(--vds-dimension-600) * 2);
+}
+
 body.page--doi-bong .tm-day-toggle { display: flex; justify-content: center; padding-block: var(--vds-spacing-xs); }
 .tm-no-fixtures {
   display: grid;
@@ -1099,7 +1135,6 @@ html body.page--doi-bong .tm-sidebar-schedule .vne-match-row[data-status="finish
 html body.page--doi-bong .tm-sidebar-schedule .vne-match-time-status { padding-left: var(--vds-spacing-xs) !important; align-items: flex-start; }
 html body.page--doi-bong .tm-sidebar-schedule .vne-score-box { align-items: center !important; justify-content: center; gap: var(--vds-spacing-3xs); padding: 0 var(--vds-spacing-sm) 0 0 !important; }
 html body.page--doi-bong .tm-sidebar-schedule .vne-score-box :is(.vne-score-num, .vne-score-dash) { font-family: var(--vds-typography-font-sans-serif-100) !important; font-size: var(--vds-typography-font-size-400) !important; font-weight: var(--vds-typography-font-weight-medium) !important; color: var(--vds-text-regular) !important; position: relative; }
-html body.page--doi-bong .tm-sidebar-schedule .vne-match-row:not([data-nostatus]) .vne-score-num.is-lead::after { content: ""; position: absolute; left: calc(100% + var(--vds-spacing-2xs)); top: 50%; transform: translate(0, -50%); width: 0; height: 0; border-top: 5px solid transparent; border-bottom: 5px solid transparent; border-right: 6px solid currentColor; }
 html body.page--doi-bong .tm-sidebar-schedule .vne-score-box.upcoming { flex-direction: column; padding-right: 0 !important; }
 html body.page--doi-bong .tm-sidebar-schedule .vne-match-row .vne-score-box.upcoming.has-date {
   align-items: flex-end !important;
@@ -1114,6 +1149,61 @@ html body.page--doi-bong .tm-sidebar-schedule .vne-score-box:not(.upcoming) { fl
 html body.page--doi-bong .tm-sidebar-schedule .vne-score-box:not(.upcoming) .vne-score-dash { display: none !important; }
 html body.page--doi-bong .tm-sidebar-schedule .vne-score-box:not(.upcoming) .vne-score-num { height: var(--vds-dimension-300); line-height: var(--vds-dimension-300) !important; }
 html body.page--doi-bong .tm-sidebar-schedule .vne-match-time-status { border-right: 0 !important; align-items: flex-end !important; text-align: right; }
+
+#tm-sidebar-schedule-list > .tm-schedule-match[data-status="finished"] .vne-score-box {
+  align-items: stretch !important;
+}
+
+#tm-sidebar-schedule-list > .tm-schedule-match[data-status="finished"] .fixture-score-lead-marker {
+  /* Mép phải của hình vẽ Caret__Left__Filled__12 nằm tại 8/12 chiều rộng icon. */
+  inset-inline-start: calc(100% + var(--vds-spacing-sm) - var(--vds-dimension-100));
+}
+
+#tm-sidebar-schedule-list > .tm-schedule-match[data-status="finished"] .vne-match-time-status {
+  align-self: stretch;
+  align-items: flex-start !important;
+  width: calc(var(--vds-dimension-500) + var(--vds-spacing-xs) - var(--vds-spacing-4xs)) !important;
+  gap: var(--vds-spacing-4xs);
+  text-align: start;
+}
+
+#tm-sidebar-schedule-list > .tm-schedule-match[data-status="finished"] .vne-match-time-status
+  > :is(.vne-match-status-label, .vne-match-kickoff) {
+  height: auto;
+  min-height: 0;
+  margin-top: 0 !important;
+  color: var(--vds-text-subdued) !important;
+  font-size: var(--vds-typography-font-size-100) !important;
+  font-weight: var(--vds-typography-font-weight-bold) !important;
+  line-height: 1 !important;
+}
+
+#tm-sidebar-schedule-list > .tm-schedule-match[data-status="finished"] .vne-match-time-status > .vne-match-kickoff {
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2 !important;
+}
+
+@media (max-width: 768px) {
+  #tm-sidebar-schedule-list > .tm-schedule-match[data-status="finished"] .vne-team-side {
+    height: var(--vds-dimension-300) !important;
+  }
+
+  #tm-sidebar-schedule-list > .tm-schedule-match[data-status="finished"] .vne-score-box {
+    height: var(--vds-dimension-350);
+    justify-content: center !important;
+    margin-right: 0 !important;
+  }
+
+  #tm-sidebar-schedule-list > .tm-schedule-match[data-status="finished"] .vne-score-num {
+    display: block !important;
+    height: var(--vds-dimension-300) !important;
+    line-height: var(--vds-dimension-300) !important;
+  }
+
+  #tm-sidebar-schedule-list > .tm-schedule-match[data-status="finished"] .vne-match-time-status {
+    margin-left: 0 !important;
+  }
+}
 
 /* Tạm ẩn khối Dự đoán tỷ số (bỏ thuộc tính hidden ở HTML để hiện lại). */
 .vne-prediction-card[hidden] { display: none !important; }
@@ -1580,7 +1670,7 @@ html body.page--doi-bong .tm-sidebar-schedule + .tm-sidebar-standings { margin-t
   #tm-sidebar-standings .tm-sb-standings-table :is(th, td):nth-child(n+3) {
     font-family: Arial, sans-serif;
   }
-  #tm-sidebar-schedule .vne-score-box.upcoming time {
+  #tm-sidebar-schedule .vne-score-box.upcoming time:not([datetime]) {
     font-size: var(--vds-typography-font-size-600) !important;
   }
   #tm-sidebar-schedule .vne-score-box.upcoming .vne-score-date {

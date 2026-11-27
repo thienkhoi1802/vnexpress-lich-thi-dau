@@ -61,3 +61,18 @@
     font-size: var(--vds-typography-font-size-300);
   }
 }
+
+/* Kết quả: đặt ngày gần nhất sát Bộ lọc và giữ Hôm nay khi cuộn ngang. */
+.results-date-strip > .vne-date-item-btn:first-child {
+  margin-inline-start: auto;
+}
+
+.results-date-strip > .vne-date-item-btn.is-today {
+  position: sticky;
+  inset-inline-end: var(--vds-spacing-none);
+  z-index: 1;
+}
+
+.results-date-strip > .vne-date-item-btn.is-today:not(.active) {
+  background-color: var(--vds-surface-000);
+}

@@ -222,6 +222,7 @@ let scheduleSections = [];
 let scheduleScrollFrame = 0;
 let scheduleScrollTarget = null;
 let scheduleRenderId = 0;
+let scheduleYesterdayTimer;
 let schedulePageTopVersion = 0;
 let scheduleDayObserver;
 const pendingScheduleDays = new WeakMap();
@@ -3033,12 +3034,16 @@ function generateDateTabs() {
   });
 }
 
+function dateStripScroller(slider, bar) {
+  return window.innerWidth <= 640 && !slider.classList.contains('results-date-strip') ? bar : slider;
+}
+
 function scrollScheduleDateIntoView(onlyOutside = false) {
   const slider = document.getElementById('date-slider-container');
-  const active = slider?.querySelector('.active');
+  const active = slider.querySelector('.active');
   const bar = document.querySelector('.vne-date-nav-bar');
-  const mobile = window.innerWidth <= 640;
-  const scrollBox = mobile ? bar : slider;
+  const scrollBox = dateStripScroller(slider, bar);
+  const mobile = scrollBox === bar;
   const other = mobile ? slider : bar;
   other?.scrollTo({ left: 0, behavior: 'instant' });
   if (state.matchStatus === 'live') {
@@ -3047,8 +3052,8 @@ function scrollScheduleDateIntoView(onlyOutside = false) {
     updateDateNavigation();
     return;
   }
-  if (state.currentMode === 'past' && state.rangeType === 'day' && scrollBox && onlyOutside !== true) {
-    scrollBox.scrollTo({ left: scrollBox.scrollWidth, behavior: 'instant' });
+  if (slider.classList.contains('results-date-strip')) {
+    window.revealFootballDate(slider, active);
     updateDateNavigation();
     return;
   }
@@ -3092,9 +3097,11 @@ let mountedDateStrip = null;
 function generateDateTabsCore() {
   const container = document.getElementById('date-slider-container');
   const navBar = document.querySelector('.vne-date-nav-bar');
+  const resultsStrip = state.currentMode === 'past' && isScheduleView();
   syncCalendarButton();
   navBar?.classList.remove('is-range');
-  navBar?.classList.toggle('is-results', state.currentMode === 'past' && isScheduleView());
+  navBar?.classList.toggle('is-results', resultsStrip);
+  container.classList.toggle('results-date-strip', resultsStrip);
   const fullDayNames = ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy'];
 
   const baseDate = new Date(TODAY_DATE);
@@ -3217,7 +3224,7 @@ function updateDateNavigation() {
   const bar = document.querySelector('.vne-date-nav-bar');
   const previousButton = document.getElementById('btn-date-prev');
   if (!slider || !bar || !previousButton) return;
-  const scrollBox = window.innerWidth <= 640 ? bar : slider;
+  const scrollBox = dateStripScroller(slider, bar);
   const showArrows = state.currentMode !== 'past' || state.matchStatus !== 'live';
   const hasNextDates = showArrows && scrollBox.scrollLeft + scrollBox.clientWidth < scrollBox.scrollWidth - 1;
   bar.classList.toggle('has-next-dates', hasNextDates);
@@ -3247,6 +3254,7 @@ function selectDate(dateStr, fromCalendar = false) {
   }
   if (state.rangeType === 'date') state.rangeType = 'day';
   if (isScheduleView()) {
+    if (state.currentMode === 'future' && state.rangeType === 'day' && !hasMatchFilter() && scheduleYesterdayExpired(dateStr)) return;
     const bounds = scheduleDateBounds();
     if (dateStr < bounds.from || dateStr > bounds.to) { selectFarDate(dateStr); return; }
     if (!fromCalendar && hasMatchFilter() && state.rangeType === 'day' && !scheduleDayDates().includes(dateStr)) return;
@@ -3305,7 +3313,12 @@ function keepTeamFilterDate(day) {
   return Boolean(day) && state.rangeType === 'day' && day === teamFilterFocusDate;
 }
 
+function scheduleYesterdayExpired(day) {
+  return day && day < TODAY_DATE && day === addDaysIso(TODAY_DATE, -1) && vnNow().getUTCHours() >= 12;
+}
+
 function scheduleDayAvailable(day) {
+  if (state.currentMode === 'future' && !hasMatchFilter() && scheduleYesterdayExpired(day)) return false;
   if (keepTeamFilterDate(day)) return true;
   if (hasMatchFilter()) return state.allFixtures.some(match => match.schedule_day === day);
   return state.currentMode !== 'future' || day === TODAY_DATE || state.allFixtures.some(match => match.schedule_day === day);
@@ -3330,10 +3343,11 @@ function scheduleDayDates(rangeType = state.rangeType) {
     return [...days].sort().reverse();
   }
   if (!hasMatchFilter() && rangeType === 'day') {
-    // Hôm qua chỉ hiện khi thật sự có trận; không có thì ẩn tab
+    // Hôm qua chỉ hiện khi có kết quả và chưa tới 12:00 giờ Việt Nam.
     const yesterday = addDaysIso(TODAY_DATE, -1);
     const days = state.allFixtures.map(match => match.schedule_day).filter(day => day > TODAY_DATE || day === yesterday);
-    return [...new Set([TODAY_DATE, ...days, ...(keepTeamFilterDate(teamFilterFocusDate) ? [teamFilterFocusDate] : [])])].sort();
+    return [...new Set([TODAY_DATE, ...days, ...(keepTeamFilterDate(teamFilterFocusDate) ? [teamFilterFocusDate] : [])])]
+      .filter(day => !scheduleYesterdayExpired(day)).sort();
   }
   const matchDays = new Set(state.allFixtures
     .filter(match => !state.selectedLeague || Number(match.league_id) === Number(state.selectedLeague))
@@ -3565,23 +3579,9 @@ function onCustomDateSelect(dateVal) {
   }
 }
 
-function moreResults() {
-  if (state.currentMode === 'future') {
-    switchMode('past', true, null, addDaysIso(TODAY_DATE, -1)); // đã xem Hôm nay ở Lịch: mở Kết quả từ Hôm qua
-    return;
-  }
-  const next = addDaysIso(scheduleDayDates().at(-1), -1);
-  state.schedule.pastDays += 7;
-  state.schedule.initial = false;
-  state.selectedDate = next;
-  state.schedule.focusDate = next;
-  loadFixtures();
-}
-
 function slideDates(direction) {
-  const container = window.innerWidth <= 640
-    ? document.querySelector('.vne-date-nav-bar')
-    : document.getElementById('date-slider-container');
+  const slider = document.getElementById('date-slider-container');
+  const container = dateStripScroller(slider, document.querySelector('.vne-date-nav-bar'));
   container.scrollBy({ left: direction * 140, behavior: 'smooth' });
 }
 
@@ -3904,6 +3904,9 @@ async function loadScheduleFixtures(requestId) {
     }
     state.allFixtures = matches;
     state.liveMatches = matches.filter(match => match.schedule_kind === 'live');
+    if (state.currentMode === 'future' && state.rangeType === 'day' && !hasMatchFilter() && scheduleYesterdayExpired(state.cal.picked)) {
+      state.cal.picked = null;
+    }
     if (state.rangeType === 'day' && !scheduleDayAvailable(state.selectedDate)) {
       state.selectedDate = TODAY_DATE;
       state.schedule.focusDate = TODAY_DATE;
@@ -4045,6 +4048,7 @@ function hydrateScheduleDay(section) {
 }
 
 function renderScheduleMatches(focusDate = null, pageTopVersion = schedulePageTopVersion) {
+  clearTimeout(scheduleYesterdayTimer);
   if (state.currentMode !== 'past' && state.rangeType === 'day' && !state.schedule.matches && !hasMatchFilter()) return;
   const container = document.getElementById('matches-main-container');
   const keepPageTop = () => pageTopVersion !== schedulePageTopVersion;
@@ -4107,7 +4111,18 @@ function renderScheduleMatches(focusDate = null, pageTopVersion = schedulePageTo
       deferred.forEach(section => scheduleDayObserver.observe(section));
     }
     if (isDay && state.currentMode === 'future' && !hasMatchFilter() && scheduleSections.length) {
-      scheduleSections[0].append(H('vds-button', { id: 'ltd-more-results', class: 'ltd-more-results', variant: 'accent', size: 'md', 'icon-right': 'Chevron__Down__Regular', 'full-width': true, 'data-action': 'moreResults' }, 'Xem thêm kết quả'));
+      const yesterday = addDaysIso(TODAY_DATE, -1);
+      if (days.includes(yesterday) || document.querySelector(`#date-slider-container [data-arg="${yesterday}"]`)) {
+        scheduleYesterdayTimer = setTimeout(() => {
+          if (renderKey !== scheduleViewKey()) return;
+          const viewingYesterday = state.selectedDate === yesterday;
+          if (viewingYesterday) state.selectedDate = TODAY_DATE;
+          if (state.cal.picked === yesterday) state.cal.picked = null;
+          generateDateTabs();
+          renderScheduleMatches(viewingYesterday ? TODAY_DATE : null);
+          window.ltdRailRender?.();
+        }, Math.max(0, vnEpoch(TODAY_DATE, 12) * 1000 - Date.now()));
+      }
     }
     if (isDay) applyPastCollapse();
     if (!scheduleSections.length && isDay) {
@@ -4493,6 +4508,7 @@ function channelLogoFallback(img) {
 
 // Mode 1: Timeline View (demo-final.jpeg)
 const GROUP_ROWS_SHOWN = 7;
+const LEAGUE_PREVIEW_LIMIT = 5;
 const expandedGroups = new Set();
 function renderTimelineView(grouped, container = document.getElementById('matches-main-container'), upcoming = null) {
   const leagueById = new Map(Object.values(grouped).map(group => [Number(group.league.id), group.league]));
@@ -4751,6 +4767,7 @@ function leagueGroupEl(group, rows) {
   const logo = el.querySelector('.vne-league-logo');
   if (league.featured) el.classList.add('ltd-featured-group');
   else if (league.pinned) el.classList.add('ltd-fav-group');
+  let leagueHref;
   if (league.pinned) {
     // Nhóm "Đội yêu thích": không thuộc giải nào nên không có liên kết giải
     const icon = document.createElement('vds-icon');
@@ -4763,7 +4780,8 @@ function leagueGroupEl(group, rows) {
   } else {
     const leagueObj = state.config?.leagues?.find(item => item.id === league.id);
     const leagueSlug = league.slug || leagueObj?.slug || 'ngoai-hang-anh';
-    el.querySelectorAll('[data-field="league-href"]').forEach(a => a.setAttribute('href', `/giai-dau/${leagueSlug}`));
+    leagueHref = `/giai-dau/${leagueSlug}`;
+    el.querySelectorAll('[data-field="league-href"]').forEach(a => a.setAttribute('href', leagueHref));
     logo.src = league.logo;
     logo.alt = league.name;
   }
@@ -4774,6 +4792,22 @@ function leagueGroupEl(group, rows) {
   if (roundText) { round.textContent = roundText; round.hidden = false; } else round.remove();
   const list = el.querySelector('.ltd-match-list');
   if (!rows.length) { list.remove(); return el; }
+  if (leagueHref && (state.currentMode === 'future' || state.currentMode === 'past')) {
+    list.append(...rows.slice(0, LEAGUE_PREVIEW_LIMIT));
+    const next = group.matches[LEAGUE_PREVIEW_LIMIT];
+    if (next) {
+      const tab = state.currentMode === 'past' ? 'ket-qua' : 'lich-thi-dau';
+      const params = new URLSearchParams({
+        ngay: window.vdsFixtureDay(next.event_date) || '',
+        tran: next.fixture_id ?? ''
+      });
+      const more = tpl('tpl-league-more');
+      more.setAttribute('href', `${leagueHref}/${tab}?${params}`);
+      more.setAttribute('aria-label', `Xem thêm trận đấu ${name.textContent}`);
+      list.after(more);
+    }
+    return el;
+  }
   const more = groupRowsSplit(rows, group);
   list.append(...rows);
   if (more) list.after(more);

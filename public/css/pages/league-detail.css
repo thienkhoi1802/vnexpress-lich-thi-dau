@@ -130,7 +130,7 @@ a.vne-match-row, a.vne-match-row:hover, a.vne-match-row:visited { color: inherit
 }
 
 #top-widget-matches-container > .vne-widget-match-item {
-  --lg-widget-match-width: calc(2 * var(--vds-dimension-1000) + var(--vds-dimension-500));
+  --lg-widget-match-width: calc(var(--vds-dimension-4500) / 2);
   flex: 0 0 var(--lg-widget-match-width);
   inline-size: var(--lg-widget-match-width);
   min-height: 0;

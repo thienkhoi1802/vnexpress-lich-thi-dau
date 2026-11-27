@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="/css/style.css?v=35">
   <link rel="stylesheet" href="/css/auth.css?v=16">
   <link rel="stylesheet" href="/css/vds-adaptations.css?v=331">
-  <link rel="stylesheet" href="/css/pages/match-detail.css?v=205">
+  <link rel="stylesheet" href="/css/pages/match-detail.css?v=206">
   <link rel="stylesheet" href="/css/pages/football-detail-loading.css?v=4" media="(max-width: 768px)">
   <link rel="stylesheet" href="/css/header.css?v=21">
   <script src="/vds-0.5.0/components/vds-components.js" defer></script>
@@ -823,14 +823,14 @@
   </template>
   <template id="tpl-header-search-group"><section class="ltd-search-group"><h3 class="ltd-search-group-title"></h3><div class="ltd-search-grid"></div><vds-button-inline class="ltd-search-more" icon-right="Chevron__Down__Regular" data-action="expandHeaderSearch" hidden>Xem tất cả</vds-button-inline></section></template>
   <template id="tpl-header-search-result"><a class="ltd-search-result"><img class="ltd-search-logo" alt="" loading="lazy"><span><span data-slot="name"></span></span></a></template>
-  <script src="/js/header.js?v=7"></script>
+  <script src="/js/header.js?v=8"></script>
   <script src="/js/footer.js?v=2"></script>
   <script src="/js/core/channels.js?v=1"></script>
   <script src="/js/match-recap-article.js?v=1"></script>
   <script src="/js/match-live-blog.js?v=1"></script>
   <script src="/js/match-detail.js?v=160"></script>
   <!-- Công cụ Specs cho DEV: chỉ nạp ở localhost hoặc khi bật bằng ?specs=1 (tắt: ?specs=0) -->
-  <script>(function () { try { if (new URLSearchParams(location.search).get('specs') === '0') return; var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/css/dev-specs.css?v=43'; document.head.appendChild(l); ['/js/dev-specs-data.js?v=152', '/js/dev-specs.js?v=67'].forEach(function (src) { var e = document.createElement('script'); e.src = src; e.async = false; document.body.appendChild(e); }); } catch (e) { /* bỏ qua */ } })();</script>
+  <script>(function () { try { if (new URLSearchParams(location.search).get('specs') === '0') return; var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/css/dev-specs.css?v=52'; document.head.appendChild(l); ['/js/dev-specs-data.js?v=196', '/js/dev-specs.js?v=88'].forEach(function (src) { var e = document.createElement('script'); e.src = src; e.async = false; document.body.appendChild(e); }); } catch (e) { /* bỏ qua */ } })();</script>
   <!-- Công cụ nội bộ: chỉ nạp ở localhost (file dev-preview-btn.js không deploy, không lên GitHub) -->
   <script>if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { var s = document.createElement('script'); s.src = '/dev-preview-btn.js'; document.head.appendChild(s); }</script>
 </body>

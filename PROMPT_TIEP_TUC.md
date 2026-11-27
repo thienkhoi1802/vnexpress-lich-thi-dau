@@ -45,23 +45,15 @@ TIẾP NHẬN (không đọc thêm):
 3. git status --short; git log --oneline -3. Server local: http://localhost:3001 (chưa chạy thì PORT=3001 npm start).
 
 TRA CODE: chạy graphify query "<tên hàm/selector>" trước khi grep. Đồ thị đã có
-regionTopics, specs-doc-sync.mjs, nhóm SH. Nội dung từng vùng là object literal nên
-graphify không thấy key vùng: tìm bằng grep -n "key: '<key>'" public/js/dev-specs-data.js.
-File > 30 KB: grep rồi đọc ~100 dòng quanh kết quả, không đọc nguyên file.
+regionTopics và specs-doc-sync.mjs. Với key đã biết, dùng rg -n 'key: "<key>"'
+trong public/js/dev-specs-data.js.
 
-CẤU TRÚC SPECS (đọc kỹ trước khi sửa):
-- public/js/dev-specs-data.js: window.VNE_SPECS.pages[] → regions[]. Mỗi vùng: key, sel
-  (CSS selector, được dùng :has()), tab (vùng nằm trong tab khác), name, id (mã tài liệu:
-  LTD/CH/RL/LG/TM/MD…), status (ok|sim|hidden|bug), what, topicSummary {overview, display,
-  rule} (bullet ý chính), display/detail (mục Xem thêm: {title, items, flow?}), shared, mobile,
-  risks, code. Liên kết viết a('nhãn', '/đường-dẫn').
-- Khối dùng chung: hàm trong SH (vd SH.dayStrip('giai', true), SH.tmStand(), SH.detailHeader());
-  vùng dùng lại bằng block(SH.x(), { key, sel, tab, id, status }). Sửa nội dung chung thì sửa SH.
-- Luồng/quy tắc nhiều bước: FLOWS[trang][key] (flow: true → danh sách đánh số). Guide API 28
-  giải: API_GUIDE. Ghi chú chung/riêng cho vùng cũ: SHARED_BY_KEY, SHARED_NOTES.
-- public/js/dev-specs.js: renderer (regionTopics, showDetail, openPage nhóm theo TAB_NAMES).
-- docs/specs-lich-thi-dau.html mục 17 sinh tự động: KHÔNG sửa tay giữa
-  specs-regions:start/end; sửa dữ liệu rồi chạy node scripts/specs-doc-sync.mjs.
+CẤU TRÚC SPECS:
+- public/js/dev-specs-data.js: window.VNE_SPECS.pages[] → regions[]. Giữ key, id, sel,
+  tab, name, status. rule gồm source, count, order, display, states và navigation.
+- taskflow là danh sách bước hoặc định nghĩa sơ đồ có nhánh và kết quả.
+- public/js/dev-specs.js hiển thị RULE, A. Quy tắc, B. Hiển thị, C. Điều hướng và Taskflow.
+- docs/specs-lich-thi-dau.html sinh vùng từ cùng nguồn. Chạy node scripts/specs-doc-sync.mjs.
 
 QUY TRÌNH SỬA MỘT VÙNG:
 1. Đối chiếu HTML, CSS (breakpoint thực tế), JS, server/API. Viết quy tắc kiểm được (điều kiện,
@@ -72,8 +64,8 @@ QUY TRÌNH SỬA MỘT VÙNG:
 3. node --check public/js/dev-specs-data.js public/js/dev-specs.js; node scripts/specs-doc-sync.mjs;
    git diff --check; graphify update .
 4. Tăng ?v= của file Specs đã sửa trong 4 trang: index.html, league-detail.html, team-detail.html,
-   match-detail.html (hiện CSS v15, data v47, JS v18).
-5. Kiểm selector trên localhost ở 1440 px và 375 px, mở ?spec=<key> xem panel và Xem thêm.
+   match-detail.html. Nếu sửa CSS, tăng phiên bản ở public/specs-preview.html.
+5. Kiểm selector trên localhost ở 1440 px và 375 px, mở ?spec=<key> xem bảng RULE và Taskflow nếu có.
    Trận mẫu: chưa đá /tran-dau/barca-vs-villarreal-1570455, đã kết thúc
    /tran-dau/atletico-vs-barca-1570443 (live: nút demo góc phải, chỉ localhost).
 6. Ghi kết quả vào docs/SPECS-KIEM-KE.md (mục lượt mới), cập nhật số vùng trong

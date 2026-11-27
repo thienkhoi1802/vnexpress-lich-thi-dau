@@ -11,6 +11,19 @@
   if (!header) return;
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  window.revealFootballDate = (strip, active = strip.querySelector('[aria-current="date"]')) => {
+    if (!active || !strip.clientWidth) return;
+    const today = strip.classList.contains('results-date-strip') ? strip.querySelector('.is-today') : null;
+    if (active === today) {
+      strip.scrollTo({ left: strip.scrollWidth, behavior: 'instant' });
+      return;
+    }
+    const bounds = strip.getBoundingClientRect();
+    const button = active.getBoundingClientRect();
+    const right = today?.getBoundingClientRect().left ?? bounds.right;
+    const delta = button.left < bounds.left ? button.left - bounds.left : Math.max(0, button.right - right);
+    if (delta) strip.scrollBy({ left: delta, behavior: 'instant' });
+  };
   window.scrollFootballPageToTop = () => {
     window.scrollTo({ top: 0, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
   };

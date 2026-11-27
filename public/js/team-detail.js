@@ -929,6 +929,7 @@ function switchFixturesViewMode(mode) {
   } else {
     renderFixturesRoundsMenu();
     renderFixturesMatchesByRound();
+    syncTeamDateArrows('fixtures');
   }
 }
 
@@ -1012,7 +1013,8 @@ function renderTeamDateMenu(target) {
   const menu = document.getElementById(strip);
   const { dates, today } = teamFixtureDayData(target);
   if (!dates.includes(state[selectedDay])) state[selectedDay] = dates[0];
-  menu.replaceChildren(...dates.map(day => {
+  const menuDates = target === 'results' ? dates.slice().reverse() : dates;
+  menu.replaceChildren(...menuDates.map(day => {
     const el = tmTpl('tpl-tm-day-button');
     el.dataset.arg = day; el.dataset.arg2 = target; el.dataset.date = day;
     const d = new Date(`${day}T12:00:00+07:00`);
@@ -1193,27 +1195,17 @@ function tmScheduleRowEl(m, finished, showDate) {
   if ((finished || isLive) && !isOff) {
     const gh = m.goals_home_team, ga = m.goals_away_team;
     status = isLive ? ({ HT: 'Nghỉ giữa hiệp', BT: 'Nghỉ trước hiệp phụ', P: 'Đá luân lưu', INT: 'Tạm ngưng' })[sh] || 'Trực tiếp' : 'KT';
-    let hp = null, ap = null;
-    if (sh === 'PEN') {
-      let ph = m.penalty_home, pa = m.penalty_away;
-      if ((ph == null || pa == null) && m.score && m.score.penalty) [ph, pa] = String(m.score.penalty).split('-').map(x => parseInt(x, 10));
-      if (ph != null && pa != null && Number.isFinite(Number(ph)) && Number.isFinite(Number(pa))) { hp = ph; ap = pa; }
-    }
+    const [hp, ap] = sh === 'PEN' ? window.fixturePenaltyScores(m) : [null, null];
     score = tmTpl('tpl-tm-score-finished');
     if (isLive) score.classList.add('live');
     if (hp !== null) score.classList.add('has-pen-score');
     const [hn, an] = score.querySelectorAll('.vne-score-num');
     hn.textContent = gh ?? '–'; an.textContent = ga ?? '–';
-    if (gh != null && ga != null && Number(gh) > Number(ga)) { hn.classList.add('is-lead'); an.classList.add('is-trail'); }
-    else if (gh != null && ga != null && Number(gh) < Number(ga)) { an.classList.add('is-lead'); hn.classList.add('is-trail'); }
     if (hp !== null) {
       hn.append(span('vne-score-pen', `(${hp})`)); an.append(span('vne-score-pen', `(${ap})`));
       score.setAttribute('aria-label', `Tỷ số ${gh ?? '–'} - ${ga ?? '–'}, luân lưu ${hp} - ${ap}`);
     }
-    let hw = gh != null && ga != null && Number(gh) > Number(ga), aw = gh != null && ga != null && Number(ga) > Number(gh);
-    if (!hw && !aw && hp !== null) { hw = Number(hp) > Number(ap); aw = Number(ap) > Number(hp); }
-    if (hw) { homeSide.classList.add('is-win'); awaySide.classList.add('is-lose'); }
-    else if (aw) { homeSide.classList.add('is-lose'); awaySide.classList.add('is-win'); }
+    window.markFixtureScoreLead(hn, an, homeSide, awaySide, [gh, ga], [hp, ap]);
   } else {
     if (isOff) status = offLabel;
     score = tmTpl('tpl-tm-score-upcoming');
@@ -1347,6 +1339,7 @@ function switchResultsViewMode(mode) {
     document.getElementById(teamMatchViews.results.strip).closest('.tm-fixture-controls').hidden = false;
     renderHubRoundsMenu();
     renderHubMatchesByRound();
+    syncTeamDateArrows('results');
   }
 }
 
@@ -2180,14 +2173,35 @@ document.addEventListener('click', event => {
   if (target && event.target.isConnected && !event.target.closest('.tm-fixture-filter')) closeTeamFixtureFilter(target);
 });
 
-function revealTeamFixtureDate(target) {
+const teamDateReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+function syncTeamDateArrows(target) {
   const strip = document.getElementById(teamMatchViews[target].strip);
-  const active = strip.querySelector('[aria-current="date"]');
-  if (!active) return;
-  const bounds = strip.getBoundingClientRect();
-  const button = active.getBoundingClientRect();
-  const delta = button.left < bounds.left ? button.left - bounds.left : Math.max(0, button.right - bounds.right);
-  if (delta) strip.scrollLeft += delta;
+  const { clientWidth, scrollWidth, scrollLeft } = strip;
+  const show = state[`${target}ViewMode`] === 'date' && clientWidth > 0;
+  strip.parentElement.querySelector('.tm-date-arrow--prev').hidden = !show || scrollLeft <= 1;
+  strip.parentElement.querySelector('.tm-date-arrow--next').hidden = !show || scrollLeft + clientWidth >= scrollWidth - 1;
+}
+
+function scrollTeamDates(direction, target) {
+  const strip = document.getElementById(teamMatchViews[target].strip);
+  const pinnedDay = strip.querySelector('.results-date-strip > .is-today');
+  strip.scrollBy({
+    left: direction * (strip.clientWidth - (pinnedDay?.offsetWidth || 0)),
+    behavior: teamDateReducedMotion.matches ? 'instant' : 'smooth'
+  });
+}
+
+for (const [target, view] of Object.entries(teamMatchViews)) {
+  const strip = document.getElementById(view.strip);
+  const syncArrows = () => syncTeamDateArrows(target);
+  strip.addEventListener('scroll', syncArrows, { passive: true });
+  new ResizeObserver(syncArrows).observe(strip);
+}
+
+function revealTeamFixtureDate(target) {
+  window.revealFootballDate(document.getElementById(teamMatchViews[target].strip));
+  syncTeamDateArrows(target);
 }
 
 // Đồng bộ ngày đang chọn với nhóm trận đang đọc khi cuộn.

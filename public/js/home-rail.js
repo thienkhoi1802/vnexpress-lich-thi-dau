@@ -702,6 +702,7 @@
   const managerVisible = () => manager.open || isFavoriteManagerInFilter();
   let managerFromFilter = false;
   let managerEditing = false;
+  let managerInitialTab = 'team';
   let managerSnapshot = '';
   const favSignature = () => JSON.stringify([state.favTeams, window.getFavoriteLeagueIds?.() || []]);
   let managerReturnFocus = null;
@@ -815,8 +816,9 @@
   function managerChips() {
     const box = mgrChips;
     if (!box) return;
+    const searching = Boolean(normalizeSearch(mgr.query));
     const chip = (id, label, logo) => {
-      const selected = mgr.league === id;
+      const selected = !searching && mgr.league === id;
       const el = H('vds-selection-item-chip', { size: 'sm', selected, 'data-fav-chip': id === null ? '' : String(id) },
         id !== null ? H('img', { class: 'ltd-chip-logo', alt: '' }) : null, id !== null ? ' ' : null, label);
       if (id !== null && typeof setTeamFilterLogo === 'function') setTeamFilterLogo(el, logo);
@@ -885,7 +887,7 @@
     const saved = ids.map(id => byId.get(id) || { id, name: `${leagueTab ? 'Giải' : 'Đội'} #${id}` });
     let candidates = q || leagueTab || mgr.league !== null ? all : suggestedTeams();
     candidates = candidates.filter(item => !ids.includes(Number(item.id)));
-    const inScope = item => leagueTab || mgr.league === null || Number(item.leagueId) === mgr.league;
+    const inScope = item => searching || leagueTab || mgr.league === null || Number(item.leagueId) === mgr.league;
     candidates = candidates.filter(inScope);
     if (!leagueTab) sortManagerTeams(candidates);
     const searchable = [...saved.filter(inScope), ...candidates];
@@ -918,18 +920,13 @@
     if (searching && !matches.length && !available.length && (leagueTab || !state.allTeamsLoading)) {
       nodes.push(H('vds-alert-inline', { context: 'info' }, `Không tìm thấy ${noun} phù hợp.`));
     }
-    if (searching && !leagueTab && mgr.league !== null) {
-      const league = leagueName(mgr.league);
-      nodes.unshift(H('div', { class: 'ltd-fav-search-scope' },
-        H('span', { class: 'vds-text-microcopy-label-regular-sm' }, `Trong ${league}`),
-        H('vds-button-inline', { 'data-fav-act': 'all-leagues' }, 'Tìm trong tất cả giải')));
-    }
     managerBody.replaceChildren(...nodes);
     managerBody.setAttribute('aria-busy', String(!leagueTab && !managerEditing && state.allTeamsLoading));
   }
 
   function renderManager() {
     if (!manager || !state.config) return;
+    managerPanel.querySelector('[data-fav-act="clear-search"]').hidden = !mgr.query;
     const scrollTop = managerBody.scrollTop;
     if (mobileScheduleFavorites() || isFavoriteManagerInFilter()) {
       renderMobileScheduleManager();
@@ -948,7 +945,7 @@
 
     // 3. Thêm đội yêu thích
     let candidates;
-    if (mgr.league !== null) candidates = pool.filter(team => Number(team.leagueId) === mgr.league);
+    if (!q && mgr.league !== null) candidates = pool.filter(team => Number(team.leagueId) === mgr.league);
     else candidates = q ? pool : suggestedTeams();
     candidates = sortManagerTeams([...candidates]);
     if (q) candidates = searchEntities(candidates, q, teamSearchRank);
@@ -1054,7 +1051,7 @@
     document.body.classList.add('is-scroll-locked');
     mgr.query = '';
     mgr.moreTeams = mgr.moreLeagues = mgr.foldTeams = false;
-    mgr.tab = kind === 'league' ? 'league' : 'team';
+    mgr.tab = managerInitialTab = kind === 'league' ? 'league' : 'team';
     mgr.league = !mobileScheduleFavorites() && (state.config.leagues || []).some(item => Number(item.id) === Number(state.selectedLeague))
       ? Number(state.selectedLeague) : null;
     managerField().value = '';
@@ -1128,7 +1125,9 @@
   });
   managerPanel.addEventListener('input', event => {
     if (event.target.id !== 'ltd-fav-manager-search') return;
+    const wasSearching = Boolean(normalizeSearch(mgr.query));
     mgr.query = event.target.value;
+    if (wasSearching !== Boolean(normalizeSearch(mgr.query))) managerChips();
     managerBody.scrollTop = 0;
     renderManager();
   });
@@ -1144,17 +1143,22 @@
       managerPanel.closest('dialog').classList.remove('is-fav-editing');
       syncManagerBack();
       const tab = tabEl.dataset.favTab;
-      if (mobileScheduleFavorites() || (tab === 'league' && mgr.tab !== tab)) mgr.query = managerField().value = '';
+      mgr.query = managerField().value = '';
+      mgr.league = null;
       mgr.tab = tab;
+      managerChips();
       managerBody.scrollTop = 0;
       renderManager();
       return;
     }
     const chip = event.target.closest?.('[data-fav-chip]');
     if (chip) {
+      mgr.query = managerField().value = '';
       mgr.league = chip.dataset.favChip === '' ? null : Number(chip.dataset.favChip);
+      managerBody.scrollTop = 0;
       managerChips();
       renderManager();
+      mgrChips.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
       return;
     }
     const control = event.target.closest?.('[data-fav-act], [data-fav-add], [data-action="favManagerClose"]');
@@ -1174,8 +1178,11 @@
       } else applyTeamIds([id], { keepDate: filterIsMobile(), notifyFilter: true });
       return;
     }
-    if (control.dataset.favAct === 'all-leagues') {
+    if (control.dataset.favAct === 'clear-search') {
+      mgr.query = managerField().value = '';
       mgr.league = null;
+      mgr.tab = managerInitialTab;
+      managerBody.scrollTop = 0;
       managerChips();
       renderManager();
       managerField().focus({ preventScroll: true });

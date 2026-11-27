@@ -358,6 +358,15 @@ function switchLeagueTab(tab, evt, updateHistory = true) {
   }
 
   updatePageTitle();
+  const target = tab === 'lich-thi-dau' ? 'fixtures' : tab === 'ket-qua' ? 'results' : null;
+  const continuation = !evt && target && state.data ? new URLSearchParams(window.location.search) : null;
+  const day = continuation?.get('ngay');
+  const fixtureId = continuation?.get('tran');
+  const resume = continuation?.has('tran') && /^\d{4}-\d{2}-\d{2}$/.test(day);
+  if (resume && state[`${target}ViewMode`] === 'date' && state[`${target}View`].type === 'default') {
+    const { dates, groups } = leagueDayData(target);
+    if (!dates.includes(day) && groups[day]?.length) state[`${target}View`] = { type: 'day', day };
+  }
   requestAnimationFrame(() => {
     const activeTab = document.getElementById(`subnav-${tab}`);
     const nav = activeTab?.parentElement;
@@ -376,9 +385,16 @@ function switchLeagueTab(tab, evt, updateHistory = true) {
 
   if (evt) {
     window.scrollTo({ top: 0, behavior: 'instant' });
-  } else if ((tab === 'lich-thi-dau' && state.fixturesViewMode === 'date') ||
-             (tab === 'ket-qua' && state.resultsViewMode === 'date')) {
-    const target = tab === 'lich-thi-dau' ? 'fixtures' : 'results';
+  } else if (resume) {
+    requestAnimationFrame(() => {
+      const container = document.getElementById(target === 'fixtures' ? 'fixtures-matches-container' : 'hub-matches-container');
+      const match = /^\d+$/.test(fixtureId) ? container.querySelector(`[data-fixture-id="${fixtureId}"]`) : null;
+      const section = match?.closest('[data-league-day]') || container.querySelector(`[data-league-day="${day}"]`);
+      if (section) setLeagueActiveDay(target, section.dataset.leagueDay);
+      const controls = document.getElementById(`${target}-controls`);
+      window.scrollToFootballDateSection(match || section || container, controls, 'instant');
+    });
+  } else if (target && state[`${target}ViewMode`] === 'date') {
     requestAnimationFrame(() => leagueFocusDay(target, leagueAnchorDay(leagueDayData(target).dates, leagueToday())));
   }
 
@@ -1273,7 +1289,8 @@ function renderLeagueDayMenu(target) {
   const selectedKey = target === 'fixtures' ? 'selectedFixturesDate' : 'selectedResultsDate';
   const { today, dates } = leagueDayData(target);
   if (!dates.includes(state[selectedKey])) state[selectedKey] = leagueAnchorDay(dates, today);
-  const buttons = dates.map(day => {
+  const menuDates = target === 'results' ? dates.slice().reverse() : dates;
+  const buttons = menuDates.map(day => {
     const button = lgTpl('tpl-lg-day-button');
     button.setAttribute('data-arg', target);
     button.setAttribute('data-arg2', day);
@@ -1332,13 +1349,7 @@ function setLeagueActiveDay(target, day) {
     if (active) button.setAttribute('aria-current', 'date');
     else button.removeAttribute('aria-current');
   });
-  const activeButton = menu?.querySelector('[aria-current="date"]');
-  if (activeButton && menu.clientWidth) {
-    const menuRect = menu.getBoundingClientRect();
-    const buttonRect = activeButton.getBoundingClientRect();
-    if (buttonRect.left < menuRect.left) menu.scrollLeft += buttonRect.left - menuRect.left;
-    else if (buttonRect.right > menuRect.right) menu.scrollLeft += buttonRect.right - menuRect.right;
-  }
+  if (menu) window.revealFootballDate(menu);
 }
 
 function selectLeagueDay(target, day, behavior = 'smooth') {
@@ -2126,6 +2137,7 @@ function lgMatchRowEl(m, finished, showDate) {
   const offLabel = { PST: 'Hoãn', CANC: 'Hủy', SUSP: 'Tạm hoãn', ABD: 'Bỏ dở' }[sh] || '';
   const span = (cls, text) => { const e = document.createElement('span'); e.className = cls; e.textContent = text; return e; };
   const el = lgTpl('tpl-lg-match-row');
+  if (m.fixture_id != null) el.dataset.fixtureId = String(m.fixture_id);
   const matchLink = el.querySelector('.lg-match-detail-link');
   matchLink.href = `/tran-dau/${toSeoSlug(homeName)}-vs-${toSeoSlug(awayName)}-${m.fixture_id}`;
   matchLink.setAttribute('aria-label', `Chi tiết trận ${homeName} – ${awayName}`);
@@ -2138,27 +2150,17 @@ function lgMatchRowEl(m, finished, showDate) {
   if ((finished || isLive) && !isOff) {
     const gh = m.goals_home_team, ga = m.goals_away_team;
     status = isLive ? ({ HT: 'Nghỉ giữa hiệp', BT: 'Nghỉ trước hiệp phụ', P: 'Đá luân lưu', INT: 'Tạm ngưng' })[sh] || 'Trực tiếp' : 'KT';
-    let hp = null, ap = null;
-    if (sh === 'PEN') {
-      let ph = m.penalty_home, pa = m.penalty_away;
-      if ((ph == null || pa == null) && m.score && m.score.penalty) [ph, pa] = String(m.score.penalty).split('-').map(x => parseInt(x, 10));
-      if (ph != null && pa != null && Number.isFinite(Number(ph)) && Number.isFinite(Number(pa))) { hp = ph; ap = pa; }
-    }
+    const [hp, ap] = sh === 'PEN' ? window.fixturePenaltyScores(m) : [null, null];
     score = lgTpl('tpl-lg-score-finished');
     if (isLive) score.classList.add('live');
     if (hp !== null) score.classList.add('has-pen-score');
     const [hn, an] = score.querySelectorAll('.vne-score-num');
     hn.textContent = gh ?? '–'; an.textContent = ga ?? '–';
-    if (gh != null && ga != null && Number(gh) > Number(ga)) { hn.classList.add('is-lead'); an.classList.add('is-trail'); }
-    else if (gh != null && ga != null && Number(gh) < Number(ga)) { an.classList.add('is-lead'); hn.classList.add('is-trail'); }
     if (hp !== null) {
       hn.append(span('vne-score-pen', `(${hp})`)); an.append(span('vne-score-pen', `(${ap})`));
       score.setAttribute('aria-label', `Tỷ số ${gh ?? '–'} - ${ga ?? '–'}, luân lưu ${hp} - ${ap}`);
     }
-    let hw = gh != null && ga != null && Number(gh) > Number(ga), aw = gh != null && ga != null && Number(ga) > Number(gh);
-    if (!hw && !aw && hp !== null) { hw = Number(hp) > Number(ap); aw = Number(ap) > Number(hp); }
-    if (hw) { homeSide.classList.add('is-win'); awaySide.classList.add('is-lose'); }
-    else if (aw) { homeSide.classList.add('is-lose'); awaySide.classList.add('is-win'); }
+    window.markFixtureScoreLead(hn, an, homeSide, awaySide, [gh, ga], [hp, ap]);
   } else {
     if (isOff) status = offLabel;
     score = lgTpl('tpl-lg-score-upcoming');

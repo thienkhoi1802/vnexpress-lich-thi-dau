@@ -1,4 +1,46 @@
-/* Kiểu danh sách Lịch thi đấu và Kết quả dùng chung trên trang giải và đội. */
+/* Kiểu thẻ trận và danh sách dùng chung trên trang giải và đội. */
+.vne-match-row:is(.lg-schedule-match, .tm-schedule-match) .vne-score-box .vne-score-num.is-lead {
+  position: relative;
+}
+.vne-match-row:is(.lg-schedule-match, .tm-schedule-match) .vne-score-box .vne-score-num.is-lead::after {
+  content: none;
+}
+.fixture-score-lead-marker {
+  position: absolute;
+  inset-inline-start: 100%;
+  inset-block-start: 50%;
+  inline-size: var(--vds-dimension-150);
+  block-size: var(--vds-dimension-150);
+  transform: translateY(-50%);
+}
+@media (min-width: 641px) {
+  .vne-match-row:not(.tm-sidebar-schedule *) .vne-score-num:first-child > .fixture-score-lead-marker {
+    inset-inline-start: auto;
+    inset-inline-end: 100%;
+    transform: translateY(-50%) scaleX(-1);
+  }
+}
+
+body:is(.page--giai-dau, .page--doi-bong) :is(.lg-schedule-match, .tm-schedule-match) .vne-team-name {
+  font-weight: var(--vds-typography-font-weight-regular) !important;
+}
+body:is(.page--giai-dau, .page--doi-bong) :is(.lg-schedule-match, .tm-schedule-match) .vne-score-box.upcoming time[datetime] {
+  font-size: var(--vds-typography-font-size-700) !important;
+}
+body:is(.page--giai-dau, .page--doi-bong) :is(.lg-schedule-match, .tm-schedule-match) .vne-match-kickoff {
+  font-size: var(--vds-typography-font-size-300) !important;
+}
+body:is(.page--giai-dau, .page--doi-bong) .vne-widget-match-item .vne-widget-team-name {
+  font-weight: var(--vds-typography-font-weight-regular);
+}
+body:is(.page--giai-dau, .page--doi-bong) .vne-widget-match-item .vne-widget-match-time {
+  block-size: auto;
+}
+body:is(.page--giai-dau, .page--doi-bong) .vne-widget-match-time > [data-slot="date"] {
+  font-size: var(--vds-typography-font-size-400);
+  line-height: var(--vds-typography-line-height-100);
+}
+
 body:is(.page--giai-dau, .page--doi-bong) > .vne-league-banner {
   top: var(--football-header-offset);
 }
@@ -60,8 +102,5 @@ body.page--giai-dau .lg-day-section .lg-fixture-highlight .lg-schedule-match { b
     padding-block: var(--vds-spacing-2xs) !important;
     row-gap: var(--vds-spacing-4xs);
     grid-template-rows: repeat(2, var(--vds-dimension-300)) !important;
-  }
-  body:is(.page--giai-dau, .page--doi-bong) :is(#fixtures-matches-container, #hub-matches-container) .vne-score-num.is-lead::after {
-    transform: translate(-100%, -50%);
   }
 }
