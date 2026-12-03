@@ -50,9 +50,35 @@
     }
     const box = byName[cur]?.box;
     if (box) {
-      const close = t.closest('[data-action^=close]');
-      const isClose = close && (!/OnBackdrop$/.test(close.dataset.action) || t === close);
+      // Nút đóng: data-action close…/…Close/…Back, hoặc nút có nhãn "Đóng"
+      const close = t.closest('[data-action^=close], [data-action$=Close], [data-action$=Back]');
+      const btn = t.closest('button, a');
+      const isClose = (close && (!/OnBackdrop$/.test(close.dataset.action) || t === close))
+        || (btn && (btn.getAttribute('aria-label') || btn.textContent).trim() === 'Đóng');
       if (isClose || (!t.closest(box) && !t.closest('input'))) { e.preventDefault(); e.stopPropagation(); go(''); return; }
+    }
+    // Mũi tên trước/sau của dải ngày: cuộn dải và ẩn/hiện mũi tên theo vị trí
+    const slide = t.closest('[data-action=slideDates]');
+    if (slide) {
+      e.preventDefault();
+      // Giống slideDates trong app: ≤640px cuộn cả thanh, rộng hơn cuộn dải ngày; mỗi lần 140px
+      const bar = slide.closest('.vne-date-nav-bar') || slide.parentElement;
+      const slider = document.getElementById('date-slider-container');
+      const strip = innerWidth <= 640 && !slider?.classList.contains('results-date-strip') ? bar : slider;
+      if (strip) {
+        strip.scrollBy({ left: Number(slide.dataset.arg) * 140, behavior: 'smooth' });
+        const sync = () => {
+          const start = strip.scrollLeft <= 1, end = strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 1;
+          const prev = bar.querySelector('[data-action=slideDates][data-arg="-1"]'), next = bar.querySelector('[data-action=slideDates][data-arg="1"]');
+          if (prev) prev.hidden = start;
+          if (next) next.hidden = end;
+          bar.classList.toggle('has-prev-date', !start);
+          bar.classList.toggle('has-next-date', !end);
+        };
+        strip.addEventListener('scrollend', sync, { once: true });
+        setTimeout(sync, 600);
+      }
+      return;
     }
     if (t.closest('a[href="#"], button')) e.preventDefault();
   }, true);
