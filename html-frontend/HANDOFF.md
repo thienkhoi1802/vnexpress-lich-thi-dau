@@ -7,6 +7,7 @@ Cập nhật 03/12/2026. Thư mục này chứa bản HTML và CSS thuần để
 - `index.html`: danh mục mọi trang và trạng thái, có link tới bản Laptop và Mobile.
 - `desktop/*.html`: bản chụp ở khung 1440 × 900.
 - `mobile/*.html`: bản chụp ở khung 375 × 812.
+- `mobile-view/*.html`: trang xem nhúng file mobile vào khung 375 × 812 để CSS mobile bật khi mở trên laptop. Chỉ để xem, không cần cắt.
 - `assets/`: CSS của dự án (`css/`) và bộ VDS 0.5.0 (`vds-0.5.0/`: font, token, CSS component, logo). Chỉ chép những file các trang dùng.
 
 Phạm vi gồm Lịch thi đấu, Kết quả, Live, lọc theo giải và đội, các popup của trang lịch, trang Giải (Ngoại hạng Anh và Champions League) và trang Đội (AC Milan) với đủ tab. Không gồm trang Chi tiết trận, công cụ Specs, Mobile Preview và Dev Preview.
@@ -28,6 +29,8 @@ bash scripts/export-static-html.sh
 ```
 
 Script nằm ở `scripts/export-static-html.sh` (chụp bằng `agent-browser`) và `scripts/export-static-html-fix.mjs` (đổi đường dẫn, chép asset). Đổi trang mẫu bằng biến `TEAM`, `LEAGUE`, `CUP`. Script xoá kết quả cũ không tự động: xoá `html-frontend/desktop`, `mobile`, `assets` trước khi chạy lại. Sau khi chạy lại, giữ `index.html` và file này.
+
+Xem online: https://thienkhoi1802.github.io/vnexpress-lich-thi-dau/ (branch `gh-pages`). Cập nhật: commit, rồi `git subtree split --prefix html-frontend -b gh-pages` và `git push origin gh-pages`.
 
 ## 4. Lưu ý cho người cắt
 
