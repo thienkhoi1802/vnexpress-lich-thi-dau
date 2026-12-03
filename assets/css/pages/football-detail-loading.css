@@ -1,0 +1,84 @@
+/* Giữ bố cục phần chi tiết trong lúc chờ dữ liệu. Danh sách HTML từ server dùng làm dự phòng khi tải lỗi. */
+.vne-detail-load-error:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--vds-spacing-xs);
+  padding-block: var(--vds-spacing-sm);
+}
+#main:not([data-detail-loading]) .vne-detail-placeholder-row { display: none; }
+:is([data-detail-loading] *, [aria-busy="true"])[data-detail-placeholder] > [data-server-fixtures],
+[data-detail-loading] [data-detail-placeholder="panel"] > * { display: none; }
+[data-detail-loading] [data-detail-placeholder="panel"]::before {
+  grid-column: 1 / -1;
+  height: calc(var(--vds-dimension-700) * 2);
+  background: var(--vds-surface-200);
+}
+
+:is([data-detail-loading] *, [aria-busy="true"])[data-detail-placeholder]:is([data-detail-placeholder="panel"], :not(:has(> :not([data-server-fixtures]))))::before {
+  content: "";
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  border-radius: var(--vds-radii-md);
+}
+:is([data-detail-loading] *, [aria-busy="true"])[data-detail-placeholder="rows"]::before {
+  --detail-row-height: var(--vds-dimension-700);
+  --detail-row-bar: linear-gradient(to bottom,
+    transparent var(--vds-dimension-200),
+    var(--vds-surface-300) var(--vds-dimension-200) var(--vds-dimension-400),
+    transparent var(--vds-dimension-400));
+  height: calc(var(--detail-row-height) * 4);
+  border: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular);
+  background:
+    var(--detail-row-bar) 5% 0 / 9% var(--detail-row-height) repeat-y,
+    var(--detail-row-bar) 30% 0 / 25% var(--detail-row-height) repeat-y,
+    var(--detail-row-bar) 50% 0 / 8% var(--detail-row-height) repeat-y,
+    var(--detail-row-bar) 79% 0 / 25% var(--detail-row-height) repeat-y,
+    repeating-linear-gradient(to bottom, var(--vds-surface-000) 0
+      calc(var(--detail-row-height) - var(--vds-border-weight-md)),
+      var(--vds-component-divider-fill-regular) 0 var(--detail-row-height));
+}
+[data-detail-loading] .vne-detail-placeholder-row [data-detail-placeholder="rows"]::before {
+  height: calc(var(--detail-row-height) * 3);
+  border: 0;
+}
+:is([data-detail-loading] *, [aria-busy="true"])[data-detail-placeholder="news"]::before {
+  aspect-ratio: 16 / 9;
+  background: var(--vds-surface-200);
+}
+[data-detail-loading] [data-detail-placeholder="widget"]::before {
+  flex: 1 0 100%;
+  height: var(--vds-dimension-1000);
+  background: var(--vds-surface-200);
+}
+[data-detail-loading] .vne-top-schedule-widget:has([data-detail-placeholder="widget"]:not(:has(> :not([data-server-fixtures])))) > .vne-top-widget-arrow {
+  visibility: hidden;
+}
+@media (max-width: 768px) {
+  [data-detail-loading] :is(#fixtures-matches-container, #hub-matches-container)[data-detail-placeholder="rows"]::before {
+    --detail-row-height: calc(var(--vds-dimension-800) + var(--vds-spacing-3xs));
+    --detail-team-bars: linear-gradient(to bottom,
+      transparent var(--vds-dimension-150),
+      var(--vds-surface-300) var(--vds-dimension-150) var(--vds-dimension-300),
+      transparent var(--vds-dimension-300) var(--vds-dimension-500),
+      var(--vds-surface-300) var(--vds-dimension-500) calc(var(--vds-dimension-500) + var(--vds-spacing-xs)),
+      transparent calc(var(--vds-dimension-500) + var(--vds-spacing-xs)));
+    --detail-score-bar: linear-gradient(to bottom,
+      transparent var(--vds-dimension-300),
+      var(--vds-surface-300) var(--vds-dimension-300) calc(var(--vds-dimension-300) + var(--vds-spacing-xs)),
+      transparent calc(var(--vds-dimension-300) + var(--vds-spacing-xs)));
+    background:
+      var(--detail-team-bars) 7% 0 / 56% var(--detail-row-height) repeat-y,
+      var(--detail-score-bar) 87% 0 / 12% var(--detail-row-height) repeat-y,
+      repeating-linear-gradient(to bottom, var(--vds-surface-000) 0
+        calc(var(--detail-row-height) - var(--vds-border-weight-md)),
+        var(--vds-component-divider-fill-regular) 0 var(--detail-row-height));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is([data-detail-loading] *, [aria-busy="true"])[data-detail-placeholder]::before {
+    animation: vne-detail-skeleton-pulse 1.4s 180ms ease-in-out 2;
+  }
+}
+@keyframes vne-detail-skeleton-pulse { 50% { opacity: .65; } }
