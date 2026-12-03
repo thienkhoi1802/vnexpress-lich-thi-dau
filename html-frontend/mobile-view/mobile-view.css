@@ -1,3 +1,5 @@
 body { margin: 0; padding: var(--vds-spacing-lg); background: var(--vds-surface-100); color: var(--vds-text-regular); }
 a { color: var(--vds-text-link-regular); text-decoration: underline; }
 iframe { display: block; border: 1px solid var(--vds-component-divider-fill-regular); background: var(--vds-surface-000); }
+table { border-collapse: collapse; width: 100%; max-width: 960px; }
+th, td { text-align: left; padding: var(--vds-spacing-xs); border-bottom: 1px solid var(--vds-component-divider-fill-regular); }

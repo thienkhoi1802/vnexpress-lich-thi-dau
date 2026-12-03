@@ -7,8 +7,10 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 OUT="$ROOT/html-frontend"
 S=htmlx
 ab() { agent-browser --session "$S" "$@"; }
-CAPTURE='(()=>{const d=document.documentElement.cloneNode(true);
-d.querySelectorAll("script,noscript,link[rel=modulepreload],link[as=script],[data-vs-ui],link[href*=dev-specs],#dev-preview-btn,[data-dev-preview]").forEach(e=>e.remove());
+CAPTURE='(()=>{document.querySelectorAll("input").forEach(i=>i.value&&i.setAttribute("value",i.value));document.querySelectorAll("dialog").forEach(e=>e.matches(":modal")&&e.setAttribute("data-static-modal",""));
+const d=document.documentElement.cloneNode(true);
+if(d.querySelector("[data-static-modal]")){const l=document.createElement("link");l.rel="stylesheet";l.href="../assets/static-modal.css";d.querySelector("head").append(l);}
+d.querySelectorAll("script,noscript,link[rel=modulepreload],link[as=script],[data-vs-ui],#md-demo-sw,link[href*=dev-specs],#dev-preview-btn,[data-dev-preview]").forEach(e=>e.remove());
 return "<!DOCTYPE html>\n"+d.outerHTML;})()'
 # open + chờ dữ liệu; $3 = JS chạy thêm để mở trạng thái
 shot() {
@@ -20,12 +22,23 @@ shot() {
   echo "$dev/$name.html"
 }
 click() { echo "(()=>{const e=document.querySelector('$1');(e?.querySelector('button,a')||e)?.click();return !!e})()"; }
+# Chuỗi thao tác: mỗi bước cách 800ms. Bước "text:<chữ>" bấm nút có đúng chữ; "type:<sel>|<chữ>" gõ vào ô.
+steps() { local js="(async()=>{const w=t=>new Promise(r=>setTimeout(r,t));const q=s=>document.querySelector(s);"
+  for st in "$@"; do
+    case $st in
+      text:*) js+="[...document.querySelectorAll('button,a')].find(b=>b.offsetParent&&b.textContent.trim()==='${st#text:}')?.click();";;
+      type:*) local sel=${st#type:}; js+="{const i=q('${sel%%|*}');i.focus();i.value='${sel#*|}';i.dispatchEvent(new Event('input',{bubbles:true}));}";;
+      *) js+="{const e=q('$st');(e?.querySelector('button,a')||e)?.click();}";;
+    esac; js+="await w(800);"; done
+  echo "$js return 1})()"; }
+MATCH=${MATCH:-/tran-dau/newcastle-vs-man-city-1557495}
 
 TEAM=${TEAM:-/doi-bong/ac-milan-489}
 LEAGUE=${LEAGUE:-/giai-dau/ngoai-hang-anh}
 CUP=${CUP:-/giai-dau/champions-league}
 
 for dev in desktop mobile; do
+ if [ -z "${ONLY_MORE:-}" ]; then
   mkdir -p "$OUT/$dev"
   if [ $dev = desktop ]; then ab set viewport 1440 900 >/dev/null; else ab set viewport 375 812 >/dev/null; fi
   shot $dev lich-thi-dau            /lich-thi-dau
@@ -51,6 +64,26 @@ for dev in desktop mobile; do
   shot $dev doi-ket-qua             "$TEAM/ket-qua"
   shot $dev doi-bang-xep-hang       "$TEAM/bang-xep-hang"
   shot $dev doi-doi-hinh            "$TEAM/doi-hinh"
+ fi
+  # Bộ lọc mở rộng
+  shot $dev lich-popup-tuy-chon-xem-tuan /lich-thi-dau "$(steps '[aria-controls=cal-popover]' '[data-action=setCalTab][data-arg=week]')"
+  shot $dev lich-popup-tuy-chon-xem-vong /lich-thi-dau "$(steps '[aria-controls=cal-popover]' '[data-action=setCalTab][data-arg=round]')"
+  shot $dev lich-xem-theo-tuan           /lich-thi-dau "$(steps '[aria-controls=cal-popover]' '[data-action=setCalTab][data-arg=week]' '#cal-popover [data-action=pickCalWeek]:not([disabled])' 'text:Áp dụng' 'text:Xem')"
+  shot $dev lich-xem-theo-vong           /lich-thi-dau "$(steps '[aria-controls=cal-popover]' '[data-action=setCalTab][data-arg=round]' '#cal-popover [data-action=pickCalRound]' 'text:Áp dụng' 'text:Xem')"
+  shot $dev lich-live-bat                /lich-thi-dau "$(steps '#ltd-live-filter')"
+  shot $dev lich-popup-bo-loc-tim-kiem   /lich-thi-dau "$(steps '[aria-controls=ltd-team-filter]' 'type:#ltd-team-filter-search input, input#ltd-team-filter-search|man')"
+  shot $dev ket-qua-popup-tuy-chon-xem   /ket-qua "$(steps '[aria-controls=cal-popover]')"
+  shot $dev giai-ket-qua-popup-bo-loc    "$LEAGUE/ket-qua" "$(steps '#results-view-toggle')"
+  shot $dev doi-ket-qua-popup-bo-loc     "$TEAM/ket-qua" "$(steps '#tm-results-filter-toggle')"
+  # Chi tiết trận: 4 trạng thái demo, mỗi tab một file
+  for k in upcoming live finished off; do
+    ab open "$BASE$MATCH?demo-state=$k" >/dev/null; ab wait 5000 >/dev/null
+    for t in $(ab eval '[...document.querySelectorAll(".vne-md-tabs-bar a:not([hidden])")].map(a=>a.id.replace("md-tab-btn-","")).join(" ")' | tr -d '"'); do
+      shot $dev "tran-$k-$t" "$MATCH?demo-state=$k" "$(steps "#md-tab-btn-$t")"
+    done
+  done
+  shot $dev tran-upcoming-popup-them-vao-lich "$MATCH?demo-state=upcoming" "$(steps '#md-calendar-open')"
 done
 ab close >/dev/null || true
 node "$ROOT/scripts/export-static-html-fix.mjs" "$OUT"
+node "$ROOT/scripts/export-static-html-index.mjs" "$OUT"

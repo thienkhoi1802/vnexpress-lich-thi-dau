@@ -1,0 +1,8 @@
+/* Bản tĩnh: <dialog open> không còn nằm ở top layer như khi mở bằng showModal().
+   Đặt lại vị trí như dialog modal của trình duyệt; CSS của trang vẫn ghi đè được (author > UA, :where = 0 specificity). */
+:where(dialog[data-static-modal]) {
+  position: fixed;
+  inset-block: 0;
+  z-index: 2147483647;
+  box-shadow: 0 0 0 100vmax var(--vds-component-scrim-screen-strong);
+}
