@@ -1,0 +1,78 @@
+@media (max-width: 768px) {
+  .vne-cal.schedule-filter-sheet:modal {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    inset-inline: 0;
+    margin: 0;
+    max-inline-size: 100%;
+    overflow: hidden;
+    color: var(--vds-text-regular);
+  }
+  .schedule-filter-sheet::backdrop { background: var(--vds-color-black-alpha-060); }
+  .schedule-filter-sheet :is(.lg-view-body, .tm-fixture-filter-options) {
+    display: block;
+    min-block-size: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .schedule-filter-sheet :is(.cal-sheet-head, .cal-seg, .cal-reset-row) { flex-shrink: 0; }
+
+  :is(.vne-cal.schedule-filter-sheet .cal-sheet-head, .lg-league-picker-head) {
+    margin-bottom: 0;
+    background: var(--vds-surface-000);
+    border-bottom: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular);
+  }
+  :is(#cal-popover, .schedule-filter-sheet) .cal-sheet-title {
+    color: var(--vds-text-regular);
+    font: var(--vds-font-heading-sm);
+  }
+  .vne-cal.schedule-filter-sheet .cal-sheet-close { color: var(--vds-icon-fill-subdued); }
+  .vne-cal.schedule-filter-sheet .cal-sheet-close:hover { color: var(--vds-icon-fill-regular); }
+  .vne-cal.schedule-filter-sheet .cal-sheet-close:focus-visible { outline-color: var(--vds-border-focus); }
+
+  .vne-cal.schedule-filter-sheet .cal-seg { margin-block-start: var(--vds-spacing-xs); }
+  .vne-cal.schedule-filter-sheet .cal-seg-btn {
+    height: var(--vds-dimension-550);
+    font: var(--vds-font-microcopy-label-bold-md);
+  }
+  :is(#cal-popover, .schedule-filter-sheet) .cal-seg-btn {
+    background: var(--vds-surface-100);
+    color: var(--vds-text-regular);
+  }
+  :is(#cal-popover, .schedule-filter-sheet) .cal-seg-btn:hover {
+    background: var(--vds-surface-200);
+  }
+  :is(#cal-popover, .schedule-filter-sheet) .cal-seg-btn:is([aria-selected="true"], [aria-pressed="true"]) {
+    background: var(--vds-component-button-surface-accent-rest);
+    color: var(--vds-text-on-color-strong);
+  }
+
+  .vne-cal.schedule-filter-sheet .cal-reset-row > :is(.cal-reset, .lg-view-apply) {
+    box-sizing: border-box;
+    height: var(--vds-dimension-550);
+  }
+  .vne-cal.schedule-filter-sheet .cal-reset-row {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+  }
+  .vne-cal.schedule-filter-sheet :is(.cal-reset, .lg-view-apply .vds-button__label) {
+    font-size: var(--vds-typography-font-size-300);
+  }
+}
+
+/* Kết quả: đặt ngày gần nhất sát Bộ lọc và giữ Hôm nay khi cuộn ngang. */
+.results-date-strip > .vne-date-item-btn:first-child {
+  margin-inline-start: auto;
+}
+
+.results-date-strip > .vne-date-item-btn.is-today {
+  position: sticky;
+  inset-inline-end: var(--vds-spacing-none);
+  z-index: 1;
+}
+
+.results-date-strip > .vne-date-item-btn.is-today:not(.active) {
+  background-color: var(--vds-surface-000);
+}
