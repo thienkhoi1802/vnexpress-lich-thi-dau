@@ -4,6 +4,7 @@ Cập nhật 03/12/2026. Thư mục này chứa bản HTML và CSS thuần để
 
 ## 1. Nội dung
 
+- `trang/`: **bản mới, 1 trang = 1 file, bấm được** (đang làm thử với trang Lịch). `trang/desktop/<trang>.html`, `trang/mobile/<trang>.html`, xem Mobile qua `trang/mobile-view/`. Chi tiết ở mục 1a.
 - `index.html`: danh mục mọi trang và trạng thái, có link tới bản Laptop và Mobile.
 - `desktop/*.html`: bản chụp ở khung 1440 × 900.
 - `mobile/*.html`: bản chụp ở khung 375 × 812.
@@ -18,6 +19,20 @@ Phạm vi: 54 trạng thái, mỗi trạng thái có bản Laptop và Mobile.
 - Chi tiết trận Newcastle – Man Utd ở 4 trạng thái Sắp diễn ra, Đang diễn ra, Đã kết thúc, Hoãn. Mỗi trạng thái có đủ tab của tập tương ứng, kèm popup Thêm vào lịch. Dữ liệu trạng thái lấy từ chế độ demo (`?demo-state=`), không phải trận đang diễn ra thật.
 
 Không gồm công cụ Specs, Mobile Preview, Dev Preview và nút chuyển demo.
+
+## 1a. Trang bấm được (`trang/`)
+
+Đội cắt cần mở một trang và bấm thử ngay tại chỗ, thay vì tìm file trạng thái riêng. Mỗi file trong `trang/` gồm:
+
+- HTML của trạng thái mặc định. Mọi popup, sheet và danh sách của trang đã có sẵn DOM ở đúng chỗ, đang ẩn. **Đây là phần để cắt.**
+- `<div id="demo-states" hidden>` cuối trang: mỗi trạng thái là một `<template data-demo-state>`, ghi vị trí trong body cần đổi thuộc tính hoặc thay nội dung. Không cần cắt.
+- `assets/demo.js`: khi bấm nút, dựng lại body từ bản gốc rồi áp trạng thái. Đóng bằng nút X, Esc hoặc bấm ra ngoài. Không gọi API. Không cần cắt.
+
+Trang Lịch bấm được: Tuỳ chọn xem (Ngày, Tuần, Vòng, chọn giải, chọn tuần hoặc vòng), chọn ngày khác, LIVE, Bộ lọc, tìm kiếm trong Bộ lọc, tìm kiếm trên header, tìm ở cột phải, chọn giải ở cột phải, Quản lý đội và giải yêu thích (Xem thêm đội), Tài khoản, Thông báo.
+
+Giới hạn: ô tìm kiếm có kết quả đầy đủ với từ "man" (đã chụp). Từ khác chỉ lọc trên danh sách mặc định. Chọn ngày nào cũng ra dữ liệu Ngày mai. Chọn giải nào cũng ra Ngoại hạng Anh. Chọn đội ở cột phải chưa có trạng thái.
+
+Xuất lại: `PORT=3001 npm start`, rồi `node scripts/export-demo-page.mjs lich-thi-dau`, `node scripts/export-static-html-fix.mjs html-frontend`, `node scripts/export-static-html-index.mjs html-frontend`. Thêm trang mới: khai báo trong `PAGES` của `scripts/export-demo-page.mjs` (bước chụp `steps`, nút bấm `on`, vùng popup `box`).
 
 ## 2. Cách bản xuất được tạo
 
@@ -47,6 +62,8 @@ Xem online: https://thienkhoi1802.github.io/vnexpress-lich-thi-dau/ (branch `gh-
 - Trạng thái trống, trận huỷ, luân lưu chưa có dữ liệu thật nên chưa có bản chụp riêng. Trận hoãn dùng dữ liệu demo.
 
 ## 5. Việc đang chờ
+
+- Làm bản bấm được (`trang/`) cho Kết quả, Live, Giải, Đội, Chi tiết trận nếu đội cắt chấp nhận cách làm trên trang Lịch.
 
 - Chưa thêm trạng thái trống (đội không có lịch, ngày không có trận) và trạng thái đang tải (skeleton).
 - Chi tiết trận chưa có tab Đội hình ra sân ở trạng thái live/đã kết thúc vì dữ liệu demo không có đội hình.

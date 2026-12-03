@@ -16,16 +16,19 @@ const ROUTES = {
 const used = new Set();
 const local = p => p.split(/[?#]/)[0];
 
-for (const dev of ['desktop', 'mobile']) {
-  for (const f of fs.readdirSync(path.join(out, dev)).filter(f => f.endsWith('.html'))) {
-    const file = path.join(out, dev, f);
+const dirs = ['desktop', 'mobile', 'trang/desktop', 'trang/mobile'].map(d => path.join(out, d)).filter(d => fs.existsSync(d));
+for (const dir of dirs) {
+  const pre = path.relative(dir, assets);
+  const page = f => fs.existsSync(path.join(dir, f)) ? f : path.relative(dir, path.join(out, path.basename(dir), f));
+  for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.html'))) {
+    const file = path.join(dir, f);
     let h = fs.readFileSync(file, 'utf8');
     h = h.replace(/\b(href|src|srcset|poster)="(\/[^"]*)"/g, (m, attr, url) => {
       const clean = local(url).replace(/\/$/, '') || '/';
-      if (ROUTES[clean]) return `${attr}="${ROUTES[clean]}.html"`;
+      if (ROUTES[clean]) return `${attr}="${page(ROUTES[clean] + '.html')}"`;
       if (fs.existsSync(path.join(pub, local(url))) && fs.statSync(path.join(pub, local(url))).isFile()) {
         used.add(local(url));
-        return `${attr}="../assets${url}"`;
+        return `${attr}="${pre}${url}"`;
       }
       return `${attr}="#"`; // trang ngoài phạm vi (chi tiết trận, đội/giải khác)
     });
