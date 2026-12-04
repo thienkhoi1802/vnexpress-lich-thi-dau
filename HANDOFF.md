@@ -4,7 +4,7 @@ Cập nhật 03/12/2026. Thư mục này chứa bản HTML và CSS thuần để
 
 ## 1. Nội dung
 
-- `trang/`: **bản chính để cắt: 1 trang = 1 file, bấm được.** 13 trang: Lịch, Kết quả, Live, Giải (Tổng quan, Lịch, Kết quả, BXH, BXH cúp chia bảng), Đội (Tổng quan, Lịch, Kết quả, BXH, Đội hình). Mỗi trang là một file `trang/<trang>.html` dùng cho cả Laptop và Mobile (dưới 768px tự đổi sang bản mobile), CSS đã lọc ở `trang/css/<trang>.css`. Chi tiết trận chưa làm theo cách này. Chi tiết ở mục 1a.
+- `trang/`: **bản chính để cắt: 1 trang = 1 file, bấm được.** 17 trang: Lịch, Kết quả, Live, Giải (Tổng quan, Lịch, Kết quả, BXH, BXH cúp chia bảng), Đội (Tổng quan, Lịch, Kết quả, BXH, Đội hình), Chi tiết trận (Sắp diễn ra, Đang diễn ra, Đã kết thúc, Hoãn). Mỗi trang là một file `trang/<trang>.html` dùng cho cả Laptop và Mobile (dưới 768px tự đổi sang bản mobile), CSS đã lọc ở `trang/css/<trang>.css`. Chi tiết ở mục 1a.
 - `index.html`: danh mục mọi trang và trạng thái, có link tới bản Laptop và Mobile.
 - `desktop/*.html`: bản chụp ở khung 1440 × 900.
 - `mobile/*.html`: bản chụp ở khung 375 × 812.
@@ -36,13 +36,14 @@ Thao tác bấm được (danh sách từng trang ở `index.html`):
 - Lịch, Kết quả, Live: Tuỳ chọn xem (Ngày, Tuần, Vòng, chọn giải, chọn tuần hoặc vòng), mũi tên và chọn ngày, LIVE, Bộ lọc kèm ô tìm, tìm ở cột trái, chọn giải ở cột trái, Quản lý đội và giải yêu thích (Xem thêm đội).
 - Giải: chuyển tab, Chọn giải kèm ô tìm, Theo dõi (mời đăng nhập), trượt trận nổi bật; tab Lịch và Kết quả có Bộ lọc (Ngày, Tuần, Vòng, Đội, chọn một ngày), chọn đội trong giải, chọn ngày ở dải ngày.
 - Đội: chuyển tab, Đội yêu thích (mời đăng nhập); Lịch và Kết quả có Bộ lọc (Ngày, Tuần, Vòng, chọn một ngày), cuộn và chọn ngày; Đội hình có lọc vị trí và mở thống kê cầu thủ.
+- Chi tiết trận (dữ liệu demo Newcastle – Man Utd, mỗi trạng thái trận là một file `tran-*.html`): chuyển tab; Nhắc lịch (Sắp diễn ra); Chia sẻ (Laptop; trên mobile app gọi chia sẻ của hệ điều hành nên không có popup); Xem thêm/Thu gọn cầu thủ (Đội hình, Thống kê); Tường thuật: Mới nhất/Cũ nhất; Diễn biến: Chi tiết. Đang diễn ra mở sẵn tab Diễn biến, các trạng thái khác mở tab Tin tức. Chưa có: thanh ý kiến khi cuộn và popup bình luận.
 - Mọi trang: tìm kiếm trên header, Tài khoản, Thông báo. Đóng popup bằng nút X, nút Đóng, Esc hoặc bấm ra ngoài.
 
 **CSS:** mỗi trang nạp VDS (font, token, component) và đúng một file `trang/css/<trang>.css`. File này gộp CSS riêng của dự án và chỉ giữ rule khớp DOM ở trạng thái gốc hoặc một trạng thái demo, trên cả Laptop và Mobile (583–633 KB còn 145–201 KB). Rule cho trạng thái không chụp được (ví dụ lúc đang tải) có thể đã bị lọc mất; khi thiếu, lấy lại từ `public/css/` của dự án.
 
 Giới hạn: ô tìm kiếm có kết quả đầy đủ với từ đã chụp ("man", riêng Chọn giải là "cup"), từ khác chỉ lọc danh sách mặc định. Chọn ngày, tuần, vòng, giải nào cũng ra đúng một mẫu đã chụp. Màn con trong Bộ lọc (Quay lại) chưa có. Không có trạng thái trống và đang tải.
 
-Xuất lại: `PORT=3001 npm start`, rồi `node scripts/export-demo-page.mjs [trang…]` (bỏ trống = cả 13 trang, khoảng 45 phút), `node scripts/export-static-html-fix.mjs html-frontend`, `node scripts/export-demo-merge.mjs [trang…]` (gộp `trang/desktop` và `trang/mobile` thành `trang/<trang>.html`, xoá hai bản tạm), `node scripts/export-demo-css.mjs <trang>` cho từng trang, `node scripts/export-static-html-index.mjs html-frontend`. Thêm trang mới: khai báo trong `PAGES` của `scripts/export-demo-page.mjs` (bước chụp `steps`, nút bấm `on`, vùng popup `box`).
+Xuất lại: `PORT=3001 npm start`, rồi `node scripts/export-demo-page.mjs [trang…]` (bỏ trống = cả 17 trang, khoảng 1 giờ), `node scripts/export-static-html-fix.mjs html-frontend`, `node scripts/export-demo-merge.mjs [trang…]` (gộp `trang/desktop` và `trang/mobile` thành `trang/<trang>.html`, xoá hai bản tạm), `node scripts/export-demo-css.mjs <trang>` cho từng trang, `node scripts/export-static-html-index.mjs html-frontend`. Thêm trang mới: khai báo trong `PAGES` của `scripts/export-demo-page.mjs` (bước chụp `steps`, nút bấm `on`, vùng popup `box`).
 
 ## 2. Cách bản xuất được tạo
 
@@ -73,7 +74,6 @@ Xem online: https://thienkhoi1802.github.io/vnexpress-lich-thi-dau/ (branch `gh-
 
 ## 5. Việc đang chờ
 
-- Làm bản bấm được (`trang/`) cho Chi tiết trận nếu cần.
 - Bản chụp từng trạng thái cũ (`desktop/`, `mobile/`) giữ để tra cứu; có thể bỏ khi đội cắt chỉ dùng `trang/`.
 
 - Chưa thêm trạng thái trống (đội không có lịch, ngày không có trận) và trạng thái đang tải (skeleton).

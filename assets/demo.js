@@ -84,7 +84,7 @@
     const st = states.find(s => s.on && (!s.from || s.from.includes(cur)) && s.on.some(sel => hit(t, sel)));
     if (st) {
       e.preventDefault(); e.stopPropagation();
-      go(st.toggle && cur === st.name ? '' : st.name);
+      go(st.toggle && cur === st.name ? (st.back || '') : st.name);
       return;
     }
     // Nút chuyển sang trang khác (tab Giải dạng button) và nút về trạng thái gốc
@@ -99,7 +99,7 @@
       const btn = t.closest('button, a');
       const isClose = (close && (!/OnBackdrop$/.test(close.dataset.action) || t === close))
         || (btn && /^Đóng/.test((btn.getAttribute('aria-label') || btn.textContent).trim()));
-      if (isClose || (!t.closest(box) && !t.closest('input'))) { e.preventDefault(); e.stopPropagation(); go(''); return; }
+      if (isClose || (!t.closest(box) && !t.closest('input'))) { e.preventDefault(); e.stopPropagation(); go(byName[cur].back || ''); return; }
     }
     // Mũi tên trước/sau của dải ngày: cuộn dải và ẩn/hiện mũi tên theo vị trí
     const slide = t.closest('[data-action=slideDates]');
@@ -128,7 +128,7 @@
   }, true);
 
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && byName[cur]?.box) go('');
+    if (e.key === 'Escape' && byName[cur]?.box) go(byName[cur].back || '');
   });
 
   // Ô tìm: trạng thái tìm được chụp với một từ (query, mặc định "man"). Gõ từ cùng gốc thì dùng trạng thái đó, từ khác thì lọc danh sách mặc định.
