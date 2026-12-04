@@ -21,19 +21,17 @@ const head = t => `<!DOCTYPE html>\n<html lang="vi">\n<head>\n<meta charset="utf
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 let body = '';
 // Trang demo bấm được: 1 trang = 1 file (trang/), danh sách thao tác lấy từ template trạng thái trong file
-const demoDir = path.join(out, 'trang', 'desktop');
+const demoDir = path.join(out, 'trang');
 const ORDER = ['lich-thi-dau', 'ket-qua', 'live', 'giai-tong-quan', 'giai-lich-thi-dau', 'giai-ket-qua', 'giai-bang-xep-hang', 'giai-cup-bang-xep-hang', 'doi-tong-quan', 'doi-lich-thi-dau', 'doi-ket-qua', 'doi-bang-xep-hang', 'doi-doi-hinh'];
 const demos = fs.existsSync(demoDir) ? fs.readdirSync(demoDir).filter(f => f.endsWith('.html')).map(f => f.slice(0, -5)).sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b)) : [];
 const TITLE = {};
 for (const f of demos) TITLE[f] = fs.readFileSync(path.join(demoDir, `${f}.html`), 'utf8').match(/data-demo-page='\{"title":"([^"]*)"/)?.[1];
 if (demos.length) {
-  body += `<section aria-labelledby="demo"><h2 id="demo" class="vds-text-heading-sm">Trang bấm được (1 trang = 1 file)</h2><p>Mở trang rồi bấm trực tiếp. Mọi popup, tab, bộ lọc của trang nằm sẵn trong file. Ô tìm kiếm: gõ thử “man”.</p><table><thead><tr><th>Trang</th><th>Thao tác bấm được</th><th>Laptop</th><th>Mobile</th></tr></thead><tbody>\n`;
+  body += `<section aria-labelledby="demo"><h2 id="demo" class="vds-text-heading-sm">Trang bấm được (1 trang = 1 file)</h2><p>Mở trang rồi bấm trực tiếp. Mọi popup, tab, bộ lọc của trang nằm sẵn trong file. Ô tìm kiếm: gõ thử “man”. Một file cho cả 2 khổ: thu cửa sổ hoặc chọn thiết bị trong F12 dưới 768px để xem bản mobile.</p><table><thead><tr><th>Trang</th><th>Thao tác bấm được</th><th>File</th></tr></thead><tbody>\n`;
   for (const f of demos) {
     const html = fs.readFileSync(path.join(demoDir, `${f}.html`), 'utf8');
     const labels = [...new Set([...html.matchAll(/data-demo='\{"label":"([^"]*)"/g)].map(m => m[1]))];
-    body += `<tr><td>${esc(TITLE[f] || f)}</td><td><ul>${labels.map(l => `<li>${esc(l)}</li>`).join('')}</ul></td><td><a href="trang/desktop/${f}.html">Laptop</a></td><td><a href="trang/mobile-view/${f}.html">Mobile</a></td></tr>\n`;
-    fs.mkdirSync(path.join(out, 'trang', 'mobile-view'), { recursive: true });
-    fs.writeFileSync(path.join(out, 'trang', 'mobile-view', `${f}.html`), `${head(`Mobile 375px: ${f}`)}<link rel="stylesheet" href="../../assets/vds-0.5.0/fonts/vds-fonts.css">\n<link rel="stylesheet" href="../../assets/vds-0.5.0/tokens/vds.css">\n<link rel="stylesheet" href="../../mobile-view/mobile-view.css">\n</head>\n<body class="vds-text-microcopy-label-regular-md">\n<main id="main">\n<h1 class="vds-text-heading-sm">Mobile 375 × 812: ${esc(TITLE[f] || f)}</h1>\n<p><a href="../../index.html">Danh mục</a> · <a href="../mobile/${f}.html">Mở file gốc</a></p>\n<iframe src="../mobile/${f}.html" title="Bản mobile ${f}" width="375" height="812"></iframe>\n</main>\n</body>\n</html>\n`);
+    body += `<tr><td>${esc(TITLE[f] || f)}</td><td><ul>${labels.map(l => `<li>${esc(l)}</li>`).join('')}</ul></td><td><a href="trang/${f}.html">trang/${f}.html</a></td></tr>\n`;
   }
   body += '</tbody></table></section>\n<h2 class="vds-text-heading-sm">Bản chụp từng trạng thái (cũ)</h2>\n';
 }

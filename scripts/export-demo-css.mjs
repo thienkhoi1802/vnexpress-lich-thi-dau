@@ -1,6 +1,6 @@
 // Gộp và lọc CSS dự án của một trang demo (trang/) thành 1 file: chỉ giữ rule có selector khớp DOM ở trạng thái mặc định
 // hoặc ở bất kỳ trạng thái demo nào, trên cả Laptop và Mobile. Giữ nguyên CSS của VDS (tokens, fonts, components).
-// Chạy sau export-demo-page.mjs và export-static-html-fix.mjs: node scripts/export-demo-css.mjs lich-thi-dau
+// Chạy sau export-demo-merge.mjs (file đã gộp trang/<tên>.html): node scripts/export-demo-css.mjs lich-thi-dau
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -38,10 +38,10 @@ const splitSel = s => { const r = []; let d = 0, cur = ''; for (const c of s) { 
 const walk = (nodes, f) => nodes.forEach(n => n.kids ? walk(n.kids, f) : f(n));
 
 const page = process.argv[2] || 'lich-thi-dau';
-const files = ['desktop', 'mobile'].map(d => path.join(HF, 'trang', d, `${page}.html`));
-const html0 = fs.readFileSync(files[0], 'utf8');
+const file = path.join(HF, 'trang', `${page}.html`);
+const html0 = fs.readFileSync(file, 'utf8');
 const links = [...html0.matchAll(/<link rel="stylesheet" href="([^"]+)"[^>]*>/g)].map(m => m[1]).filter(h => !KEEP_LINK.test(h) && !/^https?:/.test(h));
-const sheets = links.map(h => parse(fs.readFileSync(path.join(HF, 'trang', 'desktop', h.split('?')[0]), 'utf8')));
+const sheets = links.map(h => parse(fs.readFileSync(path.join(HF, 'trang', h.split('?')[0]), 'utf8')));
 const sels = new Set();
 sheets.forEach(t => walk(t, n => n.sel && splitSel(n.sel).forEach(s => sels.add(s))));
 const list = [...sels];
@@ -52,9 +52,10 @@ const strip=s=>s.replace(/::?[\\w-]+(\\((?:[^()]|\\([^()]*\\))*\\))?/g,m=>/^:(no
 const test=()=>L.forEach((s,i)=>{if(used.has(i))return;try{if(document.querySelector(strip(s)))used.add(i)}catch(e){used.add(i)}});
 test();for(const n of window.vdsDemo?.names||[]){vdsDemo.go(n);test()}vdsDemo?.go("");return JSON.stringify([...used])})()`;
 const used = new Set();
-for (const [f, vp] of [[files[0], ['1440', '900']], [files[1], ['375', '812']]]) {
+// Cùng 1 file ở 2 khổ: demo.js tự chọn bộ Laptop hoặc Mobile
+for (const vp of [['1440', '900'], ['375', '812']]) {
   ab('set', 'viewport', ...vp);
-  ab('open', `file://${f}`); ab('wait', '800');
+  ab('open', `file://${file}`); ab('wait', '800');
   JSON.parse(JSON.parse(ab('eval', TEST))).forEach(i => used.add(list[i]));
 }
 ab('close');
@@ -69,18 +70,18 @@ const out = sheets.map((t, k) => `/* ${links[k].split('?')[0].replace(/^(\.\.\/)
 const dst = path.join(HF, 'trang', 'css', `${page}.css`);
 fs.mkdirSync(path.dirname(dst), { recursive: true });
 fs.writeFileSync(dst, out.replace(/[ \t]+$/gm, ''));
-const before = links.reduce((n, h) => n + fs.statSync(path.join(HF, 'trang', 'desktop', h.split('?')[0])).size, 0);
+const before = links.reduce((n, h) => n + fs.statSync(path.join(HF, 'trang', h.split('?')[0])).size, 0);
 console.log(`${page}.css: ${list.length} selector, giữ ${used.size}; ${Math.round(before / 1024)} KB → ${Math.round(out.length / 1024)} KB`);
 
 // Thay các link CSS dự án bằng 1 link tới file đã lọc
-for (const f of files) {
-  let h = fs.readFileSync(f, 'utf8');
+{
+  let h = fs.readFileSync(file, 'utf8');
   let first = true;
   h = h.replace(/<link rel="stylesheet" href="([^"]+)"[^>]*>\n?/g, (m, href) => {
     if (KEEP_LINK.test(href) || /^https?:/.test(href)) return m;
     if (!first) return '';
     first = false;
-    return `<link rel="stylesheet" href="../css/${page}.css">\n`;
+    return `<link rel="stylesheet" href="css/${page}.css">\n`;
   });
-  fs.writeFileSync(f, h.replace(/[ \t]+$/gm, ''));
+  fs.writeFileSync(file, h.replace(/[ \t]+$/gm, ''));
 }

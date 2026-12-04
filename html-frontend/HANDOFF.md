@@ -4,7 +4,7 @@ Cập nhật 03/12/2026. Thư mục này chứa bản HTML và CSS thuần để
 
 ## 1. Nội dung
 
-- `trang/`: **bản chính để cắt: 1 trang = 1 file, bấm được.** 13 trang: Lịch, Kết quả, Live, Giải (Tổng quan, Lịch, Kết quả, BXH, BXH cúp chia bảng), Đội (Tổng quan, Lịch, Kết quả, BXH, Đội hình). `trang/desktop/<trang>.html`, `trang/mobile/<trang>.html`, CSS đã lọc `trang/css/<trang>.css`, xem Mobile qua `trang/mobile-view/`. Chi tiết trận chưa làm theo cách này. Chi tiết ở mục 1a.
+- `trang/`: **bản chính để cắt: 1 trang = 1 file, bấm được.** 13 trang: Lịch, Kết quả, Live, Giải (Tổng quan, Lịch, Kết quả, BXH, BXH cúp chia bảng), Đội (Tổng quan, Lịch, Kết quả, BXH, Đội hình). Mỗi trang là một file `trang/<trang>.html` dùng cho cả Laptop và Mobile (dưới 768px tự đổi sang bản mobile), CSS đã lọc ở `trang/css/<trang>.css`. Chi tiết trận chưa làm theo cách này. Chi tiết ở mục 1a.
 - `index.html`: danh mục mọi trang và trạng thái, có link tới bản Laptop và Mobile.
 - `desktop/*.html`: bản chụp ở khung 1440 × 900.
 - `mobile/*.html`: bản chụp ở khung 375 × 812.
@@ -24,9 +24,12 @@ Không gồm công cụ Specs, Mobile Preview, Dev Preview và nút chuyển dem
 
 Đội cắt cần mở một trang và bấm thử ngay tại chỗ, thay vì tìm file trạng thái riêng. Mỗi file trong `trang/` gồm:
 
-- HTML của trạng thái mặc định. Mọi popup, sheet và danh sách của trang đã có sẵn DOM ở đúng chỗ, đang ẩn. **Đây là phần để cắt.**
+- HTML của trạng thái mặc định, khổ Laptop. Mọi popup, sheet và danh sách của trang đã có sẵn DOM ở đúng chỗ, đang ẩn. **Đây là phần để cắt.**
 - `<div id="demo-states" hidden>` cuối trang: mỗi trạng thái là một `<template data-demo-state>`, ghi vị trí trong body cần đổi thuộc tính hoặc thay nội dung. Không cần cắt.
+- `<template data-demo-base="mobile">` trong `#demo-states`: những chỗ HTML của bản mobile khác bản Laptop. Mỗi mục ghi vị trí (`data-demo-where`) và nội dung thay thế. Ở khổ ≤768px, `demo.js` tự áp các khác biệt này. Trạng thái riêng của mobile có `data-demo-view="mobile"`.
 - `assets/demo.js`: khi bấm nút, dựng lại body từ bản gốc rồi áp trạng thái. Đóng bằng nút X, Esc hoặc bấm ra ngoài. Không gọi API. Không cần cắt.
+
+**Một file cho 2 khổ:** mở file, thu cửa sổ hoặc chọn thiết bị trong F12 dưới 768px thì ra bản mobile; kéo lại trên 768px thì về Laptop. Popup đang mở được giữ nếu khổ mới cũng có, nếu không thì đóng về trang gốc. Mốc của dự án là 768px (layout); hàng trận có thêm mốc 640px. Các trang Giải và Đội gần như không khác nhau giữa hai khổ (chủ yếu là biến chiều cao đo bằng JS, vị trí nút Theo dõi). Lịch, Kết quả và Live khác ở cột trái, thanh tab giải và khung quản lý yêu thích, vì JS của app dựng HTML khác nhau trên mobile.
 
 Thao tác bấm được (danh sách từng trang ở `index.html`):
 
@@ -39,7 +42,7 @@ Thao tác bấm được (danh sách từng trang ở `index.html`):
 
 Giới hạn: ô tìm kiếm có kết quả đầy đủ với từ đã chụp ("man", riêng Chọn giải là "cup"), từ khác chỉ lọc danh sách mặc định. Chọn ngày, tuần, vòng, giải nào cũng ra đúng một mẫu đã chụp. Màn con trong Bộ lọc (Quay lại) chưa có. Không có trạng thái trống và đang tải.
 
-Xuất lại: `PORT=3001 npm start`, rồi `node scripts/export-demo-page.mjs [trang…]` (bỏ trống = cả 13 trang, khoảng 45 phút), `node scripts/export-static-html-fix.mjs html-frontend`, `node scripts/export-demo-css.mjs <trang>` cho từng trang, `node scripts/export-static-html-index.mjs html-frontend`. Thêm trang mới: khai báo trong `PAGES` của `scripts/export-demo-page.mjs` (bước chụp `steps`, nút bấm `on`, vùng popup `box`).
+Xuất lại: `PORT=3001 npm start`, rồi `node scripts/export-demo-page.mjs [trang…]` (bỏ trống = cả 13 trang, khoảng 45 phút), `node scripts/export-static-html-fix.mjs html-frontend`, `node scripts/export-demo-merge.mjs [trang…]` (gộp `trang/desktop` và `trang/mobile` thành `trang/<trang>.html`, xoá hai bản tạm), `node scripts/export-demo-css.mjs <trang>` cho từng trang, `node scripts/export-static-html-index.mjs html-frontend`. Thêm trang mới: khai báo trong `PAGES` của `scripts/export-demo-page.mjs` (bước chụp `steps`, nút bấm `on`, vùng popup `box`).
 
 ## 2. Cách bản xuất được tạo
 
