@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mẫu Specs Kit · Lịch thi đấu</title>
+  <!-- ?vds=1: nạp bộ VDS của dự án (đổi đường dẫn VDS_ROOT theo dự án). Không có thì viewer dùng giá trị dự phòng. -->
+  <script>
+    (function () {
+      if (new URLSearchParams(location.search).get('vds') !== '1') return;
+      var VDS_ROOT = '../../public/vds-0.5.0/';
+      ['fonts/vds-fonts.css', 'tokens/vds.css', 'components/vds-components.css'].forEach(function (p) {
+        var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = VDS_ROOT + p; document.head.appendChild(l);
+      });
+      var s = document.createElement('script'); s.src = VDS_ROOT + 'components/vds-components.js'; s.defer = true; document.head.appendChild(s);
+    })();
+  </script>
+  <link rel="stylesheet" href="example.css">
+  <link rel="stylesheet" href="../viewer/specs-viewer.css">
+  <script src="specs-data.js" defer></script>
+  <script src="../viewer/specs-viewer.js" defer></script>
+</head>
+<body>
+  <a class="ex-skip" href="#main">Bỏ qua tới nội dung</a>
+  <header class="ex-header"><strong>Bóng đá</strong></header>
+  <div class="ex-wrap">
+    <nav class="ex-rail" aria-label="Giải đấu">
+      <a href="#" aria-current="page">Tất cả trận</a>
+      <a href="#">Ngoại hạng Anh</a>
+      <a href="#">La Liga</a>
+      <a href="#">V-League</a>
+    </nav>
+    <main id="main" class="ex-main">
+      <h1 class="ex-h1">Lịch thi đấu</h1>
+      <div class="ex-controls">
+        <nav class="ex-modes" aria-label="Chế độ">
+          <a href="#" aria-current="page">Lịch thi đấu</a>
+          <a href="#">Kết quả</a>
+        </nav>
+        <div class="ex-datebar">
+          <button type="button">Hôm qua<br><span>3/12</span></button>
+          <button type="button" aria-pressed="true">Hôm nay<br><span>4/12</span></button>
+          <button type="button">Thứ Bảy<br><span>5/12</span></button>
+          <button type="button">Chủ nhật<br><span>6/12</span></button>
+          <button type="button" class="ex-cal-btn" aria-label="Tuỳ chọn xem">▦</button>
+        </div>
+      </div>
+      <section class="ex-day" aria-labelledby="d1">
+        <h2 id="d1" class="ex-day-h">Hôm nay, 4/12</h2>
+        <h3 class="ex-league">Ngoại hạng Anh</h3>
+        <a class="ex-row" href="#"><span>Arsenal</span><b>2 - 1</b><span>Chelsea</span><small>KT</small></a>
+        <a class="ex-row" href="#"><span>Liverpool</span><b>21:00</b><span>Man City</span><small></small></a>
+        <h3 class="ex-league">V-League</h3>
+        <a class="ex-row" href="#"><span>Hà Nội</span><b>18:00</b><span>Công an Hà Nội</span><small></small></a>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

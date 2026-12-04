@@ -6,9 +6,9 @@
     "semantic_hash": "51e9cc2ef54f95f83db0952d75ed4742"
   },
   "public/js/app.js": {
-    "mtime": 1795058761.8057055,
-    "seen": 1795058767.858569,
-    "ast_hash": "72446632d90ad249d696b826385a9e68",
+    "mtime": 1795618460.7736404,
+    "seen": 1795618484.7965739,
+    "ast_hash": "7da61990d90c08ed39bc8e05a14a6e4a",
     "semantic_hash": ""
   },
   "public/js/article.js": {
@@ -18,9 +18,9 @@
     "semantic_hash": "10b593c551fffa22b8b8111071f18ebc"
   },
   "public/js/auth.js": {
-    "mtime": 1794926584.7230787,
-    "seen": 1794926587.470904,
-    "ast_hash": "3fcf0539f717d6879ffe5440c6892072",
+    "mtime": 1795061157.0722313,
+    "seen": 1795061161.5232441,
+    "ast_hash": "e764a325b2e918b8635e59ab2508c0e0",
     "semantic_hash": ""
   },
   "public/js/channel-logos.js": {
@@ -72,27 +72,27 @@
     "semantic_hash": "d42feb708209549bfb9eb0223e4e6e1f"
   },
   "public/js/header.js": {
-    "mtime": 1794994190.305905,
-    "seen": 1794994212.9947531,
-    "ast_hash": "8bbfbd8f4eb585b12e0ee10db47d972a",
+    "mtime": 1795617422.4332173,
+    "seen": 1795617457.837396,
+    "ast_hash": "5e166b370a80ab86b5f17a03401115d7",
     "semantic_hash": ""
   },
   "public/js/home-rail.js": {
-    "mtime": 1795058761.81976,
-    "seen": 1795058767.858589,
-    "ast_hash": "d42a56570b4466881fbcc703b0f15a76",
+    "mtime": 1795597961.8541923,
+    "seen": 1795597965.369479,
+    "ast_hash": "01508e04eec037ed463ba6919a6bb7ff",
     "semantic_hash": ""
   },
   "public/js/league-detail.js": {
-    "mtime": 1795057021.6642811,
-    "seen": 1795057026.596779,
-    "ast_hash": "db5b2136dc45d1ed233738ae300265fb",
+    "mtime": 1795618763.289795,
+    "seen": 1795618782.037138,
+    "ast_hash": "bc76fb75e4822d8e1095957605ceb018",
     "semantic_hash": ""
   },
   "public/js/match-detail.js": {
-    "mtime": 1795052477.5130634,
-    "seen": 1795052502.8441548,
-    "ast_hash": "52152b96da278b9e8b4141cc779663e5",
+    "mtime": 1795403575.8133192,
+    "seen": 1795403578.753786,
+    "ast_hash": "f9ba97ccd66cee8052cbd01578d995f7",
     "semantic_hash": ""
   },
   "public/js/match-live-blog.js": {
@@ -108,9 +108,9 @@
     "semantic_hash": "785e41c228d57f75bd59c725052e1290"
   },
   "public/js/team-detail.js": {
-    "mtime": 1795014937.859458,
-    "seen": 1795014941.011842,
-    "ast_hash": "e348592638331dab89d00e99d123b136",
+    "mtime": 1795618763.2890055,
+    "seen": 1795618782.037142,
+    "ast_hash": "42ae6b215106054563546750bd9b917a",
     "semantic_hash": ""
   },
   "public/js/vds-icons.js": {
@@ -132,15 +132,15 @@
     "semantic_hash": ""
   },
   "server.js": {
-    "mtime": 1795000178.3219738,
-    "seen": 1795000254.4022489,
-    "ast_hash": "0f711841913e1ab368ec8e18be358bbd",
+    "mtime": 1795403398.1488636,
+    "seen": 1795403432.1155589,
+    "ast_hash": "65f3da6554f99755658798ede1c595ab",
     "semantic_hash": ""
   },
   "AGENTS.md": {
-    "mtime": 1795011998.8975034,
-    "seen": 1795012311.162733,
-    "ast_hash": "519621cece2e5299ce9900941d5c0b0c",
+    "mtime": 1795407803.7967117,
+    "seen": 1795408314.773597,
+    "ast_hash": "bd0668d81fad632cd4470b1bfaf5c24d",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -150,15 +150,15 @@
     "semantic_hash": "5c27369b226fcf2be8a6cfe52224e767"
   },
   "HANDOFF.md": {
-    "mtime": 1795053546.3644161,
-    "seen": 1795055904.37997,
-    "ast_hash": "400b6d725afd1796278a4241a8dcd3eb",
+    "mtime": 1795618946.4279883,
+    "seen": 1795659559.034543,
+    "ast_hash": "a2d0343b8fe5192d3c4e1fc0e5944464",
     "semantic_hash": ""
   },
   "PROMPT_TIEP_TUC.md": {
-    "mtime": 1794992872.2085052,
-    "seen": 1794993483.9150279,
-    "ast_hash": "d599c0e81d725803f130dbeae435276c",
+    "mtime": 1795600775.5511603,
+    "seen": 1795600782.622231,
+    "ast_hash": "a5ca51c027fd43cca7ef29d71540f138",
     "semantic_hash": ""
   },
   "README.md": {
@@ -324,27 +324,27 @@
     "semantic_hash": ""
   },
   "public/index.html": {
-    "mtime": 1795059104.979286,
-    "seen": 1795059109.583786,
-    "ast_hash": "69a42efcc2f46cac63268a11bc05da98",
+    "mtime": 1795663641.3962817,
+    "seen": 1795663644.6027641,
+    "ast_hash": "1c15fe8441825e773b942ce86458d8bd",
     "semantic_hash": ""
   },
   "public/league-detail.html": {
-    "mtime": 1795059104.9810617,
-    "seen": 1795059109.583787,
-    "ast_hash": "6a47b14fc595c4c9dc88ba2811067b92",
+    "mtime": 1795663641.39866,
+    "seen": 1795663644.602765,
+    "ast_hash": "49eb5e5410f8eedc731a17bb860b603c",
     "semantic_hash": ""
   },
   "public/match-detail.html": {
-    "mtime": 1795059104.9840004,
-    "seen": 1795059109.583788,
-    "ast_hash": "e0bd67cd80d363c54c97f476fce6dd2e",
+    "mtime": 1795663641.3992317,
+    "seen": 1795663644.602766,
+    "ast_hash": "d504e154c74b0ef028d862e9a9d77991",
     "semantic_hash": ""
   },
   "public/team-detail.html": {
-    "mtime": 1795059104.9822032,
-    "seen": 1795059109.583788,
-    "ast_hash": "43daaa23d3e1d02bb0080e6b9d18871c",
+    "mtime": 1795663641.3979926,
+    "seen": 1795663644.602768,
+    "ast_hash": "533a1e170dbc26728fea1b592298e5d7",
     "semantic_hash": ""
   },
   "public/vds-0.5.0/README.md": {
@@ -17796,9 +17796,9 @@
     "semantic_hash": ""
   },
   "docs/specs-lich-thi-dau.html": {
-    "mtime": 1795059105.0983844,
-    "seen": 1795059109.583776,
-    "ast_hash": "0cdb8c35789d41db47a5fd7376d2ce79",
+    "mtime": 1795663641.460163,
+    "seen": 1795663644.602754,
+    "ast_hash": "8dc705fc1347d71f26d853469c86f3fe",
     "semantic_hash": ""
   },
   "lib/broadcast-sheet.js": {
@@ -17814,39 +17814,123 @@
     "semantic_hash": ""
   },
   "public/js/dev-specs-data.js": {
-    "mtime": 1795059104.8667443,
-    "seen": 1795059109.5837388,
-    "ast_hash": "74c237d960b4767b8cf378fbf3b9aa93",
+    "mtime": 1795663641.171789,
+    "seen": 1795663644.602711,
+    "ast_hash": "f750df0a6865b47676c67887540429b8",
     "semantic_hash": ""
   },
   "public/js/dev-specs.js": {
-    "mtime": 1795057626.3805146,
-    "seen": 1795057629.706741,
-    "ast_hash": "8cd9925ad637d2158cfc166c60ab8af7",
+    "mtime": 1795663575.5569088,
+    "seen": 1795663579.846999,
+    "ast_hash": "9d026379cd3bb5307c208d3751be2465",
     "semantic_hash": ""
   },
   "docs/SPECS-HUONG-DAN.md": {
-    "mtime": 1795053281.9923747,
-    "seen": 1795053403.766015,
-    "ast_hash": "12de29513899fcb4d5345fef81bb7b3c",
+    "mtime": 1795663435.698378,
+    "seen": 1795663471.112879,
+    "ast_hash": "a2e1e6834f6f9e3a2376c30744407913",
     "semantic_hash": ""
   },
   "scripts/specs-doc-sync.mjs": {
-    "mtime": 1795052629.3231037,
-    "seen": 1795052633.976157,
-    "ast_hash": "7d096f9819f8719d398613945db3d932",
+    "mtime": 1795663575.582879,
+    "seen": 1795663579.847021,
+    "ast_hash": "da042922ea53ed3827c73ba13e34ce47",
     "semantic_hash": ""
   },
   "docs/SPECS-KIEM-KE.md": {
-    "mtime": 1794997840.254373,
-    "seen": 1794997853.426951,
-    "ast_hash": "44855d961a86c758e8a4bc06a1d2847e",
+    "mtime": 1795420210.969574,
+    "seen": 1795420216.418425,
+    "ast_hash": "dbe5a28112ff76bcc2d7d94fddee7fbe",
     "semantic_hash": ""
   },
   "public/specs-assets/broadcast-demo.png": {
     "mtime": 1795055981.406395,
     "seen": 1795056003.9132822,
     "ast_hash": "e06fd7e0cf1a88df38902d4dd763c2f6",
+    "semantic_hash": ""
+  },
+  "public/specs-preview.html": {
+    "mtime": 1795661753.114303,
+    "seen": 1795661756.442972,
+    "ast_hash": "5bb70ef3b4bf3fce77e951d2ad904b11",
+    "semantic_hash": ""
+  },
+  "public/js/core/fixture-score.js": {
+    "mtime": 1795618747.276039,
+    "seen": 1795618782.037127,
+    "ast_hash": "c577f4eabf53900de39ecebda5737a38",
+    "semantic_hash": ""
+  },
+  "docs/quy-trinh-ai.md": {
+    "mtime": 1795100420.7170093,
+    "seen": 1795100929.300506,
+    "ast_hash": "c76e107c68ee64ab9b548d1525c9cab0",
+    "semantic_hash": ""
+  },
+  ".codex/skills/specs-handoff/SKILL.md": {
+    "mtime": 1795420210.9690127,
+    "seen": 1795420216.418416,
+    "ast_hash": "3f8667f36a6a7e6043a713bcd1d7b41f",
+    "semantic_hash": ""
+  },
+  "public/specs-assets/match-row/awarded-desktop.png": {
+    "mtime": 1795660359.284815,
+    "seen": 1795660387.191576,
+    "ast_hash": "d691736051ea1e95bd24a9457970b7c6",
+    "semantic_hash": ""
+  },
+  "public/specs-assets/match-row/awarded-mobile.png": {
+    "mtime": 1795660359.6662214,
+    "seen": 1795660387.1915781,
+    "ast_hash": "836f68f6b86ef2934f28952c096ae027",
+    "semantic_hash": ""
+  },
+  "public/specs-assets/match-row/finished-desktop.png": {
+    "mtime": 1795660359.1862328,
+    "seen": 1795660387.1915789,
+    "ast_hash": "937b4720bdef50b48ecaa87e5107f4b3",
+    "semantic_hash": ""
+  },
+  "public/specs-assets/match-row/finished-mobile.png": {
+    "mtime": 1795660359.615862,
+    "seen": 1795660387.1915789,
+    "ast_hash": "d7dba34a0fd33b4620e8f1b37e68b553",
+    "semantic_hash": ""
+  },
+  "public/specs-assets/match-row/live-desktop.png": {
+    "mtime": 1795660359.08636,
+    "seen": 1795660387.1915798,
+    "ast_hash": "c1c9875f85a580e58f0ce995b7d5b9ba",
+    "semantic_hash": ""
+  },
+  "public/specs-assets/match-row/live-mobile.png": {
+    "mtime": 1795660359.553994,
+    "seen": 1795660387.191582,
+    "ast_hash": "9a66778482c47e28c39a0f3e39f63808",
+    "semantic_hash": ""
+  },
+  "public/specs-assets/match-row/off-desktop.png": {
+    "mtime": 1795660359.365679,
+    "seen": 1795660387.191582,
+    "ast_hash": "d7d5e1995574aa60464a9c4593559154",
+    "semantic_hash": ""
+  },
+  "public/specs-assets/match-row/off-mobile.png": {
+    "mtime": 1795660359.732592,
+    "seen": 1795660387.191583,
+    "ast_hash": "5493ca19a2ce1e23c4c967d8c96f9bad",
+    "semantic_hash": ""
+  },
+  "public/specs-assets/match-row/upcoming-desktop.png": {
+    "mtime": 1795660358.9680464,
+    "seen": 1795660387.191584,
+    "ast_hash": "0b1126732757951295a88e9d280f1864",
+    "semantic_hash": ""
+  },
+  "public/specs-assets/match-row/upcoming-mobile.png": {
+    "mtime": 1795660359.4972231,
+    "seen": 1795660387.191585,
+    "ast_hash": "cf44905276cf1f9a6e72a9d24db7e6ce",
     "semantic_hash": ""
   },
   "package-lock.json": {

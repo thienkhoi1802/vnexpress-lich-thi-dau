@@ -1,0 +1,38 @@
+/* Trang mẫu tối giản. Có VDS thì dùng token, không thì giá trị dự phòng. */
+:root {
+  --ex-text: var(--vds-text-regular, #202020);
+  --ex-sub: var(--vds-text-subdued, #6b6b6b);
+  --ex-accent: var(--vds-text-accent-regular, #b13460);
+  --ex-line: var(--vds-component-divider-fill-regular, rgba(0, 0, 0, .15));
+  --ex-bg: var(--vds-surface-000, #fff);
+  --ex-s2: var(--vds-spacing-2xs, 8px);
+  --ex-s3: var(--vds-spacing-xs, 12px);
+  --ex-s4: var(--vds-spacing-sm, 16px);
+}
+body { margin: 0; background: var(--ex-bg); color: var(--ex-text); font: 14px/1.5 var(--vds-microcopy-font-family, system-ui, sans-serif); }
+.ex-skip { position: absolute; left: -999px; }
+.ex-skip:focus { left: var(--ex-s2); }
+.ex-header { padding: var(--ex-s3) var(--ex-s4); border-bottom: 1px solid var(--ex-line); }
+.ex-wrap { display: grid; grid-template-columns: 200px 1fr; gap: var(--ex-s4); max-width: 1100px; margin: 0 auto; padding: var(--ex-s4); }
+.ex-rail { display: flex; flex-direction: column; }
+.ex-rail a { padding: var(--ex-s2) 0; border-bottom: 1px solid var(--ex-line); color: inherit; text-decoration: none; }
+.ex-rail a[aria-current] { color: var(--ex-accent); font-weight: 700; }
+.ex-h1 { margin: 0 0 var(--ex-s3); font-size: 22px; }
+.ex-controls { position: sticky; top: 0; background: var(--ex-bg); padding-bottom: var(--ex-s2); }
+.ex-modes { display: grid; grid-template-columns: 1fr 1fr; margin-bottom: var(--ex-s2); }
+.ex-modes a { padding: var(--ex-s2); text-align: center; color: inherit; text-decoration: none; border-bottom: 2px solid var(--ex-line); font-weight: 700; }
+.ex-modes a[aria-current] { border-color: var(--ex-accent); color: var(--ex-accent); }
+.ex-datebar { display: flex; gap: var(--ex-s2); overflow-x: auto; }
+.ex-datebar button { padding: var(--ex-s2) var(--ex-s3); border: 1px solid var(--ex-line); border-radius: 4px; background: none; color: inherit; font: inherit; cursor: pointer; }
+.ex-datebar button[aria-pressed="true"] { border-color: var(--ex-accent); color: var(--ex-accent); font-weight: 700; }
+.ex-datebar span { color: var(--ex-sub); font-size: 12px; }
+.ex-day-h { margin: var(--ex-s4) 0 0; font-size: 16px; }
+.ex-league { margin: var(--ex-s3) 0 0; color: var(--ex-sub); font-size: 13px; }
+.ex-row { display: grid; grid-template-columns: 1fr 72px 1fr 32px; align-items: center; padding: var(--ex-s3) 0; border-bottom: 1px solid var(--ex-line); color: inherit; text-decoration: none; }
+.ex-row b { text-align: center; }
+.ex-row span:nth-of-type(2) { text-align: right; }
+.ex-row small { color: var(--ex-sub); text-align: right; }
+@media (max-width: 768px) {
+  .ex-wrap { grid-template-columns: 1fr; }
+  .ex-rail { display: none; }
+}
