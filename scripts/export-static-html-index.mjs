@@ -22,7 +22,7 @@ const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 let body = '';
 // Trang demo bấm được: 1 trang = 1 file (trang/), danh sách thao tác lấy từ template trạng thái trong file
 const demoDir = path.join(out, 'trang');
-const ORDER = ['lich-thi-dau', 'ket-qua', 'live', 'giai-tong-quan', 'giai-lich-thi-dau', 'giai-ket-qua', 'giai-bang-xep-hang', 'giai-cup-bang-xep-hang', 'doi-tong-quan', 'doi-lich-thi-dau', 'doi-ket-qua', 'doi-bang-xep-hang', 'doi-doi-hinh'];
+const ORDER = ['lich-thi-dau', 'ket-qua', 'live', 'giai-tong-quan', 'giai-lich-thi-dau', 'giai-ket-qua', 'giai-bang-xep-hang', 'giai-cup-bang-xep-hang', 'doi-tong-quan', 'doi-lich-thi-dau', 'doi-ket-qua', 'doi-bang-xep-hang', 'doi-doi-hinh', 'tran-sap-dien-ra', 'tran-dang-dien-ra', 'tran-da-ket-thuc', 'tran-hoan'];
 const demos = fs.existsSync(demoDir) ? fs.readdirSync(demoDir).filter(f => f.endsWith('.html')).map(f => f.slice(0, -5)).sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b)) : [];
 const TITLE = {};
 for (const f of demos) TITLE[f] = fs.readFileSync(path.join(demoDir, `${f}.html`), 'utf8').match(/data-demo-page='\{"title":"([^"]*)"/)?.[1];

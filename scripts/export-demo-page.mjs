@@ -72,8 +72,45 @@ const TEAM = [
   { name: 'theo-doi', label: 'Đội yêu thích (mời đăng nhập)', steps: ['#tm-favorite-team'], on: ['#tm-favorite-team'], box: 'dialog[open] > *' },
   ...HEADER2,
 ];
+// Chi tiết trận (dữ liệu demo ?demo-state=): mỗi trạng thái trận là 1 trang; tab, Nhắc lịch, chia sẻ, xem thêm, sắp xếp tường thuật.
+// back: trạng thái quay về khi bấm lại nút (toggle) hoặc đóng popup, thay cho trang gốc.
+const MATCH = '/tran-dau/newcastle-vs-man-city-1557495';
+const MD_TABS = { upcoming: ['tin-tuc', 'ket-qua-gan-day', 'doi-hinh-ra-san', 'bang-xep-hang', 'tran-lien-quan'], live: ['tin-tuc', 'dien-bien', 'thong-ke', 'tuong-thuat', 'tong-thuat', 'bang-xep-hang'], off: ['tin-tuc', 'ket-qua-gan-day', 'doi-hinh-ra-san', 'tran-lien-quan'] };
+MD_TABS.finished = MD_TABS.live;
+const MD_TAB_LABEL = { 'tin-tuc': 'Tin tức', 'ket-qua-gan-day': 'Phong độ', 'doi-hinh-ra-san': 'Đội hình', 'bang-xep-hang': 'Bảng xếp hạng', 'tran-lien-quan': 'Trận liên quan', 'dien-bien': 'Diễn biến', 'thong-ke': 'Thống kê', 'tuong-thuat': 'Tường thuật', 'tong-thuat': 'Tổng thuật' };
+const matchPage = (k, title) => {
+  const tab = t => `#md-tab-btn-${t}`;
+  const tabs = MD_TABS[k];
+  const def = k === 'live' ? 'dien-bien' : 'tin-tuc'; // tab mở sẵn khi vào trang
+  const st = t => t === def ? '' : `tab-${t}`; // trạng thái của tab; tab mặc định là trang gốc
+  const sub = [];
+  for (const t of tabs) {
+    // Xem thêm/Thu gọn danh sách cầu thủ (Đội hình, Thống kê)
+    if (t === 'doi-hinh-ra-san' || t === 'thong-ke') sub.push({ name: `tab-${t}-xem-them`, label: `${MD_TAB_LABEL[t]}: Xem thêm`, steps: [tab(t), `#md-tab-pane-${t} [data-action=toggleMatchRoster], [data-action=toggleMatchRoster]`], on: ['[data-action=toggleMatchRoster]'], from: [st(t), `tab-${t}-xem-them`], toggle: true, back: st(t) });
+    if (t === 'tuong-thuat') sub.push({ name: 'tab-tuong-thuat-cu-nhat', label: 'Tường thuật: Cũ nhất', steps: [tab(t), '[data-action=mdLiveSort][data-arg=old]'], on: ['[data-action=mdLiveSort][data-arg=old]'] });
+    if (t === 'dien-bien') sub.push({ name: 'tab-dien-bien-chi-tiet', label: 'Diễn biến: Chi tiết', steps: [tab(t), 'text:Chi tiết'], on: ['text:Chi tiết'], from: [st(t)] });
+  }
+  return {
+    url: `${MATCH}?demo-state=${k}`, title,
+    warm: [['.ltd-header-search-mobile', '.ltd-search-dialog [data-action=closeHeaderSearch]']],
+    reset: [tab(def)],
+    states: [
+      ...tabs.filter(t => t !== def).map(t => ({ name: `tab-${t}`, label: `Tab ${MD_TAB_LABEL[t]}`, steps: [tab(t)], on: [tab(t), ...(t === 'tuong-thuat' ? ['[data-action=mdLiveSort][data-arg=new]'] : [])] })),
+      ...sub,
+      ...(k === 'upcoming' ? [{ name: 'nhac-lich', label: 'Nhắc lịch (thêm vào lịch)', steps: ['#md-calendar-open'], on: ['#md-calendar-open'], box: '#md-calendar > *' }] : []),
+      { name: 'chia-se', label: 'Chia sẻ trận đấu', steps: ['#md-share-btn'], on: ['#md-share-btn'], toggle: true, box: '.vne-md-share-pop' },
+      // Ô tìm header trang trận mở .ltd-search-dialog (như trang Giải/Đội); nút kính lúp .ltd-header-search-mobile
+      ...SEARCH2.map(x => ({ ...x, steps: ['.ltd-header-search-mobile', ...x.steps.slice(1)], on: x.on && ['#ltd-header-search', '.ltd-header-search-mobile', '[data-action=openFilterPicker]'] })),
+      ...HEADER.slice(2),
+    ],
+  };
+};
 const TABS = [['week', 'Tuần'], ['round', 'Vòng']];
 const PAGES = {
+  'tran-sap-dien-ra': matchPage('upcoming', 'Chi tiết trận: Sắp diễn ra'),
+  'tran-dang-dien-ra': matchPage('live', 'Chi tiết trận: Đang diễn ra'),
+  'tran-da-ket-thuc': matchPage('finished', 'Chi tiết trận: Đã kết thúc'),
+  'tran-hoan': matchPage('off', 'Chi tiết trận: Hoãn'),
   'lich-thi-dau': schedule('/lich-thi-dau', 'Lịch thi đấu'),
   'ket-qua': schedule('/ket-qua', 'Kết quả'),
   'live': schedule('/live', 'Live'),
@@ -137,7 +174,7 @@ for (const name of names) {
       evalJs(stepsJs(st.steps));
       const ops = JSON.parse(evalJs(DIFF));
       if (!ops.length) { console.log(`${dev}/${name} ${st.name}: bỏ (không đổi)`); continue; }
-      const meta = { label: st.label, on: st.on, box: st.box, toggle: st.toggle, from: st.from, search: st.search, empty: st.empty, results: st.results, items: st.items, query: st.query };
+      const meta = { label: st.label, on: st.on, box: st.box, toggle: st.toggle, back: st.back, from: st.from, search: st.search, empty: st.empty, results: st.results, items: st.items, query: st.query };
       tpls.push(`<template data-demo-state="${st.name}" data-demo='${esc(JSON.stringify(meta))}'>`
         + ops.map(o => `<template data-demo-path="${o.p.join('.')}"${o.a ? ` data-demo-attrs='${esc(JSON.stringify(o.a))}'` : ''}${o.h === undefined ? '' : ' data-demo-html'}>${o.h ?? ''}</template>`).join('')
         + '</template>');
