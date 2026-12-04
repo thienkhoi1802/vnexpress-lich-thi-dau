@@ -11,7 +11,7 @@ const ROUTES = {
   '/giai-dau/ngoai-hang-anh/ket-qua': 'giai-ket-qua', '/giai-dau/ngoai-hang-anh/bang-xep-hang': 'giai-bang-xep-hang',
   '/doi-bong/ac-milan-489': 'doi-tong-quan', '/doi-bong/ac-milan-489/lich-thi-dau': 'doi-lich-thi-dau',
   '/doi-bong/ac-milan-489/ket-qua': 'doi-ket-qua', '/doi-bong/ac-milan-489/bang-xep-hang': 'doi-bang-xep-hang',
-  '/doi-bong/ac-milan-489/doi-hinh': 'doi-doi-hinh',
+  '/doi-bong/ac-milan-489/doi-hinh': 'doi-doi-hinh', '/giai-dau/champions-league/bang-xep-hang': 'giai-cup-bang-xep-hang',
 };
 const used = new Set();
 const local = p => p.split(/[?#]/)[0];

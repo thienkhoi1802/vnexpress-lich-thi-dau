@@ -14,10 +14,12 @@
     })),
   }));
   const byName = Object.fromEntries(states.map(s => [s.name, s]));
+  const pageTpl = store.querySelector(':scope > template[data-demo-page]');
+  const page = pageTpl ? JSON.parse(pageTpl.dataset.demoPage) : {};
   store.remove();
   const pristine = document.body.cloneNode(true);
   let cur = '';
-  window.vdsDemo = { names: states.map(s => s.name), go: n => go(n) }; // dùng cho bước lọc CSS khi xuất
+  window.vdsDemo = { names: states.map(s => s.name), states, cur: () => cur, go: n => go(n) }; // dùng cho bước lọc CSS khi xuất
 
   const at = (root, p) => p.reduce((e, i) => e && [...e.children].filter(c => c.tagName !== 'SCRIPT')[i], root);
   function go(name) {
@@ -38,6 +40,22 @@
     const b = el.closest('button,a');
     return b && b.textContent.trim() === sel.slice(5);
   };
+  // Thao tác tại chỗ, làm giống hàm cùng tên trong app: cuộn dải, mở rộng hàng, cuộn tới ngày
+  function local(t) {
+    const el = t.closest('[data-action]');
+    const a = el?.dataset.action, arg = el?.dataset.arg;
+    const ctl = () => document.getElementById(el.getAttribute('aria-controls'));
+    if (a === 'slideTopMatches') document.getElementById('top-widget-matches-container')?.scrollBy({ left: Number(arg) * 280, behavior: 'smooth' });
+    else if (a === 'scrollTeamDates') { const s = ctl(); s?.scrollBy({ left: Number(arg) * s.clientWidth * 0.8, behavior: 'smooth' }); }
+    else if (a === 'toggleSquadPlayerStats') { const d = ctl(); if (d) { d.hidden = !d.hidden; el.setAttribute('aria-expanded', String(!d.hidden)); } }
+    else if (a === 'selectLeagueDay' || a === 'selectFixturesDate') {
+      const sec = document.querySelector(`[data-league-day="${arg}"], [data-team-day="${arg}"]`);
+      sec?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      el.parentElement.querySelectorAll('[aria-current], [aria-selected]').forEach(b => b.removeAttribute(b.hasAttribute('aria-current') ? 'aria-current' : 'aria-selected'));
+      el.setAttribute('aria-current', 'date');
+    } else return false;
+    return true;
+  }
   const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
 
   document.addEventListener('click', e => {
@@ -48,13 +66,18 @@
       go(st.toggle && cur === st.name ? '' : st.name);
       return;
     }
+    // Nút chuyển sang trang khác (tab Giải dạng button) và nút về trạng thái gốc
+    const navSel = Object.keys(page.nav || {}).find(sel => t.closest(sel));
+    if (navSel) { e.preventDefault(); location.href = page.nav[navSel]; return; }
+    if ((page.reset || []).some(sel => t.closest(sel))) { e.preventDefault(); e.stopPropagation(); go(''); return; }
+    if (local(t)) { e.preventDefault(); return; }
     const box = byName[cur]?.box;
     if (box) {
-      // Nút đóng: data-action close…/…Close/…Back, hoặc nút có nhãn "Đóng"
+      // Nút đóng: data-action close…/…Close/…Back, hoặc nút có nhãn bắt đầu bằng "Đóng"
       const close = t.closest('[data-action^=close], [data-action$=Close], [data-action$=Back]');
       const btn = t.closest('button, a');
       const isClose = (close && (!/OnBackdrop$/.test(close.dataset.action) || t === close))
-        || (btn && (btn.getAttribute('aria-label') || btn.textContent).trim() === 'Đóng');
+        || (btn && /^Đóng/.test((btn.getAttribute('aria-label') || btn.textContent).trim()));
       if (isClose || (!t.closest(box) && !t.closest('input'))) { e.preventDefault(); e.stopPropagation(); go(''); return; }
     }
     // Mũi tên trước/sau của dải ngày: cuộn dải và ẩn/hiện mũi tên theo vị trí
@@ -87,12 +110,13 @@
     if (e.key === 'Escape' && byName[cur]?.box) go('');
   });
 
-  // Ô tìm: trạng thái tìm được chụp với từ "man". Gõ từ cùng gốc thì dùng trạng thái đó, từ khác thì lọc danh sách mặc định.
+  // Ô tìm: trạng thái tìm được chụp với một từ (query, mặc định "man"). Gõ từ cùng gốc thì dùng trạng thái đó, từ khác thì lọc danh sách mặc định.
   document.addEventListener('input', e => {
     const st = states.find(s => s.search && e.target.matches(s.search));
     if (!st) return;
     const q = norm(e.target.value.trim());
-    const want = q && ('man'.startsWith(q) || q.startsWith('man')) ? st.name : (st.empty || '');
+    const cq = st.query || 'man';
+    const want = q && (cq.startsWith(q) || q.startsWith(cq)) ? st.name : (st.empty || '');
     if (cur !== want) {
       go(want);
       const input = document.querySelector(st.search);

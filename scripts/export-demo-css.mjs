@@ -82,5 +82,5 @@ for (const f of files) {
     first = false;
     return `<link rel="stylesheet" href="../css/${page}.css">\n`;
   });
-  fs.writeFileSync(f, h);
+  fs.writeFileSync(f, h.replace(/[ \t]+$/gm, ''));
 }
