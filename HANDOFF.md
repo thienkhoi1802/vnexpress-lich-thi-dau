@@ -4,7 +4,7 @@ Cập nhật 03/12/2026. Thư mục này chứa bản HTML và CSS thuần để
 
 ## 1. Nội dung
 
-- `trang/`: **bản mới, 1 trang = 1 file, bấm được** (đang làm thử với trang Lịch). `trang/desktop/<trang>.html`, `trang/mobile/<trang>.html`, xem Mobile qua `trang/mobile-view/`. Chi tiết ở mục 1a.
+- `trang/`: **bản chính để cắt: 1 trang = 1 file, bấm được.** 13 trang: Lịch, Kết quả, Live, Giải (Tổng quan, Lịch, Kết quả, BXH, BXH cúp chia bảng), Đội (Tổng quan, Lịch, Kết quả, BXH, Đội hình). `trang/desktop/<trang>.html`, `trang/mobile/<trang>.html`, CSS đã lọc `trang/css/<trang>.css`, xem Mobile qua `trang/mobile-view/`. Chi tiết trận chưa làm theo cách này. Chi tiết ở mục 1a.
 - `index.html`: danh mục mọi trang và trạng thái, có link tới bản Laptop và Mobile.
 - `desktop/*.html`: bản chụp ở khung 1440 × 900.
 - `mobile/*.html`: bản chụp ở khung 375 × 812.
@@ -28,11 +28,18 @@ Không gồm công cụ Specs, Mobile Preview, Dev Preview và nút chuyển dem
 - `<div id="demo-states" hidden>` cuối trang: mỗi trạng thái là một `<template data-demo-state>`, ghi vị trí trong body cần đổi thuộc tính hoặc thay nội dung. Không cần cắt.
 - `assets/demo.js`: khi bấm nút, dựng lại body từ bản gốc rồi áp trạng thái. Đóng bằng nút X, Esc hoặc bấm ra ngoài. Không gọi API. Không cần cắt.
 
-Trang Lịch bấm được: Tuỳ chọn xem (Ngày, Tuần, Vòng, chọn giải, chọn tuần hoặc vòng), chọn ngày khác, LIVE, Bộ lọc, tìm kiếm trong Bộ lọc, tìm kiếm trên header, tìm ở cột phải, chọn giải ở cột phải, Quản lý đội và giải yêu thích (Xem thêm đội), Tài khoản, Thông báo.
+Thao tác bấm được (danh sách từng trang ở `index.html`):
 
-Giới hạn: ô tìm kiếm có kết quả đầy đủ với từ "man" (đã chụp). Từ khác chỉ lọc trên danh sách mặc định. Chọn ngày nào cũng ra dữ liệu Ngày mai. Chọn giải nào cũng ra Ngoại hạng Anh. Chọn đội ở cột phải chưa có trạng thái.
+- Lịch, Kết quả, Live: Tuỳ chọn xem (Ngày, Tuần, Vòng, chọn giải, chọn tuần hoặc vòng), mũi tên và chọn ngày, LIVE, Bộ lọc kèm ô tìm, tìm ở cột trái, chọn giải ở cột trái, Quản lý đội và giải yêu thích (Xem thêm đội).
+- Giải: chuyển tab, Chọn giải kèm ô tìm, Theo dõi (mời đăng nhập), trượt trận nổi bật; tab Lịch và Kết quả có Bộ lọc (Ngày, Tuần, Vòng, Đội, chọn một ngày), chọn đội trong giải, chọn ngày ở dải ngày.
+- Đội: chuyển tab, Đội yêu thích (mời đăng nhập); Lịch và Kết quả có Bộ lọc (Ngày, Tuần, Vòng, chọn một ngày), cuộn và chọn ngày; Đội hình có lọc vị trí và mở thống kê cầu thủ.
+- Mọi trang: tìm kiếm trên header, Tài khoản, Thông báo. Đóng popup bằng nút X, nút Đóng, Esc hoặc bấm ra ngoài.
 
-Xuất lại: `PORT=3001 npm start`, rồi `node scripts/export-demo-page.mjs lich-thi-dau`, `node scripts/export-static-html-fix.mjs html-frontend`, `node scripts/export-static-html-index.mjs html-frontend`. Thêm trang mới: khai báo trong `PAGES` của `scripts/export-demo-page.mjs` (bước chụp `steps`, nút bấm `on`, vùng popup `box`).
+**CSS:** mỗi trang nạp VDS (font, token, component) và đúng một file `trang/css/<trang>.css`. File này gộp CSS riêng của dự án và chỉ giữ rule khớp DOM ở trạng thái gốc hoặc một trạng thái demo, trên cả Laptop và Mobile (583–633 KB còn 145–201 KB). Rule cho trạng thái không chụp được (ví dụ lúc đang tải) có thể đã bị lọc mất; khi thiếu, lấy lại từ `public/css/` của dự án.
+
+Giới hạn: ô tìm kiếm có kết quả đầy đủ với từ đã chụp ("man", riêng Chọn giải là "cup"), từ khác chỉ lọc danh sách mặc định. Chọn ngày, tuần, vòng, giải nào cũng ra đúng một mẫu đã chụp. Màn con trong Bộ lọc (Quay lại) chưa có. Không có trạng thái trống và đang tải.
+
+Xuất lại: `PORT=3001 npm start`, rồi `node scripts/export-demo-page.mjs [trang…]` (bỏ trống = cả 13 trang, khoảng 45 phút), `node scripts/export-static-html-fix.mjs html-frontend`, `node scripts/export-demo-css.mjs <trang>` cho từng trang, `node scripts/export-static-html-index.mjs html-frontend`. Thêm trang mới: khai báo trong `PAGES` của `scripts/export-demo-page.mjs` (bước chụp `steps`, nút bấm `on`, vùng popup `box`).
 
 ## 2. Cách bản xuất được tạo
 
@@ -63,7 +70,8 @@ Xem online: https://thienkhoi1802.github.io/vnexpress-lich-thi-dau/ (branch `gh-
 
 ## 5. Việc đang chờ
 
-- Làm bản bấm được (`trang/`) cho Kết quả, Live, Giải, Đội, Chi tiết trận nếu đội cắt chấp nhận cách làm trên trang Lịch.
+- Làm bản bấm được (`trang/`) cho Chi tiết trận nếu cần.
+- Bản chụp từng trạng thái cũ (`desktop/`, `mobile/`) giữ để tra cứu; có thể bỏ khi đội cắt chỉ dùng `trang/`.
 
 - Chưa thêm trạng thái trống (đội không có lịch, ngày không có trận) và trạng thái đang tải (skeleton).
 - Chi tiết trận chưa có tab Đội hình ra sân ở trạng thái live/đã kết thúc vì dữ liệu demo không có đội hình.
