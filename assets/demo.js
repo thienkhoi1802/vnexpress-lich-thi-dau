@@ -4,36 +4,57 @@
 (() => {
   const store = document.getElementById('demo-states');
   if (!store) return;
-  const states = [...store.querySelectorAll(':scope > template[data-demo-state]')].map(t => ({
+  const parse = t => [...t.content.children].map(o => ({
+    p: o.dataset.demoPath ? o.dataset.demoPath.split('.').map(Number) : [],
+    a: o.dataset.demoAttrs && JSON.parse(o.dataset.demoAttrs),
+    h: o.hasAttribute('data-demo-html') ? o.content : null,
+  }));
+  const all = [...store.querySelectorAll(':scope > template[data-demo-state]')].map(t => ({
     ...JSON.parse(t.dataset.demo),
     name: t.dataset.demoState,
-    ops: [...t.content.children].map(o => ({
-      p: o.dataset.demoPath ? o.dataset.demoPath.split('.').map(Number) : [],
-      a: o.dataset.demoAttrs && JSON.parse(o.dataset.demoAttrs),
-      h: o.hasAttribute('data-demo-html') ? o.content : null,
-    })),
+    view: t.dataset.demoView || 'desktop',
+    ops: parse(t),
   }));
-  const byName = Object.fromEntries(states.map(s => [s.name, s]));
+  // Một file cho cả 2 khổ: HTML trong body là bản Laptop; ≤768px áp thêm khác biệt của Mobile (template data-demo-base) rồi mới tới trạng thái
+  const baseTpl = store.querySelector(':scope > template[data-demo-base]');
+  const mobileOps = baseTpl ? parse(baseTpl) : [];
+  const root = baseTpl ? JSON.parse(baseTpl.dataset.demoRoot) : { desktop: {}, mobile: {} };
+  const mq = matchMedia(baseTpl?.dataset.demoMedia || '(max-width: 768px)');
+  let view, states, byName;
+  const setView = () => {
+    view = baseTpl && mq.matches ? 'mobile' : 'desktop';
+    states = all.filter(s => s.view === view);
+    byName = Object.fromEntries(states.map(s => [s.name, s]));
+    for (const [k, v] of Object.entries(root[view])) v === null ? document.documentElement.removeAttribute(k) : document.documentElement.setAttribute(k, v);
+  };
+  setView();
   const pageTpl = store.querySelector(':scope > template[data-demo-page]');
   const page = pageTpl ? JSON.parse(pageTpl.dataset.demoPage) : {};
   store.remove();
   const pristine = document.body.cloneNode(true);
   let cur = '';
-  window.vdsDemo = { names: states.map(s => s.name), states, cur: () => cur, go: n => go(n) }; // dùng cho bước lọc CSS khi xuất
+  window.vdsDemo = { get names() { return states.map(s => s.name); }, get states() { return states; }, view: () => view, cur: () => cur, go: n => go(n) }; // dùng cho bước lọc CSS khi xuất
 
   const at = (root, p) => p.reduce((e, i) => e && [...e.children].filter(c => c.tagName !== 'SCRIPT')[i], root);
-  function go(name) {
-    const y = scrollY, body = pristine.cloneNode(true);
-    for (const op of byName[name]?.ops || []) {
+  const apply = (body, ops) => {
+    for (const op of ops) {
       const e = at(body, op.p);
       if (!e) continue;
       for (const [k, v] of Object.entries(op.a || {})) v === null ? e.removeAttribute(k) : e.setAttribute(k, v);
       if (op.h) e.replaceChildren(op.h.cloneNode(true));
     }
+  };
+  function go(name) {
+    const y = scrollY, body = pristine.cloneNode(true);
+    if (view === 'mobile') apply(body, mobileOps);
+    apply(body, byName[name]?.ops || []);
     document.body.replaceWith(body);
     scrollTo(0, y);
     cur = name;
   }
+  if (view === 'mobile') go('');
+  // Kéo F12 qua mốc 768px: đổi bộ HTML; trạng thái nào khổ mới không có thì về trang gốc
+  mq.addEventListener('change', () => { setView(); go(byName[cur] ? cur : ''); });
 
   const hit = (el, sel) => {
     if (!sel.startsWith('text:')) return el.closest(sel);
