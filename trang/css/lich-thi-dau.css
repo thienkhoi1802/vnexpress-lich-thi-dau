@@ -470,8 +470,6 @@ body{font-family: var(--vds-typography-font-sans-serif-300);
   padding: 0 var(--vds-spacing-4xs);
   opacity: 0.55;
   font-weight: 500;}
-.vne-score-box.live{color: var(--vne-badge-live);
-  background-color: var(--vds-surface-200);}
 .vne-score-box.upcoming{font-size: var(--vds-typography-font-size-100);
   font-weight: 600;
   color: var(--vne-text-muted);}
@@ -974,8 +972,6 @@ body{font-family: var(--vds-typography-font-sans-serif-300);
   min-height: 20px;
   font-size: var(--vds-typography-font-size-100);
   font-weight: 700;}
-.vne-match-status-label.live{gap: var(--vds-spacing-3xs);
-  color: var(--vds-text-negative-regular);}
 .vne-match-row .vne-score-box:not(.live){background: var(--vds-surface-200);}
 [hidden]{display: none !important;}
 body.is-scroll-locked{overflow: hidden;}
@@ -1116,8 +1112,6 @@ input,
 .vne-score-box .vne-score-dash{opacity: 0.55;
   font-weight: 600;
   margin: 0 1px;}
-.vne-score-box.live{background-color: var(--vds-surface-negative) !important;
-  color: var(--vds-text-negative-regular) !important;}
 @media (max-width: 768px){
 .vne-match-teams-score{grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important;
     gap: var(--vds-spacing-3xs) !important;}
@@ -1166,12 +1160,6 @@ input,
   font-size: var(--vds-typography-font-size-100);
   font-weight: 700;
   line-height: 1.25;}
-.vne-match-status-label.live{display: inline-flex;
-  align-items: center;
-  gap: var(--vds-spacing-3xs);
-  color: var(--vds-text-negative-regular);}
-.vne-match-status-label .live-dot-pulse{width: 7px;
-  height: 7px;}
 .vne-team-name{font-size: var(--vds-typography-font-size-500);
   font-weight: 600;}
 .vne-team-side{gap: var(--vds-spacing-2xs);}
@@ -1528,7 +1516,6 @@ input,
 .vne-team-side .vne-team-logo{width: 22px !important; height: 22px !important; flex: 0 0 auto;}
 .vne-score-box{grid-column: 2; grid-row: 1 / 3; align-self: stretch; display: flex !important; flex-direction: column; justify-content: space-around; align-items: center; min-width: 0 !important; width: 100%; padding: 0 !important; margin: 0; background: transparent !important; border-radius: 0 !important; font-size: var(--vds-typography-font-size-400) !important; font-weight: 700;}
 .vne-score-box .vne-score-dash{display: none !important;}
-.vne-score-box.live{color: var(--vds-text-negative-regular);}
 .vne-score-box.upcoming{justify-content: center; font-size: var(--vds-typography-font-size-300) !important;}
 .vne-match-time-status{grid-column: 3; grid-row: 1 / 3; align-self: stretch; width: auto !important; min-width: 0 !important; padding: 0 0 0 var(--vds-spacing-xs) !important; margin-left: var(--vds-spacing-3xs); border-right: 0 !important; border-left: 1px solid var(--vds-component-divider-fill-regular); align-items: flex-start; justify-content: center; gap: var(--vds-spacing-3xs);}
 .vne-match-status-label{font-size: var(--vds-typography-font-size-100);}
@@ -1552,14 +1539,6 @@ input,
 .vne-team-side.is-lose .vne-team-name{color: var(--vds-text-subdued) !important; font-weight: 500 !important;}
 .vne-team-side.is-win .vne-team-name{font-weight: 700 !important; color: var(--vds-text-regular) !important;}
 .vne-match-row[data-status="finished"] .vne-score-box{color: var(--vds-text-regular);}
-.vne-match-row[data-status="live"]{background: var(--vds-surface-100);}
-.vne-match-status-label.live{color: var(--vds-text-negative-regular); font-weight: 700; flex-wrap: wrap;}
-}
-@media (max-width: 640px){
-.vne-score-box.live{background: transparent !important; color: var(--vds-text-negative-regular) !important;}
-.vne-match-status-label.live{display: flex !important; flex-wrap: nowrap !important; align-items: flex-start; gap: var(--vds-spacing-3xs);}
-.vne-match-status-label.live > span:last-child{white-space: normal !important; line-height: 1.25;}
-.vne-match-status-label.live .live-dot-pulse{flex: 0 0 auto; margin-top: var(--vds-spacing-3xs);}
 }
 @media (max-width: 640px){
 .vne-date-nav-bar{display: flex !important; flex-wrap: nowrap !important; align-items: center; gap: var(--vds-spacing-3xs) !important; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; padding: var(--vds-spacing-3xs) 0 !important;}
@@ -2294,6 +2273,204 @@ body.page--lich-thi-dau .ltd-match .vne-match-time-status > .vne-match-kickoff{m
 body.page--lich-thi-dau .vne-league-group-header .vne-league-logo{width: var(--vds-dimension-350) !important; height: var(--vds-dimension-350) !important;}
 .cal-combo-input{height: 40px;}
 .cal-combo-input .cal-combo-search{height: 38px;}
+.vne-site-footer[data-football-footer] > .vne-container{max-width: 1100px;}
+.vne-site-footer[data-football-footer] .vne-site-footer-mobile-label{display: none;}
+.vne-site-footer[data-football-footer] .vne-site-footer-contact-row > *{font: var(--vds-font-microcopy-label-regular-sm);
+  gap: var(--vds-spacing-3xs);}
+.vne-site-footer[data-football-footer] .vne-site-footer-app{font: var(--vds-font-microcopy-label-regular-sm);}
+.vne-site-footer[data-football-footer] .vne-site-footer-legal{font-size: var(--vds-typography-font-size-300);
+  line-height: 1.5;}
+.vne-site-footer[data-football-footer] .vne-site-footer-social-links a{border: 0;
+  border-radius: var(--vds-radii-none);}
+@media (min-width: 641px){
+.vne-site-footer[data-football-footer] .vne-site-footer-desktop-nav{gap: 0;}
+.vne-site-footer[data-football-footer] .vne-site-footer-desktop-nav .vne-site-footer-menu{padding-inline-end: var(--vds-spacing-xs);
+    gap: calc(var(--vds-spacing-2xs) + var(--vds-spacing-4xs));}
+.vne-site-footer[data-football-footer] .vne-site-footer-brand > :is(vds-logo, svg){width: calc(var(--vds-spacing-4xl) * 2 + var(--vds-spacing-xs));}
+.vne-site-footer[data-football-footer] .vne-site-footer-social-links{gap: var(--vds-spacing-4xs);}
+.vne-site-footer[data-football-footer] .vne-site-footer-social-links a{width: var(--vds-spacing-sm);
+    height: var(--vds-spacing-sm);}
+.vne-site-footer[data-football-footer] .vne-site-footer-social-links :is(vds-icon, svg){width: 100%;
+    height: 100%;}
+}
+@media (min-width: 1081px){
+.vne-site-footer[data-football-footer] .vne-site-footer-top{grid-template-columns: minmax(0, 1fr) calc(var(--vds-spacing-4xl) * 4 + var(--vds-spacing-2xs));
+    gap: 0;}
+.vne-site-footer[data-football-footer] .vne-site-footer-contact{padding-inline-start: var(--vds-spacing-xs);}
+.vne-site-footer[data-football-footer] .vne-site-footer-contact h2{margin-bottom: var(--vds-spacing-3xs);}
+.vne-site-footer[data-football-footer] .vne-site-footer-legal{grid-template-columns: minmax(0, 3fr) minmax(0, 4fr) max-content;
+    gap: var(--vds-spacing-margin-md);}
+}
+@media (max-width: 640px){
+.vne-site-footer[data-football-footer] > .vne-container{width: 100%;}
+.vne-site-footer[data-football-footer] .vne-site-footer-feedback{padding-block: var(--vds-spacing-md) var(--vds-spacing-sm);
+    border-block: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-strong);
+    margin-bottom: var(--vds-spacing-md);}
+.vne-site-footer[data-football-footer] .vne-site-footer-feedback a{color: var(--vds-text-accent-regular);
+    font: var(--vds-font-microcopy-label-bold-md);
+    min-height: var(--vds-component-button-height-xl);}
+.vne-site-footer[data-football-footer] .vne-site-footer-mobile-nav section{padding-bottom: 0;
+    margin-bottom: var(--vds-spacing-md);
+    border-color: var(--vds-component-divider-fill-strong);}
+.vne-site-footer[data-football-footer] h2{margin-bottom: 0;
+    color: var(--vds-text-regular-lighter);
+    font: var(--vds-font-microcopy-label-regular-sm);}
+.vne-site-footer[data-football-footer] .vne-site-footer-mobile-nav .vne-site-footer-menu{gap: 0;
+    font: var(--vds-font-microcopy-label-bold-md);}
+.vne-site-footer[data-football-footer] .vne-site-footer-mobile-nav li:nth-child(n + 3){border-top: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular);}
+.vne-site-footer[data-football-footer] .vne-site-footer-mobile-nav li:last-child:nth-child(odd){grid-column: 1 / -1;}
+.vne-site-footer[data-football-footer] .vne-site-footer-mobile-nav a{display: flex;
+    align-items: center;
+    height: 100%;
+    padding-block: var(--vds-spacing-sm);
+    overflow-wrap: anywhere;}
+.vne-site-footer[data-football-footer] .vne-site-footer-mobile-nav li:nth-child(even) a{padding-inline-start: var(--vds-spacing-2xs);}
+.vne-site-footer[data-football-footer] .vne-site-footer-mobile-nav li:nth-child(odd) a{padding-inline-end: var(--vds-spacing-2xs);}
+.vne-site-footer[data-football-footer] .vne-site-footer-contact h2{margin-bottom: var(--vds-spacing-2xs);}
+.vne-site-footer[data-football-footer] .vne-site-footer-download{padding-bottom: var(--vds-spacing-md);
+    border-bottom: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-strong);}
+.vne-site-footer[data-football-footer] .vne-site-footer-apps{grid-template-columns: minmax(0, 1fr);}
+.vne-site-footer[data-football-footer] .vne-site-footer-app,
+.vne-site-footer[data-football-footer] .vne-site-footer-contact-row a,
+.vne-site-footer[data-football-footer] .vne-site-footer-policies a:not(.vne-site-footer-rss){flex-direction: row;
+    justify-content: flex-start;
+    min-height: var(--vds-dimension-550);
+    padding: var(--vds-spacing-2xs) var(--vds-spacing-xs);
+    border: 0;
+    border-radius: var(--vds-radii-md);
+    background: var(--vds-component-button-surface-rest-subdued);
+    font: var(--vds-font-microcopy-label-regular-md);}
+.vne-site-footer[data-football-footer] .vne-site-footer-contact-row a{height: auto;}
+.vne-site-footer[data-football-footer] .vne-site-footer-contact-row a span{white-space: normal;}
+.vne-site-footer[data-football-footer] .vne-site-footer-app > :is(img, vds-logo, vds-icon, svg){flex: none;
+    width: var(--vds-spacing-margin-md);
+    height: var(--vds-spacing-margin-md);}
+.vne-site-footer[data-football-footer] .vne-site-footer-mobile-label{display: inline;}
+.vne-site-footer[data-football-footer] .vne-site-footer-brand-row{margin-top: var(--vds-spacing-2xl);
+    border-top: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-strong);}
+.vne-site-footer[data-football-footer] .vne-site-footer-social{margin-top: var(--vds-spacing-md);
+    border-block: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-strong);}
+.vne-site-footer[data-football-footer] .vne-site-footer-social-links{gap: 0;}
+.vne-site-footer[data-football-footer] .vne-site-footer-social-links a{width: var(--vds-dimension-550);
+    height: var(--vds-dimension-550);}
+.vne-site-footer[data-football-footer] .vne-site-footer-social-links :is(vds-icon, svg){width: var(--vds-spacing-md);
+    height: var(--vds-spacing-md);}
+.vne-site-footer[data-football-footer] .vne-site-footer-mobile-title{padding-bottom: var(--vds-spacing-sm);
+    border-bottom: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular);}
+.vne-site-footer[data-football-footer] .vne-site-footer-mobile-title a{color: var(--vds-text-regular);
+    font: var(--vds-font-microcopy-label-bold-lg);
+    text-decoration: none;}
+.vne-site-footer[data-football-footer] .vne-site-footer-legal{font-size: var(--vds-typography-font-size-500);}
+}
+.vne-site-footer[data-football-footer] .vne-site-footer-ad-logo{display: none;}
+@media (max-width: 640px){
+.vne-site-footer[data-football-footer] .vne-site-footer-feedback a,
+.vne-site-footer[data-football-footer] .vne-site-footer-mobile-nav .vne-site-footer-menu{font: var(--vds-font-microcopy-label-bold-lg);}
+.vne-site-footer[data-football-footer] .vne-site-footer-mobile-nav .vne-site-footer-menu{line-height: calc(var(--vds-spacing-margin-md) + var(--vds-border-weight-md));}
+.vne-site-footer[data-football-footer] .vne-site-footer-mobile-nav li:nth-child(even) a{padding-inline-start: var(--vds-spacing-3xs);}
+.vne-site-footer[data-football-footer] .vne-site-footer-app{gap: var(--vds-spacing-2xs);}
+.vne-site-footer[data-football-footer] .vne-site-footer-policies :is(vds-icon, svg){display: none;}
+.vne-site-footer[data-football-footer] .vne-site-footer-ad-info .vds-button__label,
+.vne-site-footer[data-football-footer] .vne-site-footer-ad-logo{display: inline-flex;
+    align-items: center;
+    gap: var(--vds-spacing-3xs);}
+.vne-site-footer[data-football-footer] .vne-site-footer-ad-logo > :is(vds-logo, svg){width: var(--vds-spacing-sm);
+    height: var(--vds-spacing-sm);}
+.vne-site-footer[data-football-footer] .vne-site-footer-brand-row{margin-top: var(--vds-spacing-xl);}
+.vne-site-footer[data-football-footer] .vne-site-footer-policies a:not(.vne-site-footer-rss){padding-inline-start: calc(var(--vds-spacing-xl) + var(--vds-spacing-4xs));}
+.vne-site-footer[data-football-footer] .vne-site-footer-legal{gap: 0;
+    line-height: calc(var(--vds-spacing-md) + var(--vds-spacing-4xs));}
+.vne-site-footer[data-football-footer] :is(.vne-site-footer-editor p + p, .vne-site-footer-copyright){margin-top: var(--vds-spacing-sm);}
+}
+.vne-site-footer[data-football-footer]{--footer-line: var(--vds-color-black-alpha-010);
+  --footer-line-strong: var(--vds-color-black-alpha-030);
+  --footer-muted: var(--vds-color-neutral-650);}
+.vne-site-footer[data-football-footer] :is(nav, h2, a, span, p, strong){font-family: var(--vds-typography-font-sans-serif-100);}
+.vne-site-footer[data-football-footer] :is(.vne-site-footer-contact-row a[href^="tel:"], .vne-site-footer-editor a){color: var(--vds-text-accent-regular);
+  text-decoration: underline;
+  text-decoration-thickness: var(--vds-border-weight-md);
+  text-underline-offset: var(--vds-spacing-4xs);}
+.vne-site-footer[data-football-footer] .vne-site-footer-ad-info .vds-button__label,
+.vne-site-footer[data-football-footer] .vne-site-footer-ad-logo{display: inline-flex; align-items: center; gap: calc(var(--vds-spacing-3xs) + var(--vds-spacing-4xs));}
+.vne-site-footer[data-football-footer] .vne-site-footer-ad-logo > :is(vds-logo, svg){width: calc(var(--vds-spacing-xs) + var(--vds-spacing-4xs)); height: calc(var(--vds-spacing-xs) + var(--vds-spacing-4xs));}
+.vne-site-footer[data-football-footer] .vne-site-footer-contact-row .vds-button__icon{color: var(--footer-muted);}
+.vne-site-footer[data-football-footer] .vne-site-footer-contact-row a[href$="/lien-he-toa-soan"] .vds-button__icon{color: var(--vds-color-neutral-300);}
+.vne-site-footer[data-football-footer] .vne-site-footer-social-links a{color: var(--vds-text-subdued-lighter);}
+.vne-site-footer[data-football-footer] .vne-site-footer-brand > :is(vds-logo, svg){height: calc(var(--vds-spacing-md) + var(--vds-spacing-4xs));}
+@media (min-width: 641px){
+.vne-site-footer[data-football-footer] .vne-site-footer-top{border-top: calc(var(--vds-spacing-3xs) + var(--vds-border-weight-md)) solid var(--footer-line);}
+.vne-site-footer[data-football-footer] :is(.vne-site-footer-other, .vne-site-footer-contact){border-color: var(--footer-line);}
+.vne-site-footer[data-football-footer] .vne-site-footer-desktop-nav{font-size: var(--vds-typography-font-size-300);}
+.vne-site-footer[data-football-footer] .vne-site-footer-desktop-nav :is(li, a){line-height: var(--vds-spacing-sm);}
+.vne-site-footer[data-football-footer] .vne-site-footer-desktop-nav .vne-site-footer-menu{padding-inline-end: 0; gap: calc(var(--vds-spacing-sm) - var(--vds-border-weight-md));}
+.vne-site-footer[data-football-footer] .vne-site-footer-contact h2{margin-bottom: calc(var(--vds-spacing-2xs) - var(--vds-border-weight-md));
+    color: var(--footer-muted);
+    font-size: var(--vds-typography-font-size-300);
+    line-height: var(--vds-spacing-sm);}
+.vne-site-footer[data-football-footer] :is(.vne-site-footer-contact-row, .vne-site-footer-apps){gap: calc(var(--vds-spacing-2xs) + var(--vds-spacing-4xs));}
+.vne-site-footer[data-football-footer] :is(.vne-site-footer-contact-row > *, .vne-site-footer-app){box-sizing: border-box;
+    height: var(--vds-spacing-lg);
+    min-height: var(--vds-spacing-lg);
+    padding-block: 0;
+    gap: calc(var(--vds-spacing-3xs) + var(--vds-spacing-4xs));
+    border: var(--vds-border-weight-md) solid var(--footer-line);
+    border-radius: var(--vds-radii-md);
+    background: var(--vds-component-button-surface-rest-subdued);
+    font-size: var(--vds-typography-font-size-300);
+    font-weight: var(--vds-typography-font-weight-regular);
+    line-height: var(--vds-spacing-sm);}
+.vne-site-footer[data-football-footer] .vne-site-footer-app > :is(img, vds-logo, svg){width: calc(var(--vds-spacing-xs) + var(--vds-spacing-4xs)); height: calc(var(--vds-spacing-xs) + var(--vds-spacing-4xs));}
+.vne-site-footer[data-football-footer] .vne-site-footer-brand-row{border-color: var(--footer-line-strong);}
+.vne-site-footer[data-football-footer] .vne-site-footer-brand{gap: var(--vds-spacing-xs); font-size: var(--vds-typography-font-size-300);}
+.vne-site-footer[data-football-footer] :is(.vne-site-footer-policies, .vne-site-footer-social, .vne-site-footer-social > span){color: var(--footer-muted);
+    font-size: var(--vds-typography-font-size-300);
+    line-height: calc(var(--vds-spacing-sm) + var(--vds-border-weight-md));}
+.vne-site-footer[data-football-footer] :is(.vne-site-footer-utilities, .vne-site-footer-policies){gap: 0;}
+.vne-site-footer[data-football-footer] .vne-site-footer-policies a{padding-inline: calc(var(--vds-spacing-xs) - var(--vds-border-weight-md));}
+.vne-site-footer[data-football-footer] .vne-site-footer-policies a + a{border-color: var(--footer-line);}
+.vne-site-footer[data-football-footer] .vne-site-footer-social{gap: calc(var(--vds-spacing-2xs) + var(--vds-spacing-4xs));
+    padding-inline-start: calc(var(--vds-spacing-xs) - var(--vds-border-weight-md));
+    border-inline-start: var(--vds-border-weight-md) solid var(--footer-line);}
+.vne-site-footer[data-football-footer] .vne-site-footer-social-links{gap: var(--vds-spacing-3xs);}
+.vne-site-footer[data-football-footer] .vne-site-footer-legal{line-height: var(--vds-spacing-margin-md); padding-top: var(--vds-spacing-sm);}
+}
+@media (min-width: 1081px){
+.vne-site-footer[data-football-footer] .vne-site-footer-top{grid-template-columns: minmax(0, 1fr) calc(var(--vds-spacing-4xl) * 4 + var(--vds-spacing-2xs) + var(--vds-border-weight-md));}
+.vne-site-footer[data-football-footer] .vne-site-footer-desktop-nav{grid-template-columns: repeat(3, minmax(0, 170fr)) minmax(0, 155fr) minmax(0, 170fr);}
+.vne-site-footer[data-football-footer] .vne-site-footer-other{padding-inline-start: calc(var(--vds-spacing-sm) - var(--vds-border-weight-md));}
+.vne-site-footer[data-football-footer] .vne-site-footer-contact{padding-inline-start: calc(var(--vds-spacing-xs) + var(--vds-spacing-4xs));}
+.vne-site-footer[data-football-footer] .vne-site-footer-brand-row{box-sizing: border-box; height: calc(var(--vds-spacing-2xl) + var(--vds-border-weight-md)); padding-block: 0;}
+.vne-site-footer[data-football-footer] .vne-site-footer-legal{grid-template-columns: calc(var(--vds-spacing-4xl) * 5 - var(--vds-spacing-2xs) - var(--vds-spacing-4xs)) calc(var(--vds-spacing-4xl) * 6 - var(--vds-spacing-3xs)) minmax(0, 1fr);}
+}
+@media (max-width: 640px){
+.vne-site-footer[data-football-footer] :is(.vne-site-footer-feedback, .vne-site-footer-mobile-nav section, .vne-site-footer-download, .vne-site-footer-brand-row, .vne-site-footer-social){border-color: var(--footer-line-strong);}
+.vne-site-footer[data-football-footer] :is(.vne-site-footer-mobile-nav li, .vne-site-footer-mobile-title){border-color: var(--footer-line);}
+.vne-site-footer[data-football-footer] :is(.vne-site-footer-feedback a, .vne-site-footer-feedback span, .vne-site-footer-mobile-nav a, .vne-site-footer-mobile-title strong, .vne-site-footer-mobile-title strong a){font-family: var(--vds-typography-font-serif-100);}
+.vne-site-footer[data-football-footer] .vne-site-footer-feedback a{background: var(--vds-surface-accent);}
+.vne-site-footer[data-football-footer] h2{font-size: var(--vds-typography-font-size-300); color: var(--footer-muted);}
+.vne-site-footer[data-football-footer] .vne-site-footer-mobile-nav .vne-site-footer-menu,
+.vne-site-footer[data-football-footer] .vne-site-footer-mobile-nav a{font-size: var(--vds-typography-font-size-500);}
+.vne-site-footer[data-football-footer] .vne-site-footer-feedback a,
+.vne-site-footer[data-football-footer] .vne-site-footer-feedback span{font-size: var(--vds-typography-font-size-400);}
+.vne-site-footer[data-football-footer] .vne-site-footer-mobile-title a{font-size: var(--vds-typography-font-size-700);}
+.vne-site-footer[data-football-footer] :is(.vne-site-footer-app, .vne-site-footer-contact-row a, .vne-site-footer-policies a:not(.vne-site-footer-rss)){font-size: var(--vds-typography-font-size-500);}
+.vne-site-footer[data-football-footer] :is(.vne-site-footer-app, .vne-site-footer-contact-row a){padding-inline-start: calc(var(--vds-spacing-sm) - var(--vds-border-weight-md));
+    gap: calc(var(--vds-spacing-2xs) + var(--vds-spacing-4xs));}
+.vne-site-footer[data-football-footer] .vne-site-footer-contact{gap: var(--vds-spacing-md);}
+.vne-site-footer[data-football-footer] .vne-site-footer-brand-row{margin-top: var(--vds-spacing-lg);}
+.vne-site-footer[data-football-footer] .vne-site-footer-social{padding-top: calc(var(--vds-spacing-md) - var(--vds-spacing-4xs));}
+.vne-site-footer[data-football-footer] .vne-site-footer-follow-mobile{font-size: var(--vds-typography-font-size-300);}
+.vne-site-footer[data-football-footer] .vne-site-footer-social-links{margin-top: var(--vds-spacing-2xs);}
+}
+@media (max-width: 640px){
+body .vne-site-footer[data-football-footer] .vne-site-footer-policies a:not(.vne-site-footer-rss){padding-inline-start: var(--vds-spacing-xs);
+    gap: calc(var(--vds-spacing-2xs) + var(--vds-spacing-4xs));}
+body .vne-site-footer[data-football-footer] .vne-site-footer-policies :is(vds-icon, svg){display: inline-flex;
+    flex: none;
+    width: var(--vds-spacing-margin-md);
+    height: var(--vds-spacing-margin-md);
+    color: var(--vds-text-subdued-lighter);}
+}
 
 /* css/pages/home.css */
 .skip-link{position: absolute; left: var(--vds-spacing-sm); top: calc(-1 * var(--vds-spacing-lg) * 2); z-index: 1000; padding: var(--vds-spacing-2xs) var(--vds-spacing-sm); background: var(--vds-surface-000); color: var(--vds-text-link-regular); border-radius: var(--vds-radii-md);}
@@ -2337,32 +2514,40 @@ body.page--lich-thi-dau .vne-league-group-header .vne-league-logo{width: var(--v
 .ltd-controls > .vne-schedule-heading{position: relative; margin-bottom: 0; gap: 0;}
 }
 .ltd-league-group .vne-league-name{margin: 0;}
-.ltd-league-group > .ltd-league-more{border-block-start: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-subdued);
-  border-radius: var(--vds-radii-none);}
 .ltd-league-group a.vne-league-info-left{color: inherit; text-decoration: none; cursor: pointer;}
 .ltd-league-group .vne-league-group-header .vne-view-detail-link{font-family: var(--vds-typography-font-sans-serif-100);
   font-size: var(--vds-typography-font-size-300) !important;}
 body.page--lich-thi-dau .ltd-match .vne-match-time-status > :is(.vne-match-status-label, .vne-match-status-sub){font-size: var(--vds-typography-font-size-100);}
-body.page--lich-thi-dau .ltd-match .vne-match-status-label.live{align-items: flex-start;}
-body.page--lich-thi-dau .ltd-match .vne-match-status-label.live .live-dot-pulse{width: var(--vds-spacing-3xs);
-  height: var(--vds-spacing-3xs);
-  flex: 0 0 auto;
-  margin-top: var(--vds-spacing-4xs);}
-.ltd-match .ltd-live-caption{display: block;
-  margin-inline-start: calc(var(--vds-spacing-3xs) * -2);
-  text-align: left;}
 @media (min-width: 769px){
 body.page--lich-thi-dau .ltd-match[data-status="finished"] .vne-match-time-status
-    > :is(.vne-match-status-label, .vne-match-kickoff),
-body.page--lich-thi-dau .ltd-match .vne-match-status-label.live > span:last-child,
-body.page--lich-thi-dau .ltd-match .ltd-live-caption{font-size: calc(var(--vds-typography-font-size-100) - var(--vds-border-weight-md)) !important;}
-}
-@media (max-width: 640px){
-body.page--lich-thi-dau .ltd-match .vne-match-status-label.live .live-dot-pulse{margin-top: calc((1.25em - var(--vds-spacing-3xs)) / 2);}
+    > :is(.vne-match-status-label, .vne-match-kickoff){font-size: calc(var(--vds-typography-font-size-100) - var(--vds-border-weight-md)) !important;}
 }
 .ltd-match-list{list-style: none; margin: 0; padding: 0;}
 .ltd-match{position: relative; isolation: isolate;}
+.ltd-match .vne-team-side > img.vne-team-logo:is(
+  [hidden],
+  [src*="/teams/3177.png"],
+  [src*="/teams/3243.png"],
+  [src*="/teams/8899.png"],
+  [src*="/teams/9811.png"],
+  [src*="/teams/9891.png"],
+  [src*="/teams/3039.png"],
+  [src*="/teams/9309.png"],
+  [src*="/teams/9312.png"]
+),
 .ltd-match .ltd-team-shield{display: none;}
+.ltd-match .vne-team-side > img.vne-team-logo:is(
+  [hidden],
+  [src*="/teams/3177.png"],
+  [src*="/teams/3243.png"],
+  [src*="/teams/8899.png"],
+  [src*="/teams/9811.png"],
+  [src*="/teams/9891.png"],
+  [src*="/teams/3039.png"],
+  [src*="/teams/9309.png"],
+  [src*="/teams/9312.png"]
+) + .ltd-team-shield{display: block;
+  color: var(--vds-icon-fill-regular);}
 .ltd-match-league{color: var(--vds-text-regular-lighter);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2459,7 +2644,8 @@ body.page--lich-thi-dau .ltd-controls #date-slider-container > .ltd-date-tab{box
   max-width: calc(var(--vds-dimension-600) * 2);}
 body.page--lich-thi-dau #date-slider-container > .ltd-date-tab .date-day-sub{font-family: var(--vds-typography-font-sans-serif-100);
   font-size: var(--vds-typography-font-size-200) !important;}
-.ltd-schedule-notice{display: flex; flex-wrap: wrap; align-items: center; gap: var(--vds-spacing-2xs); padding: var(--vds-spacing-xs) 0; color: var(--vds-text-regular);}
+.ltd-schedule-notice,
+.ltd-schedule-empty{display: flex; flex-wrap: wrap; align-items: center; gap: var(--vds-spacing-2xs); padding: var(--vds-spacing-xs) 0; color: var(--vds-text-regular);}
 .ltd-schedule-notice{display: block; padding: var(--vds-spacing-2xs) 0;}
 .ltd-schedule-notice[hidden]{display: none;}
 .ltd-schedule-day + .ltd-schedule-day{margin-top: var(--vds-spacing-md);}
@@ -2490,11 +2676,15 @@ body:not(.ltd-live-mode):not(:has(#ltd-live-filter[aria-pressed="true"])) .ltd-l
 .ltd-schedule-news{grid-template-columns: minmax(0, calc(3 * (var(--vds-dimension-600) + var(--vds-dimension-025)))) minmax(0, 1fr);}
 .ltd-schedule-news-title{font-size: var(--vds-typography-font-size-500);}
 }
+.ltd-today-context{width: 100%;}
 @keyframes ltd-empty-icon-enter{
   from { opacity: 0; transform: scale(.75); }
   55% { opacity: 1; transform: translateY(calc(-1 * var(--vds-spacing-3xs))) scale(1.2); }
   to { opacity: 1; transform: none; }
 }
+.ltd-schedule-message{width: 100%; padding: var(--vds-spacing-xs); border: var(--vds-component-divider-thickness-regular) solid var(--vds-component-divider-fill-regular); border-radius: var(--vds-radii-md); background: var(--vds-surface-000); box-sizing: border-box;}
+.ltd-schedule-message .vds-alert-inline{align-items: flex-start; font: var(--vds-font-article-paragraph-standard-regular-sm);}
+.ltd-schedule-message .vds-alert-inline__message{color: var(--vds-text-regular); font: var(--vds-font-article-paragraph-standard-regular-sm);}
 @media (max-width: 768px){
 body.page--lich-thi-dau #matches-main-container:has(> .ltd-schedule-day){padding-block: var(--vds-spacing-sm);}
 .ltd-schedule-day:first-child{margin-top: 0;}
@@ -2603,7 +2793,7 @@ body.page--lich-thi-dau .vne-schedule-toolbar #ltd-live-filter:is([aria-pressed=
   max-width: none !important;
   flex: none !important;
   padding-inline: var(--vds-spacing-xs) !important;}
-body.page--lich-thi-dau .vne-schedule-toolbar #ltd-live-filter.has-live-matches{color: var(--vds-text-negative-regular);}
+#ltd-live-filter:not(.has-live-matches) .ltd-live-dot{display: none;}
 #ltd-live-filter[aria-pressed="true"] .ltd-live-filter-clear{display: inline-grid;
   place-items: center;
   inline-size: var(--vds-dimension-300);
@@ -2615,6 +2805,8 @@ body.page--lich-thi-dau .vne-schedule-toolbar #ltd-live-filter.has-live-matches{
 @media (max-width: 768px){
 body.page--lich-thi-dau .ltd-controls .vne-schedule-toolbar #ltd-live-filter{height: var(--vds-dimension-600) !important;
     min-height: var(--vds-dimension-600) !important;}
+body.page--lich-thi-dau .vne-schedule-toolbar #ltd-live-filter[aria-pressed="true"]:not(.has-live-matches){width: var(--vds-dimension-550) !important;
+    padding-inline: 0 !important;}
 #ltd-live-filter[aria-pressed="true"] .ltd-live-filter-clear{display: none;}
 }
 body.page--lich-thi-dau .vne-calendar-btn{border-radius: var(--vds-radii-md) !important;}
@@ -2989,9 +3181,6 @@ body.page--lich-thi-dau #matches-main-container .ltd-match .vne-team-side .vne-t
   font-weight: var(--vds-typography-font-weight-regular) !important;}
 @media (max-width: 640px){
 body.page--lich-thi-dau #matches-main-container .ltd-match .vne-team-side .vne-team-name{font-size: var(--vds-typography-font-size-500) !important;}
-}
-@media (min-width: 769px){
-body.page--lich-thi-dau #matches-main-container .ltd-match[data-status="live"] .vne-team-side .vne-team-name{font-size: var(--vds-typography-font-size-300) !important;}
 }
 .ltd-mobile-favorites-entry{display: none;}
 @media (max-width: 768px){
