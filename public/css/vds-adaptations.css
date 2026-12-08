@@ -7458,3 +7458,396 @@ body.page--lich-thi-dau .vne-league-group-header .vne-league-logo { width: var(-
     pointer-events: none;
   }
 }
+
+/* Footer bóng đá theo hai mẫu Desktop và Mobile. */
+.vne-site-footer[data-football-footer] > .vne-container {
+  max-width: 1100px;
+}
+
+.vne-site-footer[data-football-footer] .vne-site-footer-mobile-label {
+  display: none;
+}
+
+.vne-site-footer[data-football-footer] .vne-site-footer-contact-row > * {
+  font: var(--vds-font-microcopy-label-regular-sm);
+  gap: var(--vds-spacing-3xs);
+}
+
+.vne-site-footer[data-football-footer] .vne-site-footer-app {
+  font: var(--vds-font-microcopy-label-regular-sm);
+}
+
+.vne-site-footer[data-football-footer] .vne-site-footer-legal {
+  font-size: var(--vds-typography-font-size-300);
+  line-height: 1.5;
+}
+
+.vne-site-footer[data-football-footer] .vne-site-footer-social-links a {
+  border: 0;
+  border-radius: var(--vds-radii-none);
+}
+
+@media (min-width: 641px) {
+  .vne-site-footer[data-football-footer] .vne-site-footer-desktop-nav {
+    gap: 0;
+  }
+
+  .vne-site-footer[data-football-footer] .vne-site-footer-desktop-nav .vne-site-footer-menu {
+    padding-inline-end: var(--vds-spacing-xs);
+    gap: calc(var(--vds-spacing-2xs) + var(--vds-spacing-4xs));
+  }
+
+  .vne-site-footer[data-football-footer] .vne-site-footer-brand > :is(vds-logo, svg) {
+    width: calc(var(--vds-spacing-4xl) * 2 + var(--vds-spacing-xs));
+  }
+
+  .vne-site-footer[data-football-footer] .vne-site-footer-social-links {
+    gap: var(--vds-spacing-4xs);
+  }
+
+  .vne-site-footer[data-football-footer] .vne-site-footer-social-links a {
+    width: var(--vds-spacing-sm);
+    height: var(--vds-spacing-sm);
+  }
+
+  .vne-site-footer[data-football-footer] .vne-site-footer-social-links :is(vds-icon, svg) {
+    width: 100%;
+    height: 100%;
+  }
+}
+
+@media (min-width: 1081px) {
+  .vne-site-footer[data-football-footer] .vne-site-footer-top {
+    grid-template-columns: minmax(0, 1fr) calc(var(--vds-spacing-4xl) * 4 + var(--vds-spacing-2xs));
+    gap: 0;
+  }
+
+  .vne-site-footer[data-football-footer] .vne-site-footer-contact {
+    padding-inline-start: var(--vds-spacing-xs);
+  }
+
+  .vne-site-footer[data-football-footer] .vne-site-footer-contact h2 {
+    margin-bottom: var(--vds-spacing-3xs);
+  }
+
+  .vne-site-footer[data-football-footer] .vne-site-footer-legal {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 4fr) max-content;
+    gap: var(--vds-spacing-margin-md);
+  }
+}
+
+@media (max-width: 640px) {
+  .vne-site-footer[data-football-footer] > .vne-container {
+    width: 100%;
+  }
+
+  .vne-site-footer[data-football-footer] .vne-site-footer-feedback {
+    padding-block: var(--vds-spacing-md) var(--vds-spacing-sm);
+    border-block: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-strong);
+    margin-bottom: var(--vds-spacing-md);
+  }
+
+  .vne-site-footer[data-football-footer] .vne-site-footer-feedback a {
+    color: var(--vds-text-accent-regular);
+    font: var(--vds-font-microcopy-label-bold-md);
+    min-height: var(--vds-component-button-height-xl);
+  }
+
+  .vne-site-footer[data-football-footer] .vne-site-footer-mobile-nav section {
+    padding-bottom: 0;
+    margin-bottom: var(--vds-spacing-md);
+    border-color: var(--vds-component-divider-fill-strong);
+  }
+
+  .vne-site-footer[data-football-footer] h2 {
+    margin-bottom: 0;
+    color: var(--vds-text-regular-lighter);
+    font: var(--vds-font-microcopy-label-regular-sm);
+  }
+
+  .vne-site-footer[data-football-footer] .vne-site-footer-mobile-nav .vne-site-footer-menu {
+    gap: 0;
+    font: var(--vds-font-microcopy-label-bold-md);
+  }
+
+  .vne-site-footer[data-football-footer] .vne-site-footer-mobile-nav li:nth-child(n + 3) {
+    border-top: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular);
+  }
+
+  .vne-site-footer[data-football-footer] .vne-site-footer-mobile-nav li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .vne-site-footer[data-football-footer] .vne-site-footer-mobile-nav a {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    padding-block: var(--vds-spacing-sm);
+    overflow-wrap: anywhere;
+  }
+
+  .vne-site-footer[data-football-footer] .vne-site-footer-mobile-nav li:nth-child(even) a {
+    padding-inline-start: var(--vds-spacing-2xs);
+  }
+
+  .vne-site-footer[data-football-footer] .vne-site-footer-mobile-nav li:nth-child(odd) a {
+    padding-inline-end: var(--vds-spacing-2xs);
+  }
+
+  .vne-site-footer[data-football-footer] .vne-site-footer-contact h2 {
+    margin-bottom: var(--vds-spacing-2xs);
+  }
+
+  .vne-site-footer[data-football-footer] .vne-site-footer-download {
+    padding-bottom: var(--vds-spacing-md);
+    border-bottom: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-strong);
+  }
+
+  .vne-site-footer[data-football-footer] .vne-site-footer-apps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .vne-site-footer[data-football-footer] .vne-site-footer-app,
+  .vne-site-footer[data-football-footer] .vne-site-footer-contact-row a,
+  .vne-site-footer[data-football-footer] .vne-site-footer-policies a:not(.vne-site-footer-rss) {
+    flex-direction: row;
+    justify-content: flex-start;
+    min-height: var(--vds-dimension-550);
+    padding: var(--vds-spacing-2xs) var(--vds-spacing-xs);
+    border: 0;
+    border-radius: var(--vds-radii-md);
+    background: var(--vds-component-button-surface-rest-subdued);
+    font: var(--vds-font-microcopy-label-regular-md);
+  }
+
+  .vne-site-footer[data-football-footer] .vne-site-footer-contact-row a {
+    height: auto;
+  }
+
+  .vne-site-footer[data-football-footer] .vne-site-footer-contact-row a span {
+    white-space: normal;
+  }
+
+  .vne-site-footer[data-football-footer] .vne-site-footer-app > :is(img, vds-logo, vds-icon, svg) {
+    flex: none;
+    width: var(--vds-spacing-margin-md);
+    height: var(--vds-spacing-margin-md);
+  }
+
+  .vne-site-footer[data-football-footer] .vne-site-footer-mobile-label {
+    display: inline;
+  }
+
+  .vne-site-footer[data-football-footer] .vne-site-footer-brand-row {
+    margin-top: var(--vds-spacing-2xl);
+    border-top: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-strong);
+  }
+
+  .vne-site-footer[data-football-footer] .vne-site-footer-social {
+    margin-top: var(--vds-spacing-md);
+    border-block: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-strong);
+  }
+
+  .vne-site-footer[data-football-footer] .vne-site-footer-social-links {
+    gap: 0;
+  }
+
+  .vne-site-footer[data-football-footer] .vne-site-footer-social-links a {
+    width: var(--vds-dimension-550);
+    height: var(--vds-dimension-550);
+  }
+
+  .vne-site-footer[data-football-footer] .vne-site-footer-social-links :is(vds-icon, svg) {
+    width: var(--vds-spacing-md);
+    height: var(--vds-spacing-md);
+  }
+
+  .vne-site-footer[data-football-footer] .vne-site-footer-mobile-title {
+    padding-bottom: var(--vds-spacing-sm);
+    border-bottom: var(--vds-border-weight-md) solid var(--vds-component-divider-fill-regular);
+  }
+
+  .vne-site-footer[data-football-footer] .vne-site-footer-mobile-title a {
+    color: var(--vds-text-regular);
+    font: var(--vds-font-microcopy-label-bold-lg);
+    text-decoration: none;
+  }
+
+  .vne-site-footer[data-football-footer] .vne-site-footer-legal {
+    font-size: var(--vds-typography-font-size-500);
+  }
+}
+
+/* Chi tiết đối chiếu với mẫu Footer Mobile. */
+.vne-site-footer[data-football-footer] .vne-site-footer-ad-logo {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .vne-site-footer[data-football-footer] .vne-site-footer-feedback a,
+  .vne-site-footer[data-football-footer] .vne-site-footer-mobile-nav .vne-site-footer-menu {
+    font: var(--vds-font-microcopy-label-bold-lg);
+  }
+
+  .vne-site-footer[data-football-footer] .vne-site-footer-mobile-nav .vne-site-footer-menu {
+    line-height: calc(var(--vds-spacing-margin-md) + var(--vds-border-weight-md));
+  }
+
+  .vne-site-footer[data-football-footer] .vne-site-footer-mobile-nav li:nth-child(even) a {
+    padding-inline-start: var(--vds-spacing-3xs);
+  }
+
+  .vne-site-footer[data-football-footer] .vne-site-footer-app {
+    gap: var(--vds-spacing-2xs);
+  }
+
+  .vne-site-footer[data-football-footer] .vne-site-footer-ad-info > .vds-button__icon,
+  .vne-site-footer[data-football-footer] .vne-site-footer-policies :is(vds-icon, svg) {
+    display: none;
+  }
+
+  .vne-site-footer[data-football-footer] .vne-site-footer-ad-info .vds-button__label,
+  .vne-site-footer[data-football-footer] .vne-site-footer-ad-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--vds-spacing-3xs);
+  }
+
+  .vne-site-footer[data-football-footer] .vne-site-footer-ad-logo > :is(vds-logo, svg) {
+    width: var(--vds-spacing-sm);
+    height: var(--vds-spacing-sm);
+  }
+
+  .vne-site-footer[data-football-footer] .vne-site-footer-brand-row {
+    margin-top: var(--vds-spacing-xl);
+  }
+
+  .vne-site-footer[data-football-footer] .vne-site-footer-policies a:not(.vne-site-footer-rss) {
+    padding-inline-start: calc(var(--vds-spacing-xl) + var(--vds-spacing-4xs));
+  }
+
+  .vne-site-footer[data-football-footer] .vne-site-footer-legal {
+    gap: 0;
+    line-height: calc(var(--vds-spacing-md) + var(--vds-spacing-4xs));
+  }
+
+  .vne-site-footer[data-football-footer] :is(.vne-site-footer-editor p + p, .vne-site-footer-copyright) {
+    margin-top: var(--vds-spacing-sm);
+  }
+}
+
+/* Footer bóng đá: số đo, màu, phông theo Footer/Footer Desktop.svg và Footer Mobile.svg. */
+.vne-site-footer[data-football-footer] {
+  --footer-line: var(--vds-color-black-alpha-010);
+  --footer-line-strong: var(--vds-color-black-alpha-030);
+  --footer-muted: var(--vds-color-neutral-650);
+}
+.vne-site-footer[data-football-footer] :is(nav, h2, a, span, p, strong) { font-family: var(--vds-typography-font-sans-serif-100); }
+.vne-site-footer[data-football-footer] :is(.vne-site-footer-contact-row a[href^="tel:"], .vne-site-footer-editor a) {
+  color: var(--vds-text-accent-regular);
+  text-decoration: underline;
+  text-decoration-thickness: var(--vds-border-weight-md);
+  text-underline-offset: var(--vds-spacing-4xs);
+}
+.vne-site-footer[data-football-footer] .vne-site-footer-ad-info .vds-button__label,
+.vne-site-footer[data-football-footer] .vne-site-footer-ad-logo { display: inline-flex; align-items: center; gap: calc(var(--vds-spacing-3xs) + var(--vds-spacing-4xs)); }
+.vne-site-footer[data-football-footer] .vne-site-footer-ad-logo > :is(vds-logo, svg) { width: calc(var(--vds-spacing-xs) + var(--vds-spacing-4xs)); height: calc(var(--vds-spacing-xs) + var(--vds-spacing-4xs)); }
+.vne-site-footer[data-football-footer] .vne-site-footer-contact-row .vds-button__icon { color: var(--footer-muted); }
+.vne-site-footer[data-football-footer] .vne-site-footer-contact-row a[href$="/lien-he-toa-soan"] .vds-button__icon { color: var(--vds-color-neutral-300); }
+.vne-site-footer[data-football-footer] .vne-site-footer-social-links a { color: var(--vds-text-subdued-lighter); }
+.vne-site-footer[data-football-footer] .vne-site-footer-brand > :is(vds-logo, svg) { height: calc(var(--vds-spacing-md) + var(--vds-spacing-4xs)); }
+
+@media (min-width: 641px) {
+  .vne-site-footer[data-football-footer] .vne-site-footer-top { border-top: calc(var(--vds-spacing-3xs) + var(--vds-border-weight-md)) solid var(--footer-line); }
+  .vne-site-footer[data-football-footer] :is(.vne-site-footer-other, .vne-site-footer-contact) { border-color: var(--footer-line); }
+  .vne-site-footer[data-football-footer] .vne-site-footer-desktop-nav { font-size: var(--vds-typography-font-size-300); }
+  .vne-site-footer[data-football-footer] .vne-site-footer-desktop-nav :is(li, a) { line-height: var(--vds-spacing-sm); }
+  .vne-site-footer[data-football-footer] .vne-site-footer-desktop-nav .vne-site-footer-menu { padding-inline-end: 0; gap: calc(var(--vds-spacing-sm) - var(--vds-border-weight-md)); }
+  .vne-site-footer[data-football-footer] .vne-site-footer-contact h2 {
+    margin-bottom: calc(var(--vds-spacing-2xs) - var(--vds-border-weight-md));
+    color: var(--footer-muted);
+    font-size: var(--vds-typography-font-size-300);
+    line-height: var(--vds-spacing-sm);
+  }
+  .vne-site-footer[data-football-footer] :is(.vne-site-footer-contact-row, .vne-site-footer-apps) { gap: calc(var(--vds-spacing-2xs) + var(--vds-spacing-4xs)); }
+  .vne-site-footer[data-football-footer] :is(.vne-site-footer-contact-row > *, .vne-site-footer-app) {
+    box-sizing: border-box;
+    height: var(--vds-spacing-lg);
+    min-height: var(--vds-spacing-lg);
+    padding-block: 0;
+    gap: calc(var(--vds-spacing-3xs) + var(--vds-spacing-4xs));
+    border: var(--vds-border-weight-md) solid var(--footer-line);
+    border-radius: var(--vds-radii-md);
+    background: var(--vds-component-button-surface-rest-subdued);
+    font-size: var(--vds-typography-font-size-300);
+    font-weight: var(--vds-typography-font-weight-regular);
+    line-height: var(--vds-spacing-sm);
+  }
+  .vne-site-footer[data-football-footer] .vne-site-footer-app > :is(img, vds-logo, svg) { width: calc(var(--vds-spacing-xs) + var(--vds-spacing-4xs)); height: calc(var(--vds-spacing-xs) + var(--vds-spacing-4xs)); }
+  .vne-site-footer[data-football-footer] .vne-site-footer-brand-row { border-color: var(--footer-line-strong); }
+  .vne-site-footer[data-football-footer] .vne-site-footer-brand { gap: var(--vds-spacing-xs); font-size: var(--vds-typography-font-size-300); }
+  .vne-site-footer[data-football-footer] :is(.vne-site-footer-policies, .vne-site-footer-social, .vne-site-footer-social > span) {
+    color: var(--footer-muted);
+    font-size: var(--vds-typography-font-size-300);
+    line-height: calc(var(--vds-spacing-sm) + var(--vds-border-weight-md));
+  }
+  .vne-site-footer[data-football-footer] :is(.vne-site-footer-utilities, .vne-site-footer-policies) { gap: 0; }
+  .vne-site-footer[data-football-footer] .vne-site-footer-policies a { padding-inline: calc(var(--vds-spacing-xs) - var(--vds-border-weight-md)); }
+  .vne-site-footer[data-football-footer] .vne-site-footer-policies a + a { border-color: var(--footer-line); }
+  .vne-site-footer[data-football-footer] .vne-site-footer-social {
+    gap: calc(var(--vds-spacing-2xs) + var(--vds-spacing-4xs));
+    padding-inline-start: calc(var(--vds-spacing-xs) - var(--vds-border-weight-md));
+    border-inline-start: var(--vds-border-weight-md) solid var(--footer-line);
+  }
+  .vne-site-footer[data-football-footer] .vne-site-footer-social-links { gap: var(--vds-spacing-3xs); }
+  .vne-site-footer[data-football-footer] .vne-site-footer-legal { line-height: var(--vds-spacing-margin-md); padding-top: var(--vds-spacing-sm); }
+}
+
+@media (min-width: 1081px) {
+  .vne-site-footer[data-football-footer] .vne-site-footer-top { grid-template-columns: minmax(0, 1fr) calc(var(--vds-spacing-4xl) * 4 + var(--vds-spacing-2xs) + var(--vds-border-weight-md)); }
+  .vne-site-footer[data-football-footer] .vne-site-footer-desktop-nav { grid-template-columns: repeat(3, minmax(0, 170fr)) minmax(0, 155fr) minmax(0, 170fr); }
+  .vne-site-footer[data-football-footer] .vne-site-footer-other { padding-inline-start: calc(var(--vds-spacing-sm) - var(--vds-border-weight-md)); }
+  .vne-site-footer[data-football-footer] .vne-site-footer-contact { padding-inline-start: calc(var(--vds-spacing-xs) + var(--vds-spacing-4xs)); }
+  .vne-site-footer[data-football-footer] .vne-site-footer-brand-row { box-sizing: border-box; height: calc(var(--vds-spacing-2xl) + var(--vds-border-weight-md)); padding-block: 0; }
+  .vne-site-footer[data-football-footer] .vne-site-footer-legal {
+    grid-template-columns: calc(var(--vds-spacing-4xl) * 5 - var(--vds-spacing-2xs) - var(--vds-spacing-4xs)) calc(var(--vds-spacing-4xl) * 6 - var(--vds-spacing-3xs)) minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .vne-site-footer[data-football-footer] :is(.vne-site-footer-feedback, .vne-site-footer-mobile-nav section, .vne-site-footer-download, .vne-site-footer-brand-row, .vne-site-footer-social) { border-color: var(--footer-line-strong); }
+  .vne-site-footer[data-football-footer] :is(.vne-site-footer-mobile-nav li, .vne-site-footer-mobile-title) { border-color: var(--footer-line); }
+  .vne-site-footer[data-football-footer] :is(.vne-site-footer-feedback a, .vne-site-footer-feedback span, .vne-site-footer-mobile-nav a, .vne-site-footer-mobile-title strong, .vne-site-footer-mobile-title strong a) { font-family: var(--vds-typography-font-serif-100); }
+  .vne-site-footer[data-football-footer] .vne-site-footer-feedback a { background: var(--vds-surface-accent); }
+  .vne-site-footer[data-football-footer] h2 { font-size: var(--vds-typography-font-size-300); color: var(--footer-muted); }
+  .vne-site-footer[data-football-footer] .vne-site-footer-mobile-nav .vne-site-footer-menu,
+  .vne-site-footer[data-football-footer] .vne-site-footer-mobile-nav a { font-size: var(--vds-typography-font-size-500); }
+  .vne-site-footer[data-football-footer] .vne-site-footer-feedback a,
+  .vne-site-footer[data-football-footer] .vne-site-footer-feedback span { font-size: var(--vds-typography-font-size-400); }
+  .vne-site-footer[data-football-footer] .vne-site-footer-mobile-title a { font-size: var(--vds-typography-font-size-700); }
+  .vne-site-footer[data-football-footer] :is(.vne-site-footer-app, .vne-site-footer-contact-row a, .vne-site-footer-policies a:not(.vne-site-footer-rss)) { font-size: var(--vds-typography-font-size-500); }
+  .vne-site-footer[data-football-footer] :is(.vne-site-footer-app, .vne-site-footer-contact-row a) {
+    padding-inline-start: calc(var(--vds-spacing-sm) - var(--vds-border-weight-md));
+    gap: calc(var(--vds-spacing-2xs) + var(--vds-spacing-4xs));
+  }
+  .vne-site-footer[data-football-footer] .vne-site-footer-contact { gap: var(--vds-spacing-md); }
+  .vne-site-footer[data-football-footer] .vne-site-footer-brand-row { margin-top: var(--vds-spacing-lg); }
+  .vne-site-footer[data-football-footer] .vne-site-footer-social { padding-top: calc(var(--vds-spacing-md) - var(--vds-spacing-4xs)); }
+  .vne-site-footer[data-football-footer] .vne-site-footer-follow-mobile { font-size: var(--vds-typography-font-size-300); }
+  .vne-site-footer[data-football-footer] .vne-site-footer-social-links { margin-top: var(--vds-spacing-2xs); }
+}
+
+/* Footer mobile: icon ba mục chính sách như vnexpress.net. */
+@media (max-width: 640px) {
+  body .vne-site-footer[data-football-footer] .vne-site-footer-policies a:not(.vne-site-footer-rss) {
+    padding-inline-start: var(--vds-spacing-xs);
+    gap: calc(var(--vds-spacing-2xs) + var(--vds-spacing-4xs));
+  }
+  body .vne-site-footer[data-football-footer] .vne-site-footer-policies :is(vds-icon, svg) {
+    display: inline-flex;
+    flex: none;
+    width: var(--vds-spacing-margin-md);
+    height: var(--vds-spacing-margin-md);
+    color: var(--vds-text-subdued-lighter);
+  }
+}

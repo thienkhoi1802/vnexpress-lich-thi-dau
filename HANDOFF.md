@@ -1,6 +1,6 @@
 # HANDOFF — đọc file này TRƯỚC
 
-> Cập nhật 26/11/2026 (phát hành Specs v196 và cập nhật giao diện). Đọc `AGENTS.md`, [hướng dẫn Specs](docs/SPECS-HUONG-DAN.md) và [báo cáo kiểm kê](docs/SPECS-KIEM-KE.md). Làm tiếp Specs: dán prompt ở `PROMPT_TIEP_TUC.md` mục “Prompt tiếp tục Specs”. Tra lịch sử bằng Git hoặc `grep` trong `docs/handoff-archive.md`.
+> Cập nhật 08/12/2026 (footer mới ở local, chưa deploy; production vẫn là bản 26/11). Đọc `AGENTS.md`, [hướng dẫn Specs](docs/SPECS-HUONG-DAN.md) và [báo cáo kiểm kê](docs/SPECS-KIEM-KE.md). Làm tiếp Specs: dán prompt ở `PROMPT_TIEP_TUC.md` mục “Prompt tiếp tục Specs”. Tra lịch sử bằng Git hoặc `grep` trong `docs/handoff-archive.md`.
 
 ## 1. Trạng thái hiện tại
 
@@ -13,19 +13,22 @@
 - **Yêu thích:** Cột Đội bóng thu gọn hiển thị tối đa năm hàng. Có hiệu ứng sao khi theo dõi và lời nhắc danh sách trống cho tài khoản demo. R-25 về luân lưu dải Giải/Đội, R-27 về trạng thái trống và R-19 về phong độ BXH Đội đã deploy.
 - **Trận nổi bật (CH-05):** Trận LIVE lên đầu khối. Trong nhóm LIVE, trận bắt đầu muộn hơn đứng trước. Các trận còn lại xếp theo giờ từ sớm đến muộn. Đã cập nhật cả mã hiển thị, Specs và ca QC trên production.
 - **Specs:** 187 vùng theo Quy tắc RULE. Mục nhiều ý dùng gạch đầu dòng với nhãn đậm. API, thuật ngữ, nguồn dữ liệu, ảnh ví dụ và Taskflow mở trong bảng bên cạnh. Specs Mobile tự chuyển sang Hộp Bộ lọc khi mở và quay về vùng trước khi đóng. Taskflow Hàng đội bóng có ba nhánh. Dữ liệu v196, JS v88, CSS v52. Tài liệu HTML đã đồng bộ.
-- **HTML tĩnh cho frontend (03/12/2026):** `html-frontend/` chứa 23 trạng thái × Laptop/Mobile, không JS/API; đọc `html-frontend/HANDOFF.md`. Xuất lại bằng `scripts/export-static-html.sh`. Chưa commit.
+- **HTML tĩnh cho frontend (03/12/2026):** `html-frontend/` chứa 23 trạng thái × Laptop/Mobile, không JS/API; đọc `html-frontend/HANDOFF.md`. Xuất lại bằng `scripts/export-static-html.sh`. Đã commit.
+- **Footer (08/12/2026, đã commit trên nhánh `fix/sol-run-bo-qua-briefs`, chưa push, chưa deploy):**
+  - **Source:** Lịch/Kết quả, Giải, Đội, Trận gắn `data-football-footer`; `js/footer.js` v7, khối cuối `vds-adaptations.css` v345; theo `Footer/Footer Desktop.svg`, `Footer Mobile.svg`; link đối chiếu vnexpress.net ngày 08/12. Icon Marathon/Ngôi sao ở `public/img/footer-app-*.png`, lấy từ SVG.
+  - **Đã kiểm:** `node --check`, `git diff --check`. UI local (Chromium): trang Lịch ở 375, 440, 768, 900, 1100, 1440 px; Giải/Đội/Trận ở 1440 px. Icon 3 mục chính sách mobile mới kiểm trên trang Lịch 440 px.
+  - **Ngoại lệ so với VDS và SVG:** xem `AGENTS.md` mục “Ràng buộc triển khai đã chốt”.
 - **Local:** `http://localhost:3001/`. Khi kiểm kênh phát sóng, khởi động server với `BROADCAST_SHEET_ID` trỏ tới cùng Sheet production.
-- **Đã kiểm cú pháp/logic:** `node --check` trên JS đã sửa, `git diff --check` và `git diff --cached --check`. Kiểm logic nhãn theo dõi, bật LIVE khi đang lọc đội/giải và áp dụng Ngày/Tuần/Vòng khi LIVE bật. Ba ca dữ liệu mẫu cho Trận nổi bật đạt, gồm dữ liệu trộn, toàn LIVE và toàn trận đã kết thúc.
-- **Đã kiểm UI:** Desktop và mobile trên local cho cuộn Timeline Đội, cỡ chữ thẻ trận, căn phải ô phong độ và ẩn nút Xem thêm kết quả. Chromium production đã xác nhận 4 ca trên mẫu trang Lịch, Specs Header Champions League, Lịch PSG và BXH PSG – AS Roma. Bản production mới đã đo thẻ Timeline Champions League ở 1661 px và 375 px, đồng thời kiểm 2 trận hòa và 1 trận thắng trong Tổng quan Napoli.
 
 ## 2. Việc đang chờ / câu hỏi mở
 
+- **Footer:** Chưa thử Safari/điện thoại thật, chưa cập nhật Specs, chưa deploy. Trang Lịch ở 768 px tràn ngang 12 px (vẫn tràn khi ẩn footer, chưa tìm nguyên nhân). `specs-kit/landing/` chưa gắn footer; người dùng chưa trả lời có cần hay không. Khác vnexpress.net: nút app mở thẳng kho ứng dụng, số điện thoại là link gọi.
 - **R-26 chưa sửa:** BXH Ngoại hạng Anh hạng 5 ở trang Giải là Europa League, trang Trận là Champions League. LG-03 hiện ghi hạng 1–4 Champions League và hạng 5 Europa League cho 2026/2027. Lượt sửa bị ngắt sau khi đối chiếu, chưa có patch. Tiếp tục từ `LG_STANDINGS_ZONES` ở `league-detail.js` và `standingsTables` ở `server.js`. Cần thống nhất nguồn theo giải/mùa cho màu và chú giải, giữ nguyên quy tắc giải chia bảng.
 - **Lỗi đã ghi nhận:** R-16/R-17 Tường thuật/Tổng thuật có bài mẫu, R-18 tin trang đội lẫn môn khác, R-23 tiêu đề Giải/Đội lệch mùa. Còn việc logo giải trên nền tối, sticky quảng cáo Tổng quan giải, độ phủ dữ liệu và ảnh đội hình.
 - **Chênh lệch Specs và code:** Điểm chờ áp dụng ưu tiên LIVE ở nhóm Đội yêu thích và Lịch trang Đội được ghi ở mục Sắp xếp. Quy tắc chọn tin theo từng giải đang cập nhật.
 - **Specs và kiểm UI:** Kiểm trực quan production cho các tương tác vừa phát hành, gồm nhãn theo dõi và luồng Ngày/Tuần/Vòng khi LIVE đang bật. Đăng lại artifact Claude khi được giao. Kiểm hiệu ứng sao, vệt sáng, icon lịch, canh quảng cáo và đường kẻ thanh ngày trên bản chạy. Còn chờ dữ liệu thật cho trận hoãn/hủy, Live, luân lưu và giải chia bảng trên Đội/Trận. Chưa thử Safari hay điện thoại thật. Giữ dữ liệu người dùng khi kiểm, đặc biệt `vne_fav_teams`.
 - **Dữ liệu và tích hợp:** Giải hạng nhất (637) và AFC Champions League Two (18) trả code 200 nhưng rỗng khi kiểm 18/11/2026. Production đọc Google Sheet cho Lịch thi đấu và Chi tiết trận. Auth MyVnE và đồng bộ yêu thích liên thiết bị chưa có backend. Thứ tự giải do Editor quản lý (RL-01) chưa tích hợp. Đề xuất xáo 14 đội HOT rồi nối tối đa 15 đội nổi bật vẫn cần đối chiếu trước khi triển khai.
-- Các tệp sinh bởi Graphify và thư mục `skills/` ngoài commit bàn giao.
+- Ngoài commit bàn giao: tệp Graphify, `skills/`, `Footer/` (SVG mẫu, chỉ có trên máy này). Còn dở từ trước phiên 08/12, chưa rà: `specs-kit/`, `scripts/build-specs-kit.mjs`, `.gitignore`.
 
 ## 3. Ràng buộc và cách làm nhanh
 

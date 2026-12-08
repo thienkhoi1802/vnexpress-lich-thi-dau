@@ -715,3 +715,9 @@ Khi bàn giao hoặc kết thúc phiên thật sự (không phải mỗi lượt
   - `app.js` + `index.html`: lọc một đội trong Lịch thi đấu/chế độ Ngày, nếu không có live/upcoming từ hôm nay thì không chọn trận quá khứ; hiện “Không có lịch thi đấu tiếp theo của đội [tên].” (`tpl-schedule-team-no-next`). Nút trong khung, căn giữa, `toggleFavoritesFilter` kích hoạt Đội yêu thích, không mở popup. Tab Kết quả giữ nguyên.
   - `header.css`: ẩn ô tìm kiếm dài, dùng nút kính lúp VDS có sẵn trên desktop; giữ handler cũ. Bump CSS ở index/giải/đội/trận/cầu thủ, không đụng article.
   - `league-detail.css`: **người dùng đã chốt logo nguyên bản trên nền tròn trắng** cho banner giải; bỏ filter trắng hoá PL/Ligue 1, đệm 4px, object-fit contain. Không còn chờ logo nền tối để gỡ filter.
+
+
+## Kết quả kiểm bản 26/11/2026 (chuyển từ HANDOFF ngày 08/12/2026)
+
+- **Đã kiểm cú pháp/logic:** `node --check` trên JS đã sửa, `git diff --check` và `git diff --cached --check`. Kiểm logic nhãn theo dõi, bật LIVE khi đang lọc đội/giải và áp dụng Ngày/Tuần/Vòng khi LIVE bật. Ba ca dữ liệu mẫu cho Trận nổi bật đạt, gồm dữ liệu trộn, toàn LIVE và toàn trận đã kết thúc.
+- **Đã kiểm UI:** Desktop và mobile trên local cho cuộn Timeline Đội, cỡ chữ thẻ trận, căn phải ô phong độ và ẩn nút Xem thêm kết quả. Chromium production đã xác nhận 4 ca trên mẫu trang Lịch, Specs Header Champions League, Lịch PSG và BXH PSG – AS Roma. Bản production mới đã đo thẻ Timeline Champions League ở 1661 px và 375 px, đồng thời kiểm 2 trận hòa và 1 trận thắng trong Tổng quan Napoli.
