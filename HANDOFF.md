@@ -2,6 +2,17 @@
 
 Cập nhật 03/12/2026. Thư mục này chứa bản HTML và CSS thuần để đội frontend cắt giao diện trang Lịch thi đấu bóng đá. Bản xuất không chứa JS và không gọi API.
 
+## 0. HTML thuần (`thuan/`, khuyên dùng từ 09/12/2026)
+
+- Mục lục: `thuan/index.html`. 17 trang, mỗi trang 1 file `.html` (43–63 KB), không còn bản chụp trạng thái (`#demo-states`, `demo.js`).
+- Chạy bằng chính HTML, CSS, JS của app trong `thuan/assets/` (css, js, img, vds, vds-0.5.0). Popup, tab, bộ lọc, slide, tìm kiếm đều là code thật. Mở trực tiếp bằng `file://` hoặc bất kỳ host tĩnh nào.
+- PC và mobile do CSS `@media` sẵn có của app (mốc 768px, hàng trận 640px). Thu nhỏ trình duyệt hoặc F12 dưới 768px để xem mobile.
+- `assets/data/<trang>.js`: dữ liệu API chụp lúc xuất (0,4–11 MB/trang, file riêng, không nằm trong HTML). `assets/data/vds-assets.js`: SVG icon VDS đã dùng. `assets/vn-standalone.js`: trả dữ liệu trên thay cho server, giữ ngày giờ lúc chụp, đổi link nội bộ sang file `.html`.
+- JS trong `assets/js/` là bản sao `public/js/` đã đổi tự động: `location.pathname/search` → `__vnLoc`, `history.pushState/replaceState` → `__vnHistory`, đường dẫn ảnh tuyệt đối → `__vnRoot +`. FE đọc logic ở `public/js/`, không sửa trực tiếp bản trong `thuan/`.
+- Thẻ `<template id="tpl-…">` còn lại là mẫu dựng giao diện của app (chuẩn dự án), không phải bản chụp.
+- Giới hạn: thao tác gọi API chưa được chụp sẽ nhận dữ liệu gần nhất cùng API; link sang đội, trận, bài viết ngoài 17 trang thì đứng yên (ghi ở console).
+- Xuất lại (cần `PORT=3001 npm start`): `node scripts/export-standalone.mjs [tên-trang…]`. Danh sách trang và thao tác để chụp API lấy từ `PAGES` trong `scripts/export-demo-page.mjs`. Cả 17 trang khoảng 1,5 giờ.
+
 ## 1. Nội dung
 
 - `trang/`: **bản chính để cắt: 1 trang = 1 file, bấm được.** 17 trang: Lịch, Kết quả, Live, Giải (Tổng quan, Lịch, Kết quả, BXH, BXH cúp chia bảng), Đội (Tổng quan, Lịch, Kết quả, BXH, Đội hình), Chi tiết trận (Sắp diễn ra, Đang diễn ra, Đã kết thúc, Hoãn). Mỗi trang là một file `trang/<trang>.html` dùng cho cả Laptop và Mobile (dưới 768px tự đổi sang bản mobile), CSS đã lọc ở `trang/css/<trang>.css`. Chi tiết ở mục 1a.
