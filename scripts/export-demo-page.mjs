@@ -159,8 +159,10 @@ function load(cfg) {
   for (const [open, close] of cfg.warm || []) evalJs(stepsJs([open, close]));
 }
 
+export { PAGES, stepsJs };
+const MAIN = process.argv[1] && import.meta.url === new URL('file://' + path.resolve(process.argv[1])).href;
 const esc = s => s.replace(/&/g, '&amp;').replace(/'/g, '&#39;').replace(/</g, '&lt;');
-const names = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(PAGES);
+const names = !MAIN ? [] : process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(PAGES);
 for (const name of names) {
   const cfg = PAGES[name];
   for (const [dev, vp] of [['desktop', ['1440', '900']], ['mobile', ['375', '812']]]) {
@@ -188,4 +190,4 @@ for (const name of names) {
     fs.writeFileSync(path.join(OUT, dev, `${name}.html`), html.replace(/[ \t]+$/gm, ''));
   }
 }
-ab('close');
+if (MAIN) ab('close');

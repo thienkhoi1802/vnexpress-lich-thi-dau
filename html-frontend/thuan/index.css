@@ -1,0 +1,5 @@
+body { margin: 0; background: var(--vds-surface-000); color: var(--vds-text-regular); }
+main { max-width: 720px; margin: 0 auto; padding: var(--vds-spacing-2xl) var(--vds-spacing-lg); }
+ul { list-style: none; margin: var(--vds-spacing-lg) 0 0; padding: 0; }
+li { border-top: 1px solid var(--vds-component-divider-fill-regular); }
+li a { display: block; padding: var(--vds-spacing-md) 0; color: var(--vds-text-link-regular); text-decoration: underline; text-decoration-thickness: 1px; font-family: var(--vds-microcopy-font-family); }
